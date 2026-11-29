@@ -1,7 +1,7 @@
 // SJ Market Desk service worker
 // Strategy: network-first (always fresh data when online),
 // fall back to the last saved copy when offline.
-const CACHE = 'sj-desk-v2';
+const CACHE = 'sj-desk-v3';
 const MAX_ITEMS = 80;
 const PRECACHE = [
   '/',
