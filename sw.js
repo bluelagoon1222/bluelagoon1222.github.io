@@ -1,7 +1,7 @@
 // SJ Market Desk service worker
 // Strategy: network-first (always fresh data when online),
 // fall back to the last saved copy when offline.
-const CACHE = 'sj-desk-v3';
+const CACHE = 'sj-desk-v4';
 const MAX_ITEMS = 80;
 const PRECACHE = [
   '/',
@@ -9,8 +9,8 @@ const PRECACHE = [
   '/install.html',
   '/offline.html',
   '/manifest.json',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png'
+  '/icons/icon-192-v3.png',
+  '/icons/icon-512-v3.png'
 ];
 
 self.addEventListener('install', (e) => {
