@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SJ Market Desk 앱 설치 안내</title>
+<meta name="description" content="SJ Market Desk를 휴대폰 홈 화면에 앱으로 설치하는 방법">
+<meta name="theme-color" content="#F37321">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SJ Desk">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:title" content="SJ Market Desk 앱 설치">
+<meta property="og:description" content="링크를 열고 홈 화면에 추가하면 앱처럼 쓸 수 있어요">
+<meta property="og:image" content="https://bluelagoon1222.github.io/icons/icon-512.png">
+<style>
+  :root{--o:#F37321;--n:#1E293B;--g:#64748B;--l:#F1F5F9;--b:#E2E8F0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--n);
+    font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Nanum Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:480px;margin:0 auto;padding:28px 20px 40px}
+  header{text-align:center;margin-bottom:22px}
+  header img{width:84px;height:84px;border-radius:20px;box-shadow:0 6px 18px rgba(243,115,33,.25)}
+  h1{font-size:22px;margin:14px 0 4px}
+  .sub{color:var(--g);font-size:14px;margin:0}
+  .badge{display:inline-block;background:var(--l);color:var(--n);border-radius:999px;
+    padding:6px 12px;font-size:13px;font-weight:600;margin-top:12px}
+  .card{border:1px solid var(--b);border-radius:16px;padding:18px;margin-bottom:14px}
+  .card h2{font-size:16px;margin:0 0 12px}
+  .warn{border-color:#FDBA74;background:#FFF7ED}
+  ol{margin:0;padding:0;list-style:none;counter-reset:s}
+  ol li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:9px 0;
+    border-top:1px dashed var(--b);font-size:15px;line-height:1.5}
+  ol li:first-child{border-top:0}
+  ol li::before{content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;
+    background:var(--o);color:#fff;font-weight:700;font-size:13px;display:flex;
+    align-items:center;justify-content:center;margin-top:1px}
+  .key{display:inline-block;background:var(--l);border:1px solid var(--b);border-radius:6px;
+    padding:1px 7px;font-weight:700;white-space:nowrap}
+  .btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font-size:16px;
+    font-weight:700;cursor:pointer;text-align:center;text-decoration:none}
+  .btn-o{background:var(--o);color:#fff}
+  .btn-n{background:var(--n);color:#fff;margin-top:10px}
+  .btn-l{background:var(--l);color:var(--n);margin-top:10px}
+  .qr{text-align:center}
+  .qr img{width:200px;height:200px;border:1px solid var(--b);border-radius:12px;padding:6px;background:#fff}
+  .note{color:var(--g);font-size:13px;line-height:1.6;margin:10px 0 0}
+  .hidden{display:none!important}
+  .tabs{display:flex;gap:8px;margin:18px 0 10px}
+  .tabs button{flex:1;border:1px solid var(--b);background:#fff;border-radius:10px;padding:10px;
+    font-size:14px;font-weight:600;color:var(--g);cursor:pointer}
+  .tabs button.on{border-color:var(--o);color:var(--o);background:#FFF7ED}
+  footer{text-align:center;color:var(--g);font-size:12px;margin-top:22px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--n);
+    color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.3s}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="/icons/icon-192.png" alt="SJ Market Desk 아이콘">
+    <h1>SJ Market Desk</h1>
+    <p class="sub">승진 PB의 투자 데스크 · 홈 화면에 앱으로 설치</p>
+    <span class="badge" id="envBadge">기기 확인 중…</span>
+  </header>
+
+  <!-- Already installed -->
+  <section class="card hidden" id="secInstalled">
+    <h2>✅ 이미 앱으로 실행 중입니다</h2>
+    <a class="btn btn-o" href="/">SJ Market Desk 열기</a>
+  </section>
+
+  <!-- In-app browser (KakaoTalk etc.) -->
+  <section class="card warn hidden" id="secInapp">
+    <h2>⚠️ 지금은 <span id="inappName">앱 내부 브라우저</span>에서 열려 있어요</h2>
+    <p class="note" style="margin-top:0">이 화면에서는 설치가 되지 않습니다. 아래 버튼으로 <b id="extName">기본 브라우저</b>에서 다시 열어 주세요.</p>
+    <button class="btn btn-o" id="btnExternal" style="margin-top:12px">기본 브라우저로 열기</button>
+    <button class="btn btn-l" id="btnCopy">링크 복사하기</button>
+    <p class="note">버튼이 동작하지 않으면 오른쪽 위 <span class="key">⋮</span> 또는 <span class="key">···</span> 메뉴에서 <b>"다른 브라우저로 열기"</b>를 눌러 주세요.</p>
+  </section>
+
+  <!-- Android -->
+  <section class="card hidden" id="secAndroid">
+    <h2>🤖 안드로이드 설치 방법</h2>
+    <button class="btn btn-o hidden" id="btnInstall">앱 설치하기</button>
+    <ol id="androidSteps" style="margin-top:6px">
+      <li><span><b>크롬</b>으로 이 페이지를 엽니다.</span></li>
+      <li><span>오른쪽 위 <span class="key">⋮</span> 메뉴를 누릅니다.</span></li>
+      <li><span><span class="key">앱 설치</span> 또는 <span class="key">홈 화면에 추가</span>를 누릅니다.</span></li>
+      <li><span>홈 화면에 생긴 <b>SJ Desk</b> 아이콘으로 실행합니다.</span></li>
+    </ol>
+  </section>
+
+  <!-- iPhone -->
+  <section class="card hidden" id="secIos">
+    <h2>🍎 아이폰 설치 방법</h2>
+    <ol>
+      <li><span><b>사파리</b>로 이 페이지를 엽니다.</span></li>
+      <li><span>화면 아래(또는 위)의 공유 버튼 <span class="key">□↑</span>을 누릅니다.</span></li>
+      <li><span>목록을 내려서 <span class="key">홈 화면에 추가</span>를 누릅니다.</span></li>
+      <li><span>오른쪽 위 <span class="key">추가</span>를 누르면 완료됩니다.</span></li>
+    </ol>
+    <p class="note">아이폰은 자동 설치 버튼이 뜨지 않아 위 순서대로 직접 추가해야 합니다.</p>
+  </section>
+
+  <!-- Desktop -->
+  <section class="card hidden" id="secDesktop">
+    <h2>📱 휴대폰으로 QR코드를 찍어 주세요</h2>
+    <div class="qr"><img src="/icons/qr-install.png" alt="설치 안내 페이지 QR코드"></div>
+    <p class="note" style="text-align:center">휴대폰 카메라로 찍으면 이 안내 페이지가 열립니다.<br>PC 크롬·엣지에서는 주소창 오른쪽 설치 아이콘으로 설치할 수 있어요.</p>
+  </section>
+
+  <!-- Manual switch -->
+  <div class="tabs" id="tabs">
+    <button data-t="android">안드로이드</button>
+    <button data-t="ios">아이폰</button>
+    <button data-t="desktop">PC · QR</button>
+  </div>
+
+  <a class="btn btn-n" href="/">설치 없이 바로 보기</a>
+
+  <footer>SJ Market Desk · bluelagoon1222.github.io</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var ua = navigator.userAgent || '';
+  var url = 'https://bluelagoon1222.github.io/install.html';
+  var $ = function(id){ return document.getElementById(id); };
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  var isKakao = /KAKAOTALK/i.test(ua);
+  var inapp = null;
+  if (isKakao) inapp = '카카오톡';
+  else if (/NAVER\(inapp/i.test(ua)) inapp = '네이버 앱';
+  else if (/Instagram/i.test(ua)) inapp = '인스타그램';
+  else if (/FBAN|FBAV/i.test(ua)) inapp = '페이스북';
+  else if (/Line\//i.test(ua)) inapp = '라인';
+  else if (/DaumApps|BAND|everytimeApp/i.test(ua)) inapp = '앱 내부 브라우저';
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+  function show(id){ $(id).classList.remove('hidden'); }
+  function hideAll(){ ['secAndroid','secIos','secDesktop'].forEach(function(i){ $(i).classList.add('hidden'); }); }
+  function setTab(t){
+    hideAll();
+    show(t === 'android' ? 'secAndroid' : t === 'ios' ? 'secIos' : 'secDesktop');
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-t') === t);
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function(b){
+    b.addEventListener('click', function(){ setTab(b.getAttribute('data-t')); });
+  });
+
+  var envText = isIOS ? '아이폰으로 접속' : isAndroid ? '안드로이드로 접속' : 'PC로 접속';
+  if (inapp) envText += ' · ' + inapp;
+  $('envBadge').textContent = envText;
+
+  if (standalone) { show('secInstalled'); $('tabs').classList.add('hidden'); return; }
+
+  if (inapp) {
+    $('inappName').textContent = inapp + ' 안';
+    $('extName').textContent = isIOS ? '사파리' : '크롬';
+    show('secInapp');
+  }
+  setTab(isIOS ? 'ios' : isAndroid ? 'android' : 'desktop');
+
+  $('btnExternal').addEventListener('click', function(){
+    if (isKakao) {
+      location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+    } else if (isAndroid) {
+      location.href = 'intent://' + url.replace(/^https?:\/\//,'') + '#Intent;scheme=https;package=com.android.chrome;end';
+    } else {
+      toast('오른쪽 위 메뉴에서 "사파리로 열기"를 눌러 주세요');
+    }
+  });
+  $('btnCopy').addEventListener('click', function(){
+    var done = function(){ toast('링크를 복사했어요. 브라우저 주소창에 붙여넣어 주세요'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function(){ prompt('아래 링크를 복사하세요', url); });
+    } else { prompt('아래 링크를 복사하세요', url); }
+  });
+
+  // Android Chrome one-tap install
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); deferred = e;
+    $('btnInstall').classList.remove('hidden');
+  });
+  $('btnInstall').addEventListener('click', function(){
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function(c){
+      if (c.outcome === 'accepted') toast('설치되었습니다. 홈 화면을 확인해 주세요');
+      deferred = null; $('btnInstall').classList.add('hidden');
+    });
+  });
+  window.addEventListener('appinstalled', function(){ toast('설치 완료!'); });
+
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 2800);
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js', { scope: '/' }); });
+  }
+})();
+</script>
+</body>
+</html>

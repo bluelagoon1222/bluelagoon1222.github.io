@@ -191,6 +191,13 @@ details.gc[open] summary{border-bottom:1px solid var(--line)}
 }
 @media (prefers-reduced-motion:reduce){a.site::before,#side{transition:none}}
 </style>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#F37321">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SJ Desk">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
 
@@ -475,6 +482,13 @@ function route(){
 }
 window.addEventListener("hashchange", route);
 route();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' });
+  });
+}
 </script>
 </body>
 </html>
