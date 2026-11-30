@@ -42,6 +42,10 @@ SECTOR_KO = {
     "Utilities": "유틸리티",
     "Real Estate": "부동산",
     "Communication": "커뮤니케이션",
+    "Technology": "기술",
+    "Telecommunications": "커뮤니케이션",
+    "Consumer Discretionary ": "경기소비재",
+    "Basic Materials": "소재",
 }
 
 
@@ -62,22 +66,32 @@ def _col(t, *names):
 
 def _wiki(url, min_rows):
     html = requests.get(url, headers=UA, timeout=30).text
+    found = []
     for t in pd.read_html(io.StringIO(html), flavor="lxml"):
-        cols = " ".join(map(str, t.columns))
-        if ("Symbol" in cols or "Ticker" in cols) and "GICS Sector" in cols and len(t) >= min_rows:
-            return pd.DataFrame({
-                "symbol": t[_col(t, "Symbol", "Ticker")].astype(str).str.strip(),
-                "name": t[_col(t, "Security", "Company")].astype(str),
-                "sector": t[_col(t, "GICS Sector")].astype(str),
-                "industry": t[_col(t, "GICS Sub-Industry", "Sub-Industry")].astype(str),
-            })
-    raise ValueError("constituents table not found")
+        cols = [str(c) for c in t.columns]
+        found.append(cols)
+        tick = [c for c in cols if c.lower() in ("symbol", "ticker")]
+        if not tick or len(t) < min_rows:
+            continue
+        sec = [c for c in cols if ("sector" in c.lower() or "industry" in c.lower()) and "sub" not in c.lower()]
+        sub = [c for c in cols if "sub" in c.lower()]
+        name = [c for c in cols if c.lower() in ("security", "company", "name")]
+        return pd.DataFrame({
+            "symbol": t[tick[0]].astype(str).str.strip(),
+            "name": t[name[0]].astype(str) if name else t[tick[0]].astype(str),
+            "sector": t[sec[0]].astype(str) if sec else "",
+            "industry": t[sub[0]].astype(str) if sub else "",
+        })
+    raise ValueError(f"constituents table not found; tables: {found[:6]}")
 
 
 def _ishares_iwm():
     url = ("https://www.ishares.com/us/products/239710/ishares-russell-2000-etf/1467271812596.ajax"
            "?fileType=csv&fileName=IWM_holdings&dataType=fund")
-    txt = requests.get(url, headers=UA, timeout=60).text
+    from curl_cffi import requests as creq
+    sess = creq.Session(impersonate="chrome")
+    sess.get("https://www.ishares.com/us/products/239710/ishares-russell-2000-etf", timeout=60)
+    txt = sess.get(url, timeout=60, headers={"Referer": "https://www.ishares.com/us/products/239710/ishares-russell-2000-etf"}).text
     lines = [l.lstrip("\ufeff") for l in txt.splitlines()]
     hits = [i for i, l in enumerate(lines) if l.replace('"', "").startswith("Ticker,")]
     if not hits:
