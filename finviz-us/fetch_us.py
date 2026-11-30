@@ -127,9 +127,68 @@ def _vanguard_vtwo():
     return pd.DataFrame(rows)
 
 
+SEC_UA = {"User-Agent": "USMapBot/1.0 admin@example.com", "Accept-Encoding": "gzip, deflate"}
+
+
+def _norm(n):
+    import re
+    n = re.sub(r"[^A-Z0-9 ]", " ", str(n).upper())
+    drop = {"INC", "CORP", "CORPORATION", "CO", "LTD", "PLC", "HOLDINGS", "HOLDING", "GROUP", "COMPANY",
+            "CLASS", "CL", "A", "B", "C", "THE", "LP", "LLC", "SA", "NV", "COM", "SHS", "REIT", "TRUST", "INCORPORATED"}
+    return " ".join(w for w in n.split() if w not in drop)
+
+
+def _sec_iwm():
+    """IWM holdings from its latest SEC N-PORT filing (quarterly, published with a lag)."""
+    import re
+    import xml.etree.ElementTree as ET
+    mf = requests.get("https://www.sec.gov/files/company_tickers_mf.json", headers=SEC_UA, timeout=60).json()
+    f = mf["fields"]
+    row = next(r for r in mf["data"] if r[f.index("symbol")] == "IWM")
+    cik, series = row[f.index("cik")], row[f.index("seriesId")]
+    log(f"sec: IWM cik={cik} series={series}")
+    atom = requests.get("https://www.sec.gov/cgi-bin/browse-edgar",
+                        params={"action": "getcompany", "CIK": series, "type": "NPORT-P",
+                                "dateb": "", "owner": "include", "count": "10", "output": "atom"},
+                        headers=SEC_UA, timeout=60).text
+    accs = re.findall(r"accession-n(?:o|umber)>([0-9-]+)<", atom)
+    if not accs:
+        raise ValueError("no NPORT-P filings: " + atom[:200])
+    acc = accs[0]
+    url = f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}/primary_doc.xml"
+    xml = requests.get(url, headers=SEC_UA, timeout=120).content
+    root = ET.fromstring(xml)
+    ns = {"n": root.tag.split("}")[0].strip("{")} if root.tag.startswith("{") else {}
+    q = (lambda p: "n:" + p) if ns else (lambda p: p)
+    period = root.find(".//" + q("repPdDate"), ns)
+    log(f"sec: IWM N-PORT {acc} period {period.text if period is not None else '?'}")
+    tick = requests.get("https://www.sec.gov/files/company_tickers.json", headers=SEC_UA, timeout=60).json()
+    by_name = {}
+    for v in tick.values():
+        by_name.setdefault(_norm(v["title"]), v["ticker"])
+    rows, miss = [], 0
+    for h in root.iter(("{%s}" % ns["n"] if ns else "") + "invstOrSec"):
+        g = lambda tag: (h.find(q(tag), ns).text if h.find(q(tag), ns) is not None else "")
+        if g("assetCat") not in ("EC", ""):
+            continue
+        tk = ""
+        for idn in h.iter():
+            if idn.tag.endswith("ticker") and idn.get("value"):
+                tk = idn.get("value")
+        name = g("name") or g("title")
+        if not tk:
+            tk = by_name.get(_norm(name), "")
+        if not tk:
+            miss += 1
+            continue
+        rows.append({"symbol": tk.upper(), "name": str(name).title(), "sector": "", "industry": ""})
+    log(f"sec: {len(rows)} mapped, {miss} without ticker")
+    return pd.DataFrame(rows).drop_duplicates("symbol")
+
+
 def _russell2000():
     errs = []
-    for f in (_ishares_iwm, _vanguard_vtwo):
+    for f in (_ishares_iwm, _sec_iwm):
         try:
             out = f()
             if len(out) >= 1500:
@@ -165,7 +224,7 @@ INDEXES = {
     # key, cache file, loader, label
     "S": ("sp500.csv", lambda: _wiki("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", 490), "S&P 500"),
     "N": ("ndx.csv", _ndx, "NASDAQ 100"),
-    "R": ("r1k.csv", lambda: _wiki("https://en.wikipedia.org/wiki/Russell_1000_Index", 900), "Russell 1000"),
+    "R": ("r2k.csv", _russell2000, "Russell 2000"),
 }
 
 
