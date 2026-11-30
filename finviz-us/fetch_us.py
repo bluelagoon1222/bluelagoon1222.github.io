@@ -431,11 +431,17 @@ def main():
 
     alp = alpaca_overnight(ysyms)
 
-    rows, n_day_y, n_day_a = [], 0, 0
+    rows, n_day_y, n_day_a, n_mismatch = [], 0, 0, 0
     for (_, r), ys in zip(u.iterrows(), ysyms):
         q = quotes.get(ys)
         if not q or q.get("regularMarketPrice") is None:
             continue
+        if r["idx"] == "R":   # Russell names were matched to tickers by company name: double-check with Yahoo
+            import difflib
+            yn = _norm(q.get("longName") or q.get("shortName") or "")
+            if difflib.SequenceMatcher(None, yn, _norm(r["name"])).ratio() < 0.6 and not (yn and (yn in _norm(r["name"]) or _norm(r["name"]) in yn)):
+                n_mismatch += 1
+                continue
         close = q.get("regularMarketPrice")
         prev = q.get("regularMarketPreviousClose")
         post = q.get("postMarketPrice")
@@ -472,6 +478,7 @@ def main():
             "marketState": (quotes.get("SPY") or quotes.get("AAPL") or {}).get("marketState"),
             "dayCoverage": {"yahoo": n_day_y, "alpaca": n_day_a},
             "postCoverage": sum(1 for x in rows if x["post"]),
+            "russellNameMismatchDropped": n_mismatch,
             "source": "Yahoo Finance" + (" + Alpaca(overnight)" if n_day_a else ""),
         },
         "rows": rows,
