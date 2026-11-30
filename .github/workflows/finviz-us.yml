@@ -1,0 +1,62 @@
+name: Update US MAP
+
+# US MAP (finviz-us/) data collector.
+# Runs every 15 minutes (GitHub schedule; GitHub may delay runs by several minutes).
+# Data is force-pushed to the orphan branch "us-map-data" as a single commit,
+# so the main branch (the hub site) gets no extra commits and the repo does not grow.
+# The page reads it from raw.githubusercontent.com.
+#
+# Optional repository secrets for the day-market (overnight) fallback:
+#   ALPACA_KEY_ID, ALPACA_SECRET   (free Alpaca market-data account)
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: us-map
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -q yfinance pandas lxml requests
+
+      - name: Restore cached S&P 500 list
+        run: |
+          git fetch --depth 1 origin us-map-data || true
+          git show origin/us-map-data:sp500.csv > finviz-us/sp500.csv 2>/dev/null || rm -f finviz-us/sp500.csv
+          ls -la finviz-us
+
+      - name: Collect prices
+        env:
+          ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+          ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
+        run: |
+          EXTRA=""
+          if [ "$(date -u +%H)" = "00" ] && [ "$(date -u +%M)" -lt 15 ]; then EXTRA="--refresh-universe"; fi
+          python finviz-us/fetch_us.py --out out $EXTRA
+
+      - name: Publish to us-map-data branch
+        run: |
+          cp finviz-us/sp500.csv out/
+          cd out
+          git init -q -b us-map-data
+          git config user.name "us-map-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "US MAP data $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" us-map-data
