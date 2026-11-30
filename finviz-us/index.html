@@ -586,7 +586,9 @@ async function load(first){
       const nd = await res.json();
       if(!nd || !nd.rows) continue;
       if(DATA && nd.meta.updatedTs===DATA.meta.updatedTs){ drawNotice(); return; }
-      DATA = nd; sync();
+      DATA = nd;
+      if(DATA.meta.indexCounts && DATA.meta.indexCounts[state.idx]===0) state.idx="S";
+      sync();
       if(!first){ const nt=document.getElementById("notice"); nt.classList.remove("flash"); void nt.offsetWidth; nt.classList.add("flash"); }
       return;
     }catch(_){}
@@ -595,7 +597,13 @@ async function load(first){
 }
 function sync(){
   for(const b of document.querySelectorAll("#mode button")) b.setAttribute("aria-pressed", b.dataset.k===state.mode);
-  for(const b of document.querySelectorAll("#idx button")) b.setAttribute("aria-pressed", b.dataset.i===state.idx);
+  for(const b of document.querySelectorAll("#idx button")){
+    b.setAttribute("aria-pressed", b.dataset.i===state.idx);
+    const n = DATA && DATA.meta.indexCounts ? DATA.meta.indexCounts[b.dataset.i] : null;
+    b.disabled = (n===0);
+    b.title = n===0 ? "종목 목록 준비 중" : (n? n+"종목" : "");
+    b.style.opacity = n===0 ? .45 : "";
+  }
   const cb=document.getElementById("crumb");
   cb.classList.toggle("on", !!state.zoom);
   document.getElementById("crumbTxt").textContent = state.zoom ? " / "+state.zoom+" 확대" : "";
