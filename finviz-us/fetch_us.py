@@ -302,6 +302,17 @@ class Yahoo:
         ap = r.json()["quoteSummary"]["result"][0]["assetProfile"]
         return ap.get("sector") or "", ap.get("industry") or ""
 
+    def probe_fields(self, symbol):
+        f = ("overnightMarketPrice,overnightMarketTime,overnightMarketChange,overnightMarketChangePercent,"
+             "regularMarketPrice,postMarketPrice,preMarketPrice,fulldayPrice,marketState")
+        try:
+            r = self.s.get("https://query1.finance.yahoo.com/v7/finance/quote",
+                           params={"symbols": symbol, "fields": f, "crumb": self._crumb(), "formatted": "false",
+                                   "overnightPrice": "true"}, timeout=20)
+            return r.json()["quoteResponse"]["result"][0]
+        except Exception as e:
+            return {"error": repr(e)}
+
     def chart_meta(self, symbol):
         try:
             r = self.s.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
@@ -425,7 +436,7 @@ def main():
     quotes = y.quote(ysyms)
     fill_sectors(u, y)
 
-    debug = {"NVDA_quote": quotes.get("NVDA"), "NVDA_chart": y.chart_meta("NVDA"),
+    debug = {"NVDA_probe": y.probe_fields("NVDA"), "AAPL_probe": y.probe_fields("AAPL"), "NVDA_quote": quotes.get("NVDA"), "NVDA_chart": y.chart_meta("NVDA"),
              "overnight_keys": sorted({k for q in quotes.values() for k in q if "overnight" in k.lower()})}
     log("debug: overnight-like keys in Yahoo quote:", debug["overnight_keys"])
 
