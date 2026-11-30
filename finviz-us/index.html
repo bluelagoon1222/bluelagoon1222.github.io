@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>*{box-sizing:border-box}html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>종가·AFTER MARKET·데이마켓 가격 CHECK</title>
+<title>미국주식 종가·AFTER MARKET·데이마켓 가격 CHECK</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -222,12 +222,49 @@ header{padding:10px 14px;gap:10px 16px}
   .seg.idx button{font-size:15px;padding:7px 12px}
   .seg.modes button{font-size:12px;padding:4px 9px}
 }
+/* header v4: title + buttons on one row, buttons stretch to the right edge */
+header{flex-wrap:nowrap;align-items:stretch;gap:12px;padding:10px 14px}
+.brand{flex:0 0 auto;flex-basis:auto;display:flex;align-items:center}
+.brand b{font-size:23px;white-space:nowrap}
+.seg.idx,.seg.modes{display:flex;border-radius:8px}
+.seg.idx{flex:2 1 0}
+.seg.modes{flex:3 1 0}
+.seg.idx button,.seg.modes button{flex:1 1 0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.seg.idx button{font-size:20px;padding:6px 10px}
+.seg.modes button{font-size:16.5px;padding:4px 8px}
+.seg.modes button small{font-size:11.5px;margin-top:2px}
+.purpose{align-items:center}
+.purpose .tools{margin-left:auto;display:flex;gap:6px;align-items:center}
+.purpose .tools #search{width:200px}
+.purpose{flex-wrap:nowrap}
+.purpose>span:not(.tools){flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.purpose .tools{flex:0 0 auto}
+.notice b{white-space:nowrap}
+@media(max-width:1180px){
+  header{flex-wrap:wrap}
+  .brand{flex-basis:100%}
+}
+@media(max-width:760px){
+  header{gap:6px;padding:8px}
+  .brand b{font-size:15.5px;white-space:nowrap;letter-spacing:-.6px}
+  .purpose{flex-wrap:wrap}
+  .seg.idx,.seg.modes{flex:1 1 100%}
+  .seg.idx button{font-size:17px;min-height:44px}
+  .seg.modes button{font-size:14.5px;min-height:46px}
+  .seg.modes button small{font-size:10.5px}
+  .purpose .tools{margin-left:0;flex-basis:100%}
+  .purpose .tools #search{flex:1;width:auto}
+  .iconbtn{white-space:nowrap}
+}
+@media(max-width:385px){
+  .brand b{font-size:15px;white-space:normal}
+}
 #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:14px}
 </style>
 
 </head><body>
 <header>
-  <div class="brand"><b>종가 · AFTER MARKET · 데이마켓 가격 <i>CHECK</i></b></div>
+  <div class="brand"><b>미국주식 종가 · AFTER MARKET · 데이마켓 가격 <i>CHECK</i></b></div>
 
   <div class="seg idx" id="idx" role="group" aria-label="지수">
     <button data-i="S" aria-pressed="true">S&amp;P 500</button>
@@ -240,13 +277,9 @@ header{padding:10px 14px;gap:10px 16px}
     <button data-k="day" aria-pressed="false">데이마켓<small>주간거래</small></button>
   </div>
 
-  <span class="grow"></span>
-  <input id="search" type="search" placeholder="티커 · 종목명 검색" autocomplete="off">
-  <button class="iconbtn" id="sizeBtn" title="셀 크기 기준">시총가중</button>
-  <button class="iconbtn" id="themeBtn" title="테마 전환">◐</button>
 </header>
 
-<div class="purpose"><b>미국 주식 세션별 가격 히트맵 (15분 갱신)</b><span>한국 낮시간에 미국 종목이 <em>전일 종가 · 애프터마켓 · 데이마켓(국내 주간거래)</em>에서 각각 얼마인지, 버튼 하나로 지수 전체 가격을 바꿔 봅니다.</span></div>
+<div class="purpose"><b>미국 주식 세션별 가격 히트맵 (15분 갱신)</b><span>한국 낮시간에 미국 종목이 <em>전일 종가 · 애프터마켓 · 데이마켓(국내 주간거래)</em>에서 각각 얼마인지, 버튼 하나로 지수 전체 가격을 바꿔 봅니다.</span><span class="tools"><input id="search" type="search" placeholder="티커 · 종목명 검색" autocomplete="off"><button class="iconbtn" id="sizeBtn" title="셀 크기 기준">시총가중</button><button class="iconbtn" id="themeBtn" title="테마 전환">◐</button></span></div>
 <div class="notice" id="notice">
   <b>안내</b>
   <span id="noticeTxt"></span>
