@@ -38,7 +38,7 @@ jobs:
       - name: Restore cached S&P 500 list
         run: |
           git fetch --depth 1 origin us-map-data || true
-          for f in sp500.csv ndx.csv r2k.csv sector_cache.csv; do
+          for f in sp500.csv ndx.csv r1k.csv sector_cache.csv; do
             git show origin/us-map-data:$f > finviz-us/$f 2>/dev/null || rm -f finviz-us/$f
           done
           ls -la finviz-us

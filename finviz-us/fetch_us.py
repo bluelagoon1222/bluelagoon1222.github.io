@@ -165,7 +165,7 @@ INDEXES = {
     # key, cache file, loader, label
     "S": ("sp500.csv", lambda: _wiki("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", 490), "S&P 500"),
     "N": ("ndx.csv", _ndx, "NASDAQ 100"),
-    "R": ("r2k.csv", _russell2000, "Russell 2000 (ETF 보유종목 기준)"),
+    "R": ("r1k.csv", lambda: _wiki("https://en.wikipedia.org/wiki/Russell_1000_Index", 900), "Russell 1000"),
 }
 
 
