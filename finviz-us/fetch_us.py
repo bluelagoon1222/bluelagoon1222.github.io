@@ -86,33 +86,86 @@ def _wiki(url, min_rows):
 
 
 def _ishares_iwm():
-    url = ("https://www.ishares.com/us/products/239710/ishares-russell-2000-etf/1467271812596.ajax"
-           "?fileType=csv&fileName=IWM_holdings&dataType=fund")
     from curl_cffi import requests as creq
     sess = creq.Session(impersonate="chrome")
-    sess.get("https://www.ishares.com/us/products/239710/ishares-russell-2000-etf", timeout=60)
-    txt = sess.get(url, timeout=60, headers={"Referer": "https://www.ishares.com/us/products/239710/ishares-russell-2000-etf"}).text
+    page = "https://www.ishares.com/us/products/239710/ishares-russell-2000-etf"
+    sess.get(page + "?switchLocale=y&siteEntryPassthrough=true", timeout=60)
+    url = page + "/1467271812596.ajax?fileType=csv&fileName=IWM_holdings&dataType=fund"
+    txt = sess.get(url, timeout=60, headers={"Referer": page}).text
     lines = [l.lstrip("\ufeff") for l in txt.splitlines()]
     hits = [i for i, l in enumerate(lines) if l.replace('"', "").startswith("Ticker,")]
     if not hits:
-        raise ValueError("no header; response starts: " + txt[:300].replace("\n", " | "))
-    start = hits[0]
-    t = pd.read_csv(io.StringIO("\n".join(lines[start:])), on_bad_lines="skip")
+        raise ValueError("no header; response starts: " + txt[:120].replace("\n", " | "))
+    t = pd.read_csv(io.StringIO("\n".join(lines[hits[0]:])), on_bad_lines="skip")
     t = t[t["Asset Class"].astype(str).str.strip() == "Equity"]
     t = t[t["Ticker"].astype(str).str.fullmatch(r"[A-Z][A-Z0-9.\-]{0,6}")]
-    out = pd.DataFrame({"symbol": t["Ticker"].astype(str).str.strip(),
-                        "name": t["Name"].astype(str).str.title(),
-                        "sector": t["Sector"].astype(str), "industry": ""})
-    if len(out) < 1500:
-        raise ValueError(f"only {len(out)} rows")
-    return out
+    return pd.DataFrame({"symbol": t["Ticker"].astype(str).str.strip(),
+                         "name": t["Name"].astype(str).str.title(),
+                         "sector": t["Sector"].astype(str), "industry": ""})
+
+
+def _vanguard_vtwo():
+    """Vanguard Russell 2000 ETF (VTWO) holdings, paged JSON."""
+    from curl_cffi import requests as creq
+    sess = creq.Session(impersonate="chrome")
+    rows, start = [], 1
+    while start < 4000:
+        r = sess.get("https://investor.vanguard.com/investment-products/etfs/profile/api/VTWO/portfolio-holding/stock",
+                     params={"start": start, "count": 500}, timeout=60)
+        j = r.json()
+        items = j.get("fund", {}).get("entity") or j.get("entity") or []
+        if not items:
+            break
+        for it in items:
+            tk = (it.get("ticker") or "").strip()
+            if tk:
+                rows.append({"symbol": tk, "name": str(it.get("longName") or it.get("shortName") or tk).title(),
+                             "sector": it.get("sectorName") or it.get("sector") or "", "industry": ""})
+        start += len(items)
+        if len(items) < 500:
+            break
+    return pd.DataFrame(rows)
+
+
+def _russell2000():
+    errs = []
+    for f in (_ishares_iwm, _vanguard_vtwo):
+        try:
+            out = f()
+            if len(out) >= 1500:
+                log(f"russell 2000 from {f.__name__}: {len(out)}")
+                return out
+            errs.append(f"{f.__name__}: only {len(out)} rows")
+        except Exception as e:
+            errs.append(f"{f.__name__}: {e!r}"[:300])
+    raise ValueError(" / ".join(errs))
+
+
+def _ndx():
+    errs = []
+    try:
+        return _wiki("https://en.wikipedia.org/wiki/List_of_Nasdaq-100_companies", 95)
+    except Exception as e:
+        errs.append(repr(e)[:200])
+    try:
+        r = requests.get("https://api.nasdaq.com/api/quote/list-type/nasdaq100",
+                         headers={**UA, "Accept": "application/json"}, timeout=30)
+        rows = r.json()["data"]["data"]["rows"]
+        out = pd.DataFrame({"symbol": [x["symbol"] for x in rows], "name": [x["companyName"] for x in rows],
+                            "sector": "", "industry": ""})
+        if len(out) >= 95:
+            return out
+        errs.append(f"nasdaq api only {len(out)}")
+    except Exception as e:
+        errs.append(repr(e)[:200])
+    raise ValueError(" / ".join(errs))
 
 
 INDEXES = {
     # key, cache file, loader, label
     "S": ("sp500.csv", lambda: _wiki("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", 490), "S&P 500"),
-    "N": ("ndx.csv", lambda: _wiki("https://en.wikipedia.org/wiki/Nasdaq-100", 95), "NASDAQ 100"),
-    "R": ("r2k.csv", _ishares_iwm, "Russell 2000 (IWM 보유종목)"),
+    "N": ("ndx.csv", _ndx, "NASDAQ 100"),
+    "R": ("r2k.csv", _russell2000, "Russell 2000 (ETF 보유종목 기준)"),
 }
 
 
@@ -184,6 +237,12 @@ class Yahoo:
         log(f"yahoo: {len(out)} quotes")
         return out
 
+    def profile(self, symbol):
+        r = self.s.get(f"https://query2.finance.yahoo.com/v10/finance/quoteSummary/{symbol}",
+                       params={"modules": "assetProfile", "crumb": self._crumb()}, timeout=20)
+        ap = r.json()["quoteSummary"]["result"][0]["assetProfile"]
+        return ap.get("sector") or "", ap.get("industry") or ""
+
     def chart_meta(self, symbol):
         try:
             r = self.s.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
@@ -249,6 +308,38 @@ def alpaca_overnight(symbols):
     return out
 
 
+YAHOO_SECTOR = {"Technology": "Information Technology", "Healthcare": "Health Care",
+                "Financial Services": "Financials", "Consumer Cyclical": "Consumer Discretionary",
+                "Consumer Defensive": "Consumer Staples", "Basic Materials": "Materials"}
+
+
+def fill_sectors(u, y):
+    """Symbols without a sector (NDX names outside the S&P 500, some Russell names):
+    look up Yahoo's profile once and keep it in sector_cache.csv."""
+    path = os.path.join(HERE, "sector_cache.csv")
+    cache = {}
+    if os.path.exists(path):
+        c = pd.read_csv(path, keep_default_na=False)
+        cache = {r["symbol"]: (r["sector"], r["industry"]) for _, r in c.iterrows()}
+    need = [i for i, r in u.iterrows() if not str(r["sector"]).strip()]
+    looked = 0
+    for i in need:
+        sym = u.at[i, "symbol"]
+        if sym not in cache and looked < 300:
+            try:
+                sec, ind = y.profile(sym)
+                cache[sym] = (YAHOO_SECTOR.get(sec, sec), ind)
+            except Exception:
+                cache[sym] = ("", "")
+            looked += 1
+        sec, ind = cache.get(sym, ("", ""))
+        u.at[i, "sector"] = sec or "기타"
+        if not str(u.at[i, "industry"]).strip():
+            u.at[i, "industry"] = ind
+    pd.DataFrame([{"symbol": k, "sector": v[0], "industry": v[1]} for k, v in cache.items()]).to_csv(path, index=False)
+    log(f"sectors: {len(need)} missing, {looked} looked up")
+
+
 # ---------------------------------------------------------------- build
 def pct(a, b):
     if a is None or b in (None, 0):
@@ -273,6 +364,7 @@ def main():
     ysyms = list(u["symbol"])
     y = Yahoo()
     quotes = y.quote(ysyms)
+    fill_sectors(u, y)
 
     debug = {"NVDA_quote": quotes.get("NVDA"), "NVDA_chart": y.chart_meta("NVDA"),
              "overnight_keys": sorted({k for q in quotes.values() for k in q if "overnight" in k.lower()})}
