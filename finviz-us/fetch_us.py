@@ -41,6 +41,7 @@ SECTOR_KO = {
     "Materials": "소재",
     "Utilities": "유틸리티",
     "Real Estate": "부동산",
+    "Communication": "커뮤니케이션",
 }
 
 
@@ -49,25 +50,81 @@ def log(*a):
 
 
 # ---------------------------------------------------------------- universe
+def _col(t, *names):
+    for c in t.columns:
+        if any(n.lower() == str(c).lower() for n in names):
+            return c
+    for c in t.columns:
+        if any(n.lower() in str(c).lower() for n in names):
+            return c
+    raise KeyError(names)
+
+
+def _wiki(url, min_rows):
+    html = requests.get(url, headers=UA, timeout=30).text
+    t = pd.read_html(io.StringIO(html), attrs={"id": "constituents"})[0]
+    out = pd.DataFrame({
+        "symbol": t[_col(t, "Symbol", "Ticker")].astype(str).str.strip(),
+        "name": t[_col(t, "Security", "Company")].astype(str),
+        "sector": t[_col(t, "GICS Sector")].astype(str),
+        "industry": t[_col(t, "GICS Sub-Industry", "Sub-Industry")].astype(str),
+    })
+    if len(out) < min_rows:
+        raise ValueError(f"only {len(out)} rows")
+    return out
+
+
+def _ishares_iwm():
+    url = ("https://www.ishares.com/us/products/239710/ishares-russell-2000-etf/1467271812596.ajax"
+           "?fileType=csv&fileName=IWM_holdings&dataType=fund")
+    txt = requests.get(url, headers=UA, timeout=60).text
+    lines = txt.splitlines()
+    start = next(i for i, l in enumerate(lines) if l.startswith("Ticker,"))
+    t = pd.read_csv(io.StringIO("\n".join(lines[start:])), on_bad_lines="skip")
+    t = t[t["Asset Class"].astype(str).str.strip() == "Equity"]
+    t = t[t["Ticker"].astype(str).str.fullmatch(r"[A-Z][A-Z0-9.\-]{0,6}")]
+    out = pd.DataFrame({"symbol": t["Ticker"].astype(str).str.strip(),
+                        "name": t["Name"].astype(str).str.title(),
+                        "sector": t["Sector"].astype(str), "industry": ""})
+    if len(out) < 1500:
+        raise ValueError(f"only {len(out)} rows")
+    return out
+
+
+INDEXES = {
+    # key, cache file, loader, label
+    "S": ("sp500.csv", lambda: _wiki("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", 490), "S&P 500"),
+    "N": ("ndx.csv", lambda: _wiki("https://en.wikipedia.org/wiki/Nasdaq-100", 95), "NASDAQ 100"),
+    "R": ("r2k.csv", _ishares_iwm, "Russell 2000 (IWM 보유종목)"),
+}
+
+
 def load_universe(force=False):
-    """S&P 500 members from Wikipedia, cached in sp500.csv (refreshed once a day or when missing)."""
-    fresh = os.path.exists(UNIVERSE_CSV) and not force
-    if not fresh:
-        try:
-            html = requests.get("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
-                                headers=UA, timeout=30).text
-            t = pd.read_html(io.StringIO(html), attrs={"id": "constituents"})[0]
-            t = t.rename(columns={"Symbol": "symbol", "Security": "name",
-                                  "GICS Sector": "sector", "GICS Sub-Industry": "industry"})
-            t = t[["symbol", "name", "sector", "industry"]]
-            if len(t) >= 490:
-                t.to_csv(UNIVERSE_CSV, index=False)
-                log(f"universe: refreshed from Wikipedia, {len(t)} rows")
-        except Exception as e:  # keep the cached file
-            log("universe: Wikipedia refresh failed:", repr(e))
-    u = pd.read_csv(UNIVERSE_CSV)
-    log(f"universe: {len(u)} symbols")
-    return u
+    """Index members, each cached in its own csv (refreshed once a day or when missing).
+    Returns one frame with a membership column idx such as 'SN'."""
+    frames = {}
+    for key, (fname, loader, label) in INDEXES.items():
+        path = os.path.join(HERE, fname)
+        if force or not os.path.exists(path):
+            try:
+                loader().to_csv(path, index=False)
+                log(f"universe {label}: refreshed")
+            except Exception as e:
+                log(f"universe {label}: refresh failed: {e!r}")
+        if os.path.exists(path):
+            frames[key] = pd.read_csv(path, keep_default_na=False)
+            log(f"universe {label}: {len(frames[key])} symbols")
+        else:
+            log(f"universe {label}: UNAVAILABLE")
+    merged = {}
+    for key in ("S", "N", "R"):        # S&P / NDX metadata (GICS sub-industry) wins over iShares
+        for _, r in frames.get(key, pd.DataFrame()).iterrows():
+            ys = str(r["symbol"]).replace(".", "-")
+            if ys not in merged:
+                merged[ys] = {"symbol": ys, "name": r["name"], "sector": r["sector"],
+                              "industry": r["industry"], "idx": ""}
+            merged[ys]["idx"] += key
+    return pd.DataFrame(list(merged.values())), {k: len(v) for k, v in frames.items()}
 
 
 # ---------------------------------------------------------------- yahoo
@@ -195,8 +252,8 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
 
-    u = load_universe(a.refresh_universe)
-    ysyms = [s.replace(".", "-") for s in u["symbol"]]
+    u, idx_counts = load_universe(a.refresh_universe)
+    ysyms = list(u["symbol"])
     y = Yahoo()
     quotes = y.quote(ysyms)
 
@@ -222,9 +279,10 @@ def main():
             n_day_a += 1
         rows.append({
             "c": ys,
+            "x": r["idx"],
             "n": str(r["name"]),
             "s": SECTOR_KO.get(r["sector"], r["sector"]),
-            "i": str(r["industry"]),
+            "i": str(r["industry"] or ""),
             "m": round((q.get("marketCap") or 0) / 1e9, 2),      # USD bn
             "prev": prev,
             "close": {"p": close, "r": round(q.get("regularMarketChangePercent") or pct(close, prev) or 0, 3),
@@ -241,6 +299,8 @@ def main():
             "updatedAt": now.strftime("%Y-%m-%d %H:%M KST"),
             "updatedTs": int(now.timestamp()),
             "count": len(rows),
+            "indexCounts": {k: sum(1 for x in rows if k in x["x"]) for k in "SNR"},
+            "indexLabels": {k: v[2] for k, v in INDEXES.items()},
             "marketState": (quotes.get("SPY") or quotes.get("AAPL") or {}).get("marketState"),
             "dayCoverage": {"yahoo": n_day_y, "alpaca": n_day_a},
             "postCoverage": sum(1 for x in rows if x["post"]),

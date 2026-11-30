@@ -38,7 +38,9 @@ jobs:
       - name: Restore cached S&P 500 list
         run: |
           git fetch --depth 1 origin us-map-data || true
-          git show origin/us-map-data:sp500.csv > finviz-us/sp500.csv 2>/dev/null || rm -f finviz-us/sp500.csv
+          for f in sp500.csv ndx.csv r2k.csv; do
+            git show origin/us-map-data:$f > finviz-us/$f 2>/dev/null || rm -f finviz-us/$f
+          done
           ls -la finviz-us
 
       - name: Collect prices
@@ -52,7 +54,7 @@ jobs:
 
       - name: Publish to us-map-data branch
         run: |
-          cp finviz-us/sp500.csv out/
+          cp finviz-us/*.csv out/ || true
           cd out
           git init -q -b us-map-data
           git config user.name "us-map-bot"
