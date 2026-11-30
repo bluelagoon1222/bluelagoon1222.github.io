@@ -291,7 +291,7 @@ class Yahoo:
             for attempt in range(3):
                 try:
                     r = self.s.get("https://query1.finance.yahoo.com/v7/finance/quote",
-                                   params={"symbols": ",".join(chunk), "crumb": self._crumb(), "fields": QUOTE_FIELDS,
+                                   params={"symbols": ",".join(chunk), "crumb": self._crumb(), "fields": QUOTE_FIELDS, "overnightPrice": "true",
                                            "formatted": "false", "lang": "en-US", "region": "US"},
                                    timeout=30)
                     res = r.json()["quoteResponse"]["result"]
