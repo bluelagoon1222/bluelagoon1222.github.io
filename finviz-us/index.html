@@ -212,7 +212,6 @@ header{padding:10px 14px;gap:10px 16px}
   <div class="seg idx" id="idx" role="group" aria-label="지수">
     <button data-i="S" aria-pressed="true">S&amp;P 500</button>
     <button data-i="N" aria-pressed="false">NASDAQ 100</button>
-    <button data-i="R" aria-pressed="false">RUSSELL 2000</button>
   </div>
 
   <div class="seg modes" id="mode" role="group" aria-label="가격 기준">
@@ -498,7 +497,7 @@ $tip.addEventListener("click", e=>{ if(e.target.id==="tipClose") closeSheet(); }
 addEventListener("scroll", ()=>{ if(lastPtr==="mouse") $tip.style.display="none"; }, true);
 
 /* ================= 컨트롤 ================= */
-const IDX_LABEL = {S:"S&P 500", N:"NASDAQ 100", R:"RUSSELL 2000"};
+const IDX_LABEL = {S:"S&P 500", N:"NASDAQ 100"};
 document.getElementById("idx").onclick = e=>{
   const b=e.target.closest("button"); if(!b)return;
   state.idx=b.dataset.i; state.zoom=null; try{localStorage.setItem("usmap-idx", state.idx)}catch(_){}
@@ -531,7 +530,7 @@ try{
   const sm=parseInt(localStorage.getItem("usmap-size"),10);
   if(!isNaN(sm) && sm>=0 && sm<SIZE_MODES.length) state.sizeMode=sm;
   const md=localStorage.getItem("usmap-mode"); if(md && MODES[md]) state.mode=md;
-  const ix=localStorage.getItem("usmap-idx"); if(ix && "SNR".includes(ix) && ix.length===1) state.idx=ix;
+  const ix=localStorage.getItem("usmap-idx"); if(ix && "SN".includes(ix) && ix.length===1) state.idx=ix;
 }catch(_){}
 applySize();
 document.getElementById("themeBtn").onclick = ()=>{

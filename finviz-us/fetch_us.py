@@ -224,7 +224,7 @@ INDEXES = {
     # key, cache file, loader, label
     "S": ("sp500.csv", lambda: _wiki("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", 490), "S&P 500"),
     "N": ("ndx.csv", _ndx, "NASDAQ 100"),
-    "R": ("r2k.csv", _russell2000, "Russell 2000"),
+    # "R": ("r2k.csv", _russell2000, "Russell 2000"),   # removed at user's request 2026-11-30
 }
 
 
@@ -473,7 +473,7 @@ def main():
             "updatedAt": now.strftime("%Y-%m-%d %H:%M KST"),
             "updatedTs": int(now.timestamp()),
             "count": len(rows),
-            "indexCounts": {k: sum(1 for x in rows if k in x["x"]) for k in "SNR"},
+            "indexCounts": {k: sum(1 for x in rows if k in x["x"]) for k in INDEXES},
             "indexLabels": {k: v[2] for k, v in INDEXES.items()},
             "marketState": (quotes.get("SPY") or quotes.get("AAPL") or {}).get("marketState"),
             "dayCoverage": {"yahoo": n_day_y, "alpaca": n_day_a},
