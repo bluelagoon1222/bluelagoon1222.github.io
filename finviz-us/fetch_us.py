@@ -257,6 +257,15 @@ def load_universe(force=False):
 
 
 # ---------------------------------------------------------------- yahoo
+# Yahoo returns the overnight (Blue Ocean / BOATS) fields only when they are asked for explicitly.
+QUOTE_FIELDS = ",".join([
+    "longName", "shortName", "marketCap", "marketState",
+    "regularMarketPrice", "regularMarketChangePercent", "regularMarketPreviousClose", "regularMarketTime",
+    "postMarketPrice", "postMarketChangePercent", "postMarketTime",
+    "overnightMarketPrice", "overnightMarketChangePercent", "overnightMarketTime",
+])
+
+
 class Yahoo:
     def __init__(self):
         from curl_cffi import requests as creq  # installed with yfinance
@@ -282,7 +291,7 @@ class Yahoo:
             for attempt in range(3):
                 try:
                     r = self.s.get("https://query1.finance.yahoo.com/v7/finance/quote",
-                                   params={"symbols": ",".join(chunk), "crumb": self._crumb(),
+                                   params={"symbols": ",".join(chunk), "crumb": self._crumb(), "fields": QUOTE_FIELDS,
                                            "formatted": "false", "lang": "en-US", "region": "US"},
                                    timeout=30)
                     res = r.json()["quoteResponse"]["result"]
