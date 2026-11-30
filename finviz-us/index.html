@@ -202,6 +202,26 @@ header{padding:10px 14px;gap:10px 16px}
   .notice{font-size:11px}
   .stat b{font-size:13.5px}
 }
+/* header v3: title on its own line, index buttons (orange, large), session buttons (blue, smaller) */
+.brand{flex-basis:100%;margin:0}
+.brand b{font-size:24px}
+.seg.idx{border-color:#ff6b00}
+.seg.idx button{font-size:17px;font-weight:800;padding:8px 18px;color:#ff9a4d;background:rgba(255,107,0,.10)}
+.seg.idx button+button{border-left:1px solid #ff6b00}
+.seg.idx button[aria-pressed="true"]{background:#ff6b00;color:#fff}
+.seg.modes{border-color:#2f81f7}
+.seg.modes button{font-size:13px;font-weight:700;padding:5px 13px;color:#79b0ff;background:rgba(47,129,247,.10)}
+.seg.modes button+button{border-left:1px solid #2f81f7}
+.seg.modes button small{font-size:10px}
+.seg.modes button[aria-pressed="true"]{background:#2f81f7;color:#fff}
+:root[data-theme="light"] .seg.idx button{color:#c2500a}
+:root[data-theme="light"] .seg.modes button{color:#1f5fbf}
+:root[data-theme="light"] .seg.idx button[aria-pressed="true"],:root[data-theme="light"] .seg.modes button[aria-pressed="true"]{color:#fff}
+@media(max-width:760px){
+  .brand b{font-size:18px}
+  .seg.idx button{font-size:15px;padding:7px 12px}
+  .seg.modes button{font-size:12px;padding:4px 9px}
+}
 #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:14px}
 </style>
 
