@@ -384,7 +384,7 @@ def fill_sectors(u, y):
     looked = 0
     for i in need:
         sym = u.at[i, "symbol"]
-        if sym not in cache and looked < 300:
+        if sym not in cache and looked < 1200:
             try:
                 sec, ind = y.profile(sym)
                 cache[sym] = (YAHOO_SECTOR.get(sec, sec), ind)
