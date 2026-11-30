@@ -33,7 +33,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install -q yfinance pandas lxml requests
+        run: pip install -q yfinance pandas lxml requests html5lib beautifulsoup4
 
       - name: Restore cached S&P 500 list
         run: |

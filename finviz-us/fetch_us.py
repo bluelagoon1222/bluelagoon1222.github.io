@@ -62,24 +62,27 @@ def _col(t, *names):
 
 def _wiki(url, min_rows):
     html = requests.get(url, headers=UA, timeout=30).text
-    t = pd.read_html(io.StringIO(html), attrs={"id": "constituents"})[0]
-    out = pd.DataFrame({
-        "symbol": t[_col(t, "Symbol", "Ticker")].astype(str).str.strip(),
-        "name": t[_col(t, "Security", "Company")].astype(str),
-        "sector": t[_col(t, "GICS Sector")].astype(str),
-        "industry": t[_col(t, "GICS Sub-Industry", "Sub-Industry")].astype(str),
-    })
-    if len(out) < min_rows:
-        raise ValueError(f"only {len(out)} rows")
-    return out
+    for t in pd.read_html(io.StringIO(html), flavor="lxml"):
+        cols = " ".join(map(str, t.columns))
+        if ("Symbol" in cols or "Ticker" in cols) and "GICS Sector" in cols and len(t) >= min_rows:
+            return pd.DataFrame({
+                "symbol": t[_col(t, "Symbol", "Ticker")].astype(str).str.strip(),
+                "name": t[_col(t, "Security", "Company")].astype(str),
+                "sector": t[_col(t, "GICS Sector")].astype(str),
+                "industry": t[_col(t, "GICS Sub-Industry", "Sub-Industry")].astype(str),
+            })
+    raise ValueError("constituents table not found")
 
 
 def _ishares_iwm():
     url = ("https://www.ishares.com/us/products/239710/ishares-russell-2000-etf/1467271812596.ajax"
            "?fileType=csv&fileName=IWM_holdings&dataType=fund")
     txt = requests.get(url, headers=UA, timeout=60).text
-    lines = txt.splitlines()
-    start = next(i for i, l in enumerate(lines) if l.startswith("Ticker,"))
+    lines = [l.lstrip("\ufeff") for l in txt.splitlines()]
+    hits = [i for i, l in enumerate(lines) if l.replace('"', "").startswith("Ticker,")]
+    if not hits:
+        raise ValueError("no header; response starts: " + txt[:300].replace("\n", " | "))
+    start = hits[0]
     t = pd.read_csv(io.StringIO("\n".join(lines[start:])), on_bad_lines="skip")
     t = t[t["Asset Class"].astype(str).str.strip() == "Equity"]
     t = t[t["Ticker"].astype(str).str.fullmatch(r"[A-Z][A-Z0-9.\-]{0,6}")]
