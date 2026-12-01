@@ -2,7 +2,7 @@
 
 Universe : meme-us/universe.json (hand-curated) + Reddit top mentions (ApeWisdom, auto)
 Filter   : US exchange (Nasdaq / NYSE / NYSE American), equity, last close <= $5,
-           20-day average dollar volume >= $1M, at most 100 names
+           20-day average dollar volume >= $0.3M, at most 100 names
 Sources  : Yahoo Finance (quote, 5y daily chart, splits, news search)   - free, no key, unofficial
            SEC EDGAR (8-K Item 3.01 listing-deficiency notices, IWM N-PORT holdings for Russell 2000)
            ApeWisdom (Reddit mention rank)
@@ -28,7 +28,7 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
 SEC_UA = {"User-Agent": "SJMarketDeskBot/1.0 admin@example.com", "Accept-Encoding": "gzip, deflate"}
 
 PRICE_CAP = 5.0
-MIN_DOLLAR_VOL = 1_000_000
+MIN_DOLLAR_VOL = 300_000
 MAX_NAMES = 100
 MAX_AUTO = 20
 EXCH = {  # Yahoo exchange code -> (short label, full label)
@@ -418,7 +418,7 @@ def main():
         dv = sum(r[1] * r[3] for r in last20) / len(last20)
         if dv < MIN_DOLLAR_VOL:
             if t in curated:
-                excluded.append({"t": t, "why": f"20일 평균 거래대금 ${dv / 1e6:.2f}M < $1M"})
+                excluded.append({"t": t, "why": f"20일 평균 거래대금 ${dv / 1e6:.2f}M < ${MIN_DOLLAR_VOL / 1e6:g}M"})
             continue
         hist[t] = rows
         rows_by[t] = {"splits": splits, "dv": dv}
