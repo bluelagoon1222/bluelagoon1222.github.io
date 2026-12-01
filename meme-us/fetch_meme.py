@@ -408,7 +408,7 @@ def main():
     for t in cands:
         rows, splits = y.chart(t)
         if len(rows) < 2:
-            excluded.append({"t": t, "why": "일봉 없음"})
+            excluded.append({"t": t, "why": "시세·일봉 없음(상장폐지·티커변경 가능)"})
             continue
         if rows[-1][1] > PRICE_CAP:
             if t in curated:
@@ -461,7 +461,7 @@ def main():
 
         dates = [r[0] for r in rows]
         news = []
-        raw = y.news(t)
+        raw = y.news(t, 15)
         raw.sort(key=lambda n: (t not in [x.upper() for x in (n.get("relatedTickers") or [])],
                                 -(n.get("providerPublishTime") or 0)))
         for n in raw:
@@ -470,10 +470,11 @@ def main():
             ts = n.get("providerPublishTime")
             if not ts or not n.get("title"):
                 continue
-            rel = [x.upper() for x in (n.get("relatedTickers") or [])]
-            first = re.sub(r"[^A-Za-z0-9 ]", " ", name).split()
-            if t not in rel and not re.search(r"\b" + re.escape(t) + r"\b", n["title"]) and \
-                    not (first and len(first[0]) > 3 and first[0].lower() in n["title"].lower()):
+            # Yahoo sometimes tags unrelated stories with a ticker, so the title must name the company or ticker
+            words = re.sub(r"[^A-Za-z0-9 ]", " ", name).split()
+            key = (words[0] if words and len(words[0]) >= 5 else " ".join(words[:2])) if words else t
+            if not re.search(r"\b" + re.escape(t) + r"\b", n["title"]) and \
+                    not re.search(r"\b" + re.escape(key) + r"\b", n["title"], re.I):
                 continue
             i = reaction_day(ts, dates)
             rr = round((rows[i][2] / rows[i - 1][2] - 1) * 100, 2) if i and i > 0 and rows[i - 1][2] else None
