@@ -100,18 +100,70 @@ details.ex{margin-top:12px;color:var(--dim);font-size:12px}
 details.ex summary{cursor:pointer}
 #status{color:var(--dim);padding:30px;text-align:center}
 footer{color:var(--dim);font-size:11px;margin-top:14px;line-height:1.6}
+
+/* ---- 큰 글씨·꽉 찬 화면 (2026-12-01 요청) ---- */
+body{font-size:16px}
+header.top{background:linear-gradient(135deg,#2a1257 0%,#4a1d8f 60%,#6b2bb8 100%);color:#fff;padding:20px 18px 16px;border-bottom:4px solid var(--accent);position:static;display:block}
+header.top h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-.4px;line-height:1.25}
+header.top h1 .en{color:var(--accent);margin-left:4px}
+header.top h1 .sub{font-size:18px;font-weight:700;color:#e3d4ff;margin-left:6px;vertical-align:4px}
+header.top p{margin:8px 0 0;color:#e3d4ff;font-size:16px}
+.bar{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 14px;position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
+.seg{border-radius:8px}
+.seg button{font-size:16px;padding:9px 15px;font-weight:700}
+#search{font-size:16px;padding:9px 12px;width:220px;border-radius:8px}
+.btn{font-size:16px;padding:9px 15px;border-radius:8px;font-weight:700}
+.btn.hl{background:var(--accent);color:#fff}
+main{padding:10px 10px 40px;max-width:none}
+.note{font-size:15px}
+#sectors{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.sec{padding:14px 16px;border-radius:10px;border-width:1.5px}
+.sec .nm{font-size:19px;font-weight:800}
+.sec .meta{font-size:15px;margin-top:6px}
+th,td{padding:9px 8px}
+th:nth-child(n+6),td:nth-child(n+6){padding-left:5px;padding-right:6px}
+.secTag{font-size:13px!important;padding:3px 8px!important}
+.ix .r{display:block;width:max-content;margin:3px 0 0}
+th{font-size:15px}
+td{font-size:16px}
+td.name .tk{font-size:18px}
+td.name .co{font-size:14.5px}
+td.name .pr{font-size:14px}
+.secTag{font-size:13.5px;padding:3px 9px}
+.badge{font-size:13px;padding:2px 7px}
+.ix{font-size:15px}
+.ix .r{font-size:12.5px}
+.news h4,.chartbox h4,.ctl .t{font-size:17px}
+.ni a{font-size:16px}
+.ni .en{font-size:14px}
+.ni .mt,.explain,.links{font-size:14px}
+.chart{height:360px}
+#appx{font-size:15.5px}
+#appx h3{font-size:22px}
+#appx h4{font-size:18px}
+#appx table{font-size:15px}
+#appx .tag{font-size:12.5px}
+details.ex{font-size:15px}
+footer{font-size:14px}
+#appx,#appx [id]{scroll-margin-top:80px}
+@media (max-width:820px){header.top h1{font-size:26px}header.top h1 .sub{display:block;margin:4px 0 0;font-size:15px}header.top p{font-size:14px}
+  .bar{position:static}.seg button,.btn{font-size:15px;padding:8px 11px}#search{width:100%}
+  #sectors{grid-template-columns:repeat(2,1fr)}.sec .nm{font-size:16px}.sec .meta{font-size:13px;flex-direction:column}}
 </style>
 </head>
 <body>
-<header>
-  <div class="brand"><b>미국 meme 주식정보 <i>CHECK</i></b><span id="asof">불러오는 중…</span></div>
-  <div class="grow"></div>
+<header class="top">
+  <h1>미국 MEME 주식정보 <span class="en">CHECK</span> <span class="sub">($5 이하 meme·코인 관련주)</span></h1>
+  <p id="asof">불러오는 중…</p>
+</header>
+<div class="bar">
   <input id="search" type="search" placeholder="티커 · 종목명 검색" autocomplete="off">
   <div class="seg" id="pf"><button data-v="all" aria-pressed="true">전체</button><button data-v="lt1">$1 미만</button><button data-v="1to5">$1~5</button></div>
   <div class="seg" id="xf"><button data-v="all" aria-pressed="true">전체</button><button data-v="r2k">Russell 2000</button><button data-v="warn">경고 종목</button></div>
+  <div class="grow"></div>
   <button class="btn hl" id="appxBtn">제도 부록</button>
   <button class="btn" id="themeBtn" title="테마 전환">◐</button>
-</header>
+</div>
 <main>
   <section id="appx" aria-label="미국 주식시장 기본 제도"></section>
   <p class="note">미국 정규 거래소(Nasdaq·NYSE·NYSE American)에 상장된 <b>$5 이하</b> meme·코인 관련 종목, 최대 100개. 섹터를 누르면 그 섹터만, 표 제목을 누르면 정렬, 종목을 누르면 차트와 최신 뉴스 3건이 펼쳐집니다. 수익률은 분할·역분할을 반영한 수정주가 기준입니다.</p>
