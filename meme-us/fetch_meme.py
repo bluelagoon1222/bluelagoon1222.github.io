@@ -92,7 +92,10 @@ class Yahoo:
                     r = self.s.get("https://query1.finance.yahoo.com/v7/finance/quote",
                                    params={"symbols": ",".join(chunk), "crumb": self._crumb(), "fields": fields,
                                            "formatted": "false", "lang": "en-US", "region": "US"}, timeout=30)
-                    for q in r.json()["quoteResponse"]["result"]:
+                    j = r.json()
+                    if "quoteResponse" not in j:
+                        log(f"yahoo quote http {r.status_code}: {r.text[:300]}")
+                    for q in j["quoteResponse"]["result"]:
                         out[q["symbol"]] = q
                     break
                 except Exception as e:
