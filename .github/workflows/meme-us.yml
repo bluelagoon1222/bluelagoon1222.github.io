@@ -1,0 +1,60 @@
+name: Update MEME US
+
+# 미국 meme 주식정보 CHECK (meme-us/) data collector.
+# Runs after the US close: 22:10 UTC Mon-Fri = 07:10 KST Tue-Sat (backup run 23:40 UTC).
+# Data is force-pushed as a single commit to the orphan branch "meme-us-data";
+# the page reads it from raw.githubusercontent.com. Caches (Russell list, translations,
+# news log) are restored from that branch at the start of each run.
+#
+# Optional repository secret: GEMINI_API_KEY (free Google Gemini key) -> Korean news titles.
+
+on:
+  schedule:
+    - cron: '10 22 * * 1-5'
+    - cron: '40 23 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: meme-us
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -q requests curl_cffi
+
+      - name: Restore caches
+        run: |
+          mkdir -p cache
+          git fetch --depth 1 origin meme-us-data || true
+          for f in r2k.json trans_cache.json news_log.json; do
+            git show origin/meme-us-data:$f > cache/$f 2>/dev/null || rm -f cache/$f
+          done
+          ls -la cache
+
+      - name: Collect
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python meme-us/fetch_meme.py --out out --cache cache
+
+      - name: Publish to meme-us-data branch
+        run: |
+          cd out
+          git init -q -b meme-us-data
+          git config user.name "meme-us-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "MEME US data $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" meme-us-data
