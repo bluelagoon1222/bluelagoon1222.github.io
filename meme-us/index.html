@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미국 meme 주식정보 CHECK</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#0d1117; --panel:#161b22; --panel2:#1c2129; --line:#2a313c; --hover:#1f2630;
+  --txt:#e6edf3; --dim:#8b949e; --up:#ff4d4f; --dn:#4c8dff; --accent:#ff6b00; --warn:#f0b429; --bad:#ff5c5c;
+}
+:root[data-theme="light"]{
+  --bg:#f4f5f7; --panel:#ffffff; --panel2:#eef0f3; --line:#d8dce2; --hover:#f1f4f8;
+  --txt:#14181f; --dim:#5b6472; --up:#d6202a; --dn:#1d5fd1; --warn:#a86b00; --bad:#c1121f;
+}
+html,body{margin:0}
+body{background:var(--bg);color:var(--txt);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Segoe UI",system-ui,sans-serif;
+  font-size:13px;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 14px;position:sticky;top:0;z-index:20;
+  display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.brand b{font-size:17px;letter-spacing:-.4px}
+.brand b i{color:var(--accent);font-style:normal}
+.brand span{display:block;font-size:11px;color:var(--dim);margin-top:2px}
+.grow{flex:1 1 auto}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--dim);padding:6px 10px;font-weight:600;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+#search{background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--txt);padding:6px 9px;font-size:12px;width:150px;font-family:inherit}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--txt);padding:6px 10px;font-weight:600;font-size:12px;font-family:inherit;cursor:pointer}
+.btn.hl{border-color:var(--accent);color:var(--accent)}
+main{padding:12px 14px 40px;max-width:1500px;margin:0 auto}
+.note{color:var(--dim);font-size:11.5px;margin:0 0 10px;line-height:1.55}
+.note b{color:var(--txt)}
+/* sector cards */
+#sectors{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px;cursor:pointer;text-align:left;color:var(--txt);font-family:inherit}
+.sec:hover{background:var(--hover)}
+.sec[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.sec .nm{font-weight:700;font-size:13px}
+.sec .meta{display:flex;justify-content:space-between;margin-top:4px;font-size:11.5px;color:var(--dim)}
+/* table */
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:1080px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+th{position:sticky;top:0;background:var(--panel2);font-size:11.5px;color:var(--dim);font-weight:700;cursor:pointer;user-select:none;z-index:2}
+th.l,td.l{text-align:left}
+th[data-dir="desc"]::after{content:" ▼";color:var(--accent)}
+th[data-dir="asc"]::after{content:" ▲";color:var(--accent)}
+th.nosort{cursor:default}
+tr.row{cursor:pointer}
+tr.row:hover td{background:var(--hover)}
+tr.row.open td{background:var(--hover)}
+td.name{white-space:normal;min-width:230px;max-width:320px}
+td.name .tk{font-weight:800;font-size:13.5px}
+td.name .co{color:var(--dim);font-size:11.5px;margin-left:5px}
+td.name .pr{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+.secTag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:var(--dim)}
+.up{color:var(--up)} .dn{color:var(--dn)} .na{color:var(--dim)}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;margin:3px 4px 0 0;text-decoration:none;border:1px solid}
+.badge.warn{color:var(--warn);border-color:var(--warn)}
+.badge.bad{color:#fff;background:var(--bad);border-color:var(--bad)}
+.badge.info{color:var(--dim);border-color:var(--line)}
+.ix{font-size:11.5px}
+.ix .r{display:inline-block;margin-left:4px;font-size:10.5px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 4px}
+/* detail */
+tr.detail td{background:var(--panel2);padding:12px;white-space:normal;text-align:left}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px}
+@media (max-width:820px){.dgrid{grid-template-columns:1fr}}
+.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
+.chart{height:300px;width:100%}
+.ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.ctl .t{font-weight:700;margin-right:auto}
+.news{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.news h4,.chartbox h4{margin:0 0 8px;font-size:12.5px}
+.ni{padding:8px 0;border-top:1px solid var(--line)}
+.ni:first-of-type{border-top:0;padding-top:0}
+.ni a{text-decoration:none;font-weight:600;line-height:1.45;display:block}
+.ni a:hover{text-decoration:underline}
+.ni .en{color:var(--dim);font-size:11.5px;margin-top:2px;line-height:1.4}
+.ni .mt{color:var(--dim);font-size:11px;margin-top:3px}
+.links{margin-top:10px;font-size:11.5px;color:var(--dim)}
+.links a{margin-right:10px}
+.explain{margin-top:8px;font-size:11.5px;color:var(--dim);line-height:1.55}
+/* appendix */
+#appx{display:none;background:var(--panel);border:1px solid var(--accent);border-radius:8px;padding:14px 16px;margin-bottom:12px;line-height:1.6}
+#appx.on{display:block}
+#appx h3{margin:0 0 6px;font-size:15px}
+#appx h4{margin:14px 0 6px;font-size:13px;color:var(--accent)}
+#appx table{min-width:0;font-size:12px;margin:4px 0}
+#appx th,#appx td{text-align:left;white-space:normal;vertical-align:top;position:static;cursor:default}
+#appx .tag{font-size:10.5px;font-weight:700;color:var(--dim)}
+#appx ol{margin:4px 0;padding-left:20px}
+.tblx{overflow-x:auto}
+details.ex{margin-top:12px;color:var(--dim);font-size:12px}
+details.ex summary{cursor:pointer}
+#status{color:var(--dim);padding:30px;text-align:center}
+footer{color:var(--dim);font-size:11px;margin-top:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>미국 meme 주식정보 <i>CHECK</i></b><span id="asof">불러오는 중…</span></div>
+  <div class="grow"></div>
+  <input id="search" type="search" placeholder="티커 · 종목명 검색" autocomplete="off">
+  <div class="seg" id="pf"><button data-v="all" aria-pressed="true">전체</button><button data-v="lt1">$1 미만</button><button data-v="1to5">$1~5</button></div>
+  <div class="seg" id="xf"><button data-v="all" aria-pressed="true">전체</button><button data-v="r2k">Russell 2000</button><button data-v="warn">경고 종목</button></div>
+  <button class="btn hl" id="appxBtn">제도 부록</button>
+  <button class="btn" id="themeBtn" title="테마 전환">◐</button>
+</header>
+<main>
+  <section id="appx" aria-label="미국 주식시장 기본 제도"></section>
+  <p class="note">미국 정규 거래소(Nasdaq·NYSE·NYSE American)에 상장된 <b>$5 이하</b> meme·코인 관련 종목, 최대 100개. 섹터를 누르면 그 섹터만, 표 제목을 누르면 정렬, 종목을 누르면 차트와 최신 뉴스 3건이 펼쳐집니다. 수익률은 분할·역분할을 반영한 수정주가 기준입니다.</p>
+  <div id="sectors"></div>
+  <div class="wrap">
+    <table>
+      <thead><tr id="hdr"></tr></thead>
+      <tbody id="tb"><tr><td colspan="15" id="status">데이터를 불러오는 중…</td></tr></tbody>
+    </table>
+  </div>
+  <details class="ex" id="exbox"><summary>필터에서 빠진 후보 종목</summary><div id="exlist"></div></details>
+  <footer id="foot"></footer>
+</main>
+<script>
+const DATA_BASE = "https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/meme-us-data/";
+const PER = ["1D","1W","1M","3M","6M","1Y","2Y","3Y","5Y"];
+const COLS = [
+  {k:"s",   t:"섹터",   l:1},
+  {k:"t",   t:"종목명 · 주요제품", l:1},
+  {k:"px",  t:"현재가"},
+  {k:"mc",  t:"시가총액"},
+  {k:"ex",  t:"소속", l:1},
+  ...PER.map(p => ({k:"r."+p, t:p}))
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let D = null, SEC = {}, state = {sector:"all", pf:"all", xf:"all", q:"", sort:"r.1D", dir:"desc", open:null};
+
+function fmtPx(v){ if (v == null) return "–"; return "$" + (v < 1 ? v.toFixed(4) : v.toFixed(2)); }
+function fmtMc(v){ if (!v) return "–"; return v >= 1e9 ? "$" + (v/1e9).toFixed(2) + "B" : "$" + (v/1e6).toFixed(1) + "M"; }
+function fmtR(v){ if (v == null) return '<span class="na">–</span>'; const c = v > 0 ? "up" : v < 0 ? "dn" : "na";
+  return `<span class="${c}">${v > 0 ? "+" : ""}${Math.abs(v) >= 1000 ? Math.round(v).toLocaleString() : v.toFixed(1)}%</span>`; }
+function get(r, k){ if (k.startsWith("r.")) return r.r?.[k.slice(2)]; if (k === "s") return SEC[r.s] || r.s; return r[k]; }
+function warn(r){ const b = r.b || {}; return (b.u1 > 0) || b.d301 || b.rs; }
+function kst(ts){ return new Date(ts*1000).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}); }
+
+function badges(r){
+  const b = r.b || {}, out = [];
+  if (b.u010 > 0) out.push(`<a class="badge bad" href="#a-010" data-appx>$0.10 이하 ${b.u010}일</a>`);
+  if (b.u1 > 0) out.push(`<a class="badge ${b.u1 >= 30 ? "bad" : "warn"}" href="#a-rule" data-appx>$1 미만 ${b.u1}일</a>`);
+  if (b.d301) out.push(`<a class="badge bad" href="${esc(b.d301.url)}" target="_blank" rel="noopener" title="SEC 8-K Item 3.01 상장유지 미달 공시">결손 통지 ${esc(b.d301.date)}</a>`);
+  if (b.rs) out.push(`<a class="badge warn" href="#a-split" data-appx title="최근 1년 안에 역분할: 다음에 $1 미달이면 유예기간 없이 상장폐지 절차">역분할 ${esc(b.rs.ratio)} (${esc(b.rs.date)})</a>`);
+  if (r.auto) out.push(`<span class="badge info">Reddit 화제 자동 편입</span>`);
+  return out.join("");
+}
+
+function rowsFiltered(){
+  const q = state.q.trim().toLowerCase();
+  return D.rows.filter(r =>
+    (state.sector === "all" || r.s === state.sector) &&
+    (state.pf === "all" || (state.pf === "lt1" ? r.px < 1 : r.px >= 1)) &&
+    (state.xf === "all" || (state.xf === "r2k" ? r.r2k : warn(r))) &&
+    (!q || (r.t + " " + r.n + " " + r.p).toLowerCase().includes(q)));
+}
+
+function renderSectors(){
+  const base = D.rows.filter(r => (state.pf === "all" || (state.pf === "lt1" ? r.px < 1 : r.px >= 1)));
+  const card = (id, name, list) => {
+    const v = list.map(r => r.r?.["1D"]).filter(x => x != null);
+    const avg = v.length ? v.reduce((a,b) => a+b, 0) / v.length : null;
+    return `<button class="sec" data-id="${id}" aria-pressed="${state.sector === id}"><div class="nm">${esc(name)}</div>
+      <div class="meta"><span>${list.length}종목</span><span>1D 평균 ${fmtR(avg)}</span></div></button>`;
+  };
+  $("sectors").innerHTML = card("all", "전체", base) + D.sectors.map(s => card(s.id, s.name, base.filter(r => r.s === s.id))).join("");
+}
+
+function renderHead(){
+  $("hdr").innerHTML = COLS.map(c => `<th class="${c.l ? "l" : ""}" data-k="${c.k}" ${state.sort === c.k ? `data-dir="${state.dir}"` : ""}>${c.t}</th>`).join("");
+}
+
+function render(){
+  renderSectors(); renderHead();
+  const rows = rowsFiltered();
+  const k = state.sort, sgn = state.dir === "asc" ? 1 : -1;
+  rows.sort((a, b) => {
+    const x = get(a, k), y = get(b, k);
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    if (typeof x === "string") return sgn * x.localeCompare(y, "ko");
+    return sgn * (x - y);
+  });
+  if (!rows.length){ $("tb").innerHTML = `<tr><td colspan="15" id="status">조건에 맞는 종목이 없습니다.</td></tr>`; return; }
+  $("tb").innerHTML = rows.map(r => `<tr class="row${state.open === r.t ? " open" : ""}" data-t="${r.t}">
+    <td class="l"><span class="secTag">${esc(SEC[r.s] || r.s)}</span></td>
+    <td class="l name"><span class="tk">${esc(r.t)}</span><span class="co">${esc(r.n)}</span><span class="pr">${esc(r.p)}</span>${badges(r)}</td>
+    <td>${fmtPx(r.px)}</td>
+    <td>${fmtMc(r.mc)}</td>
+    <td class="l ix" title="${esc(r.exf)}">${esc(r.ex)}${r.r2k ? '<span class="r">R2000</span>' : ""}</td>
+    ${PER.map(p => `<td>${fmtR(r.r?.[p])}</td>`).join("")}
+  </tr>${state.open === r.t ? detailRow(r) : ""}`).join("");
+  if (state.open) drawChart(state.open, "1Y");
+}
+
+function detailRow(r){
+  const news = (r.news || []).map(n => `<div class="ni">
+      <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.ko || n.ti)}</a>
+      ${n.ko ? `<div class="en">${esc(n.ti)}</div>` : ""}
+      <div class="mt">${esc(n.pub)} · ${kst(n.ts)} KST · ${n.rd ? `반영일(${n.rd.slice(5)}) ${fmtR(n.rr)}` : "아직 장 반영 전"}</div></div>`).join("")
+    || `<div class="ni"><span class="na">최근 뉴스가 없습니다.</span></div>`;
+  const rd = r.rd ? `Reddit 언급 ${r.rd.rank}위 · 24시간 ${r.rd.m}회 (전일 ${r.rd.m24}회)` : "Reddit 언급 상위 200위 밖";
+  return `<tr class="detail"><td colspan="15"><div class="dgrid">
+    <div class="chartbox"><div class="ctl"><span class="t">${esc(r.t)} 일봉 (수정주가)</span>
+      <div class="seg" id="cper">${["1M","3M","6M","1Y","3Y","5Y"].map(p => `<button data-p="${p}" aria-pressed="${p === "1Y"}">${p}</button>`).join("")}</div></div>
+      <div class="chart" id="chart"></div></div>
+    <div class="news"><h4>최신 뉴스 3건</h4>${news}
+      <div class="explain">반영일 수익률 = 뉴스가 나온 뒤 첫 거래일의 종가 등락률입니다. 미국 장 마감(16:00 ET) 뒤 뉴스는 다음 거래일로 계산합니다. 같은 날 다른 재료가 있었을 수 있어 원인으로 단정할 수는 없습니다.</div>
+      <div class="links">${rd}<br>
+        <a href="https://finance.yahoo.com/quote/${r.t}" target="_blank" rel="noopener">Yahoo</a>
+        <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&ticker=${r.t}&type=8-K" target="_blank" rel="noopener">SEC 8-K 공시</a>
+        <a href="https://www.tradingview.com/symbols/${r.t}/" target="_blank" rel="noopener">TradingView</a>
+        <span>20일 평균 거래대금 ${fmtMc(r.dv)}</span></div>
+    </div></div></td></tr>`;
+}
+
+const HIST = {};
+let chart = null;
+async function drawChart(t, per){
+  const el = $("chart"); if (!el) return;
+  try{
+    if (!HIST[t]) HIST[t] = await fetch(DATA_BASE + "hist/" + t + ".json?v=" + (D.meta.updatedTs || 0)).then(r => r.json());
+  }catch(e){ el.innerHTML = '<div id="status">차트 데이터를 불러오지 못했습니다.</div>'; return; }
+  const h = HIST[t], d0 = new Date(h.d0 + "T00:00:00Z");
+  const all = h.d.map((x, i) => [new Date(d0.getTime() + x*86400000).toISOString().slice(0,10), h.c[i], h.v[i]]);
+  const months = {"1M":1,"3M":3,"6M":6,"1Y":12,"3Y":36,"5Y":60}[per];
+  const last = new Date(all[all.length-1][0]); last.setUTCMonth(last.getUTCMonth() - months);
+  const cut = last.toISOString().slice(0,10);
+  const pts = all.filter(p => p[0] >= cut);
+  const css = getComputedStyle(document.documentElement), c = n => css.getPropertyValue(n).trim();
+  const up = pts.length > 1 && pts[pts.length-1][1] >= pts[0][1];
+  if (chart) chart.dispose();
+  chart = echarts.init(el);
+  const minP = Math.min(...pts.map(p => p[1])), maxP = Math.max(...pts.map(p => p[1]));
+  chart.setOption({
+    animation:false, grid:[{left:52,right:12,top:10,height:"64%"},{left:52,right:12,top:"80%",height:"14%"}],
+    tooltip:{trigger:"axis", valueFormatter:v => v == null ? "–" : (v >= 1000 ? Math.round(v).toLocaleString() : (v < 1 ? v.toFixed(4) : v.toFixed(2)))},
+    axisPointer:{link:[{xAxisIndex:"all"}]},
+    xAxis:[{type:"category",data:pts.map(p => p[0]),axisLabel:{color:c("--dim"),fontSize:10},axisLine:{lineStyle:{color:c("--line")}}},
+           {type:"category",gridIndex:1,data:pts.map(p => p[0]),axisLabel:{show:false},axisLine:{lineStyle:{color:c("--line")}}}],
+    yAxis:[{type:"value",scale:true,axisLabel:{color:c("--dim"),fontSize:10},splitLine:{lineStyle:{color:c("--line")}}},
+           {type:"value",gridIndex:1,axisLabel:{show:false},splitLine:{show:false}}],
+    series:[{name:"종가",type:"line",data:pts.map(p => p[1]),showSymbol:false,lineStyle:{width:1.6,color:up ? c("--up") : c("--dn")},
+             markLine: (minP < 1.3 && maxP > 0.7) ? {symbol:"none",silent:true,lineStyle:{color:c("--warn"),type:"dashed"},label:{formatter:"$1",color:c("--warn")},data:[{yAxis:1}]} : undefined},
+            {name:"거래량",type:"bar",xAxisIndex:1,yAxisIndex:1,data:pts.map(p => p[2]),itemStyle:{color:c("--dim"),opacity:.5}}]
+  });
+}
+
+document.addEventListener("click", e => {
+  const ap = e.target.closest("[data-appx]");
+  if (ap){ e.preventDefault(); e.stopPropagation(); openAppx(ap.getAttribute("href")); return; }
+  if (e.target.closest("a")) return;
+  const th = e.target.closest("th[data-k]");
+  if (th && !th.closest("#appx")){ const k = th.dataset.k;
+    if (state.sort === k) state.dir = state.dir === "desc" ? "asc" : "desc";
+    else { state.sort = k; state.dir = (k === "s" || k === "t" || k === "ex") ? "asc" : "desc"; }
+    render(); return; }
+  const sec = e.target.closest(".sec");
+  if (sec){ state.sector = sec.dataset.id; state.open = null; render(); return; }
+  const cp = e.target.closest("#cper button");
+  if (cp){ document.querySelectorAll("#cper button").forEach(b => b.setAttribute("aria-pressed", b === cp)); drawChart(state.open, cp.dataset.p); return; }
+  const tr = e.target.closest("tr.row");
+  if (tr){ state.open = state.open === tr.dataset.t ? null : tr.dataset.t; render();
+    if (state.open) document.querySelector("tr.row.open")?.scrollIntoView({block:"nearest"}); }
+});
+["pf","xf"].forEach(id => $(id).addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  state[id] = b.dataset.v; $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); render();
+}));
+$("search").addEventListener("input", e => { state.q = e.target.value; render(); });
+$("themeBtn").onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "dark" : "light";
+  try{ localStorage.setItem("kmap-theme", r.dataset.theme) }catch(_){} if (state.open) render(); };
+try{ const t = localStorage.getItem("kmap-theme"); if (t) document.documentElement.dataset.theme = t; }catch(_){}
+window.addEventListener("resize", () => chart && chart.resize());
+
+function openAppx(hash){
+  $("appx").classList.add("on"); $("appxBtn").textContent = "제도 부록 닫기";
+  const t = hash && hash.length > 1 ? document.querySelector(hash) : $("appx");
+  (t || $("appx")).scrollIntoView({behavior:"smooth", block:"start"});
+}
+$("appxBtn").onclick = () => { const on = $("appx").classList.toggle("on"); $("appxBtn").textContent = on ? "제도 부록 닫기" : "제도 부록";
+  if (on) $("appx").scrollIntoView({behavior:"smooth"}); };
+
+$("appx").innerHTML = `
+<h3>부록. 미국 주식시장 기본 제도 — $1 규정과 저가주 급등락 원리</h3>
+<p><b>"$1 미만이면 바로 상장폐지"는 틀립니다.</b> 종가가 30영업일 연속 $1 미만이면 거래소가 통지하고, 180일 유예 안에 10영업일 연속 $1 이상을 회복하면 유지됩니다. 회복하지 못하면 상장폐지 절차로 넘어갑니다. <span class="tag">[확정: <a href="https://www.govinfo.gov/content/pkg/FR-2025-01-23/html/2025-01621.htm" target="_blank" rel="noopener">Nasdaq 규정 승인문</a>]</span></p>
+<h4 id="a-rule">1. 거래소별 최저가 규정</h4>
+<div class="tblx"><table>
+<tr><th>항목</th><th>Nasdaq</th><th>NYSE(뉴욕증권거래소)</th><th>NYSE American</th></tr>
+<tr><td>미달 기준</td><td>종가 호가 $1 미만 30영업일 연속 <span class="tag">[확정]</span></td><td>30거래일 평균 종가 $1 미만 <span class="tag">[확정]</span></td><td>"상당 기간 낮은 가격", 숫자 기준 없음 <span class="tag">[확정]</span></td></tr>
+<tr><td>유예기간</td><td>180일. Capital Market 종목은 조건 충족 시 180일 추가 <span class="tag">[확정]</span></td><td>6개월 <span class="tag">[추정]</span></td><td>거래소 재량 <span class="tag">[추정]</span></td></tr>
+<tr><td>회복 조건</td><td>10영업일 연속 $1 이상 <span class="tag">[확정]</span></td><td>평균 $1 이상 회복 <span class="tag">[추정]</span></td><td>역분할 요구 후 미이행 시 폐지 가능 <span class="tag">[확정]</span></td></tr>
+<tr id="a-split"><td>역분할 제한</td><td>최근 1년 안에 역분할 이력이 있거나 2년 누적 250:1 이상이면 유예 없이 바로 폐지 결정 <span class="tag">[확정: 2025-01-17 승인]</span></td><td>1년 안 역분할 또는 2년 누적 200:1 이상이면 유예 없이 즉시 폐지 절차 <span class="tag">[확정]</span></td><td>2년 누적 200:1 이상이면 즉시 폐지 절차 <span class="tag">[확정: 2025-01-16 승인]</span></td></tr>
+<tr id="a-010"><td>초저가 즉시 정지</td><td>종가 $0.10 이하 10영업일 연속이면 유예와 관계없이 거래정지 <span class="tag">[확정: <a href="https://listingcenter.nasdaq.com/assets/rulebook/nasdaq/filings/SR-NASDAQ-2025-065_Approval.pdf" target="_blank" rel="noopener">2025-12-05 승인</a>]</span></td><td>미확인</td><td>미확인</td></tr>
+</table></div>
+<h4>2. 상장폐지까지 흐름 (Nasdaq 기준)</h4>
+<ol><li>종가 $1 미만 30영업일 연속</li><li>거래소 결손 통지 → 회사가 8-K(수시공시) Item 3.01로 공시 <span class="tag">[추정: 공시 기한 4영업일]</span> — 표의 "결손 통지" 배지</li>
+<li>180일 유예 시작. 대부분 이 기간에 역분할 결정 <span class="tag">[추정]</span></li><li>10영업일 연속 $1 이상이면 정상화</li>
+<li>실패 시 폐지 결정 → 청문 신청 가능(2차 유예 실패 후에는 청문 중에도 거래정지) <span class="tag">[확정]</span></li><li>상장폐지 → OTC(장외시장)로 이동. 유동성·정보가 급감</li></ol>
+<h4>3. 폭락이 생기는 이유</h4>
+<div class="tblx"><table>
+<tr><th>원인</th><th>구조</th><th>근거</th></tr>
+<tr><td>역분할 뒤 매도</td><td>주가 숫자만 커지고 기업가치는 같습니다. 회사 상황이 나쁘다는 신호로 읽혀 매도가 이어지는 경우가 많습니다.</td><td><span class="tag">[추정: 시장 관행]</span></td></tr>
+<tr><td>유상증자·ATM(시장가 분할매각 증자)</td><td>현금이 부족한 저가주는 주식을 계속 발행해 팔고, 늘어난 주식 수가 주가를 누릅니다.</td><td><span class="tag">[추정]</span></td></tr>
+<tr><td>워런트·전환사채</td><td>행사가·전환가가 주가 하락에 따라 내려가는 조건이면 하락이 희석을 부르는 악순환이 생깁니다.</td><td><span class="tag">[추정]</span></td></tr>
+<tr><td>Russell 편출</td><td>기존 편입 종목도 재구성 기준일에 30일 평균 $1 미만이면 탈락하고, 인덱스 펀드가 매도합니다.</td><td><span class="tag">[확정: <a href="https://www.lseg.com/en/insights/ftse-russell/how-can-my-company-get-into-the-russell-us-indexes" target="_blank" rel="noopener">FTSE Russell</a>]</span></td></tr>
+<tr><td>상장폐지·OTC 이전</td><td>기관은 OTC 종목을 보유하지 못하는 경우가 많고, 일부 증권사는 매수를 제한합니다.</td><td><span class="tag">[추정]</span></td></tr>
+</table></div>
+<h4>4. 폭등이 생기는 이유</h4>
+<div class="tblx"><table>
+<tr><th>원인</th><th>구조</th><th>근거</th></tr>
+<tr><td>저가 착시</td><td>$0.30→$0.60이면 +100%입니다. 같은 금액이 들어와도 % 변동이 크게 나타납니다.</td><td><span class="tag">[확정: 산술]</span></td></tr>
+<tr><td>넓은 가격제한 폭</td><td>LULD(가격제한 장치) 폭은 $3 초과 10%, $0.75~$3 20%, $0.75 미만은 $0.15와 75% 중 작은 값입니다. 저가주일수록 거래정지 전에 움직일 수 있는 폭이 큽니다. 정지는 5분, 최대 10분입니다.</td><td><span class="tag">[확정: <a href="https://m.nasdaqtrader.com/content/MarketRegulation/LULD_FAQ.pdf" target="_blank" rel="noopener">Nasdaq LULD FAQ</a>]</span></td></tr>
+<tr><td>역분할 뒤 유통주식 감소</td><td>유통주식이 적으면 적은 매수에도 급등합니다. 공매도 잔고가 많으면 스퀴즈(공매도 환매 급등)로 이어집니다.</td><td><span class="tag">[추정]</span></td></tr>
+<tr><td>$1 회복 기대</td><td>$1을 회복하면 상장이 유지되고 Russell 편입 요건($1, 시총 $30M)도 갖출 수 있어 매수가 들어옵니다.</td><td><span class="tag">[확정: 요건] / [추정: 수급 효과]</span></td></tr>
+<tr><td>테마 뉴스·SNS 집중</td><td>BTC 급등, 정책 뉴스, Reddit 언급 급증 때 저가 테마주로 리테일 자금이 몰립니다. 종목을 펼치면 뉴스별 반영일 수익률로 확인할 수 있습니다.</td><td><span class="tag">[추정]</span></td></tr>
+</table></div>
+<p class="tag">[확정] = 거래소·지수회사 원문 확인, [추정] = 원문 미확인 또는 시장 관행. 2026-12-01 기준.</p>`;
+
+async function load(){
+  try{
+    D = await fetch(DATA_BASE + "data.json?t=" + Date.now()).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }catch(e){ $("status").textContent = "데이터가 아직 없습니다. 첫 수집이 끝나면 표시됩니다."; $("asof").textContent = ""; return; }
+  SEC = Object.fromEntries(D.sectors.map(s => [s.id, s.name]));
+  const m = D.meta;
+  $("asof").textContent = `현재가 = ${m.priceDate} 미국 종가 · 업데이트 ${m.updatedAt} · ${m.count}종목`;
+  const ex = m.excluded || [];
+  $("exbox").querySelector("summary").textContent = `필터에서 빠진 후보 종목 ${ex.length}개 ($5 초과·거래대금 미달·상장 상태)`;
+  $("exlist").innerHTML = ex.map(x => `<div>${esc(x.t)} — ${esc(x.why)}</div>`).join("");
+  $("foot").innerHTML = `출처: ${esc(m.sources)}. 시가총액은 Yahoo 기준(발행주식수 갱신 지연 가능). Russell 2000 = IWM 보유내역(SEC N-PORT ${esc(m.r2k?.period || "미수집")} 기준)으로 근사, 공식 구성종목 명단 아님.
+    ${m.translated ? "뉴스 제목 한국어는 Gemini 자동 번역." : "뉴스 제목은 영문 원문."} 미국 장 마감 후 하루 1회(한국시간 오전 7시경) 갱신.`;
+  render();
+}
+load();
+</script>
+</body>
+</html>

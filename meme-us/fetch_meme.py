@@ -343,7 +343,7 @@ def reverse_split(splits):
         if s.get("date", 0) >= cutoff and num and den and num < den:
             if not best or s["date"] > best["ts"]:
                 best = {"ts": s["date"], "date": dt.datetime.fromtimestamp(s["date"], ET).strftime("%Y-%m-%d"),
-                        "ratio": f"{int(den) if den == int(den) else den}:{int(num) if num == int(num) else num}"}
+                        "ratio": f"{den / num:.3g}:1"}
     if best:
         best.pop("ts")
     return best
@@ -393,7 +393,7 @@ def main():
             why = f"주식 아님({q.get('quoteType')})"
         elif exch not in EXCH:
             why = f"정규 거래소 아님({q.get('fullExchangeName') or exch})"
-        elif px is None or px > PRICE_CAP:
+        elif px is not None and px > PRICE_CAP:
             why = f"가격 ${px} > ${PRICE_CAP:g}"
         if why:
             if not is_auto:
@@ -409,6 +409,10 @@ def main():
         rows, splits = y.chart(t)
         if len(rows) < 2:
             excluded.append({"t": t, "why": "일봉 없음"})
+            continue
+        if rows[-1][1] > PRICE_CAP:
+            if t in curated:
+                excluded.append({"t": t, "why": f"가격 ${rows[-1][1]:.2f} > ${PRICE_CAP:g}"})
             continue
         last20 = rows[-20:]
         dv = sum(r[1] * r[3] for r in last20) / len(last20)
@@ -446,6 +450,9 @@ def main():
         product = info["p"] if info else ""
         if not info:
             ind = y.industry(t)
+            if ind in ("Asset Management", "Closed-End Fund - Equity", "Closed-End Fund - Debt", "Shell Companies"):
+                excluded.append({"t": t, "why": f"자동 후보 제외({ind})"})
+                continue
             product = (ind + " · " if ind else "") + f"Reddit 언급 {reddit.get(t, {}).get('rank', '?')}위"
         cik, sec_title = sec.get(t, (None, None))
         in_r2k = t in r2k_t or bool(sec_title and _norm(sec_title) in r2k_n) or _norm(name) in r2k_n
@@ -462,6 +469,11 @@ def main():
                 break
             ts = n.get("providerPublishTime")
             if not ts or not n.get("title"):
+                continue
+            rel = [x.upper() for x in (n.get("relatedTickers") or [])]
+            first = re.sub(r"[^A-Za-z0-9 ]", " ", name).split()
+            if t not in rel and not re.search(r"\b" + re.escape(t) + r"\b", n["title"]) and \
+                    not (first and len(first[0]) > 3 and first[0].lower() in n["title"].lower()):
                 continue
             i = reaction_day(ts, dates)
             rr = round((rows[i][2] / rows[i - 1][2] - 1) * 100, 2) if i and i > 0 and rows[i - 1][2] else None
