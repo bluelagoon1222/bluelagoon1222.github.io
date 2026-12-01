@@ -148,7 +148,16 @@ footer{font-size:14px}
 #appx,#appx [id]{scroll-margin-top:80px}
 @media (max-width:820px){header.top h1{font-size:26px}header.top h1 .sub{display:block;margin:4px 0 0;font-size:15px}header.top p{font-size:14px}
   .bar{position:static}.seg button,.btn{font-size:15px;padding:8px 11px}#search{width:100%}
-  #sectors{grid-template-columns:repeat(2,1fr)}.sec .nm{font-size:16px}.sec .meta{font-size:13px;flex-direction:column}}
+  #sectors{grid-template-columns:repeat(2,1fr)}.sec .nm{font-size:16px}.sec .meta{font-size:13px;flex-direction:column}
+  table{min-width:0}
+  #hdr th:first-child,tr.row td:first-child{display:none}
+  #hdr th:nth-child(2),td.name{position:sticky;left:0;z-index:3;background:var(--panel);min-width:150px;max-width:165px;box-shadow:2px 0 0 var(--line)}
+  #hdr th:nth-child(2){background:var(--panel2);z-index:4}
+  tr.row:hover td.name,tr.row.open td.name{background:var(--hover)}
+  td.name .tk{font-size:16.5px}td.name .co{display:block;margin:1px 0 0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  td.name .pr{font-size:12.5px}.badge{font-size:12px}
+  td{font-size:15px}th{font-size:14px}
+  #appx{padding:12px}#appx table{min-width:560px}#appx td:first-child,#appx th:first-child{white-space:nowrap}}
 </style>
 </head>
 <body>
