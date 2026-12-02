@@ -82,7 +82,7 @@ class Yahoo:
         return self.crumb
 
     def quote(self, symbols):
-        fields = ("longName,shortName,marketCap,regularMarketPrice,regularMarketTime,regularMarketChangePercent,"
+        fields = ("longName,shortName,marketCap,regularMarketPrice,regularMarketTime,regularMarketVolume,regularMarketChangePercent,"
                   "exchange,fullExchangeName,quoteType,averageDailyVolume10Day,sharesOutstanding,currency")
         out = {}
         for i in range(0, len(symbols), 100):
@@ -405,8 +405,19 @@ def main():
     log(f"price/exchange filter: {len(cands)} candidates ({len(auto_ok)} auto)")
 
     hist, rows_by = {}, {}
+    n_fill = 0
     for t in cands:
         rows, splits = y.chart(t)
+        # Yahoo's daily chart often lacks the latest session for hours after the close (bar missing
+        # or close/adjclose null). Fill it from the quote's regularMarketPrice/Time when newer.
+        qq = quotes.get(t) or {}
+        qp, qt = qq.get("regularMarketPrice"), qq.get("regularMarketTime")
+        if rows and qp and qt:
+            qd = dt.datetime.fromtimestamp(qt, ET).date()
+            if qd > rows[-1][0] and qd.weekday() < 5:
+                ld, lc, la, _ = rows[-1]
+                rows.append((qd, qp, qp * (la / lc if lc else 1.0), qq.get("regularMarketVolume") or 0))
+                n_fill += 1
         if len(rows) < 2:
             excluded.append({"t": t, "why": "시세·일봉 없음(상장폐지·티커변경 가능)"})
             continue
@@ -433,6 +444,7 @@ def main():
         for t in keep[MAX_NAMES:]:
             excluded.append({"t": t, "why": "100개 초과(거래대금 하위)"})
         keep = keep[:MAX_NAMES]
+    log(f"latest session filled from quote for {n_fill} symbols")
     log(f"final universe: {len(keep)}")
 
     sec = sec_tickers()
