@@ -1,7 +1,10 @@
 name: Update MEME US
 
 # 미국 meme 주식정보 CHECK (meme-us/) data collector.
-# Runs after the US close: 22:10 UTC Mon-Fri = 07:10 KST Tue-Sat (backup run 23:40 UTC).
+# Runs after the US close: 22:10 UTC Mon-Fri = 07:10 KST Tue-Sat.
+# GitHub's free scheduler often drops or delays cron runs (2026-12-01: no run fired at all), so
+# there are several backup slots until 05:40 UTC (14:40 KST). Each run first checks data.json and
+# exits early when it already holds the latest US close, so the extra slots cost only seconds.
 # Data is force-pushed as a single commit to the orphan branch "meme-us-data";
 # the page reads it from raw.githubusercontent.com. Caches (Russell list, translations,
 # news log) are restored from that branch at the start of each run.
@@ -11,7 +14,13 @@ name: Update MEME US
 on:
   schedule:
     - cron: '10 22 * * 1-5'
+    - cron: '50 22 * * 1-5'
     - cron: '40 23 * * 1-5'
+    - cron: '25 0 * * 2-6'
+    - cron: '15 1 * * 2-6'
+    - cron: '5 2 * * 2-6'
+    - cron: '45 3 * * 2-6'
+    - cron: '40 5 * * 2-6'
   workflow_dispatch:
 
 permissions:
@@ -26,16 +35,40 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - name: Skip if data is already current
+        id: fresh
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, datetime as dt
+          from zoneinfo import ZoneInfo
+          now = dt.datetime.now(ZoneInfo("America/New_York"))
+          d = now.date() if now.hour * 60 + now.minute >= 16 * 60 + 15 else now.date() - dt.timedelta(days=1)
+          while d.weekday() >= 5:
+              d -= dt.timedelta(days=1)
+          try:
+              url = "https://raw.githubusercontent.com/${{ github.repository }}/meme-us-data/data.json"
+              have = json.load(urllib.request.urlopen(url, timeout=30))["meta"]["priceDate"]
+          except Exception as e:
+              have = None
+          skip = "${{ github.event_name }}" == "schedule" and have is not None and have >= d.isoformat()
+          print(f"expected close {d}, data has {have}, skip={skip}")
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"skip={'true' if skip else 'false'}\n")
+          PY
+
       - uses: actions/checkout@v4
+        if: steps.fresh.outputs.skip != 'true'
 
       - uses: actions/setup-python@v5
+        if: steps.fresh.outputs.skip != 'true'
         with:
           python-version: '3.11'
 
       - name: Install dependencies
+        if: steps.fresh.outputs.skip != 'true'
         run: pip install -q requests curl_cffi
 
       - name: Restore caches
+        if: steps.fresh.outputs.skip != 'true'
         run: |
           mkdir -p cache
           git fetch --depth 1 origin meme-us-data || true
@@ -45,11 +78,13 @@ jobs:
           ls -la cache
 
       - name: Collect
+        if: steps.fresh.outputs.skip != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python meme-us/fetch_meme.py --out out --cache cache
 
       - name: Publish to meme-us-data branch
+        if: steps.fresh.outputs.skip != 'true'
         run: |
           cd out
           git init -q -b meme-us-data

@@ -3,179 +3,157 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>미국 meme 주식정보 CHECK</title>
+<title>미국 meme 주식정보 check</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
 <style>
+/* Reddit-Issue-Korea 디자인 준용 (2026-12-02): 흰 바탕 · 네이비 헤더 · 주황 포인트 */
 *{box-sizing:border-box}
-:root{
-  --bg:#0d1117; --panel:#161b22; --panel2:#1c2129; --line:#2a313c; --hover:#1f2630;
-  --txt:#e6edf3; --dim:#8b949e; --up:#ff4d4f; --dn:#4c8dff; --accent:#ff6b00; --warn:#f0b429; --bad:#ff5c5c;
-}
-:root[data-theme="light"]{
-  --bg:#f4f5f7; --panel:#ffffff; --panel2:#eef0f3; --line:#d8dce2; --hover:#f1f4f8;
-  --txt:#14181f; --dim:#5b6472; --up:#d6202a; --dn:#1d5fd1; --warn:#a86b00; --bad:#c1121f;
-}
-html,body{margin:0}
-body{background:var(--bg);color:var(--txt);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Segoe UI",system-ui,sans-serif;
-  font-size:13px;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-header{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 14px;position:sticky;top:0;z-index:20;
-  display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
-.brand b{font-size:17px;letter-spacing:-.4px}
-.brand b i{color:var(--accent);font-style:normal}
-.brand span{display:block;font-size:11px;color:var(--dim);margin-top:2px}
+:root{--orange:#F37321;--orange-ink:#A3460B;--navy:#0B2D5B;--navy-soft:#DCE5F2;--ink:#1B2230;--sub:#5B6475;
+  --line:#E3E6EB;--band:#F4F6F9;
+  --bg:#fff;--panel:#fff;--panel2:#F4F6F9;--hover:#F3F6FB;--txt:#1B2230;--dim:#5B6475;
+  --up:#D6202A;--dn:#1D5FD1;--accent:#F37321;--warn:#A3460B;--bad:#C1121F;
+  --font:"Nanum Gothic","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:var(--font);font-size:16.5px;line-height:1.5;word-break:keep-all;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+a{color:var(--navy)}
+.cw{max-width:1500px;margin:0 auto;padding:0 18px}
+/* header */
+header.top{background:var(--navy);color:#fff;padding:24px 0 20px;border-bottom:4px solid var(--orange)}
+.hd{display:flex;gap:16px;align-items:flex-start}
+.home{flex:none;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.12);text-decoration:none;font-size:22px;margin-top:4px}
+.home:hover{background:rgba(255,255,255,.22)}
+header.top h1{margin:0;font-size:36px;font-weight:800;letter-spacing:-.3px;line-height:1.25}
+header.top h1 .en{font-size:17px;font-weight:700;color:var(--orange);margin-left:8px;vertical-align:5px}
+header.top p{margin:6px 0 0;color:#C9D6EA;font-size:17px}
+.meta2{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:14.5px;color:#C9D6EA}
+.meta2 b{color:#fff}
+/* toolbar */
+.bar{background:#fff;border-bottom:2px solid var(--navy);padding:12px 0;position:sticky;top:0;z-index:20}
+.bar .cw{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
 .grow{flex:1 1 auto}
-.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.seg button{background:none;border:0;color:var(--dim);padding:6px 10px;font-weight:600;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap}
-.seg button+button{border-left:1px solid var(--line)}
-.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
-#search{background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--txt);padding:6px 9px;font-size:12px;width:150px;font-family:inherit}
-.btn{background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--txt);padding:6px 10px;font-weight:600;font-size:12px;font-family:inherit;cursor:pointer}
-.btn.hl{border-color:var(--accent);color:var(--accent)}
-main{padding:12px 14px 40px;max-width:1500px;margin:0 auto}
-.note{color:var(--dim);font-size:11.5px;margin:0 0 10px;line-height:1.55}
-.note b{color:var(--txt)}
+.seg{display:flex;gap:6px}
+.seg button{border:1.5px solid #C7CDD6;background:#fff;font-weight:700;font-size:16px;padding:8px 14px;border-radius:10px;box-shadow:0 2px 0 #DDE2E9;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+#search{border:1.5px solid #C7CDD6;border-radius:10px;padding:9px 12px;font-size:16px;width:240px;max-width:100%}
+.btn{border:1.5px solid var(--orange);background:#fff;color:var(--orange-ink);border-radius:10px;padding:8px 15px;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 2px 0 #F7C9A8}
+.btn.hl{background:var(--orange);color:#fff}
+main{padding:14px 0 10px}
+.lead{margin:0 0 14px;padding:12px 16px;background:var(--band);border-left:4px solid var(--navy);border-radius:6px;line-height:1.6;font-size:15.5px}
+.note{color:var(--sub);font-size:14px}
+.note b,.lead b{color:var(--navy)}
 /* sector cards */
-#sectors{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
-.sec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px;cursor:pointer;text-align:left;color:var(--txt);font-family:inherit}
+#sectors{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:14px}
+.sec{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;text-align:left;color:var(--ink);box-shadow:0 2px 0 #EEF0F3}
 .sec:hover{background:var(--hover)}
-.sec[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
-.sec .nm{font-weight:700;font-size:13px}
-.sec .meta{display:flex;justify-content:space-between;margin-top:4px;font-size:11.5px;color:var(--dim)}
+.sec[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.sec[aria-pressed="true"] .meta{color:#C9D6EA}
+.sec .nm{font-weight:800;font-size:19px}
+.sec .meta{display:flex;justify-content:space-between;margin-top:6px;font-size:15px;color:var(--sub)}
+.sec .meta .up,.sec .meta .dn{font-weight:800}
+.sec[aria-pressed="true"] .meta .up{color:#FF9A9F}.sec[aria-pressed="true"] .meta .dn{color:#9CC1FF}
 /* table */
-.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.wrap{overflow-x:auto;border-top:2px solid var(--navy);background:#fff}
 table{border-collapse:collapse;width:100%;min-width:1080px}
-th,td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
-th{position:sticky;top:0;background:var(--panel2);font-size:11.5px;color:var(--dim);font-weight:700;cursor:pointer;user-select:none;z-index:2}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+th:nth-child(n+6),td:nth-child(n+6){padding-left:5px;padding-right:6px}
+th{position:sticky;top:0;background:var(--band);font-size:15px;color:var(--navy);font-weight:800;cursor:pointer;user-select:none;z-index:2}
+td{font-size:16px}
 th.l,td.l{text-align:left}
-th[data-dir="desc"]::after{content:" ▼";color:var(--accent)}
-th[data-dir="asc"]::after{content:" ▲";color:var(--accent)}
+th[data-dir="desc"]::after{content:" ▼";color:var(--orange)}
+th[data-dir="asc"]::after{content:" ▲";color:var(--orange)}
 th.nosort{cursor:default}
 tr.row{cursor:pointer}
-tr.row:hover td{background:var(--hover)}
-tr.row.open td{background:var(--hover)}
+tr.row:hover td,tr.row.open td{background:var(--hover)}
 td.name{white-space:normal;min-width:230px;max-width:320px}
-td.name .tk{font-weight:800;font-size:13.5px}
-td.name .co{color:var(--dim);font-size:11.5px;margin-left:5px}
-td.name .pr{display:block;color:var(--dim);font-size:11px;margin-top:2px}
-.secTag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:var(--dim)}
-.up{color:var(--up)} .dn{color:var(--dn)} .na{color:var(--dim)}
-.badge{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;margin:3px 4px 0 0;text-decoration:none;border:1px solid}
-.badge.warn{color:var(--warn);border-color:var(--warn)}
+td.name .tk{font-weight:800;font-size:18px;color:var(--navy)}
+td.name .co{color:var(--sub);font-size:14.5px;margin-left:5px}
+td.name .pr{display:block;color:var(--sub);font-size:14px;margin-top:2px}
+.secTag{display:inline-block;font-size:13.5px;font-weight:700;padding:3px 9px;border-radius:4px;background:var(--navy-soft);color:var(--navy)}
+.up{color:var(--up)} .dn{color:var(--dn)} .na{color:#9AA1AD}
+.badge{display:inline-block;font-size:13px;font-weight:800;padding:2px 7px;border-radius:4px;margin:3px 4px 0 0;text-decoration:none;border:1px solid}
+.badge.warn{color:var(--orange-ink);background:#FFF6EF;border-color:#F7C9A8}
 .badge.bad{color:#fff;background:var(--bad);border-color:var(--bad)}
-.badge.info{color:var(--dim);border-color:var(--line)}
-.ix{font-size:11.5px}
-.ix .r{display:inline-block;margin-left:4px;font-size:10.5px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 4px}
+.badge.info{color:var(--sub);background:var(--band);border-color:var(--line)}
+.ix{font-size:15px}
+.ix .r{display:block;width:max-content;margin:3px 0 0;font-size:12.5px;font-weight:800;color:var(--navy);background:var(--navy-soft);border-radius:4px;padding:0 5px}
 /* detail */
-tr.detail td{background:var(--panel2);padding:12px;white-space:normal;text-align:left}
+tr.detail td{background:var(--band);padding:12px;white-space:normal;text-align:left}
 .dgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px}
-@media (max-width:820px){.dgrid{grid-template-columns:1fr;position:sticky;left:12px;width:calc(100vw - 56px)}header{position:static}th{top:0}#search{width:120px}}
-.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
-.chart{height:300px;width:100%}
+.chartbox,.news{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 1px 0 #EEF0F3}
+.chart{height:360px;width:100%}
 .ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
-.ctl .t{font-weight:700;margin-right:auto}
-.news{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-.news h4,.chartbox h4{margin:0 0 8px;font-size:12.5px}
-.ni{padding:8px 0;border-top:1px solid var(--line)}
+.ctl .t{font-weight:800;margin-right:auto;font-size:17px;color:var(--navy)}
+.ctl .seg button{font-size:14px;padding:5px 10px;box-shadow:none}
+.news h4,.chartbox h4{margin:0 0 8px;font-size:17px;color:var(--navy)}
+.ni{padding:9px 0;border-top:1px solid var(--line)}
 .ni:first-of-type{border-top:0;padding-top:0}
-.ni a{text-decoration:none;font-weight:600;line-height:1.45;display:block}
-.ni a:hover{text-decoration:underline}
-.ni .en{color:var(--dim);font-size:11.5px;margin-top:2px;line-height:1.4}
-.ni .mt{color:var(--dim);font-size:11px;margin-top:3px}
-.links{margin-top:10px;font-size:11.5px;color:var(--dim)}
+.ni a{text-decoration:none;font-weight:800;line-height:1.45;display:block;font-size:16px;color:var(--ink)}
+.ni a:hover{color:var(--navy);text-decoration:underline}
+.ni .en{color:var(--sub);font-size:14px;margin-top:2px;line-height:1.4}
+.ni .mt{color:var(--sub);font-size:14px;margin-top:3px}
+.links{margin-top:10px;font-size:14px;color:var(--sub)}
 .links a{margin-right:10px}
-.explain{margin-top:8px;font-size:11.5px;color:var(--dim);line-height:1.55}
+.explain{margin-top:8px;font-size:14px;color:var(--sub);line-height:1.55}
 /* appendix */
-#appx{display:none;background:var(--panel);border:1px solid var(--accent);border-radius:8px;padding:14px 16px;margin-bottom:12px;line-height:1.6}
+#appx{display:none;background:#fff;border:2px solid var(--orange);border-radius:10px;padding:16px 18px;margin-bottom:14px;line-height:1.6;font-size:15.5px}
 #appx.on{display:block}
-#appx,#appx [id]{scroll-margin-top:72px}
-#appx h3{margin:0 0 6px;font-size:15px}
-#appx h4{margin:14px 0 6px;font-size:13px;color:var(--accent)}
-#appx table{min-width:0;font-size:12px;margin:4px 0}
-#appx th,#appx td{text-align:left;white-space:normal;vertical-align:top;position:static;cursor:default}
-#appx .tag{font-size:10.5px;font-weight:700;color:var(--dim)}
+#appx,#appx [id]{scroll-margin-top:80px}
+#appx h3{margin:0 0 6px;font-size:22px;color:var(--navy)}
+#appx h4{margin:16px 0 6px;font-size:18px;color:var(--orange-ink)}
+#appx table{min-width:0;font-size:15px;margin:4px 0;border-top:2px solid var(--navy)}
+#appx th,#appx td{text-align:left;white-space:normal;vertical-align:top;position:static;cursor:default;font-size:15px}
+#appx .tag{font-size:12.5px;font-weight:700;color:var(--sub)}
 #appx ol{margin:4px 0;padding-left:20px}
 .tblx{overflow-x:auto}
-details.ex{margin-top:12px;color:var(--dim);font-size:12px}
-details.ex summary{cursor:pointer}
-#status{color:var(--dim);padding:30px;text-align:center}
-footer{color:var(--dim);font-size:11px;margin-top:14px;line-height:1.6}
-
-/* ---- 큰 글씨·꽉 찬 화면 (2026-12-01 요청) ---- */
-body{font-size:16px}
-header.top{background:linear-gradient(135deg,#2a1257 0%,#4a1d8f 60%,#6b2bb8 100%);color:#fff;padding:20px 18px 16px;border-bottom:4px solid var(--accent);position:static;display:block}
-header.top h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-.4px;line-height:1.25}
-header.top h1 .en{color:var(--accent);margin-left:4px}
-header.top h1 .sub{font-size:18px;font-weight:700;color:#e3d4ff;margin-left:6px;vertical-align:4px}
-header.top p{margin:8px 0 0;color:#e3d4ff;font-size:16px}
-.bar{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 14px;position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
-.seg{border-radius:8px}
-.seg button{font-size:16px;padding:9px 15px;font-weight:700}
-#search{font-size:16px;padding:9px 12px;width:220px;border-radius:8px}
-.btn{font-size:16px;padding:9px 15px;border-radius:8px;font-weight:700}
-.btn.hl{background:var(--accent);color:#fff}
-main{padding:10px 10px 40px;max-width:none}
-.note{font-size:15px}
-#sectors{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.sec{padding:14px 16px;border-radius:10px;border-width:1.5px}
-.sec .nm{font-size:19px;font-weight:800}
-.sec .meta{font-size:15px;margin-top:6px}
-th,td{padding:9px 8px}
-th:nth-child(n+6),td:nth-child(n+6){padding-left:5px;padding-right:6px}
-.secTag{font-size:13px!important;padding:3px 8px!important}
-.ix .r{display:block;width:max-content;margin:3px 0 0}
-th{font-size:15px}
-td{font-size:16px}
-td.name .tk{font-size:18px}
-td.name .co{font-size:14.5px}
-td.name .pr{font-size:14px}
-.secTag{font-size:13.5px;padding:3px 9px}
-.badge{font-size:13px;padding:2px 7px}
-.ix{font-size:15px}
-.ix .r{font-size:12.5px}
-.news h4,.chartbox h4,.ctl .t{font-size:17px}
-.ni a{font-size:16px}
-.ni .en{font-size:14px}
-.ni .mt,.explain,.links{font-size:14px}
-.chart{height:360px}
-#appx{font-size:15.5px}
-#appx h3{font-size:22px}
-#appx h4{font-size:18px}
-#appx table{font-size:15px}
-#appx .tag{font-size:12.5px}
-details.ex{font-size:15px}
-footer{font-size:14px}
-#appx,#appx [id]{scroll-margin-top:80px}
-@media (max-width:820px){header.top h1{font-size:26px}header.top h1 .sub{display:block;margin:4px 0 0;font-size:15px}header.top p{font-size:14px}
-  .bar{position:static}.seg button,.btn{font-size:15px;padding:8px 11px}#search{width:100%}
-  #sectors{grid-template-columns:repeat(2,1fr)}.sec .nm{font-size:16px}.sec .meta{font-size:13px;flex-direction:column}
+details.ex{margin-top:14px;color:var(--sub);font-size:15px}
+details.ex summary{cursor:pointer;font-weight:700}
+#status{color:var(--sub);padding:30px;text-align:center}
+footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px;color:var(--sub);line-height:1.6}
+@media (min-width:821px){ body{zoom:1.04} }
+@media (max-width:820px){
+  .cw{padding:0 12px}
+  header.top{padding:18px 0 16px}
+  header.top h1{font-size:27px}
+  header.top h1 .en{display:block;margin:2px 0 0;font-size:14px;vertical-align:0}
+  header.top p{font-size:15px}
+  .home{width:40px;height:40px;font-size:19px}
+  .bar{position:static}
+  .seg button,.btn{font-size:15px;padding:7px 11px}
+  #search{width:100%}
+  .dgrid{grid-template-columns:1fr;position:sticky;left:12px;width:calc(100vw - 56px)}
+  #sectors{grid-template-columns:repeat(2,1fr)}.sec{padding:12px}.sec .nm{font-size:16px}.sec .meta{font-size:13px;flex-direction:column}
   table{min-width:0}
   #hdr th:first-child,tr.row td:first-child{display:none}
-  #hdr th:nth-child(2),td.name{position:sticky;left:0;z-index:3;background:var(--panel);min-width:150px;max-width:165px;box-shadow:2px 0 0 var(--line)}
-  #hdr th:nth-child(2){background:var(--panel2);z-index:4}
+  #hdr th:nth-child(2),td.name{position:sticky;left:0;z-index:3;background:#fff;min-width:150px;max-width:165px;box-shadow:2px 0 0 var(--line)}
+  #hdr th:nth-child(2){background:var(--band);z-index:4}
   tr.row:hover td.name,tr.row.open td.name{background:var(--hover)}
   td.name .tk{font-size:16.5px}td.name .co{display:block;margin:1px 0 0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   td.name .pr{font-size:12.5px}.badge{font-size:12px}
   td{font-size:15px}th{font-size:14px}
-  #appx{padding:12px}#appx table{min-width:560px}#appx td:first-child,#appx th:first-child{white-space:nowrap}}
+  #appx{padding:12px}#appx table{min-width:560px}#appx td:first-child,#appx th:first-child{white-space:nowrap}
+}
 </style>
 </head>
 <body>
-<header class="top">
-  <h1>미국 MEME 주식정보 <span class="en">CHECK</span> <span class="sub">($5 이하 meme·코인 관련주)</span></h1>
-  <p id="asof">불러오는 중…</p>
-</header>
-<div class="bar">
+<header class="top"><div class="cw hd">
+  <a class="home" href="https://bluelagoon1222.github.io/" title="SJ Market Desk 홈" aria-label="SJ Market Desk 홈">🏠</a>
+  <div>
+    <h1>미국 meme 주식정보 check <span class="en">($5 이하 meme·코인 관련주)</span></h1>
+    <p>미국 정규 거래소에 상장된 $5 이하 meme·코인 관련 종목의 기간별 수익률, 차트, 최신 뉴스를 한 화면에 모아 봅니다</p>
+    <div class="meta2" id="asof"><span>불러오는 중…</span></div>
+  </div>
+</div></header>
+<div class="bar"><div class="cw">
   <input id="search" type="search" placeholder="티커 · 종목명 검색" autocomplete="off">
   <div class="seg" id="pf"><button data-v="all" aria-pressed="true">전체</button><button data-v="lt1">$1 미만</button><button data-v="1to5">$1~5</button></div>
   <div class="seg" id="xf"><button data-v="all" aria-pressed="true">전체</button><button data-v="r2k">Russell 2000</button><button data-v="warn">경고 종목</button></div>
   <div class="grow"></div>
-  <button class="btn hl" id="appxBtn">제도 부록</button>
-  <button class="btn" id="themeBtn" title="테마 전환">◐</button>
-</div>
-<main>
+  <button class="btn" id="appxBtn">📘 제도 부록</button>
+</div></div>
+<main class="cw">
   <section id="appx" aria-label="미국 주식시장 기본 제도"></section>
-  <p class="note">미국 정규 거래소(Nasdaq·NYSE·NYSE American)에 상장된 <b>$5 이하</b> meme·코인 관련 종목, 최대 100개. 섹터를 누르면 그 섹터만, 표 제목을 누르면 정렬, 종목을 누르면 차트와 최신 뉴스 3건이 펼쳐집니다. 수익률은 분할·역분할을 반영한 수정주가 기준입니다.</p>
+  <p class="lead">미국 정규 거래소(Nasdaq·NYSE·NYSE American)에 상장된 <b>$5 이하</b> meme·코인 관련 종목, 최대 100개. 섹터를 누르면 그 섹터만, 표 제목을 누르면 정렬, 종목을 누르면 차트와 최신 뉴스 3건이 펼쳐집니다. 수익률은 분할·역분할을 반영한 수정주가 기준입니다.</p>
   <div id="sectors"></div>
   <div class="wrap">
     <table>
@@ -184,8 +162,8 @@ footer{font-size:14px}
     </table>
   </div>
   <details class="ex" id="exbox"><summary>필터에서 빠진 후보 종목</summary><div id="exlist"></div></details>
-  <footer id="foot"></footer>
 </main>
+<footer><div class="cw" id="foot"></div></footer>
 <script>
 const DATA_BASE = "https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/meme-us-data/";
 const PER = ["1D","1W","1M","3M","6M","1Y","2Y","3Y","5Y"];
@@ -313,7 +291,7 @@ async function drawChart(t, per){
     yAxis:[{type:"value",scale:true,axisLabel:{color:c("--dim"),fontSize:10},splitLine:{lineStyle:{color:c("--line")}}},
            {type:"value",gridIndex:1,axisLabel:{show:false},splitLine:{show:false}}],
     series:[{name:"종가",type:"line",data:pts.map(p => p[1]),showSymbol:false,lineStyle:{width:1.6,color:up ? c("--up") : c("--dn")},
-             markLine: (minP < 1.3 && maxP > 0.7) ? {symbol:"none",silent:true,lineStyle:{color:c("--warn"),type:"dashed"},label:{formatter:"$1",color:c("--warn")},data:[{yAxis:1}]} : undefined},
+             markLine: (minP < 1.3 && maxP > 0.7) ? {symbol:"none",silent:true,lineStyle:{color:c("--warn"),type:"dashed"},label:{formatter:"$1",position:"insideEndTop",color:c("--warn")},data:[{yAxis:1}]} : undefined},
             {name:"거래량",type:"bar",xAxisIndex:1,yAxisIndex:1,data:pts.map(p => p[2]),itemStyle:{color:c("--dim"),opacity:.5}}]
   });
 }
@@ -340,17 +318,15 @@ document.addEventListener("click", e => {
   state[id] = b.dataset.v; $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); render();
 }));
 $("search").addEventListener("input", e => { state.q = e.target.value; render(); });
-$("themeBtn").onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "light" ? "dark" : "light";
-  try{ localStorage.setItem("kmap-theme", r.dataset.theme) }catch(_){} if (state.open) render(); };
-try{ const t = localStorage.getItem("kmap-theme"); if (t) document.documentElement.dataset.theme = t; }catch(_){}
+if (window.top !== window.self) { const h = document.querySelector(".home"); if (h) h.style.display = "none"; }
 window.addEventListener("resize", () => chart && chart.resize());
 
 function openAppx(hash){
-  $("appx").classList.add("on"); $("appxBtn").textContent = "제도 부록 닫기";
+  $("appx").classList.add("on"); $("appxBtn").textContent = "📘 제도 부록 닫기";
   const t = hash && hash.length > 1 ? document.querySelector(hash) : $("appx");
   (t || $("appx")).scrollIntoView({behavior:"smooth", block:"start"});
 }
-$("appxBtn").onclick = () => { const on = $("appx").classList.toggle("on"); $("appxBtn").textContent = on ? "제도 부록 닫기" : "제도 부록";
+$("appxBtn").onclick = () => { const on = $("appx").classList.toggle("on"); $("appxBtn").textContent = on ? "📘 제도 부록 닫기" : "📘 제도 부록";
   if (on) $("appx").scrollIntoView({behavior:"smooth"}); };
 
 $("appx").innerHTML = `
@@ -392,10 +368,10 @@ $("appx").innerHTML = `
 async function load(){
   try{
     D = await fetch(DATA_BASE + "data.json?t=" + Date.now()).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  }catch(e){ $("status").textContent = "데이터가 아직 없습니다. 첫 수집이 끝나면 표시됩니다."; $("asof").textContent = ""; return; }
+  }catch(e){ $("status").textContent = "데이터가 아직 없습니다. 첫 수집이 끝나면 표시됩니다."; $("asof").innerHTML = ""; return; }
   SEC = Object.fromEntries(D.sectors.map(s => [s.id, s.name]));
   const m = D.meta;
-  $("asof").textContent = `현재가 = ${m.priceDate} 미국 종가 · 업데이트 ${m.updatedAt} · ${m.count}종목`;
+  $("asof").innerHTML = `<span>현재가 <b>${esc(m.priceDate)} 미국 종가</b></span><span>갱신 <b>${esc(m.updatedAt)}</b></span><span>종목 <b>${m.count}개</b></span><span>출처 <b>Yahoo Finance</b>(시세·뉴스) · <b>SEC</b>(공시) · <b>ApeWisdom</b>(Reddit)</span>`;
   const ex = m.excluded || [];
   $("exbox").querySelector("summary").textContent = `필터에서 빠진 후보 종목 ${ex.length}개 ($5 초과·거래대금 미달·상장 상태)`;
   $("exlist").innerHTML = ex.map(x => `<div>${esc(x.t)} — ${esc(x.why)}</div>`).join("");
