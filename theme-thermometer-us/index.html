@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>US Theme Thermometer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<style>
+/* Reddit-Issue-Korea 디자인 준용: 흰 바탕 · 네이비 헤더 · 주황 포인트 */
+*{box-sizing:border-box}
+:root{--orange:#F37321;--orange-ink:#A3460B;--navy:#0B2D5B;--navy-soft:#DCE5F2;--ink:#1B2230;--sub:#5B6475;
+  --line:#E3E6EB;--band:#F4F6F9;--hover:#F3F6FB;--up:#D6202A;--dn:#1D5FD1;
+  --z1:#1E8E3E;--z2:#7CC47F;--z3:#F5B041;--z4:#F08A5D;--z5:#C62828;
+  --font:"Nanum Gothic","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:var(--font);font-size:16.5px;line-height:1.5;word-break:keep-all;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+a{color:var(--navy)}
+.cw{max-width:1400px;margin:0 auto;padding:0 18px}
+header.top{background:var(--navy);color:#fff;padding:24px 0 20px;border-bottom:4px solid var(--orange)}
+.hd{display:flex;gap:16px;align-items:flex-start}
+.home{flex:none;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.12);text-decoration:none;font-size:22px;margin-top:4px}
+.home:hover{background:rgba(255,255,255,.22)}
+header.top h1{margin:0;font-size:36px;font-weight:800;letter-spacing:-.3px;line-height:1.25}
+header.top h1 .en{font-size:18px;font-weight:700;color:var(--orange);margin-left:10px;vertical-align:5px}
+header.top p{margin:6px 0 0;color:#C9D6EA;font-size:17px}
+.meta2{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:14.5px;color:#C9D6EA}
+.meta2 b{color:#fff}
+main{padding:16px 0 10px}
+h2.sec{font-size:23px;color:var(--navy);margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--navy)}
+h2.sec small{font-size:15px;color:var(--sub);font-weight:400;margin-left:8px}
+.lead{margin:0 0 14px;padding:12px 16px;background:var(--band);border-left:4px solid var(--navy);border-radius:6px;line-height:1.6;font-size:15.5px}
+.lead b{color:var(--navy)}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 2px 0 #EEF0F3}
+/* overall */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.gauge{width:100%;height:360px}
+.gauge.sm{height:230px}
+.stage{text-align:center;margin-top:0}
+.stage .nm{font-size:30px;font-weight:800}
+.stage .act{display:inline-block;margin-top:6px;font-size:18px;font-weight:800;padding:6px 16px;border-radius:999px;color:#fff}
+.ago{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.ago div{background:var(--band);border-radius:10px;padding:6px 14px;text-align:center;min-width:92px}
+.ago span{display:block;font-size:13.5px;color:var(--sub)}
+.ago b{font-size:20px}
+.side h3{margin:0 0 8px;font-size:19px;color:var(--navy)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:var(--band);color:var(--navy);font-size:14.5px;font-weight:800}
+td{font-size:16px}
+th.l,td.l{text-align:left}
+tr.now td{background:#FFF3EA;font-weight:800}
+tr.now td:first-child{box-shadow:inset 4px 0 0 var(--orange)}
+.chip{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.note{color:var(--sub);font-size:14px;margin:8px 0 0;line-height:1.55}
+.up{color:var(--up)}.dn{color:var(--dn)}.na{color:#9AA1AD}
+/* baskets */
+.bk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.bcard{cursor:pointer;text-align:center;padding:12px 12px 14px}
+.bcard:hover{background:var(--hover)}
+.bcard[aria-pressed="true"]{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy)}
+.bcard .t{font-size:20px;font-weight:800;color:var(--navy)}
+.bcard .e{font-size:13.5px;color:var(--sub)}
+.bcard .st{font-size:19px;font-weight:800;margin-top:0}
+.bcard .ac{font-size:14.5px;font-weight:700;color:var(--sub)}
+.rets{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px;font-size:14px}
+.rets div{background:var(--band);border-radius:8px;padding:4px 2px}
+.rets span{display:block;color:var(--sub);font-size:12.5px}
+.rets b{font-size:15px}
+.hist{margin-top:10px;font-size:14px;background:#FFF6EF;border:1px solid #F7C9A8;border-radius:8px;padding:6px 8px;line-height:1.45}
+.hist b{color:var(--orange-ink)}
+.more{margin-top:8px;font-size:14px;color:var(--navy);font-weight:700}
+#detail{margin-top:12px}
+.wrap{overflow-x:auto;border-top:2px solid var(--navy)}
+#mt{min-width:760px}
+#mt td.tk b{color:var(--navy);font-size:17px}
+#mt td.tk span{color:var(--sub);font-size:14px;margin-left:6px}
+/* components */
+#ct{min-width:760px}
+.bar{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--z1) 0 25%,var(--z2) 25% 50%,var(--z3) 50% 75%,var(--z4) 75% 90%,var(--z5) 90%);min-width:140px}
+.bar i{position:absolute;top:-4px;width:4px;height:20px;background:var(--ink);border-radius:2px;margin-left:-2px}
+td.nm{text-align:left;white-space:normal;min-width:220px}
+td.nm b{font-size:16px}
+td.nm span{display:block;color:var(--sub);font-size:13.5px}
+.trend{height:380px;width:100%}
+details.ex{margin-top:16px;background:#fff;border:2px solid var(--orange);border-radius:10px;padding:12px 16px;line-height:1.65;font-size:15.5px}
+details.ex summary{cursor:pointer;font-weight:800;font-size:18px;color:var(--navy)}
+details.ex h4{margin:14px 0 6px;color:var(--orange-ink);font-size:17px}
+details.ex table{margin:4px 0}
+details.ex td,details.ex th{white-space:normal;text-align:left;font-size:15px}
+.tblx{overflow-x:auto}
+#status{color:var(--sub);padding:40px;text-align:center}
+footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px;color:var(--sub);line-height:1.6}
+@media (min-width:821px){ body{zoom:1.04} }
+@media (max-width:1050px){ .bk{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:820px){
+  .cw{padding:0 12px}
+  header.top{padding:18px 0 16px}
+  header.top h1{font-size:28px}
+  header.top h1 .en{display:block;margin:2px 0 0;font-size:15px;vertical-align:0}
+  header.top p{font-size:15px}
+  .home{width:40px;height:40px;font-size:19px}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  th,td{padding:7px 5px}
+  #ct .hm{display:none}
+  #ct{min-width:0}
+  .bar{min-width:90px}
+  .gauge{height:300px}
+  .gauge.sm{height:190px}
+  .bcard{padding:10px 8px 12px}
+  .bcard .t{font-size:17px}
+  .bcard .st{font-size:16px}
+  .rets{grid-template-columns:repeat(2,1fr)}
+  td{font-size:15px}th{font-size:13.5px}
+  .trend{height:320px}
+  h2.sec{font-size:20px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="cw hd">
+  <a class="home" href="https://bluelagoon1222.github.io/" title="SJ Market Desk 홈" aria-label="SJ Market Desk 홈">🏠</a>
+  <div>
+    <h1>US Theme Thermometer <span class="en">미국 테마 온도계</span></h1>
+    <p>빅테크 · 데이터센터 하드웨어 · 밈주식 · 금리민감 적자기업의 공포·탐욕을 0~100으로 매일 봅니다. 낮을수록 공포(저가매수), 높을수록 탐욕(차익·매도)</p>
+    <div class="meta2" id="asof"><span>불러오는 중…</span></div>
+  </div>
+</div></header>
+<main class="cw">
+  <div id="status">데이터를 불러오는 중…</div>
+  <div id="app" hidden>
+    <p class="lead"><b>보는 법</b> · 0~25 극단적 공포 = <b>저가매수</b>, 25~50 공포 = 분할매수·보유, 50~75 탐욕 = 보유·추격매수 자제, 75~90 높은 탐욕 = <b>신규매수 중단</b>, 90~100 극단적 탐욕 = <b>매도</b>. 각 게이지 아래 주황 상자는 과거(2015년~)에 같은 점수 구간에서 이후 60거래일 동안 실제로 어땠는지입니다.</p>
+
+    <h2 class="sec">통합 공포·탐욕 <small>4개 바스켓 공통 시장 환경</small></h2>
+    <div class="hero">
+      <div class="card">
+        <div id="gAll" class="gauge"></div>
+        <div class="stage"><div class="nm" id="allStage"></div><span class="act" id="allAct"></span></div>
+        <div class="ago" id="allAgo"></div>
+      </div>
+      <div class="card side">
+        <h3>점수 구간별 이후 60거래일 S&amp;P500 수익률</h3>
+        <div class="tblx"><table id="allStats"></table></div>
+        <p class="note" id="statsNote"></p>
+      </div>
+    </div>
+
+    <h2 class="sec">바스켓별 온도 <small>카드를 누르면 구성 종목과 과거 통계가 펼쳐집니다</small></h2>
+    <div class="bk" id="bk"></div>
+    <div id="detail"></div>
+
+    <h2 class="sec">무엇이 점수를 움직이나 <small>구성 지표 8개 · 검은 선이 지금 위치, 오른쪽일수록 탐욕 · 값은 2거래일 전 기준</small></h2>
+    <div class="wrap card" style="padding:0 0 4px"><table id="ct"></table></div>
+
+    <h2 class="sec">최근 1년 추이</h2>
+    <div class="card"><div id="trend" class="trend"></div></div>
+
+    <details class="ex" id="exp">
+      <summary>📘 산식 · 백테스트 · 한계</summary>
+      <h4>1. 산식</h4>
+      <p>구성 지표 8개를 각각 직전 3년(756거래일) 중 백분위(0~100)로 바꾸고 평균한 뒤, 다시 3년 백분위로 펴서 0~100 게이지로 표시합니다. 바스켓 점수 = 공통 점수 80% + 바스켓 자체 20일 변동성(낮을수록 탐욕) 20%. 통합 점수 = 공통 점수 100%.</p>
+      <p>모든 지표는 2거래일 늦춰 반영합니다. 미 연준 경제 데이터(FRED, Federal Reserve Economic Data) 발표 지연을 감안한 것으로, 백테스트와 같은 조건이라 아래 통계가 그대로 성립합니다. 그래서 오늘 시장 급변은 2거래일 뒤 점수에 반영됩니다.</p>
+      <p>바스켓 자체의 주가 모멘텀(RSI(Relative Strength Index, 상대강도지수)·이동평균 괴리 등)은 넣지 않았습니다. 백테스트에서 밈·적자기업은 '많이 오른 뒤 더 오르는' 경향이 있어 '높으면 매도'와 반대로 작동했기 때문입니다.</p>
+      <h4>2. 단계와 행동</h4>
+      <div class="tblx"><table>
+        <tr><th>점수</th><th>단계</th><th>행동</th></tr>
+        <tr><td><span class="chip" style="background:var(--z1)"></span>0~25</td><td>극단적 공포</td><td>저가매수</td></tr>
+        <tr><td><span class="chip" style="background:var(--z2)"></span>25~50</td><td>공포</td><td>분할매수·보유</td></tr>
+        <tr><td><span class="chip" style="background:var(--z3)"></span>50~75</td><td>탐욕</td><td>보유, 추격매수 자제</td></tr>
+        <tr><td><span class="chip" style="background:var(--z4)"></span>75~90</td><td>높은 탐욕</td><td>신규매수 중단, 일부 차익</td></tr>
+        <tr><td><span class="chip" style="background:var(--z5)"></span>90~100</td><td>극단적 탐욕</td><td>매도</td></tr>
+      </table></div>
+      <h4>3. 매매 규칙 백테스트 (2016-01 ~ 2026-12-01, 기획서 기준)</h4>
+      <div class="tblx"><table>
+        <tr><th>바스켓</th><th>계속 보유<br>연복리 / 최대낙폭</th><th>25↓매수 · 90↑매도</th></tr>
+        <tr><td>빅테크</td><td>+34.0% / −49%</td><td>+32.5% / −33%</td></tr>
+        <tr><td>데이터센터</td><td>+44.9% / −43%</td><td>+34.8% / −40%</td></tr>
+        <tr><td>밈</td><td>+15.4% / −82%</td><td>+15.5% / −66%</td></tr>
+        <tr><td>적자기업</td><td>+46.5% / −73%</td><td>+31.5% / −47%</td></tr>
+        <tr><td>S&amp;P500</td><td>+14.4% / −34%</td><td>+14.5% / −34%</td></tr>
+      </table></div>
+      <p class="note">현금 구간은 3개월 국채금리, 교체비용 0.1% 반영. 이 점수는 수익률을 높이기보다 '비슷한 수익에 낙폭을 줄이는' 효과가 더 컸습니다.</p>
+      <h4>4. 한계</h4>
+      <ul>
+        <li>바스켓 종목을 오늘 기준으로 골라(생존편향) 과거 절대 수익률이 부풀려져 있습니다. 구간끼리 비교로만 보세요.</li>
+        <li>'낮으면 매수'는 2015~2020, 2021~2026 두 기간 모두 성립했습니다. '높으면 매도'는 밈·적자기업에서 2021년 이후에만 성립했고, 빅테크·데이터센터는 점수가 높아도 이후 수익률이 플러스였습니다.</li>
+        <li>지표 8개는 같은 기간 데이터를 보고 골랐습니다. 앞으로의 효과는 표보다 약할 수 있습니다.</li>
+        <li>60거래일 구간이 겹쳐 실제 독립 관측치는 약 50개 수준입니다. 2020-03 같은 극단 사례가 평균을 끌어올리므로 중앙값을 함께 보세요.</li>
+        <li>Yahoo Finance 비공식 경로를 씁니다. 수집이 실패하면 직전 데이터가 유지됩니다.</li>
+      </ul>
+      <p class="note">투자 판단 참고용이며 매매 권유가 아닙니다.</p>
+    </details>
+  </div>
+</main>
+<footer><div class="cw" id="foot">자료: Yahoo Finance(주가·VIX·달러인덱스), FRED(2년물·기준금리·실질금리·연준 자산·역레포·재무부 계좌). 미국 장 마감 후 매일 07:10 KST 전후 갱신.</div></footer>
+<script>
+const DATA_URL = "https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/theme-thermo-data/data.json";
+const ZC = ["#1E8E3E","#7CC47F","#F5B041","#F08A5D","#C62828"];
+const zcol = v => v < 25 ? ZC[0] : v < 50 ? ZC[1] : v < 75 ? ZC[2] : v < 90 ? ZC[3] : ZC[4];
+const bucketOf = v => v < 25 ? 0 : v < 50 ? 1 : v < 75 ? 2 : v < 90 ? 3 : 4;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct = (v, d=1) => v == null ? '<span class="na">-</span>' : `<span class="${v > 0 ? "up" : v < 0 ? "dn" : ""}">${v > 0 ? "+" : ""}${v.toFixed(d)}%</span>`;
+const num = (v, d=0) => v == null ? "-" : v.toFixed(d);
+const charts = [];
+let D, OPEN = null;
+
+function gauge(el, v, small) {
+  const c = echarts.init(el); charts.push(c);
+  c.setOption({series:[{type:"gauge",startAngle:180,endAngle:0,min:0,max:100,splitNumber:4,radius:small?"100%":"98%",center:["50%",small?"70%":"66%"],
+    axisLine:{lineStyle:{width:small?18:28,color:[[.25,ZC[0]],[.5,ZC[1]],[.75,ZC[2]],[.9,ZC[3]],[1,ZC[4]]]}},
+    pointer:{length:"62%",width:small?6:9,itemStyle:{color:"#1B2230"}},anchor:{show:true,size:small?12:18,itemStyle:{color:"#1B2230"}},
+    axisTick:{show:false},splitLine:{show:false},
+    axisLabel:{show:!small,distance:-62,color:"#5B6475",fontSize:14,formatter:x=>[0,25,50,75,100].includes(x)?x:""},
+    title:{show:false},
+    detail:{valueAnimation:true,offsetCenter:[0,small?"30%":"28%"],fontSize:small?34:54,fontWeight:800,color:zcol(v),formatter:x=>Math.round(x)},
+    data:[{value:v}]}]});
+}
+
+function statsTable(stats, cur, label) {
+  const b = bucketOf(cur);
+  return `<tr><th class="l">점수 구간</th><th>평균</th><th>중앙값</th><th>상승확률</th><th>관측일</th></tr>` +
+    stats.map((s,i) => `<tr class="${i===b?"now":""}"><td class="l"><span class="chip" style="background:${ZC[i]}"></span>${s.b}${i===b?" ◀ 지금":""}</td><td>${pct(s.mean)}</td><td>${pct(s.med)}</td><td>${num(s.hit)}%</td><td>${s.n.toLocaleString()}</td></tr>`).join("");
+}
+
+function render() {
+  const m = D.meta, o = D.overall;
+  document.getElementById("asof").innerHTML =
+    `<span>기준 <b>${m.priceDate}</b> 미국 종가</span><span>갱신 ${esc(m.updatedKST)} KST</span><span>FRED 2년물 ${m.fredDates.DGS2} · 연준 자산 ${m.fredDates.WALCL}</span>`;
+  gauge(document.getElementById("gAll"), o.score, false);
+  document.getElementById("allStage").textContent = o.stage;
+  document.getElementById("allStage").style.color = zcol(o.score);
+  const act = document.getElementById("allAct"); act.textContent = o.action; act.style.background = zcol(o.score);
+  document.getElementById("allAgo").innerHTML = [["전일",o.d1],["1주 전",o.w1],["1개월 전",o.m1]]
+    .map(([l,v]) => `<div><span>${l}</span><b style="color:${v==null?"#999":zcol(v)}">${num(v)}</b></div>`).join("") +
+    `<div><span>S&P500 20일</span><b style="font-size:18px">${pct(o.spy.r20,1)}</b></div>`;
+  document.getElementById("allStats").innerHTML = statsTable(o.stats, o.score);
+  document.getElementById("statsNote").innerHTML = `${m.statsFrom} ~ ${m.statsTo} 일별 관측. 각 날짜의 점수 구간에 따라 그날부터 60거래일 뒤까지 수익률을 모은 값입니다. 평균은 극단 사례에 끌려가므로 중앙값·상승확률을 함께 보세요.`;
+
+  document.getElementById("bk").innerHTML = D.baskets.map((b,i) => {
+    const s = b.stats[bucketOf(b.score)];
+    return `<div class="card bcard" role="button" tabindex="0" aria-pressed="false" data-i="${i}">
+      <div class="t">${esc(b.name)}</div><div class="e">${esc(b.en)} · ${b.members.length}종목</div>
+      <div class="gauge sm" id="g${i}"></div>
+      <div class="st" style="color:${zcol(b.score)}">${esc(b.stage)}</div><div class="ac">${esc(b.action)}</div>
+      <div class="rets"><div><span>1일</span><b>${pct(b.r1,2)}</b></div><div><span>5일</span><b>${pct(b.r5)}</b></div><div><span>20일</span><b>${pct(b.r20)}</b></div><div><span>60일</span><b>${pct(b.r60)}</b></div></div>
+      <div class="hist">과거 ${s.b} 구간 → 60일 뒤 평균 <b>${s.mean>0?"+":""}${num(s.mean,1)}%</b>, 중앙값 ${s.med>0?"+":""}${num(s.med,1)}%, 상승확률 <b>${num(s.hit)}%</b></div>
+      <div class="more">▼ 구성 종목 · 구간 통계</div></div>`;
+  }).join("");
+  D.baskets.forEach((b,i) => gauge(document.getElementById("g"+i), b.score, true));
+  document.querySelectorAll(".bcard").forEach(el => {
+    const go = () => toggle(+el.dataset.i);
+    el.addEventListener("click", go); el.addEventListener("keydown", e => { if (e.key==="Enter"||e.key===" ") { e.preventDefault(); go(); } });
+  });
+
+  document.getElementById("ct").innerHTML = `<tr><th class="l">지표</th><th>반영값</th><th class="hm">20일 전</th><th class="l hm">탐욕 방향</th><th class="l" style="min-width:170px">위치 (3년 백분위)</th><th>점수</th></tr>` +
+    D.components.map(c => `<tr><td class="nm"><b>${esc(c.name)}</b><span>${esc(c.note)}</span></td>
+      <td>${fmtc(c.value,c.unit)}</td><td class="hm">${fmtc(c.prev20,c.unit)}</td><td class="l hm">${esc(c.dir)}</td>
+      <td class="l"><div class="bar"><i style="left:${c.pctl}%"></i></div></td><td><b style="color:${zcol(c.pctl)}">${num(c.pctl)}</b></td></tr>`).join("");
+
+  const t = echarts.init(document.getElementById("trend")); charts.push(t);
+  const H = D.hist, names = {ALL:"통합",BIG:"빅테크",DC:"데이터센터",MEME:"밈",SPEC:"적자기업"};
+  const cols = {ALL:"#0B2D5B",BIG:"#5B6475",DC:"#1D5FD1",MEME:"#F37321",SPEC:"#8E44AD"};
+  t.setOption({tooltip:{trigger:"axis",valueFormatter:v=>v==null?"-":Math.round(v)},legend:{top:0,textStyle:{fontSize:14}},
+    grid:{left:40,right:16,top:innerWidth<820?64:40,bottom:30},xAxis:{type:"category",data:H.d,axisLabel:{fontSize:12}},
+    yAxis:{type:"value",min:0,max:100,interval:25,axisLabel:{fontSize:12}},
+    series:Object.keys(names).map((k,j) => ({name:names[k],type:"line",data:H[k],showSymbol:false,smooth:false,
+      lineStyle:{width:k==="ALL"?3.5:1.8,color:cols[k]},itemStyle:{color:cols[k]},
+      markArea:j?undefined:{silent:true,data:[[{yAxis:0,itemStyle:{color:"rgba(30,142,62,.10)"}},{yAxis:25}],[{yAxis:90,itemStyle:{color:"rgba(198,40,40,.10)"}},{yAxis:100}]]}}))});
+  window.addEventListener("resize", () => charts.forEach(c => c.resize()));
+}
+function fmtc(v,u){ if (v==null) return "-"; const d = u==="bp"?0:2; return (u&&v>0?"+":"") + v.toFixed(d) + (u==="bp"?"bp":u); }
+
+function toggle(i) {
+  const det = document.getElementById("detail");
+  document.querySelectorAll(".bcard").forEach(el => el.setAttribute("aria-pressed", String(+el.dataset.i===i && OPEN!==i)));
+  if (OPEN === i) { OPEN = null; det.innerHTML = ""; return; }
+  OPEN = i; const b = D.baskets[i];
+  det.innerHTML = `<div class="card"><h3 style="margin:0 0 8px;color:var(--navy)">${esc(b.name)} · 점수 구간별 이후 60거래일 바스켓 수익률</h3>
+    <div class="tblx"><table>${statsTable(b.stats, b.score)}</table></div>
+    <h3 style="margin:16px 0 8px;color:var(--navy)">구성 종목 (동일비중)</h3>
+    <div class="wrap"><table id="mt"><tr><th class="l">종목</th><th>현재가($)</th><th>1일</th><th>5일</th><th>20일</th><th>60일</th><th>1년</th></tr>
+    ${b.members.slice().sort((a,c)=>(c.r20??-1e9)-(a.r20??-1e9)).map(x => `<tr><td class="l tk"><b>${esc(x.t)}</b><span>${esc(x.n)}</span></td><td>${num(x.px,2)}</td><td>${pct(x.r1,2)}</td><td>${pct(x.r5)}</td><td>${pct(x.r20)}</td><td>${pct(x.r60)}</td><td>${pct(x.r250)}</td></tr>`).join("")}
+    </table></div><p class="note">20일 수익률 높은 순. 바스켓 수익률은 종목별 일간 수익률의 단순평균(매일 동일비중)입니다.</p></div>`;
+  det.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+(async () => {
+  try {
+    D = await fetch(DATA_URL + "?t=" + Date.now()).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    document.getElementById("status").hidden = true; document.getElementById("app").hidden = false;
+    render();
+  } catch (e) {
+    document.getElementById("status").textContent = "데이터를 불러오지 못했습니다 (" + e.message + "). 잠시 후 새로고침해 주세요.";
+  }
+})();
+</script>
+</body>
+</html>

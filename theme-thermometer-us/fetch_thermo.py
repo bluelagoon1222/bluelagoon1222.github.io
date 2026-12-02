@@ -1,0 +1,234 @@
+"""US Theme Thermometer (미국 테마 온도계) — daily data builder.
+
+Sources : Yahoo Finance daily chart (unofficial, free, no key) + FRED fredgraph.csv (free, no key)
+Output  : <out>/data.json  (read by index.html from the orphan branch theme-thermo-data)
+
+Score (0-100, low = fear = buy, high = greed = sell), validated in the 2026-12-02 plan backtest:
+  8 market components, each turned into a trailing-3y percentile (756 trading days, min 252),
+  averaged, then re-percentiled over 3y.  Basket score = 0.8 * common + 0.2 * pctl(-basket 20d vol),
+  re-percentiled.  Every component is lagged 2 trading days (publication delay of FRED, identical to the backtest),
+  so the published score's statistics match the validated ones exactly.
+"""
+import argparse, csv, io, json, math, os, sys, time, datetime as dt
+import numpy as np, pandas as pd
+
+BASKETS = [
+  {"id": "BIG",  "name": "빅테크", "en": "Big Tech",
+   "members": "AAPL MSFT GOOGL AMZN META NVDA TSLA".split()},
+  {"id": "DC",   "name": "데이터센터 하드웨어", "en": "Data Center HW",
+   "members": "AVGO AMD MU SMCI ANET VRT DELL HPE CIEN COHR MRVL TSM LITE".split()},
+  {"id": "MEME", "name": "밈주식", "en": "Meme",
+   "members": "GME AMC BB KOSS CLOV OPEN TLRY SNDL BYND NOK SPCE WKHS PLTR SOFI HOOD MARA RIOT".split()},
+  {"id": "SPEC", "name": "금리민감 적자기업", "en": "Rate-sensitive Unprofitable",
+   "members": "XBI ARKK ARKG IONQ RGTI QBTS QUBT RKLB SOUN BBAI ACHR JOBY ASTS OKLO SMR PLUG FCEL CRSP BEAM NTLA EDIT RIVN LCID UPST AFRM".split()},
+]
+NAMES = {
+ "AAPL":"Apple","MSFT":"Microsoft","GOOGL":"Alphabet","AMZN":"Amazon","META":"Meta","NVDA":"NVIDIA","TSLA":"Tesla",
+ "AVGO":"Broadcom","AMD":"AMD","MU":"Micron","SMCI":"Super Micro","ANET":"Arista Networks","VRT":"Vertiv","DELL":"Dell",
+ "HPE":"HP Enterprise","CIEN":"Ciena","COHR":"Coherent","MRVL":"Marvell","TSM":"TSMC (ADR)","LITE":"Lumentum",
+ "GME":"GameStop","AMC":"AMC Entertainment","BB":"BlackBerry","KOSS":"Koss","CLOV":"Clover Health","OPEN":"Opendoor",
+ "TLRY":"Tilray","SNDL":"SNDL","BYND":"Beyond Meat","NOK":"Nokia (ADR)","SPCE":"Virgin Galactic","WKHS":"Workhorse",
+ "PLTR":"Palantir","SOFI":"SoFi","HOOD":"Robinhood","MARA":"MARA Holdings","RIOT":"Riot Platforms",
+ "XBI":"SPDR 바이오텍 ETF","ARKK":"ARK 혁신 ETF","ARKG":"ARK 유전체 ETF","IONQ":"IonQ","RGTI":"Rigetti","QBTS":"D-Wave",
+ "QUBT":"Quantum Computing","RKLB":"Rocket Lab","SOUN":"SoundHound AI","BBAI":"BigBear.ai","ACHR":"Archer Aviation",
+ "JOBY":"Joby Aviation","ASTS":"AST SpaceMobile","OKLO":"Oklo","SMR":"NuScale","PLUG":"Plug Power","FCEL":"FuelCell",
+ "CRSP":"CRISPR Tx","BEAM":"Beam Tx","NTLA":"Intellia","EDIT":"Editas","RIVN":"Rivian","LCID":"Lucid","UPST":"Upstart","AFRM":"Affirm",
+}
+MARKET = ["SPY", "^VIX", "^VIX3M", "DX-Y.NYB"]
+FRED = ["DGS2", "DFF", "DFII10", "WALCL", "RRPONTSYD", "WTREGEN"]
+COMPONENTS = [  # id, Korean name, note, greed-direction text
+ ("vix",     "VIX (변동성지수)",            "S&P500 옵션의 30일 변동성. 낮을수록 시장이 안심(탐욕)", "낮을수록 탐욕"),
+ ("vixterm", "VIX ÷ VIX3M",                 "1 이상이면 단기 공포가 장기보다 큼(공포 극대)", "낮을수록 탐욕"),
+ ("spyhigh", "S&P500 52주 고점 대비",        "고점에 가까울수록 탐욕", "고점 근접일수록 탐욕"),
+ ("ffr2y",   "2년물 − 기준금리",             "음수 = 시장이 금리 인하를 기대(공포 쪽)", "클수록 탐욕"),
+ ("y2chg",   "2년물 금리 60일 변화",          "금리가 오를수록 위험자산에 부담", "오를수록 탐욕"),
+ ("realchg", "10년 실질금리 60일 변화",       "실질금리 상승 = 성장주 할인율 상승", "오를수록 탐욕"),
+ ("dxychg",  "달러인덱스 60일 변화",          "달러 강세 = 유동성 위축", "오를수록 탐욕"),
+ ("liqchg",  "순유동성 60일 변화",            "연준 자산 − 역레포(RRP) − 재무부 계좌(TGA)", "줄어들수록 탐욕"),
+]
+STAGES = [(25, "극단적 공포", "저가매수"), (50, "공포", "분할매수·보유"), (75, "탐욕", "보유, 추격매수 자제"),
+          (90, "높은 탐욕", "신규매수 중단, 일부 차익"), (101, "극단적 탐욕", "매도")]
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+class Yahoo:
+    def __init__(self):
+        from curl_cffi import requests as creq
+        self.s = creq.Session(impersonate="chrome")
+
+    def chart(self, sym, start=dt.datetime(2009, 1, 1)):
+        p1 = int(start.replace(tzinfo=dt.timezone.utc).timestamp()); p2 = int(time.time()) + 86400
+        for attempt in range(4):
+            try:
+                r = self.s.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}",
+                               params={"period1": p1, "period2": p2, "interval": "1d", "includeAdjustedClose": "true"}, timeout=40)
+                res = r.json()["chart"]["result"][0]
+                ts = res.get("timestamp") or []
+                q = res["indicators"]["quote"][0]
+                adj = (res["indicators"].get("adjclose") or [{}])[0].get("adjclose") or q["close"]
+                off = res["meta"].get("gmtoffset") or 0
+                d = {}
+                for i, x in enumerate(ts):
+                    if q["close"][i] is None or adj[i] is None:
+                        continue
+                    d[dt.datetime.utcfromtimestamp(x + off).date()] = float(adj[i])
+                # Yahoo's daily bars sometimes lag the latest session for hours after the close: fill from meta.
+                m = res["meta"]; px = m.get("regularMarketPrice"); t = m.get("regularMarketTime")
+                if px and t:
+                    day = dt.datetime.utcfromtimestamp(t + off).date()
+                    if day not in d and (not d or day > max(d)):
+                        d[day] = float(px)
+                s = pd.Series(d, dtype=float); s.index = pd.to_datetime(s.index)
+                return s.sort_index()
+            except Exception as e:
+                log(f"yahoo {sym} attempt {attempt + 1}: {e!r}")
+                time.sleep(3)
+        return pd.Series(dtype=float)
+
+
+def fred(sess, sid):
+    for attempt in range(4):
+        try:
+            r = sess.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": sid}, timeout=60)
+            if r.status_code == 200 and "," in r.text[:200]:
+                f = pd.read_csv(io.StringIO(r.text)); f.columns = ["date", sid]
+                f["date"] = pd.to_datetime(f["date"]); f[sid] = pd.to_numeric(f[sid], errors="coerce")
+                return f.set_index("date")[sid].dropna()
+            log(f"fred {sid} http {r.status_code}")
+        except Exception as e:
+            log(f"fred {sid} attempt {attempt + 1}: {e!r}")
+        time.sleep(4)
+    return pd.Series(dtype=float)
+
+
+def pr(x):
+    return x.rolling(756, min_periods=252).rank(pct=True) * 100
+
+
+def rv(p, n=20):
+    return np.log(p).diff().rolling(n).std() * math.sqrt(252)
+
+
+def stage(v):
+    for hi, nm, act in STAGES:
+        if v < hi:
+            return nm, act
+    return STAGES[-1][1:]
+
+
+def rnd(x, n=1):
+    return None if x is None or (isinstance(x, float) and not math.isfinite(x)) else round(float(x), n)
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--out", default="out"); a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    y = Yahoo()
+    syms = MARKET + sorted({t for b in BASKETS for t in b["members"]})
+    px = {}
+    for s in syms:
+        px[s] = y.chart(s); log(s, len(px[s]), px[s].index.max().date() if len(px[s]) else None)
+        time.sleep(0.3)
+    if len(px["SPY"]) < 2000:
+        sys.exit("SPY history missing — abort")
+    days = px["SPY"].index
+    P = pd.DataFrame({s: v.reindex(days) for s, v in px.items()})
+    F = {}
+    for sid in FRED:
+        f = fred(y.s, sid); log("FRED", sid, len(f), f.index.max().date() if len(f) else None)
+        if len(f) < 500:
+            sys.exit(f"FRED {sid} missing — abort")
+        F[sid] = f
+    # FRED forward-filled onto trading days; all components are lagged 2 trading days below (as in the backtest)
+    def onto(f):
+        return f.reindex(days.union(f.index)).ffill().reindex(days)
+    FR = pd.DataFrame({k: onto(v) for k, v in F.items()})
+    netliq = FR.WALCL / 1000 - FR.RRPONTSYD - FR.WTREGEN / 1000
+    raw = {
+        "vix": P["^VIX"].ffill(), "vixterm": (P["^VIX"] / P["^VIX3M"]).ffill(),
+        "spyhigh": (P.SPY / P.SPY.rolling(252, min_periods=20).max() - 1) * 100,
+        "ffr2y": (FR.DGS2 - FR.DFF) * 100, "y2chg": (FR.DGS2 - FR.DGS2.shift(60)) * 100,
+        "realchg": (FR.DFII10 - FR.DFII10.shift(60)) * 100,
+        "dxychg": (P["DX-Y.NYB"].ffill() / P["DX-Y.NYB"].ffill().shift(60) - 1) * 100,
+        "liqchg": (netliq / netliq.shift(60) - 1) * 100,
+    }
+    LAG = 2
+    raw = {k: v.shift(LAG) for k, v in raw.items()}
+    greed = {"vix": -raw["vix"], "vixterm": -raw["vixterm"], "spyhigh": raw["spyhigh"], "ffr2y": raw["ffr2y"],
+             "y2chg": raw["y2chg"], "realchg": raw["realchg"], "dxychg": raw["dxychg"], "liqchg": -raw["liqchg"]}
+    G = pd.DataFrame({k: pr(v) for k, v in greed.items()})
+    common = pr(G.mean(axis=1))
+    R = P.pct_change(fill_method=None)
+    scores = {"ALL": common}; idx = {}
+    for b in BASKETS:
+        rr = R[b["members"]].clip(-0.6, 1.5)
+        idx[b["id"]] = (1 + rr.mean(axis=1, skipna=True).fillna(0)).cumprod()
+        scores[b["id"]] = pr(0.8 * common + 0.2 * pr(-rv(idx[b["id"]])))
+    S = pd.DataFrame(scores)
+    last = S.dropna().index.max()
+    log("score date", last.date(), S.loc[last].round(1).to_dict())
+
+    # Bucket statistics (fwd 60 trading days), 2015-01 .. now, same definition as the live score
+    def buckets(score, level):
+        f = level.shift(-60) / level - 1
+        d = pd.DataFrame({"s": score, "f": f}).loc["2015":].dropna()
+        out = []
+        for lo, hi, lab in [(0, 25, "0~25"), (25, 50, "25~50"), (50, 75, "50~75"), (75, 90, "75~90"), (90, 100.01, "90~100")]:
+            x = d.f[(d.s >= lo) & (d.s < hi)] if lo else d.f[d.s < hi]
+            out.append({"b": lab, "mean": rnd(x.mean() * 100), "med": rnd(x.median() * 100),
+                        "hit": rnd((x > 0).mean() * 100, 0), "n": int(len(x))})
+        return out
+    def ret(s, n):
+        s = s.dropna()
+        return rnd((s.iloc[-1] / s.iloc[-1 - n] - 1) * 100, 2) if len(s) > n else None
+    def ago(s, n):
+        s = s.loc[:last].dropna()
+        return rnd(s.iloc[-1 - n]) if len(s) > n else None
+
+    hist_from = last - pd.Timedelta(days=400)
+    H = S.loc[hist_from:last].round(1)
+    data = {
+        "meta": {"priceDate": str(last.date()), "updatedKST": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M"),
+                 "updatedTs": int(time.time()), "fredDates": {k: str(v.index.max().date()) for k, v in F.items()},
+                 "statsFrom": "2015-01-02", "statsTo": str((S.dropna().index[-61]).date()) if len(S.dropna()) > 61 else None},
+        "overall": {"score": rnd(S.ALL[last]), "d1": ago(S.ALL, 1), "w1": ago(S.ALL, 5), "m1": ago(S.ALL, 21),
+                    "stage": stage(S.ALL[last])[0], "action": stage(S.ALL[last])[1],
+                    "stats": buckets(S.ALL, P.SPY), "statsLabel": "S&P500(SPY)",
+                    "spy": {"px": rnd(P.SPY.dropna().iloc[-1], 2), "r1": ret(P.SPY, 1), "r5": ret(P.SPY, 5), "r20": ret(P.SPY, 20)}},
+        "baskets": [], "components": [],
+        "hist": {"d": [str(d.date()) for d in H.index], **{k: [rnd(v) for v in H[k]] for k in S.columns}},
+    }
+    for b in BASKETS:
+        k = b["id"]; s = S[k]
+        mem = []
+        for t in b["members"]:
+            p = P[t].dropna()
+            if p.empty:
+                continue
+            mem.append({"t": t, "n": NAMES.get(t, t), "px": rnd(p.iloc[-1], 2), "d": str(p.index[-1].date()),
+                        "r1": ret(p, 1), "r5": ret(p, 5), "r20": ret(p, 20), "r60": ret(p, 60), "r250": ret(p, 250)})
+        data["baskets"].append({"id": k, "name": b["name"], "en": b["en"], "score": rnd(s[last]),
+                                "d1": ago(s, 1), "w1": ago(s, 5), "m1": ago(s, 21),
+                                "stage": stage(s[last])[0], "action": stage(s[last])[1],
+                                "r1": ret(idx[k], 1), "r5": ret(idx[k], 5), "r20": ret(idx[k], 20), "r60": ret(idx[k], 60),
+                                "stats": buckets(s, idx[k]), "members": mem})
+    units = {"vix": "", "vixterm": "", "spyhigh": "%", "ffr2y": "bp", "y2chg": "bp", "realchg": "bp", "dxychg": "%", "liqchg": "%"}
+    for cid, nm, note, dirn in COMPONENTS:
+        v = raw[cid].loc[:last].dropna()
+        data["components"].append({"id": cid, "name": nm, "note": note, "dir": dirn, "unit": units[cid],
+                                   "value": rnd(v.iloc[-1], 2), "prev20": rnd(v.iloc[-21], 2) if len(v) > 21 else None,
+                                   "pctl": rnd(G[cid].loc[:last].dropna().iloc[-1], 0)})
+    data["levels"] = {"netliqBn": rnd(netliq.dropna().iloc[-1], 0), "dgs2": rnd(FR.DGS2.dropna().iloc[-1], 2),
+                      "dff": rnd(FR.DFF.dropna().iloc[-1], 2), "dfii10": rnd(FR.DFII10.dropna().iloc[-1], 2),
+                      "dxy": rnd(P["DX-Y.NYB"].dropna().iloc[-1], 2), "vix": rnd(P["^VIX"].dropna().iloc[-1], 2),
+                      "vix3m": rnd(P["^VIX3M"].dropna().iloc[-1], 2)}
+    with open(os.path.join(a.out, "data.json"), "w", encoding="utf-8") as fh:
+        json.dump(data, fh, ensure_ascii=False, separators=(",", ":"))
+    log("wrote", os.path.join(a.out, "data.json"))
+
+
+if __name__ == "__main__":
+    main()

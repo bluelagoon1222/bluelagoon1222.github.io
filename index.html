@@ -266,6 +266,7 @@ const GROUPS = [
     { icon:"🗺️", name:"한국 히트맵", repo:"Finviz-Korea", desc:"KOSPI·KOSDAQ·ETF 섹터별 등락을 한눈에 보는 FINVIZ형 히트맵", when:"장중 30분 간격" },
     { icon:"🗽", name:"미국주식 AFTER, 데이마켓 가격 CHECK", repo:"finviz-us", tags:["#S&P500","#애프터마켓","#데이마켓"], desc:"S&P 500 FINVIZ형 히트맵. 버튼 하나로 전일 종가·애프터마켓·데이마켓(주간거래) 가격으로 전체 전환", when:"15분 간격" },
     { icon:"🌡️", name:"공포·탐욕 CHECK", repo:"FearGreed-Korea", desc:"한국 공포·탐욕 지수, 미국 F&G, 한국 과열도 지수와 시장 폭", when:"매일" },
+    { icon:"🧭", name:"US Theme Thermometer", repo:"theme-thermometer-us", tags:["#공포탐욕","#빅테크","#밈주식","#적자기업","#금리"], desc:"미국 빅테크·데이터센터·밈·금리민감 적자기업 4개 바스켓의 공포·탐욕 0~100 반원 게이지. 25↓ 저가매수, 90↑ 매도 구간과 점수 구간별 과거 60일 수익률", when:"화~토 07:20" },
     { icon:"📅", name:"MARKET CALENDAR CHECK", repo:"Market-Calendar-Korea", desc:"한·미 실적발표, 지수변경, 휴장일, FOMC·금통위 일정 캘린더", when:"평일 07:40 · 17:50" }
   ]},
   { title:"한국 수급·공시", note:"국내에서 누가 사고 누가 파는지", sites:[
@@ -309,6 +310,7 @@ const GUIDE = {
   "Fred-Macro-Desk":       { sit:["am"],         use:"금리·환율이 크게 움직인 날, 지수와 겹쳐 원인 확인", read:"금리·환율선을 지수와 같은 차트에 겹쳐 방향이 같은지 반대인지 확인", pair:["FearGreed-Korea","Market-Calendar-Korea"] },
   "finviz-us":             { sit:["am"],        use:"한국 낮시간에 미국 종목이 전일 종가·애프터마켓·데이마켓에서 각각 얼마인지 한 화면에서 확인", read:"상단 버튼으로 가격 기준 전환. 회색 칸은 그 세션 시세 없음. 칸에 마우스를 올리면 세 가격을 함께 표시", pair:["Finviz-Korea","Reddit-Issue-Korea"] },
   "Finviz-Korea":          { sit:["am","flow"],  use:"장중에 오늘 어느 섹터가 강하고 약한지 한눈에 확인", read:"칸 크기는 시가총액, 색은 등락률. 같은 색이 뭉친 섹터가 오늘의 테마", pair:["Samo-Flow-Korea","Index-Rebalance-Korea"] },
+  "theme-thermometer-us":  { sit:["am","us"],    use:"미국 성장·테마주를 지금 살 때인지, 차익을 볼 때인지 온도 확인", read:"25 이하(초록)면 저가매수, 75~90은 신규매수 중단, 90 이상(빨강)은 매도. 아래 지표표로 무엇이 점수를 끌고 있는지 확인", pair:["FearGreed-Korea","meme-us"] },
   "FearGreed-Korea":       { sit:["am"],         use:"급등락 다음 날, 시장이 과열인지 공포인지 단계 확인", read:"지수가 극단(과열·공포)에 가까울수록 추격매수·투매를 경계하는 참고 신호", pair:["Credit-Loan-Korea","Fred-Macro-Desk"] },
   "Market-Calendar-Korea": { sit:["am","event"], use:"이번 주 실적발표·FOMC·휴장일 등 일정 미리 확인", read:"고객 보유 종목의 실적일과 금리 이벤트 날짜를 먼저 체크", pair:["Index-Rebalance-Korea","MIRAE-ELS-CHECK"] },
   "Samo-Flow-Korea":       { sit:["flow"],       use:"사모펀드가 연속으로 사는 종목을 찾을 때", read:"하루보다 며칠 연속 순매수가 이어지는지가 중요", pair:["Credit-Loan-Korea","Insider-Korea"] },

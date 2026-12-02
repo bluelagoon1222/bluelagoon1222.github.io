@@ -1,0 +1,78 @@
+name: Update US Theme Thermometer
+
+# US Theme Thermometer (theme-thermometer-us/) data builder.
+# Runs after the US close: 22:20 UTC Mon-Fri = 07:20 KST Tue-Sat, with backup slots because GitHub's
+# free scheduler often drops cron runs. Each run first checks data.json and exits early when it already
+# holds the latest US close. Data is force-pushed as a single commit to the orphan branch
+# "theme-thermo-data"; the page reads it from raw.githubusercontent.com. No secrets needed.
+
+on:
+  schedule:
+    - cron: '20 22 * * 1-5'
+    - cron: '0 23 * * 1-5'
+    - cron: '50 23 * * 1-5'
+    - cron: '35 0 * * 2-6'
+    - cron: '25 1 * * 2-6'
+    - cron: '15 2 * * 2-6'
+    - cron: '55 3 * * 2-6'
+    - cron: '50 5 * * 2-6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: theme-thermometer-us
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Skip if data is already current
+        id: fresh
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, datetime as dt
+          from zoneinfo import ZoneInfo
+          now = dt.datetime.now(ZoneInfo("America/New_York"))
+          d = now.date() if now.hour * 60 + now.minute >= 16 * 60 + 15 else now.date() - dt.timedelta(days=1)
+          while d.weekday() >= 5:
+              d -= dt.timedelta(days=1)
+          try:
+              url = "https://raw.githubusercontent.com/${{ github.repository }}/theme-thermo-data/data.json"
+              have = json.load(urllib.request.urlopen(url, timeout=30))["meta"]["priceDate"]
+          except Exception:
+              have = None
+          skip = "${{ github.event_name }}" == "schedule" and have is not None and have >= d.isoformat()
+          print(f"expected close {d}, data has {have}, skip={skip}")
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"skip={'true' if skip else 'false'}\n")
+          PY
+
+      - uses: actions/checkout@v4
+        if: steps.fresh.outputs.skip != 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.fresh.outputs.skip != 'true'
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        if: steps.fresh.outputs.skip != 'true'
+        run: pip install -q curl_cffi pandas numpy
+
+      - name: Build
+        if: steps.fresh.outputs.skip != 'true'
+        run: python theme-thermometer-us/fetch_thermo.py --out out
+
+      - name: Publish to theme-thermo-data branch
+        if: steps.fresh.outputs.skip != 'true'
+        run: |
+          cd out
+          git init -q -b theme-thermo-data
+          git config user.name "theme-thermo-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Theme thermometer data $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" theme-thermo-data
