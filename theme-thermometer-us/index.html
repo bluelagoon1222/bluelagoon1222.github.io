@@ -60,6 +60,7 @@ tr.now td:first-child{box-shadow:inset 4px 0 0 var(--orange)}
 .bcard:hover{background:var(--hover)}
 .bcard[aria-pressed="true"]{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy)}
 .bcard .t{font-size:20px;font-weight:800;color:var(--navy)}
+.badge{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:700;color:var(--orange-ink);background:#FFF6EF;border:1px solid #F7C9A8;border-radius:6px;padding:1px 7px}
 .bcard .e{font-size:13.5px;color:var(--sub)}
 .bcard .st{font-size:19px;font-weight:800;margin-top:0}
 .bcard .ac{font-size:14.5px;font-weight:700;color:var(--sub)}
@@ -122,7 +123,7 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
   <a class="home" href="https://bluelagoon1222.github.io/" title="SJ Market Desk 홈" aria-label="SJ Market Desk 홈">🏠</a>
   <div>
     <h1>US Theme Thermometer <span class="en">미국 테마 온도계</span></h1>
-    <p>빅테크 · 데이터센터 하드웨어 · 밈주식 · 금리민감 적자기업의 공포·탐욕을 0~100으로 매일 봅니다. 낮을수록 공포(저가매수), 높을수록 탐욕(차익·매도)</p>
+    <p>빅테크 · 데이터센터 · 밈 · 적자기업 · 코인 · 원전 · 배터리ESS · 중국ADR 8개 테마의 공포·탐욕을 0~100으로 매일 봅니다. 낮을수록 공포(저가매수), 높을수록 탐욕(차익·매도)</p>
     <div class="meta2" id="asof"><span>불러오는 중…</span></div>
   </div>
 </div></header>
@@ -131,7 +132,7 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
   <div id="app" hidden>
     <p class="lead"><b>보는 법</b> · 0~25 극단적 공포 = <b>저가매수</b>, 25~50 공포 = 분할매수·보유, 50~75 탐욕 = 보유·추격매수 자제, 75~90 높은 탐욕 = <b>신규매수 중단</b>, 90~100 극단적 탐욕 = <b>매도</b>. 각 게이지 아래 주황 상자는 과거(2015년~)에 같은 점수 구간에서 이후 60거래일 동안 실제로 어땠는지입니다.</p>
 
-    <h2 class="sec">통합 공포·탐욕 <small>4개 바스켓 공통 시장 환경</small></h2>
+    <h2 class="sec">통합 공포·탐욕 <small>8개 테마 공통 시장 환경</small></h2>
     <div class="hero">
       <div class="card">
         <div id="gAll" class="gauge"></div>
@@ -152,7 +153,7 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
     <h2 class="sec">무엇이 점수를 움직이나 <small>구성 지표 8개 · 검은 선이 지금 위치, 오른쪽일수록 탐욕 · 값은 2거래일 전 기준</small></h2>
     <div class="wrap card" style="padding:0 0 4px"><table id="ct"></table></div>
 
-    <h2 class="sec">최근 1년 추이</h2>
+    <h2 class="sec">최근 1년 추이 <small>범례를 눌러 테마를 켜고 끕니다</small></h2>
     <div class="card"><div id="trend" class="trend"></div></div>
 
     <details class="ex" id="exp">
@@ -179,6 +180,7 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
         <tr><td>적자기업</td><td>+46.5% / −73%</td><td>+31.5% / −47%</td></tr>
         <tr><td>S&amp;P500</td><td>+14.4% / −34%</td><td>+14.5% / −34%</td></tr>
       </table></div>
+      <p class="note">2026-12-03 추가한 코인·원전·배터리ESS·중국ADR은 같은 점수로 별도 검증했습니다(0~25 → 60일 평균: 코인 +30.6%, 원전 +18.7%, 배터리ESS +13.0%(2021~), 중국ADR +8.5%). 각 카드의 주황 상자가 테마별 실제 통계입니다.</p>
       <p class="note">현금 구간은 3개월 국채금리, 교체비용 0.1% 반영. 이 점수는 수익률을 높이기보다 '비슷한 수익에 낙폭을 줄이는' 효과가 더 컸습니다.</p>
       <h4>4. 한계</h4>
       <ul>
@@ -239,7 +241,7 @@ function render() {
   document.getElementById("bk").innerHTML = D.baskets.map((b,i) => {
     const s = b.stats[bucketOf(b.score)];
     return `<div class="card bcard" role="button" tabindex="0" aria-pressed="false" data-i="${i}">
-      <div class="t">${esc(b.name)}</div><div class="e">${esc(b.en)} · ${b.members.length}종목</div>
+      <div class="t">${esc(b.name)}</div><div class="e">${esc(b.en)} · ${b.members.length}종목</div>${b.badge?`<div class="badge">${esc(b.badge)}</div>`:""}
       <div class="gauge sm" id="g${i}"></div>
       <div class="st" style="color:${zcol(b.score)}">${esc(b.stage)}</div><div class="ac">${esc(b.action)}</div>
       <div class="rets"><div><span>1일</span><b>${pct(b.r1,2)}</b></div><div><span>5일</span><b>${pct(b.r5)}</b></div><div><span>20일</span><b>${pct(b.r20)}</b></div><div><span>60일</span><b>${pct(b.r60)}</b></div></div>
@@ -258,12 +260,13 @@ function render() {
       <td class="l"><div class="bar"><i style="left:${c.pctl}%"></i></div></td><td><b style="color:${zcol(c.pctl)}">${num(c.pctl)}</b></td></tr>`).join("");
 
   const t = echarts.init(document.getElementById("trend")); charts.push(t);
-  const H = D.hist, names = {ALL:"통합",BIG:"빅테크",DC:"데이터센터",MEME:"밈",SPEC:"적자기업"};
-  const cols = {ALL:"#0B2D5B",BIG:"#5B6475",DC:"#1D5FD1",MEME:"#F37321",SPEC:"#8E44AD"};
-  t.setOption({tooltip:{trigger:"axis",valueFormatter:v=>v==null?"-":Math.round(v)},legend:{top:0,textStyle:{fontSize:14}},
+  const H = D.hist, names = {ALL:"통합",BIG:"빅테크",DC:"데이터센터",MEME:"밈",SPEC:"적자기업",CRYPTO:"코인",NUKE:"원전",BATT:"배터리ESS",CHINA:"중국ADR"};
+  const cols = {ALL:"#0B2D5B",BIG:"#5B6475",DC:"#1D5FD1",MEME:"#F37321",SPEC:"#8E44AD",CRYPTO:"#B8860B",NUKE:"#2E8B57",BATT:"#C2185B",CHINA:"#795548"};
+  const sel = {}; Object.keys(names).forEach(k => sel[names[k]] = ["ALL","BIG","DC","MEME","SPEC"].includes(k));
+  t.setOption({tooltip:{trigger:"axis",valueFormatter:v=>v==null?"-":Math.round(v)},legend:{top:0,textStyle:{fontSize:14},selected:sel},
     grid:{left:40,right:16,top:innerWidth<820?64:40,bottom:30},xAxis:{type:"category",data:H.d,axisLabel:{fontSize:12}},
     yAxis:{type:"value",min:0,max:100,interval:25,axisLabel:{fontSize:12}},
-    series:Object.keys(names).map((k,j) => ({name:names[k],type:"line",data:H[k],showSymbol:false,smooth:false,
+    series:Object.keys(names).filter(k => H[k]).map((k,j) => ({name:names[k],type:"line",data:H[k],showSymbol:false,smooth:false,
       lineStyle:{width:k==="ALL"?3.5:1.8,color:cols[k]},itemStyle:{color:cols[k]},
       markArea:j?undefined:{silent:true,data:[[{yAxis:0,itemStyle:{color:"rgba(30,142,62,.10)"}},{yAxis:25}],[{yAxis:90,itemStyle:{color:"rgba(198,40,40,.10)"}},{yAxis:100}]]}}))});
   window.addEventListener("resize", () => charts.forEach(c => c.resize()));

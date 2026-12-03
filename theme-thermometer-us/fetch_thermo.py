@@ -18,9 +18,20 @@ BASKETS = [
   {"id": "DC",   "name": "데이터센터 하드웨어", "en": "Data Center HW",
    "members": "AVGO AMD MU SMCI ANET VRT DELL HPE CIEN COHR MRVL TSM LITE".split()},
   {"id": "MEME", "name": "밈주식", "en": "Meme",
-   "members": "GME AMC BB KOSS CLOV OPEN TLRY SNDL BYND NOK SPCE WKHS PLTR SOFI HOOD MARA RIOT".split()},
+   "members": "GME AMC BB KOSS CLOV OPEN TLRY SNDL BYND NOK SPCE WKHS PLTR SOFI HOOD".split()},
   {"id": "SPEC", "name": "금리민감 적자기업", "en": "Rate-sensitive Unprofitable",
    "members": "XBI ARKK ARKG IONQ RGTI QBTS QUBT RKLB SOUN BBAI ACHR JOBY ASTS OKLO SMR PLUG FCEL CRSP BEAM NTLA EDIT RIVN LCID UPST AFRM".split()},
+  # added 2026-12-03 (user-approved after backtest t6.py)
+  {"id": "CRYPTO", "name": "코인 레버리지", "en": "Crypto Leverage",
+   "members": "MSTR COIN MARA RIOT CLSK HUT".split()},
+  {"id": "NUKE", "name": "원전·우라늄", "en": "Nuclear & Uranium",
+   "members": "CCJ URA LEU UEC BWXT OKLO SMR NNE".split()},
+  {"id": "BATT", "name": "차세대 배터리·ESS", "en": "Next-gen Battery & ESS",
+   "members": "QS SLDP ENVX MVST AMPX FLNC EOSE STEM ENPH".split(),
+   "badge": "검증 2021년~ (대부분 2020~22년 상장)"},
+  {"id": "CHINA", "name": "중국 ADR", "en": "China ADR",
+   "members": "BABA PDD JD BIDU NTES TCOM BILI YUMC NIO LI XPEV".split(),
+   "badge": "신뢰도 보통: 매도 신호만 2021년 이후 유효"},
 ]
 NAMES = {
  "AAPL":"Apple","MSFT":"Microsoft","GOOGL":"Alphabet","AMZN":"Amazon","META":"Meta","NVDA":"NVIDIA","TSLA":"Tesla",
@@ -33,6 +44,11 @@ NAMES = {
  "QUBT":"Quantum Computing","RKLB":"Rocket Lab","SOUN":"SoundHound AI","BBAI":"BigBear.ai","ACHR":"Archer Aviation",
  "JOBY":"Joby Aviation","ASTS":"AST SpaceMobile","OKLO":"Oklo","SMR":"NuScale","PLUG":"Plug Power","FCEL":"FuelCell",
  "CRSP":"CRISPR Tx","BEAM":"Beam Tx","NTLA":"Intellia","EDIT":"Editas","RIVN":"Rivian","LCID":"Lucid","UPST":"Upstart","AFRM":"Affirm",
+ "MSTR":"Strategy (MicroStrategy)","COIN":"Coinbase","CLSK":"CleanSpark","HUT":"Hut 8",
+ "CCJ":"Cameco","URA":"Global X 우라늄 ETF","LEU":"Centrus Energy","UEC":"Uranium Energy","BWXT":"BWX Technologies","NNE":"Nano Nuclear",
+ "QS":"QuantumScape","SLDP":"Solid Power","ENVX":"Enovix","MVST":"Microvast","AMPX":"Amprius","FLNC":"Fluence Energy","EOSE":"Eos Energy",
+ "STEM":"Stem","ENPH":"Enphase","BABA":"Alibaba","PDD":"PDD (Temu)","JD":"JD.com","BIDU":"Baidu","NTES":"NetEase","TCOM":"Trip.com",
+ "BILI":"Bilibili","YUMC":"Yum China","NIO":"NIO","LI":"Li Auto","XPEV":"XPeng",
 }
 MARKET = ["SPY", "^VIX", "^VIX3M", "DX-Y.NYB"]
 FRED = ["DGS2", "DFF", "DFII10", "WALCL", "RRPONTSYD", "WTREGEN"]
@@ -210,7 +226,7 @@ def main():
                 continue
             mem.append({"t": t, "n": NAMES.get(t, t), "px": rnd(p.iloc[-1], 2), "d": str(p.index[-1].date()),
                         "r1": ret(p, 1), "r5": ret(p, 5), "r20": ret(p, 20), "r60": ret(p, 60), "r250": ret(p, 250)})
-        data["baskets"].append({"id": k, "name": b["name"], "en": b["en"], "score": rnd(s[last]),
+        data["baskets"].append({"id": k, "name": b["name"], "en": b["en"], "badge": b.get("badge"), "score": rnd(s[last]),
                                 "d1": ago(s, 1), "w1": ago(s, 5), "m1": ago(s, 21),
                                 "stage": stage(s[last])[0], "action": stage(s[last])[1],
                                 "r1": ret(idx[k], 1), "r5": ret(idx[k], 5), "r20": ret(idx[k], 20), "r60": ret(idx[k], 60),
