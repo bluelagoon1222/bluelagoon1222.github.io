@@ -99,6 +99,7 @@ nav.tabs button span{font-size:19px;line-height:1.1}nav.tabs button.on{color:var
 .toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:#1B2430;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;z-index:30;max-width:90%}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 body.loading:after{content:"";position:fixed;top:0;left:0;height:3px;width:40%;background:var(--orange);z-index:40;animation:ld 1s infinite linear}
+.loadingbox{display:flex;flex-direction:column;align-items:center;gap:12px;padding:60px 0;color:var(--mut)}.spinner{width:34px;height:34px;border:4px solid #E3E7ED;border-top-color:var(--orange);border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 @keyframes ld{from{left:-40%}to{left:100%}}
 </style>
 </head>

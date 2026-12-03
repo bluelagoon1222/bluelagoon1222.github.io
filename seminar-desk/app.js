@@ -10,6 +10,7 @@
     tab: 'home', gFilter: 'all', tFilter: 'all', tpl: 0, msgGuest: '', busy: false, modal: false
   };
   var $app = document.getElementById('app');
+  var CACHE = {};
 
   /* ---------- utils ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -84,6 +85,8 @@
   function loadEvent(id, quiet) {
     var p = call('event', { eventId: id });
     return (quiet ? p : run(p)).then(function (d) {
+      CACHE[d.event.id] = d;
+      if (S.tab === 'home' && !S.opening) return; // user already went back to the list
       S.ev = d.event; S.guests = d.guests; S.tasks = d.tasks; S.files = d.files; S.logs = d.logs;
       var i = S.events.findIndex(function (e) { return e.id === d.event.id; }); if (i >= 0) S.events[i] = d.event;
     });
@@ -184,7 +187,26 @@
     };
     $app.querySelectorAll('[data-deldem]').forEach(function (b) { b.onclick = function () { if (confirm('삭제할까요?')) run(call('delete', { sheet: 'demand', id: b.dataset.deldem })).then(refreshAfter); }; });
   }
-  function openEvent(id) { loadEvent(id).then(function () { S.tab = 'dash'; render(); window.scrollTo(0, 0); }); }
+  function openEvent(id, noPush) {
+    if (S.opening) return;
+    if (!noPush) { try { history.pushState({ ev: id }, '', '#event'); } catch (e) { } }
+    var c = CACHE[id];
+    if (c) { // show the last copy instantly, refresh quietly
+      S.ev = c.event; S.guests = c.guests; S.tasks = c.tasks; S.files = c.files; S.logs = c.logs;
+      S.tab = 'dash'; render(); window.scrollTo(0, 0);
+      loadEvent(id, true).then(function () { if (S.ev && S.ev.id === id && !S.modal) render(); }).catch(function () { });
+      return;
+    }
+    S.opening = true; S.tab = 'dash';
+    $app.querySelector('main') && ($app.querySelector('main').innerHTML = '<div class="loadingbox"><div class="spinner"></div>세미나 불러오는 중…</div>');
+    loadEvent(id).then(function () { S.opening = false; S.tab = 'dash'; render(); window.scrollTo(0, 0); })
+      .catch(function () { S.opening = false; S.tab = 'home'; S.ev = null; render(); });
+  }
+  function goHome() {
+    closeModal(); S.tab = 'home'; S.ev = null; render(); window.scrollTo(0, 0);
+    loadHome().then(function () { if (S.tab === 'home') render(); }).catch(function () { });
+  }
+  window.addEventListener('popstate', function () { if (S.modal) { closeModal(); return; } if (S.ev) goHome(); });
 
   var TABS = [['dash', '현황', '◎'], ['guests', '고객명단', '☰'], ['tasks', '업무', '✓'], ['files', '자료실', '⇩'], ['msg', '문자', '✉']];
   function renderEvent() {
@@ -194,7 +216,7 @@
     var nav = '<nav class="tabs">' + TABS.map(function (t) { return '<button class="' + (S.tab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '"><span>' + t[2] + '</span>' + t[1] + '</button>'; }).join('') + '</nav>';
     var body = { dash: viewDash, guests: viewGuests, tasks: viewTasks, files: viewFiles, msg: viewMsg }[S.tab]();
     shell(head, body, nav);
-    document.getElementById('back').onclick = function () { S.tab = 'home'; S.ev = null; loadHome().then(render); };
+    document.getElementById('back').onclick = function () { if (history.state && history.state.ev) history.back(); else goHome(); };
     document.getElementById('evMenu').onclick = eventMenu;
     $app.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { S.tab = b.dataset.tab; render(); window.scrollTo(0, 0); }; });
     ({ dash: bindDash, guests: bindGuests, tasks: bindTasks, files: bindFiles, msg: bindMsg }[S.tab])();
