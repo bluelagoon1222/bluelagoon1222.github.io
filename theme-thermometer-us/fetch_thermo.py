@@ -53,17 +53,17 @@ NAMES = {
 MARKET = ["SPY", "^VIX", "^VIX3M", "DX-Y.NYB"]
 FRED = ["DGS2", "DFF", "DFII10", "WALCL", "RRPONTSYD", "WTREGEN"]
 COMPONENTS = [  # id, Korean name, note, greed-direction text
- ("vix",     "VIX (변동성지수)",            "S&P500 옵션의 30일 변동성. 낮을수록 시장이 안심(탐욕)", "낮을수록 탐욕"),
- ("vixterm", "VIX ÷ VIX3M",                 "1 이상이면 단기 공포가 장기보다 큼(공포 극대)", "낮을수록 탐욕"),
- ("spyhigh", "S&P500 52주 고점 대비",        "고점에 가까울수록 탐욕", "고점 근접일수록 탐욕"),
- ("ffr2y",   "2년물 − 기준금리",             "음수 = 시장이 금리 인하를 기대(공포 쪽)", "클수록 탐욕"),
- ("y2chg",   "2년물 금리 60일 변화",          "금리가 오를수록 위험자산에 부담", "오를수록 탐욕"),
- ("realchg", "10년 실질금리 60일 변화",       "실질금리 상승 = 성장주 할인율 상승", "오를수록 탐욕"),
- ("dxychg",  "달러인덱스 60일 변화",          "달러 강세 = 유동성 위축", "오를수록 탐욕"),
- ("liqchg",  "순유동성 60일 변화",            "연준 자산 − 역레포(RRP) − 재무부 계좌(TGA)", "줄어들수록 탐욕"),
+ ("vix",     "VIX (변동성지수)",            "S&P500 옵션의 30일 변동성. 낮을수록 시장이 안심", "낮을수록 점수↑"),
+ ("vixterm", "VIX ÷ VIX3M",                 "1 이상이면 단기 공포가 장기보다 큼(공포 극대)", "낮을수록 점수↑"),
+ ("spyhigh", "S&P500 52주 고점 대비",        "고점에 가까울수록 시장 심리 과열", "고점 근접일수록 점수↑"),
+ ("ffr2y",   "2년물 − 기준금리",             "양수 = 시장이 인하보다 동결·인상을 반영(긴축)", "클수록 점수↑"),
+ ("y2chg",   "2년물 금리 60일 변화",          "금리가 오를수록 위험자산에 부담", "오를수록 점수↑"),
+ ("realchg", "10년 실질금리 60일 변화",       "실질금리 상승 = 성장주 할인율 상승", "오를수록 점수↑"),
+ ("dxychg",  "달러인덱스 60일 변화",          "달러 강세 = 유동성 위축", "오를수록 점수↑"),
+ ("liqchg",  "순유동성 60일 변화",            "연준 자산 − 역레포(RRP) − 재무부 계좌(TGA)", "줄어들수록 점수↑"),
 ]
-STAGES = [(25, "극단적 공포", "저가매수"), (50, "공포", "분할매수·보유"), (75, "탐욕", "보유, 추격매수 자제"),
-          (90, "높은 탐욕", "신규매수 중단, 일부 차익"), (101, "극단적 탐욕", "매도")]
+STAGES = [(25, "매수 적기", "저가매수"), (50, "매수 우위", "분할매수·보유"), (75, "중립", "보유, 추격매수 자제"),
+          (90, "경계", "신규매수 중단, 일부 차익"), (101, "매도 신호", "매도")]
 
 
 def log(*a):
@@ -177,6 +177,9 @@ def main():
              "y2chg": raw["y2chg"], "realchg": raw["realchg"], "dxychg": raw["dxychg"], "liqchg": -raw["liqchg"]}
     G = pd.DataFrame({k: pr(v) for k, v in greed.items()})
     common = pr(G.mean(axis=1))
+    # Display-only breakdown: market mood (true fear/greed) vs macro headwind. Not used in the score.
+    sent = pr(G[["vix", "vixterm", "spyhigh"]].mean(axis=1))
+    macro = pr(G[["ffr2y", "y2chg", "realchg", "dxychg", "liqchg"]].mean(axis=1))
     R = P.pct_change(fill_method=None)
     scores = {"ALL": common}; idx = {}
     for b in BASKETS:
@@ -212,6 +215,7 @@ def main():
                  "statsFrom": "2015-01-02", "statsTo": str((S.dropna().index[-61]).date()) if len(S.dropna()) > 61 else None},
         "overall": {"score": rnd(S.ALL[last]), "d1": ago(S.ALL, 1), "w1": ago(S.ALL, 5), "m1": ago(S.ALL, 21),
                     "stage": stage(S.ALL[last])[0], "action": stage(S.ALL[last])[1],
+                    "sent": rnd(sent[last]), "macro": rnd(macro[last]),
                     "stats": buckets(S.ALL, P.SPY), "statsLabel": "S&P500(SPY)",
                     "spy": {"px": rnd(P.SPY.dropna().iloc[-1], 2), "r1": ret(P.SPY, 1), "r5": ret(P.SPY, 5), "r20": ret(P.SPY, 20)}},
         "baskets": [], "components": [],
@@ -230,6 +234,7 @@ def main():
                                 "d1": ago(s, 1), "w1": ago(s, 5), "m1": ago(s, 21),
                                 "stage": stage(s[last])[0], "action": stage(s[last])[1],
                                 "r1": ret(idx[k], 1), "r5": ret(idx[k], 5), "r20": ret(idx[k], 20), "r60": ret(idx[k], 60),
+                                "dd": rnd((idx[k].loc[:last].iloc[-1] / idx[k].loc[:last].iloc[-252:].max() - 1) * 100),
                                 "stats": buckets(s, idx[k]), "members": mem})
     units = {"vix": "", "vixterm": "", "spyhigh": "%", "ffr2y": "bp", "y2chg": "bp", "realchg": "bp", "dxychg": "%", "liqchg": "%"}
     for cid, nm, note, dirn in COMPONENTS:

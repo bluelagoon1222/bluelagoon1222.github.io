@@ -68,6 +68,14 @@ tr.now td:first-child{box-shadow:inset 4px 0 0 var(--orange)}
 .rets div{background:var(--band);border-radius:8px;padding:4px 2px}
 .rets span{display:block;color:var(--sub);font-size:12.5px}
 .rets b{font-size:15px}
+.why{margin-top:14px;display:grid;gap:8px;text-align:left}
+.why .r{display:grid;grid-template-columns:92px 1fr 104px;align-items:center;gap:8px;font-size:14px}
+.why .r b{font-size:14.5px}
+.why .tk{height:10px;border-radius:5px;background:var(--band);position:relative;overflow:hidden}
+.why .tk i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.why p{margin:2px 0 0;font-size:13.5px;color:var(--sub);line-height:1.5}
+.dd{margin-top:8px;font-size:13.5px;color:var(--sub)}
+.dd b{color:#C0392B}
 .hist{margin-top:10px;font-size:14px;background:#FFF6EF;border:1px solid #F7C9A8;border-radius:8px;padding:6px 8px;line-height:1.45}
 .hist b{color:var(--orange-ink)}
 .more{margin-top:8px;font-size:14px;color:var(--navy);font-weight:700}
@@ -123,21 +131,22 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
   <a class="home" href="https://bluelagoon1222.github.io/" title="SJ Market Desk 홈" aria-label="SJ Market Desk 홈">🏠</a>
   <div>
     <h1>US Theme Thermometer <span class="en">미국 테마 온도계</span></h1>
-    <p>빅테크 · 데이터센터 · 밈 · 적자기업 · 코인 · 원전 · 배터리ESS · 중국ADR 8개 테마의 공포·탐욕을 0~100으로 매일 봅니다. 낮을수록 공포(저가매수), 높을수록 탐욕(차익·매도)</p>
+    <p>빅테크 · 데이터센터 · 밈 · 적자기업 · 코인 · 원전 · 배터리ESS · 중국ADR 8개 테마의 매수·매도 온도를 0~100으로 매일 봅니다. 낮을수록 매수 적기, 높을수록 매도 신호</p>
     <div class="meta2" id="asof"><span>불러오는 중…</span></div>
   </div>
 </div></header>
 <main class="cw">
   <div id="status">데이터를 불러오는 중…</div>
   <div id="app" hidden>
-    <p class="lead"><b>보는 법</b> · 0~25 극단적 공포 = <b>저가매수</b>, 25~50 공포 = 분할매수·보유, 50~75 탐욕 = 보유·추격매수 자제, 75~90 높은 탐욕 = <b>신규매수 중단</b>, 90~100 극단적 탐욕 = <b>매도</b>. 각 게이지 아래 주황 상자는 과거(2015년~)에 같은 점수 구간에서 이후 60거래일 동안 실제로 어땠는지입니다.</p>
+    <p class="lead"><b>보는 법</b> · 0~25 매수 적기 = <b>저가매수</b>, 25~50 매수 우위 = 분할매수·보유, 50~75 중립 = 보유·추격매수 자제, 75~90 경계 = <b>신규매수 중단</b>, 90~100 매도 신호 = <b>매도</b>. 이 점수는 '시장이 얼마나 겁먹었나'가 아니라 '앞으로 60거래일 수익률이 좋을 환경인가'를 잽니다. 그래서 주가가 급락해도 금리·달러가 함께 오르는 중이면 점수가 높게(경계) 나올 수 있습니다. 각 게이지 아래 주황 상자는 과거(2015년~)에 같은 점수 구간에서 이후 60거래일 동안 실제로 어땠는지입니다.</p>
 
-    <h2 class="sec">통합 공포·탐욕 <small>8개 테마 공통 시장 환경</small></h2>
+    <h2 class="sec">통합 온도 <small>8개 테마 공통 시장 환경</small></h2>
     <div class="hero">
       <div class="card">
         <div id="gAll" class="gauge"></div>
         <div class="stage"><div class="nm" id="allStage"></div><span class="act" id="allAct"></span></div>
         <div class="ago" id="allAgo"></div>
+        <div class="why" id="allWhy"></div>
       </div>
       <div class="card side">
         <h3>점수 구간별 이후 60거래일 S&amp;P500 수익률</h3>
@@ -150,7 +159,7 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
     <div class="bk" id="bk"></div>
     <div id="detail"></div>
 
-    <h2 class="sec">무엇이 점수를 움직이나 <small>구성 지표 8개 · 검은 선이 지금 위치, 오른쪽일수록 탐욕 · 값은 2거래일 전 기준</small></h2>
+    <h2 class="sec">무엇이 점수를 움직이나 <small>구성 지표 8개 · 검은 선이 지금 위치, 오른쪽일수록 점수↑(매도 쪽) · 위 3개는 시장 심리, 아래 5개는 매크로 역풍 · 값은 2거래일 전 기준</small></h2>
     <div class="wrap card" style="padding:0 0 4px"><table id="ct"></table></div>
 
     <h2 class="sec">최근 1년 추이 <small>범례를 눌러 테마를 켜고 끕니다</small></h2>
@@ -159,17 +168,18 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
     <details class="ex" id="exp">
       <summary>📘 산식 · 백테스트 · 한계</summary>
       <h4>1. 산식</h4>
-      <p>구성 지표 8개를 각각 직전 3년(756거래일) 중 백분위(0~100)로 바꾸고 평균한 뒤, 다시 3년 백분위로 펴서 0~100 게이지로 표시합니다. 바스켓 점수 = 공통 점수 80% + 바스켓 자체 20일 변동성(낮을수록 탐욕) 20%. 통합 점수 = 공통 점수 100%.</p>
+      <p>구성 지표 8개를 각각 직전 3년(756거래일) 중 백분위(0~100)로 바꾸고 평균한 뒤, 다시 3년 백분위로 펴서 0~100 게이지로 표시합니다. 바스켓 점수 = 공통 점수 80% + 바스켓 자체 20일 변동성(낮을수록 점수↑) 20%. 통합 점수 = 공통 점수 100%.</p>
       <p>모든 지표는 2거래일 늦춰 반영합니다. 미 연준 경제 데이터(FRED, Federal Reserve Economic Data) 발표 지연을 감안한 것으로, 백테스트와 같은 조건이라 아래 통계가 그대로 성립합니다. 그래서 오늘 시장 급변은 2거래일 뒤 점수에 반영됩니다.</p>
       <p>바스켓 자체의 주가 모멘텀(RSI(Relative Strength Index, 상대강도지수)·이동평균 괴리 등)은 넣지 않았습니다. 백테스트에서 밈·적자기업은 '많이 오른 뒤 더 오르는' 경향이 있어 '높으면 매도'와 반대로 작동했기 때문입니다.</p>
+      <p>코인 레버리지 바스켓을 '많이 빠질수록 낮은 점수'가 되도록 자체 가격(52주 고점 대비·60일 수익률)만으로 만들어 보면, 0~25 구간 이후 60거래일 평균 +10.1%·상승확률 49%로 75 이상 구간(+44.9%·53%)보다 오히려 나빴습니다(2015~2026-12-01). 하락 폭보다 금리·달러·유동성 환경이 이후 수익률을 더 잘 설명했습니다.</p>
       <h4>2. 단계와 행동</h4>
       <div class="tblx"><table>
         <tr><th>점수</th><th>단계</th><th>행동</th></tr>
-        <tr><td><span class="chip" style="background:var(--z1)"></span>0~25</td><td>극단적 공포</td><td>저가매수</td></tr>
-        <tr><td><span class="chip" style="background:var(--z2)"></span>25~50</td><td>공포</td><td>분할매수·보유</td></tr>
-        <tr><td><span class="chip" style="background:var(--z3)"></span>50~75</td><td>탐욕</td><td>보유, 추격매수 자제</td></tr>
-        <tr><td><span class="chip" style="background:var(--z4)"></span>75~90</td><td>높은 탐욕</td><td>신규매수 중단, 일부 차익</td></tr>
-        <tr><td><span class="chip" style="background:var(--z5)"></span>90~100</td><td>극단적 탐욕</td><td>매도</td></tr>
+        <tr><td><span class="chip" style="background:var(--z1)"></span>0~25</td><td>매수 적기</td><td>저가매수</td></tr>
+        <tr><td><span class="chip" style="background:var(--z2)"></span>25~50</td><td>매수 우위</td><td>분할매수·보유</td></tr>
+        <tr><td><span class="chip" style="background:var(--z3)"></span>50~75</td><td>중립</td><td>보유, 추격매수 자제</td></tr>
+        <tr><td><span class="chip" style="background:var(--z4)"></span>75~90</td><td>경계</td><td>신규매수 중단, 일부 차익</td></tr>
+        <tr><td><span class="chip" style="background:var(--z5)"></span>90~100</td><td>매도 신호</td><td>매도</td></tr>
       </table></div>
       <h4>3. 매매 규칙 백테스트 (2016-01 ~ 2026-12-01, 기획서 기준)</h4>
       <div class="tblx"><table>
@@ -235,6 +245,12 @@ function render() {
   document.getElementById("allAgo").innerHTML = [["전일",o.d1],["1주 전",o.w1],["1개월 전",o.m1]]
     .map(([l,v]) => `<div><span>${l}</span><b style="color:${v==null?"#999":zcol(v)}">${num(v)}</b></div>`).join("") +
     `<div><span>S&P500 20일</span><b style="font-size:18px">${pct(o.spy.r20,1)}</b></div>`;
+  const mood = v => v<25?"극단적 공포":v<50?"공포":v<75?"탐욕":"극단적 탐욕";
+  const head = v => v<25?"약함":v<50?"보통":v<75?"강함":"매우 강함";
+  const bar = (lab, v, txt, col) => `<div class="r"><span>${lab}</span><div class="tk"><i style="width:${Math.max(3,v)}%;background:${col}"></i></div><b>${num(v)} · ${txt}</b></div>`;
+  document.getElementById("allWhy").innerHTML =
+    bar("시장 심리", o.sent, mood(o.sent), zcol(o.sent)) + bar("매크로 역풍", o.macro, head(o.macro), zcol(o.macro)) +
+    `<p>시장 심리 = VIX·VIX 기간구조·S&amp;P500 고점 대비(낮을수록 공포). 매크로 역풍 = 2년물−기준금리·금리·실질금리·달러 상승, 순유동성 감소(높을수록 위험자산에 불리). 온도는 둘을 3:5로 합친 값입니다.</p>`;
   document.getElementById("allStats").innerHTML = statsTable(o.stats, o.score);
   document.getElementById("statsNote").innerHTML = `${m.statsFrom} ~ ${m.statsTo} 일별 관측. 각 날짜의 점수 구간에 따라 그날부터 60거래일 뒤까지 수익률을 모은 값입니다. 평균은 극단 사례에 끌려가므로 중앙값·상승확률을 함께 보세요.`;
 
@@ -244,6 +260,7 @@ function render() {
       <div class="t">${esc(b.name)}</div><div class="e">${esc(b.en)} · ${b.members.length}종목</div>${b.badge?`<div class="badge">${esc(b.badge)}</div>`:""}
       <div class="gauge sm" id="g${i}"></div>
       <div class="st" style="color:${zcol(b.score)}">${esc(b.stage)}</div><div class="ac">${esc(b.action)}</div>
+      <div class="dd">52주 고점 대비 <b>${pct(b.dd,1)}</b></div>
       <div class="rets"><div><span>1일</span><b>${pct(b.r1,2)}</b></div><div><span>5일</span><b>${pct(b.r5)}</b></div><div><span>20일</span><b>${pct(b.r20)}</b></div><div><span>60일</span><b>${pct(b.r60)}</b></div></div>
       <div class="hist">과거 ${s.b} 구간 → 60일 뒤 평균 <b>${s.mean>0?"+":""}${num(s.mean,1)}%</b>, 중앙값 ${s.med>0?"+":""}${num(s.med,1)}%, 상승확률 <b>${num(s.hit)}%</b></div>
       <div class="more">▼ 구성 종목 · 구간 통계</div></div>`;
@@ -254,7 +271,7 @@ function render() {
     el.addEventListener("click", go); el.addEventListener("keydown", e => { if (e.key==="Enter"||e.key===" ") { e.preventDefault(); go(); } });
   });
 
-  document.getElementById("ct").innerHTML = `<tr><th class="l">지표</th><th>반영값</th><th class="hm">20일 전</th><th class="l hm">탐욕 방향</th><th class="l" style="min-width:170px">위치 (3년 백분위)</th><th>점수</th></tr>` +
+  document.getElementById("ct").innerHTML = `<tr><th class="l">지표</th><th>반영값</th><th class="hm">20일 전</th><th class="l hm">점수↑ 방향</th><th class="l" style="min-width:170px">위치 (3년 백분위)</th><th>점수</th></tr>` +
     D.components.map(c => `<tr><td class="nm"><b>${esc(c.name)}</b><span>${esc(c.note)}</span></td>
       <td>${fmtc(c.value,c.unit)}</td><td class="hm">${fmtc(c.prev20,c.unit)}</td><td class="l hm">${esc(c.dir)}</td>
       <td class="l"><div class="bar"><i style="left:${c.pctl}%"></i></div></td><td><b style="color:${zcol(c.pctl)}">${num(c.pctl)}</b></td></tr>`).join("");
