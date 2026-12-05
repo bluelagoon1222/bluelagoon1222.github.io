@@ -156,10 +156,13 @@ def fg_stage(v):
     return FG_STAGES[-1][1]
 
 
-def fear_greed(P, members, I=None):
-    """CNN Fear & Greed look-alike (display gauge; NOT the buy/sell timing score). Six of CNN's seven inputs,
-    each a trailing-3y percentile, simple mean (no re-percentile, like CNN). Put/call ratio has no free source.
-    For a theme, momentum and price strength use the theme index instead of the S&P 500. Same-day data."""
+CNN_URL = "https://raw.githubusercontent.com/bluelagoon1222/FearGreed-Korea/main/data/us_feargreed.json"
+# Linear map from our six 1y-percentile components to CNN's published index, fitted 2020-08..2026-12 on the S&P 500
+# (R^2 0.71, MAE 7.5). Used to (a) fill days CNN has not published yet and (b) measure each theme's deviation.
+FG_COEF = {"c": 14.519, "mom": 0.182, "str": 0.113, "breadth": 0.151, "junk": 0.010, "vix": 0.084, "safe": 0.121}
+
+
+def fg_components(P, members, I=None):
     spy = P.SPY.ffill(); r20 = lambda s: s.ffill() / s.ffill().shift(20) - 1
     U = P[members]; ma50 = U.rolling(50).mean()
     base = I if I is not None else spy
@@ -169,8 +172,23 @@ def fear_greed(P, members, I=None):
          "junk": r20(P.HYG) - r20(P.IEF),
          "vix": -(P["^VIX"].ffill() / P["^VIX"].ffill().rolling(50).mean() - 1),
          "safe": r20(spy) - r20(P.TLT)}
-    Z = pd.DataFrame({k: pr(v) for k, v in c.items()})
-    return Z.mean(axis=1).where(Z.notna().sum(axis=1) >= 5), Z
+    if I is not None:  # theme's own 20d volatility vs its 50d average replaces VIX
+        rv = np.log(I).diff().rolling(20).std(); c["vix"] = -(rv / rv.rolling(50).mean() - 1)
+    return pd.DataFrame({k: v.rolling(252, min_periods=200).rank(pct=True) * 100 for k, v in c.items()})
+
+
+def fg_model(Z):
+    return FG_COEF["c"] + sum(FG_COEF[k] * Z[k] for k in Z.columns)
+
+
+def cnn_history(sess):
+    try:
+        r = sess.get(CNN_URL, timeout=30)
+        d = r.json()
+        s = pd.Series({pd.Timestamp(k): float(v) for k, v in d.items() if v is not None}).sort_index()
+        log("CNN F&G", len(s), s.index.max().date(), s.iloc[-1]); return s
+    except Exception as e:
+        log("CNN F&G unavailable:", e); return pd.Series(dtype=float)
 
 
 def stage(v):
@@ -232,10 +250,16 @@ def main():
         idx[b["id"]] = (1 + rr.mean(axis=1, skipna=True).fillna(0)).cumprod()
         scores[b["id"]], wts[b["id"]] = theme_score(G, idx[b["id"]])
     S = pd.DataFrame(scores)
+    # Fear & greed gauge (display): overall = CNN's published index (model value on days CNN hasn't published);
+    # theme = that anchor + (theme model - market model), with momentum/strength/breadth/volatility from the theme itself.
     stocks = sorted({t for b in BASKETS for t in b["members"]} - {"URA"})
-    FG = {}; fgall, FGZ = fear_greed(P, stocks); FG["ALL"] = fgall
+    FGZ = fg_components(P, stocks); mkt_fg = fg_model(FGZ)
+    cnn = cnn_history(y.s).reindex(days)
+    anchor = cnn.fillna(mkt_fg)
+    FG = {"ALL": anchor}
     for b in BASKETS:
-        FG[b["id"]] = fear_greed(P, stocks, idx[b["id"]])[0]
+        mem = [t for t in b["members"] if t != "URA"]
+        FG[b["id"]] = (anchor + fg_model(fg_components(P, mem, idx[b["id"]])) - mkt_fg).clip(0, 100)
     FG = pd.DataFrame(FG)
     last = S.dropna().index.max()
     log("score date", last.date(), S.loc[last].round(1).to_dict())
@@ -272,6 +296,7 @@ def main():
                     "fg": rnd(FG.ALL[last]), "fgStage": fg_stage(FG.ALL[last]), "fgStats": buckets(FG.ALL, P.SPY, FG_BANDS),
                     "fgD1": ago(FG.ALL, 1), "fgW1": ago(FG.ALL, 5), "fgM1": ago(FG.ALL, 21),
                     "fgComp": {k: rnd(FGZ[k].loc[:last].dropna().iloc[-1], 0) for k in FGZ.columns},
+                    "fgSrc": "CNN" if pd.notna(cnn.get(last)) else "model", "fgModel": rnd(mkt_fg[last]),
                     "stats": buckets(S.ALL, P.SPY), "statsLabel": "S&P500(SPY)",
                     "spy": {"px": rnd(P.SPY.dropna().iloc[-1], 2), "r1": ret(P.SPY, 1), "r5": ret(P.SPY, 5), "r20": ret(P.SPY, 20)}},
         "baskets": [], "components": [],
