@@ -192,6 +192,7 @@ def cnn_history(sess):
             us = sess.get(CNN_URL.replace("us_feargreed.json", "latest.json"), timeout=30).json().get("us") or {}
             if us.get("score") is not None and us.get("asof"):
                 s.loc[pd.Timestamp(us["asof"])] = float(us["score"]); s = s.sort_index()
+                s.attrs["latest"] = us
         except Exception as e:
             log("CNN latest unavailable:", e)
         log("CNN F&G", len(s), s.index.max().date(), s.iloc[-1]); return s
@@ -262,7 +263,8 @@ def main():
     # theme = that anchor + (theme model - market model), with momentum/strength/breadth/volatility from the theme itself.
     stocks = sorted({t for b in BASKETS for t in b["members"]} - {"URA"})
     FGZ = fg_components(P, stocks); mkt_fg = fg_model(FGZ)
-    cnn = cnn_history(y.s).reindex(days)
+    cnn_raw = cnn_history(y.s); cnn_latest = cnn_raw.attrs.get("latest") or {}
+    cnn = cnn_raw.reindex(days)
     anchor = cnn.fillna(mkt_fg)
     FG = {"ALL": anchor}
     for b in BASKETS:
@@ -305,6 +307,8 @@ def main():
                     "fgD1": ago(FG.ALL, 1), "fgW1": ago(FG.ALL, 5), "fgM1": ago(FG.ALL, 21),
                     "fgComp": {k: rnd(FGZ[k].loc[:last].dropna().iloc[-1], 0) for k in FGZ.columns},
                     "fgSrc": "CNN" if pd.notna(cnn.get(last)) else "model", "fgModel": rnd(mkt_fg[last]),
+                    **({"fgD1": rnd(cl.get("prev")), "fgW1": rnd(cl.get("week")), "fgM1": rnd(cl.get("month"))}
+                       if (cl := cnn_latest) and cl.get("asof") == last.strftime("%Y%m%d") else {}),
                     "stats": buckets(S.ALL, P.SPY), "statsLabel": "S&P500(SPY)",
                     "spy": {"px": rnd(P.SPY.dropna().iloc[-1], 2), "r1": ret(P.SPY, 1), "r5": ret(P.SPY, 5), "r20": ret(P.SPY, 20)}},
         "baskets": [], "components": [],
