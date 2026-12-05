@@ -153,7 +153,7 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
 <main class="cw">
   <div id="status">데이터를 불러오는 중…</div>
   <div id="app" hidden>
-    <p class="lead"><b>보는 법</b> · <b>공포·탐욕</b>은 CNN 공포·탐욕지수와 같은 방식(모멘텀·주가 강도·시장 폭·정크본드 수요·VIX·안전자산 수요)으로 지금 시장이 얼마나 겁먹었는지 보여줍니다. 0~25 극단적 공포, 25~45 공포, 45~55 중립, 55~75 탐욕, 75~100 극단적 탐욕. 다만 테마에서는 탐욕이 높을수록 이후에도 더 오르는 경향이 있어 매도 신호로 쓰기 어렵습니다. <b>매수·매도 타이밍</b>: 0~25 매수 적기 = <b>저가매수</b>, 25~50 매수 우위 = 분할매수·보유, 50~75 중립 = 보유·추격매수 자제, 75~90 경계 = <b>신규매수 중단</b>, 90~100 매도 신호 = <b>매도</b>. 이 점수는 '시장이 얼마나 겁먹었나'가 아니라 '앞으로 60거래일 수익률이 좋을 환경인가'를 잽니다. 그래서 주가가 급락해도 금리·달러가 함께 오르는 중이면 점수가 높게(경계) 나올 수 있습니다. 각 게이지 아래 주황 상자는 과거(2015년~)에 같은 점수 구간에서 이후 60거래일 동안 실제로 어땠는지입니다.</p>
+    <p class="lead"><b>보는 법</b> · <b>공포·탐욕</b>은 CNN 공포·탐욕지수와 같은 방식(모멘텀·주가 강도·시장 폭·정크본드 수요·VIX·안전자산 수요)으로 지금 시장이 얼마나 겁먹었는지 보여줍니다. 0~25 극단적 공포, 25~45 공포, 45~55 중립, 55~75 탐욕, 75~100 극단적 탐욕. 다만 테마에서는 탐욕이 높을수록 이후에도 더 오르는 경향이 있어 매도 신호로 쓰기 어렵습니다. <b>매수·매도 타이밍</b>: 숫자는 과거 3년 중 순위(높을수록 금리·달러 역풍 등으로 불리한 환경)입니다. 단계 이름은 숫자가 아니라 <b>그 테마가 과거 같은 점수 구간 이후 60거래일 동안 오른 확률</b>로 정합니다. 75% 이상 매수 적기, 60~75% 매수 우위, 45~60% 중립, 35~45% 경계, 35% 미만 매도 신호. 그래서 같은 98이라도 테마마다 단계가 다를 수 있습니다. 이 점수는 '시장이 얼마나 겁먹었나'가 아니라 '앞으로 60거래일 수익률이 좋을 환경인가'를 잽니다. 그래서 주가가 급락해도 금리·달러가 함께 오르는 중이면 점수가 높게(경계) 나올 수 있습니다. 각 게이지 아래 주황 상자는 과거(2015년~)에 같은 점수 구간에서 이후 60거래일 동안 실제로 어땠는지입니다.</p>
 
     <h2 class="sec">통합 <small>S&amp;P500 기준 시장 전체</small></h2>
     <div class="hero">
@@ -196,15 +196,16 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
       <p>코인 레버리지 바스켓을 '많이 빠질수록 낮은 점수'가 되도록 자체 가격(52주 고점 대비·60일 수익률)만으로 만들어 보면, 0~25 구간 이후 60거래일 평균 +10.1%·상승확률 49%로 75 이상 구간(+44.9%·53%)보다 오히려 나빴습니다(2015~2026-12-01). 하락 폭보다 금리·달러·유동성 환경이 이후 수익률을 더 잘 설명했습니다.</p>
       <p><b>공포·탐욕</b> · 통합 게이지는 CNN 공포·탐욕지수 공식 값입니다(허브의 '공포·탐욕 CHECK'가 매일 받아 오는 값). CNN이 아직 발표하지 않은 날만 아래 모형 값으로 채웁니다. 테마 게이지 = CNN 값 + (테마 모형 값 − 시장 모형 값). 모형은 CNN 7개 지표 중 6개(모멘텀: 125일 이동평균 대비, 주가 강도: 52주 고점 대비, 시장 폭: 50일선 위 종목 비율, 정크본드 수요: HYG−IEF 20일 수익률 차, 변동성: VIX vs 50일 평균, 안전자산 수요: S&amp;P500−TLT 20일 수익률 차)를 직전 1년 백분위로 바꾸고, 2020-08~2026-12 CNN 실제 값에 맞춘 가중치로 합칩니다(설명력 R²(결정계수) 0.71, 평균 오차 7.5점). 테마는 모멘텀·주가 강도·시장 폭·변동성을 테마 자체 종목으로 계산하므로, CNN과 같은 수준에서 테마별로 차이가 납니다.</p>
       <p>백테스트(2016~2026-12-01)에서 공포·탐욕 게이지는 '낮을 때 매수'는 대체로 맞았지만, 밈·적자기업·코인·배터리는 75 이상(극단적 탐욕) 이후에도 평균적으로 더 올랐습니다. 그래서 매도 판단은 매수·매도 타이밍 게이지로 하도록 둘을 나눴습니다.</p>
-      <h4>2. 단계와 행동</h4>
+      <h4>2. 매수·매도 타이밍 단계 (테마별 과거 결과 기준)</h4>
       <div class="tblx"><table>
-        <tr><th>점수</th><th>단계</th><th>행동</th></tr>
-        <tr><td><span class="chip" style="background:var(--z1)"></span>0~25</td><td>매수 적기</td><td>저가매수</td></tr>
-        <tr><td><span class="chip" style="background:var(--z2)"></span>25~50</td><td>매수 우위</td><td>분할매수·보유</td></tr>
-        <tr><td><span class="chip" style="background:var(--z3)"></span>50~75</td><td>중립</td><td>보유, 추격매수 자제</td></tr>
-        <tr><td><span class="chip" style="background:var(--z4)"></span>75~90</td><td>경계</td><td>신규매수 중단, 일부 차익</td></tr>
-        <tr><td><span class="chip" style="background:var(--z5)"></span>90~100</td><td>매도 신호</td><td>매도</td></tr>
+        <tr><th>과거 같은 구간 이후 60거래일 상승확률</th><th>단계</th><th>행동</th></tr>
+        <tr><td><span class="chip" style="background:var(--z1)"></span>75% 이상</td><td>매수 적기</td><td>저가매수</td></tr>
+        <tr><td><span class="chip" style="background:var(--z2)"></span>60~75%</td><td>매수 우위</td><td>분할매수·보유</td></tr>
+        <tr><td><span class="chip" style="background:var(--z3)"></span>45~60%</td><td>중립</td><td>보유, 추격매수 자제</td></tr>
+        <tr><td><span class="chip" style="background:var(--z4)"></span>35~45%</td><td>경계</td><td>신규매수 중단, 일부 차익</td></tr>
+        <tr><td><span class="chip" style="background:var(--z5)"></span>35% 미만</td><td>매도 신호</td><td>매도</td></tr>
       </table></div>
+      <p class="note">점수 구간은 0~25, 25~50, 50~75, 75~90, 90~100이며 상승확률은 2015년 이후 그 테마의 실제 결과입니다(각 카드의 주황 상자). 아래 매매 규칙 백테스트는 숫자 기준(25 미만 매수 · 90 이상 매도)입니다.</p>
       <h4>3. 매매 규칙 백테스트 (2016-01 ~ 2026-12-01, 25 미만 매수 · 90 이상 매도)</h4>
       <div class="tblx"><table>
         <tr><th>테마</th><th>계속 보유<br>연복리 / 최대낙폭</th><th>이전 방식<br>(공통 80%+변동성 20%)</th><th>현재 방식<br>(테마별 가중치)</th></tr>
@@ -235,6 +236,8 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
 const DATA_URL = "https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/theme-thermo-data/data.json";
 const ZC = ["#1E8E3E","#7CC47F","#F5B041","#F08A5D","#C62828"];
 const zcol = v => v < 25 ? ZC[0] : v < 50 ? ZC[1] : v < 75 ? ZC[2] : v < 90 ? ZC[3] : ZC[4];
+const STC = {"매수 적기":ZC[0],"매수 우위":ZC[1],"중립":ZC[2],"경계":ZC[3],"매도 신호":ZC[4]};
+const stcol = (nm, v) => STC[nm] || zcol(v);
 const fgcol = v => v < 25 ? ZC[0] : v < 45 ? ZC[1] : v < 55 ? ZC[2] : v < 75 ? ZC[3] : ZC[4];
 const fgBucket = v => v < 25 ? 0 : v < 45 ? 1 : v < 55 ? 2 : v < 75 ? 3 : 4;
 const bucketOf = v => v < 25 ? 0 : v < 50 ? 1 : v < 75 ? 2 : v < 90 ? 3 : 4;
@@ -275,8 +278,8 @@ function render() {
   document.getElementById("fgStage").textContent = o.fgStage; document.getElementById("fgStage").style.color = fgcol(o.fg);
   document.getElementById("fgStats").innerHTML = statsTable(o.fgStats, o.fg, null, true);
   document.getElementById("allStage").textContent = o.stage;
-  document.getElementById("allStage").style.color = zcol(o.score);
-  const act = document.getElementById("allAct"); act.textContent = o.action; act.style.background = zcol(o.score);
+  document.getElementById("allStage").style.color = stcol(o.stage,o.score);
+  const act = document.getElementById("allAct"); act.textContent = o.action; act.style.background = stcol(o.stage,o.score);
   document.getElementById("allAgo").innerHTML = [["공포·탐욕 1주 전",o.fgW1,fgcol],["공포·탐욕 1개월 전",o.fgM1,fgcol],["타이밍 1주 전",o.w1,zcol],["타이밍 1개월 전",o.m1,zcol]]
     .map(([l,v,c]) => `<div><span>${l}</span><b style="color:${v==null?"#999":c(v)}">${num(v)}</b></div>`).join("") +
     `<div><span>S&P500 20일</span><b style="font-size:18px">${pct(o.spy.r20,1)}</b></div>`;
@@ -295,7 +298,7 @@ function render() {
       <div class="t">${esc(b.name)}</div><div class="e">${esc(b.en)} · ${b.members.length}종목</div>${b.badge?`<div class="badge">${esc(b.badge)}</div>`:""}
       <div class="duo">
         <div><div class="gt">공포·탐욕</div><div class="gauge xs" id="f${i}"></div><div class="st" style="color:${fgcol(b.fg)}">${esc(b.fgStage)}</div></div>
-        <div><div class="gt">매수·매도 타이밍</div><div class="gauge xs" id="g${i}"></div><div class="st" style="color:${zcol(b.score)}">${esc(b.stage)}</div><div class="ac">${esc(b.action)}</div></div>
+        <div><div class="gt">매수·매도 타이밍</div><div class="gauge xs" id="g${i}"></div><div class="st" style="color:${stcol(b.stage,b.score)}">${esc(b.stage)}</div><div class="ac">${esc(b.action)}</div></div>
       </div>
       <div class="dd">52주 고점 대비 <b>${pct(b.dd,1)}</b></div>
       ${b.weights?`<div class="wt">주요 지표 ${Object.entries(b.weights).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([c,v])=>`${WN[c]||c} ${v}%`).join(" · ")}</div>`:""}

@@ -149,6 +149,18 @@ def theme_score(G, I):
 FG_STAGES = [(25, "극단적 공포"), (45, "공포"), (55, "중립"), (75, "탐욕"), (101, "극단적 탐욕")]  # CNN's bands
 
 
+def stage_from_history(stats, v):
+    """Stage name from what actually followed this score band for this theme (60d hit rate), not from the raw rank."""
+    i = 0 if v < 25 else 1 if v < 50 else 2 if v < 75 else 3 if v < 90 else 4
+    h = stats[i]["hit"]
+    if h is None:
+        return stage(v)
+    for lo, nm, act in [(75, "매수 적기", "저가매수"), (60, "매수 우위", "분할매수·보유"), (45, "중립", "보유, 추격매수 자제"),
+                        (35, "경계", "신규매수 중단, 일부 차익"), (-1, "매도 신호", "매도")]:
+        if h >= lo:
+            return nm, act
+
+
 def fg_stage(v):
     for hi, nm in FG_STAGES:
         if v < hi:
@@ -301,7 +313,8 @@ def main():
                  "updatedTs": int(time.time()), "fredDates": {k: str(v.index.max().date()) for k, v in F.items()},
                  "statsFrom": "2015-01-02", "statsTo": str((S.dropna().index[-61]).date()) if len(S.dropna()) > 61 else None},
         "overall": {"score": rnd(S.ALL[last]), "d1": ago(S.ALL, 1), "w1": ago(S.ALL, 5), "m1": ago(S.ALL, 21),
-                    "stage": stage(S.ALL[last])[0], "action": stage(S.ALL[last])[1],
+                    "stage": stage_from_history(buckets(S.ALL, P.SPY), S.ALL[last])[0],
+                    "action": stage_from_history(buckets(S.ALL, P.SPY), S.ALL[last])[1],
                     "sent": rnd(sent[last]), "macro": rnd(macro[last]),
                     "fg": rnd(FG.ALL[last]), "fgStage": fg_stage(FG.ALL[last]), "fgStats": buckets(FG.ALL, P.SPY, FG_BANDS),
                     "fgD1": ago(FG.ALL, 1), "fgW1": ago(FG.ALL, 5), "fgM1": ago(FG.ALL, 21),
@@ -326,7 +339,8 @@ def main():
                         "r1": ret(p, 1), "r5": ret(p, 5), "r20": ret(p, 20), "r60": ret(p, 60), "r250": ret(p, 250)})
         data["baskets"].append({"id": k, "name": b["name"], "en": b["en"], "badge": b.get("badge"), "score": rnd(s[last]),
                                 "d1": ago(s, 1), "w1": ago(s, 5), "m1": ago(s, 21),
-                                "stage": stage(s[last])[0], "action": stage(s[last])[1],
+                                "stage": stage_from_history(buckets(s, idx[k]), s[last])[0],
+                                "action": stage_from_history(buckets(s, idx[k]), s[last])[1],
                                 "r1": ret(idx[k], 1), "r5": ret(idx[k], 5), "r20": ret(idx[k], 20), "r60": ret(idx[k], 60),
                                 "dd": rnd((idx[k].loc[:last].iloc[-1] / idx[k].loc[:last].iloc[-252:].max() - 1) * 100),
                                 "stats": buckets(s, idx[k]), "members": mem,
