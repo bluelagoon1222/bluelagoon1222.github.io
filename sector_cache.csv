@@ -1,0 +1,1816 @@
+symbol,sector,industry
+ASML,Information Technology,Semiconductor Equipment & Materials
+MSTR,Information Technology,Software - Application
+ALNY,Health Care,Biotechnology
+MELI,Consumer Discretionary,Internet Retail
+NBIS,Communication Services,Internet Content & Information
+SHOP,Information Technology,Software - Application
+CCEP,Consumer Staples,Beverages - Non-Alcoholic
+PDD,Consumer Discretionary,Internet Retail
+RKLB,Industrials,Aerospace & Defense
+ARM,Information Technology,Semiconductors
+TRI,Industrials,Specialty Business Services
+FER,Industrials,Engineering & Construction
+ALAB,Information Technology,Semiconductors
+CRWV,Information Technology,Software - Infrastructure
+SPCX,Industrials,Aerospace & Defense
+WHWK,Health Care,Biotechnology
+AIR,Industrials,Aerospace & Defense
+ACCO,Industrials,Business Equipment & Supplies
+ACNB,Financials,Banks - Regional
+ADMA,Health Care,Biotechnology
+ABSI,Health Care,Biotechnology
+ADIG,Information Technology,Computer Hardware
+ACMR,Information Technology,Semiconductor Equipment & Materials
+MITT,Real Estate,REIT - Mortgage
+AMCX,Communication Services,Entertainment
+AMC,Communication Services,Entertainment
+ALXO,Health Care,Biotechnology
+AMN,Health Care,Medical Care Facilities
+POWW,Industrials,Aerospace & Defense
+GOLD,Financials,Capital Markets
+ANIP,Health Care,Drug Manufacturers - Specialty & Generic
+ANGI,Communication Services,Internet Content & Information
+EFOR,Information Technology,Information Technology Services
+ATEN,Information Technology,Software - Infrastructure
+ATNI,Communication Services,Telecom Services
+ASPI,Materials,Specialty Chemicals
+AXTI,Information Technology,Semiconductor Equipment & Materials
+AZZ,Industrials,Specialty Business Services
+ABX,Financials,Insurance - Life
+ABEO,Health Care,Biotechnology
+ACTG,Industrials,Business Equipment & Supplies
+ASO,Consumer Discretionary,Specialty Retail
+ACHC,Health Care,Medical Care Facilities
+ACAD,Health Care,Biotechnology
+AKR,Real Estate,REIT - Retail
+ACEL,Consumer Discretionary,Gambling
+QUIT,Health Care,Biotechnology
+ACIW,Information Technology,Software - Infrastructure
+ACRS,Health Care,Biotechnology
+ACU,Consumer Staples,Household & Personal Products
+ADTN,Information Technology,Communication Equipment
+ACR,Real Estate,REIT - Mortgage
+GOLF,Consumer Discretionary,Leisure
+ABOS,Health Care,Biotechnology
+TIC,Industrials,Specialty Business Services
+IVVD,Health Care,Biotechnology
+ADPT,Health Care,Diagnostics & Research
+AHCO,Health Care,Medical Devices
+ADUS,Health Care,Medical Care Facilities
+ADEA,Information Technology,Software - Application
+CVSA,Consumer Staples,Education & Training Services
+AAP,Consumer Discretionary,Auto Parts
+AEHR,Information Technology,Semiconductor Equipment & Materials
+AMTX,Materials,Specialty Chemicals
+SYRE,Health Care,Biotechnology
+ASIX,Materials,Chemicals
+ALMU,Information Technology,Semiconductors
+ADV,Communication Services,Advertising Agencies
+JBIO,Health Care,Biotechnology
+ASLE,Industrials,Airports & Air Services
+AEVA,Information Technology,Software - Infrastructure
+AVEX,Industrials,Aerospace & Defense
+AGEN,Health Care,Biotechnology
+AGYS,Information Technology,Software - Application
+AGIO,Health Care,Biotechnology
+AGL,Health Care,Medical Care Facilities
+AIRO,Industrials,Aerospace & Defense
+AIRS,Health Care,Medical Care Facilities
+AKBA,Health Care,Drug Manufacturers - Specialty & Generic
+AKTS,Health Care,Biotechnology
+ALMR,Health Care,Medical Devices
+ALG,Industrials,Farm & Heavy Construction Machinery
+ALRM,Information Technology,Software - Application
+ALEC,Health Care,Biotechnology
+ALRS,Financials,Banks - Regional
+ALCO,Consumer Staples,Farm Products
+ALHC,Health Care,Healthcare Plans
+ALKT,Information Technology,Software - Application
+ALGT,Industrials,Airlines
+BFH,Financials,Credit Services
+ALH,Consumer Discretionary,"Furnishings, Fixtures & Appliances"
+ALNT,Information Technology,Electronic Components
+ALLO,Health Care,Biotechnology
+AMR,Materials,Coking Coal
+TKNO,Health Care,Drug Manufacturers - Specialty & Generic
+ATEC,Health Care,Medical Devices
+PINE,Real Estate,REIT - Retail
+ALTG,Industrials,Industrial Distribution
+ALTO,Materials,Specialty Chemicals
+ALT,Health Care,Biotechnology
+OPTU,Communication Services,Telecom Services
+ALTI,Financials,Asset Management
+ANRO,Health Care,Biotechnology
+KNTK,Energy,Oil & Gas Midstream
+ALMS,Health Care,Biotechnology
+AMAL,Financials,Banks - Regional
+OSG,Financials,Insurance - Specialty
+AMBQ,Information Technology,Semiconductors
+AMTB,Financials,Banks - Regional
+AMRC,Industrials,Engineering & Construction
+AAT,Real Estate,REIT - Diversified
+DCH,Consumer Discretionary,Auto Parts
+ABAT,Industrials,Waste Management
+AEO,Consumer Discretionary,Apparel Retail
+AII,Financials,Insurance - Property & Casualty
+APEI,Consumer Staples,Education & Training Services
+ARL,Real Estate,Real Estate Services
+AREC,Industrials,Waste Management
+AWR,Utilities,Utilities - Regulated Water
+AMSF,Financials,Insurance - Specialty
+ABCB,Financials,Banks - Regional
+ATLO,Financials,Banks - Regional
+AMRX,Health Care,Drug Manufacturers - Specialty & Generic
+AP,Industrials,Metal Fabrication
+AMPH,Health Care,Drug Manufacturers - Specialty & Generic
+AMPY,Energy,Oil & Gas E&P
+AMPL,Information Technology,Software - Application
+AMPX,Industrials,Electrical Equipment & Parts
+ASYS,Information Technology,Semiconductor Equipment & Materials
+AMLX,Health Care,Drug Manufacturers - Specialty & Generic
+ANAB,Health Care,Biotechnology
+AVXL,Health Care,Biotechnology
+ANDE,Consumer Staples,Food Distribution
+AOMR,Real Estate,REIT - Mortgage
+ANGO,Health Care,Medical Instruments & Supplies
+ANIK,Health Care,Drug Manufacturers - Specialty & Generic
+ANNX,Health Care,Biotechnology
+AVR,Health Care,Medical Devices
+ATEX,Communication Services,Telecom Services
+ANTX,Health Care,Biotechnology
+APOG,Industrials,Building Products & Equipment
+ASTH,Health Care,Medical Care Facilities
+APMD,Health Care,Biotechnology
+APPN,Information Technology,Software - Infrastructure
+APLE,Real Estate,REIT - Hotel & Motel
+AADX,Industrials,Aerospace & Defense
+AQST,Health Care,Drug Manufacturers - Specialty & Generic
+ABUS,Health Care,Biotechnology
+ABR,Real Estate,REIT - Mortgage
+ACHR,Industrials,Aerospace & Defense
+AROC,Energy,Oil & Gas Equipment & Services
+ARDX,Health Care,Biotechnology
+RCUS,Health Care,Biotechnology
+ARQT,Health Care,Biotechnology
+ARCT,Health Care,Biotechnology
+ARDT,Health Care,Medical Care Facilities
+AGX,Industrials,Engineering & Construction
+ACRE,Real Estate,REIT - Mortgage
+ARHS,Consumer Discretionary,Specialty Retail
+ARKO,Consumer Discretionary,Specialty Retail
+APC,Energy,Oil & Gas Refining & Marketing
+ARLO,Industrials,Building Products & Equipment
+AHRT,Real Estate,REIT - Diversified
+ARMP,Health Care,Biotechnology
+ARR,Real Estate,REIT - Mortgage
+ARRY,Information Technology,Solar
+AVBP,Health Care,Biotechnology
+AROW,Financials,Banks - Regional
+AIP,Information Technology,Semiconductors
+APAM,Financials,Asset Management
+ARTV,Health Care,Biotechnology
+ARVN,Health Care,Biotechnology
+ASAN,Information Technology,Software - Application
+ABG,Consumer Discretionary,Auto & Truck Dealerships
+ASH,Materials,Specialty Chemicals
+ASPN,Materials,Specialty Chemicals
+ASMB,Health Care,Biotechnology
+ASB,Financials,Banks - Regional
+ASTE,Industrials,Farm & Heavy Construction Machinery
+ATRO,Industrials,Aerospace & Defense
+ASUR,Information Technology,Software - Application
+AVIR,Health Care,Biotechnology
+BATRA,Communication Services,Entertainment
+AUB,Financials,Banks - Regional
+ATLC,Financials,Credit Services
+ATMU,Consumer Discretionary,Auto Parts
+ATRC,Health Care,Medical Instruments & Supplies
+ATOM,Information Technology,Semiconductor Equipment & Materials
+RNA,Health Care,Biotechnology
+AURA,Health Care,Biotechnology
+AUPH,Health Care,Biotechnology
+AVTX,Health Care,Biotechnology
+AVLN,Health Care,Biotechnology
+AVAH,Health Care,Medical Care Facilities
+AVPT,Information Technology,Software - Infrastructure
+AVNW,Information Technology,Communication Equipment
+AVBH,Financials,Banks - Regional
+AVNT,Materials,Specialty Chemicals
+AVBC,Financials,Banks - Regional
+AVA,Utilities,Utilities - Diversified
+ACLS,Information Technology,Semiconductor Equipment & Materials
+AXGN,Health Care,Medical Devices
+AX,Financials,Banks - Regional
+BGS,Consumer Staples,Packaged Foods
+BCBP,Financials,Banks - Regional
+BCAX,Health Care,Biotechnology
+BRT,Real Estate,REIT - Residential
+BRCC,Consumer Staples,Packaged Foods
+BKTI,Information Technology,Communication Equipment
+BWIN,Financials,Insurance Brokers
+BVFL,Financials,Banks - Regional
+BKV,Energy,Oil & Gas E&P
+BW,Industrials,Specialty Industrial Machinery
+BLZE,Information Technology,Software - Infrastructure
+BMI,Information Technology,Scientific & Technical Instruments
+BKKT,Information Technology,Software - Infrastructure
+BCPC,Materials,Specialty Chemicals
+BALY,Consumer Discretionary,Resorts & Casinos
+TBBK,Financials,Banks - Regional
+BAND,Information Technology,Software - Infrastructure
+BANC,Financials,Banks - Regional
+BFC,Financials,Banks - Regional
+BOH,Financials,Banks - Regional
+BMRC,Financials,Banks - Regional
+BKU,Financials,Banks - Regional
+BSVN,Financials,Banks - Regional
+BANR,Financials,Banks - Regional
+BWFG,Financials,Banks - Regional
+BHB,Financials,Banks - Regional
+BNED,Consumer Discretionary,Specialty Retail
+BBSI,Industrials,Staffing & Employment Services
+BCML,Financials,Banks - Regional
+BEAM,Health Care,Biotechnology
+BDC,Information Technology,Communication Equipment
+BRBR,Consumer Staples,Packaged Foods
+BHE,Information Technology,Electronic Components
+BNTC,Health Care,Biotechnology
+BBT,Financials,Banks - Regional
+BBNX,Health Care,Medical Devices
+BETA,Industrials,Aerospace & Defense
+BETR,Financials,Mortgage Finance
+BGC,Financials,Capital Markets
+BBAI,Information Technology,Information Technology Services
+CMRC,Information Technology,Software - Application
+BH-A,Consumer Discretionary,Restaurants
+BCRX,Health Care,Drug Manufacturers - Specialty & Generic
+BVS,Health Care,Medical Devices
+BIOA,Health Care,Drug Manufacturers - Specialty & Generic
+BDTX,Health Care,Biotechnology
+BRCB,Consumer Discretionary,Restaurants
+BLKB,Information Technology,Software - Application
+BL,Information Technology,Software - Application
+BXMT,Real Estate,REIT - Mortgage
+BKSY,Industrials,Specialty Business Services
+BXDC,Real Estate,REIT - Specialty
+SRTA,Health Care,Medical Care Facilities
+BZAI,Information Technology,Software - Application
+BLND,Information Technology,Software - Application
+BLMN,Consumer Discretionary,Restaurants
+BLBD,Industrials,Farm & Heavy Construction Machinery
+BRBS,Financials,Banks - Regional
+BXC,Industrials,Industrial Distribution
+BOBS,Consumer Discretionary,Specialty Retail
+BCC,Materials,Lumber & Wood Production
+BOOT,Consumer Discretionary,Apparel Retail
+BRUN,Information Technology,Software - Infrastructure
+SAM,Consumer Staples,Beverages - Brewers
+BOC,Industrials,Conglomerates
+BOW,Financials,Insurance - Property & Casualty
+BOX,Information Technology,Software - Infrastructure
+BHR,Real Estate,REIT - Hotel & Motel
+BNAI,Information Technology,Software - Infrastructure
+BDN,Real Estate,REIT - Office
+BRZE,Information Technology,Software - Application
+BWB,Financials,Banks - Regional
+DRUG,Health Care,Biotechnology
+BV,Industrials,Specialty Business Services
+AAMI,Financials,Asset Management
+BRSP,Real Estate,REIT - Mortgage
+BTSG,Health Care,Health Information Services
+EAT,Consumer Discretionary,Restaurants
+VTOL,Energy,Oil & Gas Equipment & Services
+BNL,Real Estate,REIT - Diversified
+BKD,Health Care,Medical Care Facilities
+BIPC,Utilities,Utilities - Regulated Gas
+BBUC,Industrials,Conglomerates
+AZTA,Health Care,Medical Instruments & Supplies
+BKE,Consumer Discretionary,Apparel Retail
+BBW,Consumer Discretionary,Specialty Retail
+BMBL,Communication Services,Internet Content & Information
+BHRB,Financials,Banks - Regional
+BFST,Financials,Banks - Regional
+BFLY,Health Care,Medical Devices
+BY,Financials,Banks - Regional
+CFFI,Financials,Banks - Regional
+AI,Information Technology,Software - Infrastructure
+CBFV,Financials,Banks - Regional
+CBL,Real Estate,REIT - Retail
+CECO,Industrials,Pollution & Treatment Controls
+CFBK,Financials,Banks - Regional
+CCCC,Health Care,Biotechnology
+CRAI,Industrials,Consulting Services
+CNO,Financials,Insurance - Life
+LAW,Information Technology,Software - Application
+PMTS,Financials,Credit Services
+CSW,Industrials,Specialty Industrial Machinery
+CTS,Information Technology,Electronic Components
+CNX,Energy,Oil & Gas E&P
+CVBF,Financials,Banks - Regional
+CVI,Energy,Oil & Gas Refining & Marketing
+CVRX,Health Care,Medical Devices
+CABA,Health Care,Biotechnology
+CABO,Communication Services,Telecom Services
+CBT,Materials,Specialty Chemicals
+WHD,Energy,Oil & Gas Equipment & Services
+CDZI,Industrials,Pollution & Treatment Controls
+CDRE,Industrials,Aerospace & Defense
+CALM,Consumer Staples,Farm Products
+CAL,Consumer Discretionary,Apparel Retail
+CRC,Energy,Oil & Gas E&P
+CWT,Utilities,Utilities - Regulated Water
+CALX,Information Technology,Software - Infrastructure
+CALY,Consumer Discretionary,Leisure
+CAC,Financials,Banks - Regional
+CWH,Consumer Discretionary,Auto & Truck Dealerships
+CAMP,Health Care,Biotechnology
+CSIQ,Information Technology,Solar
+CADL,Health Care,Biotechnology
+CNNE,Consumer Discretionary,Restaurants
+CCBG,Financials,Banks - Regional
+CBNK,Financials,Banks - Regional
+SNDA,Health Care,Medical Care Facilities
+CFFN,Financials,Banks - Regional
+CAPR,Health Care,Biotechnology
+CV,Health Care,Medical Devices
+CDNL,Industrials,Engineering & Construction
+CDNA,Health Care,Diagnostics & Research
+CTRE,Real Estate,REIT - Healthcare Facilities
+CARG,Communication Services,Internet Content & Information
+CRBU,Health Care,Biotechnology
+CARL,Health Care,Health Information Services
+CSV,Consumer Discretionary,Personal Services
+CARS,Communication Services,Internet Content & Information
+CARE,Financials,Banks - Regional
+CWST,Industrials,Waste Management
+CASS,Industrials,Specialty Business Services
+CSTL,Health Care,Diagnostics & Research
+CATY,Financials,Banks - Regional
+CVCO,Consumer Discretionary,Residential Construction
+CELC,Health Care,Biotechnology
+CLDX,Health Care,Biotechnology
+CSR,Real Estate,REIT - Residential
+CENT,Consumer Staples,Packaged Foods
+CPF,Financials,Banks - Regional
+CTRI,Utilities,Utilities - Regulated Gas
+CENX,Materials,Aluminum
+LEU,Energy,Uranium
+CCS,Real Estate,Real Estate - Development
+CRNC,Information Technology,Software - Application
+IPSC,Health Care,Biotechnology
+CBLL,Health Care,Medical Devices
+CERT,Health Care,Health Information Services
+CGON,Health Care,Biotechnology
+CERS,Health Care,Medical Devices
+CEVA,Information Technology,Semiconductors
+CBNA,Financials,Banks - Regional
+CHPT,Consumer Discretionary,Specialty Retail
+CLDT,Real Estate,REIT - Hotel & Motel
+CAKE,Consumer Discretionary,Restaurants
+CHEF,Consumer Staples,Food Distribution
+CC,Materials,Specialty Chemicals
+CHMG,Financials,Banks - Regional
+CPK,Utilities,Utilities - Regulated Gas
+REFI,Real Estate,REIT - Mortgage
+CIM,Real Estate,REIT - Mortgage
+COFS,Financials,Banks - Regional
+NAGE,Consumer Staples,Packaged Foods
+CNK,Communication Services,Entertainment
+CIFR,Information Technology,Information Technology Services
+CZNC,Financials,Banks - Regional
+CTRN,Consumer Discretionary,Apparel Retail
+CZFS,Financials,Banks - Regional
+CIA,Financials,Insurance - Life
+CZWI,Financials,Banks - Regional
+CHCO,Financials,Banks - Regional
+CVEO,Consumer Discretionary,Lodging
+CIVB,Financials,Banks - Regional
+CMTG,Real Estate,REIT - Mortgage
+CLNE,Energy,Oil & Gas Refining & Marketing
+CLSK,Financials,Capital Markets
+YOU,Information Technology,Software - Application
+CLFD,Information Technology,Communication Equipment
+CLPT,Health Care,Medical Devices
+CLW,Materials,Paper & Paper Products
+CCB,Financials,Banks - Regional
+COSO,Financials,Banks - Regional
+CDXS,Health Care,Biotechnology
+CCOI,Communication Services,Telecom Services
+COGT,Health Care,Biotechnology
+CNS,Financials,Asset Management
+CHRS,Health Care,Biotechnology
+COHU,Information Technology,Semiconductor Equipment & Materials
+ENOV,Health Care,Medical Devices
+COLL,Health Care,Drug Manufacturers - Specialty & Generic
+CBAN,Financials,Banks - Regional
+CMCO,Industrials,Farm & Heavy Construction Machinery
+CBK,Financials,Banks - Regional
+CMC,Industrials,Metal Fabrication
+CVGI,Consumer Discretionary,Auto Parts
+VISN,Information Technology,Communication Equipment
+CBU,Financials,Banks - Regional
+CYH,Health Care,Medical Care Facilities
+CHCT,Real Estate,REIT - Healthcare Facilities
+CWBC,Financials,Banks - Regional
+CVLT,Information Technology,Software - Application
+CMP,Materials,Other Industrial Metals & Mining
+CODI,Industrials,Conglomerates
+CMPX,Health Care,Biotechnology
+GPGI,Industrials,Metal Fabrication
+COMP,Real Estate,Real Estate Services
+CIX,Industrials,Security & Protection Services
+LODE,Materials,Other Precious Metals & Mining
+CRK,Energy,Oil & Gas E&P
+CNXC,Information Technology,Information Technology Services
+CON,Health Care,Medical Care Facilities
+BBCP,Industrials,Engineering & Construction
+CNDT,Information Technology,Information Technology Services
+CNMD,Health Care,Medical Devices
+CNOB,Financials,Banks - Regional
+CCSI,Information Technology,Software - Infrastructure
+ROAD,Industrials,Engineering & Construction
+CPSS,Financials,Credit Services
+CTGO,Materials,Gold
+CNTX,Health Care,Biotechnology
+CTNM,Health Care,Biotechnology
+CPS,Consumer Discretionary,Auto Parts
+CRBP,Health Care,Biotechnology
+CMT,Materials,Specialty Chemicals
+CXW,Industrials,Security & Protection Services
+CNR,Energy,Thermal Coal
+CRMD,Health Care,Biotechnology
+QDEL,Health Care,Medical Devices
+CDP,Real Estate,REIT - Office
+CRSR,Information Technology,Computer Hardware
+CRVL,Financials,Insurance Brokers
+CRVS,Health Care,Biotechnology
+COTY,Consumer Staples,Household & Personal Products
+COUR,Consumer Staples,Education & Training Services
+CVLG,Industrials,Trucking
+CBRL,Consumer Discretionary,Restaurants
+CXT,Industrials,Business Equipment & Supplies
+CRD-A,Financials,Insurance Brokers
+CXDO,Communication Services,Telecom Services
+CRCT,Information Technology,Computer Hardware
+AORT,Health Care,Medical Devices
+CYRX,Industrials,Integrated Freight & Logistics
+CSQR,Information Technology,Information Technology Services
+CTO,Real Estate,REIT - Diversified
+CGEM,Health Care,Biotechnology
+CURB,Real Estate,REIT - Retail
+CURI,Communication Services,Broadcasting
+CUBI,Financials,Banks - Regional
+CTOS,Industrials,Rental & Leasing Services
+CYTK,Health Care,Biotechnology
+CTMX,Health Care,Biotechnology
+CTKB,Health Care,Medical Devices
+DXPE,Industrials,Industrial Distribution
+DXC,Information Technology,Information Technology Services
+DJCO,Information Technology,Software - Application
+DAN,Consumer Discretionary,Auto Parts
+PLAY,Communication Services,Entertainment
+DFTX,Health Care,Biotechnology
+DCTH,Health Care,Medical Devices
+DK,Energy,Oil & Gas Refining & Marketing
+DLX,Industrials,Conglomerates
+DNLI,Health Care,Biotechnology
+XRAY,Health Care,Medical Instruments & Supplies
+DBI,Consumer Discretionary,Footwear & Accessories
+DSGN,Health Care,Biotechnology
+DMAC,Health Care,Biotechnology
+DRH,Real Estate,REIT - Hotel & Motel
+DBD,Information Technology,Software - Application
+DGII,Information Technology,Communication Equipment
+DMRC,Information Technology,Software - Application
+DJT,Communication Services,Internet Content & Information
+APPS,Information Technology,Software - Application
+DIN,Consumer Discretionary,Restaurants
+IRON,Health Care,Biotechnology
+DEC,Energy,Oil & Gas Integrated
+DHC,Real Estate,REIT - Healthcare Facilities
+HUCK,Information Technology,Software - Application
+DGICB,Financials,Insurance - Property & Casualty
+DFIN,Information Technology,Software - Application
+DORM,Consumer Discretionary,Auto Parts
+DV,Communication Services,Advertising Agencies
+DEI,Real Estate,REIT - Office
+PLOW,Consumer Discretionary,Auto Parts
+DOUG,Real Estate,Real Estate Services
+DFH,Consumer Discretionary,Residential Construction
+DRVN,Consumer Discretionary,Auto & Truck Dealerships
+DUOT,Information Technology,Software - Application
+QBTS,Information Technology,Computer Hardware
+DX,Real Estate,REIT - Mortgage
+DYN,Health Care,Biotechnology
+LOCO,Consumer Discretionary,Restaurants
+EGBN,Financials,Banks - Regional
+EVI,Industrials,Industrial Distribution
+EBMT,Financials,Banks - Regional
+EFSI,Financials,Banks - Regional
+DEA,Real Estate,REIT - Office
+EBC,Financials,Banks - Regional
+KODK,Industrials,Specialty Business Services
+ECVT,Materials,Specialty Chemicals
+EPC,Consumer Staples,Household & Personal Products
+EWTX,Health Care,Biotechnology
+EDIT,Health Care,Biotechnology
+EGAN,Information Technology,Software - Application
+EIKN,Health Care,Biotechnology
+ELMD,Health Care,Medical Devices
+ELDN,Health Care,Biotechnology
+ELE,Materials,Gold
+ELTX,Health Care,Biotechnology
+CLYM,Health Care,Biotechnology
+EFC,Real Estate,REIT - Mortgage
+ELMT,Industrials,Aerospace & Defense
+EMBC,Health Care,Medical Instruments & Supplies
+EBS,Health Care,Drug Manufacturers - Specialty & Generic
+ESRT,Real Estate,REIT - Diversified
+EIG,Financials,Insurance - Specialty
+ACT,Financials,Insurance - Specialty
+ENTA,Health Care,Biotechnology
+ECPG,Financials,Credit Services
+EU,Energy,Uranium
+UUUU,Energy,Uranium
+ERII,Industrials,Pollution & Treatment Controls
+ESOA,Industrials,Engineering & Construction
+WATT,Information Technology,Communication Equipment
+ENR,Industrials,Electrical Equipment & Parts
+ENS,Industrials,Electrical Equipment & Parts
+EPAC,Industrials,Specialty Industrial Machinery
+NRGV,Industrials,Electrical Equipment & Parts
+ELVN,Health Care,Biotechnology
+EBF,Industrials,Specialty Business Services
+NPO,Industrials,Specialty Industrial Machinery
+ENVA,Financials,Credit Services
+ENVX,Industrials,Electrical Equipment & Parts
+EFSC,Financials,Banks - Regional
+EVC,Communication Services,Advertising Agencies
+TRDA,Health Care,Biotechnology
+NVRI,Industrials,Waste Management
+ELA,Consumer Discretionary,Luxury Goods
+EOSE,Industrials,Electrical Equipment & Parts
+PLUS,Information Technology,Software - Application
+VSTS,Industrials,Rental & Leasing Services
+EPSN,Energy,Oil & Gas E&P
+EQBK,Financials,Banks - Regional
+ERAS,Health Care,Biotechnology
+EROC,Industrials,Specialty Industrial Machinery
+ESCA,Consumer Discretionary,Leisure
+ESE,Information Technology,Scientific & Technical Instruments
+ESP,Industrials,Electrical Equipment & Parts
+ESQ,Financials,Banks - Regional
+EPRT,Real Estate,REIT - Retail
+ETD,Consumer Discretionary,"Furnishings, Fixtures & Appliances"
+ETON,Health Care,Drug Manufacturers - Specialty & Generic
+EVEX,Industrials,Aerospace & Defense
+EVCM,Information Technology,Software - Application
+EVTC,Information Technology,Software - Infrastructure
+EVER,Communication Services,Internet Content & Information
+MRAM,Information Technology,Semiconductors
+EPM,Energy,Oil & Gas E&P
+EVLV,Industrials,Security & Protection Services
+EVH,Health Care,Health Information Services
+EOLS,Health Care,Drug Manufacturers - Specialty & Generic
+EVGO,Consumer Discretionary,Specialty Retail
+EVMN,Health Care,Biotechnology
+EE,Energy,Oil & Gas Midstream
+FG,Financials,Insurance - Life
+AGNT,Real Estate,Real Estate Services
+EXPO,Industrials,Engineering & Construction
+EXTR,Information Technology,Communication Equipment
+EYPT,Health Care,Biotechnology
+XZO,Financials,Insurance - Diversified
+FMC,Materials,Agricultural Inputs
+FLYW,Information Technology,Software - Infrastructure
+FBK,Financials,Banks - Regional
+FIGS,Consumer Discretionary,Apparel Manufacturing
+FSBW,Financials,Banks - Regional
+FRPH,Real Estate,Real Estate Services
+FBYD,Industrials,Conglomerates
+FMCB,Financials,Banks - Regional
+FPI,Real Estate,REIT - Specialty
+FSLY,Information Technology,Software - Application
+AGM,Financials,Credit Services
+FENC,Health Care,Biotechnology
+FDBC,Financials,Banks - Regional
+FISI,Financials,Banks - Regional
+FINW,Financials,Banks - Regional
+FLY,Industrials,Aerospace & Defense
+FA,Industrials,Specialty Business Services
+BUSE,Financials,Banks - Regional
+FBIZ,Financials,Banks - Regional
+FCAP,Financials,Banks - Regional
+FCBM,Financials,Banks - Regional
+FFIN,Financials,Banks - Regional
+FGBI,Financials,Banks - Regional
+DIBS,Communication Services,Internet Content & Information
+INBK,Financials,Banks - Regional
+FIBK,Financials,Banks - Regional
+FRME,Financials,Banks - Regional
+FMBH,Financials,Banks - Regional
+FNRN,Financials,Banks - Regional
+SRCE,Financials,Banks - Regional
+TRAX,Health Care,Biotechnology
+FWRG,Consumer Discretionary,Restaurants
+MYFW,Financials,Banks - Regional
+FSUN,Financials,Banks - Regional
+FCFS,Financials,Credit Services
+FIVN,Information Technology,Software - Infrastructure
+FSBC,Financials,Banks - Regional
+FLXS,Consumer Discretionary,"Furnishings, Fixtures & Appliances"
+FLOC,Energy,Oil & Gas Equipment & Services
+FLR,Industrials,Engineering & Construction
+FLO,Consumer Staples,Packaged Foods
+FLNC,Industrials,Electrical Equipment & Parts
+FLYX,Industrials,Airlines
+FHTX,Health Care,Biotechnology
+FOR,Real Estate,Real Estate - Development
+FTRE,Health Care,Biotechnology
+FET,Energy,Oil & Gas Equipment & Services
+FWRD,Industrials,Integrated Freight & Logistics
+FOSL,Consumer Discretionary,Footwear & Accessories
+FWDI,Financials,Asset Management
+FCPT,Real Estate,REIT - Retail
+FDMT,Health Care,Biotechnology
+FOXF,Consumer Discretionary,Auto Parts
+FBRT,Real Estate,REIT - Mortgage
+FC,Consumer Staples,Education & Training Services
+FELE,Industrials,Specialty Industrial Machinery
+RAIL,Industrials,Railroads
+FEIM,Information Technology,Communication Equipment
+FRSH,Information Technology,Software - Application
+TE,Industrials,Electrical Equipment & Parts
+FRD,Materials,Steel
+FTDR,Consumer Discretionary,Personal Services
+ULCC,Industrials,Airlines
+FVR,Real Estate,REIT - Diversified
+FCEL,Industrials,Electrical Equipment & Parts
+FIP,Industrials,Conglomerates
+FUBO,Communication Services,Broadcasting
+FULC,Health Care,Biotechnology
+FLGT,Health Care,Diagnostics & Research
+FULT,Financials,Banks - Regional
+FNKO,Consumer Discretionary,Leisure
+FF,Materials,Specialty Chemicals
+FVCB,Financials,Banks - Regional
+GATX,Industrials,Rental & Leasing Services
+GEO,Industrials,Security & Protection Services
+GLIBA,Communication Services,Telecom Services
+GBFH,Financials,Banks - Regional
+GSIT,Information Technology,Semiconductors
+GALT,Health Care,Biotechnology
+TDAY,Communication Services,Publishing
+GTX,Consumer Discretionary,Auto Parts
+GCMG,Financials,Asset Management
+GEMI,Financials,Capital Markets
+GENC,Industrials,Farm & Heavy Construction Machinery
+GENB,Health Care,Biotechnology
+GCO,Consumer Discretionary,Apparel Retail
+GNE,Utilities,Utilities - Regulated Electric
+GNW,Financials,Insurance - Life
+THRM,Consumer Discretionary,Auto Parts
+GABC,Financials,Banks - Regional
+GERN,Health Care,Biotechnology
+GEVO,Materials,Specialty Chemicals
+ROCK,Industrials,Building Products & Equipment
+DNA,Health Care,Biotechnology
+GBCI,Financials,Banks - Regional
+GOOD,Real Estate,REIT - Diversified
+LAND,Real Estate,REIT - Specialty
+GKOS,Health Care,Medical Devices
+GIC,Industrials,Industrial Distribution
+GNL,Real Estate,REIT - Diversified
+GWRS,Utilities,Utilities - Regulated Water
+XRN,Real Estate,REIT - Healthcare Facilities
+GMRS,Health Care,Medical Care Facilities
+GOGO,Communication Services,Telecom Services
+GSHD,Financials,Insurance Brokers
+GPRO,Information Technology,Consumer Electronics
+GRC,Industrials,Specialty Industrial Machinery
+EAF,Industrials,Electrical Equipment & Parts
+GHC,Industrials,Conglomerates
+GRAL,Health Care,Diagnostics & Research
+GVA,Industrials,Engineering & Construction
+GRNT,Energy,Oil & Gas E&P
+GTN,Communication Services,Broadcasting
+GSBC,Financials,Banks - Regional
+GRBK,Consumer Discretionary,Residential Construction
+GDOT,Financials,Credit Services
+GPRE,Materials,Chemicals
+GLSI,Health Care,Biotechnology
+GEF,Consumer Discretionary,Packaging & Containers
+GDYN,Information Technology,Information Technology Services
+GFF,Industrials,Building Products & Equipment
+GRND,Information Technology,Software - Application
+GO,Consumer Staples,Grocery Stores
+GPI,Consumer Discretionary,Auto & Truck Dealerships
+GRPN,Communication Services,Internet Content & Information
+GRDN,Health Care,Medical Care Facilities
+GPOR,Energy,Oil & Gas E&P
+GYRE,Health Care,Biotechnology
+HBT,Financials,Banks - Regional
+HCI,Financials,Insurance - Property & Casualty
+HNI,Consumer Discretionary,"Furnishings, Fixtures & Appliances"
+HMH,Energy,Oil & Gas Equipment & Services
+HCKT,Information Technology,Information Technology Services
+HAE,Health Care,Medical Devices
+HNRG,Utilities,Utilities - Independent Power Producers
+HBB,Consumer Discretionary,"Furnishings, Fixtures & Appliances"
+HWC,Financials,Banks - Regional
+HAFC,Financials,Banks - Regional
+HOG,Consumer Discretionary,Recreational Vehicles
+HLIT,Information Technology,Communication Equipment
+HRMY,Health Care,Biotechnology
+HROW,Health Care,Drug Manufacturers - Specialty & Generic
+HE,Utilities,Utilities - Regulated Electric
+HAWK,Industrials,Aerospace & Defense
+HWKN,Materials,Specialty Chemicals
+HWBK,Financials,Banks - Regional
+HCSG,Health Care,Medical Care Facilities
+HSTM,Health Care,Health Information Services
+HQY,Health Care,Health Information Services
+NHP,Real Estate,REIT - Healthcare Facilities
+HTLD,Industrials,Trucking
+HTFL,Health Care,Health Information Services
+HLIO,Industrials,Specialty Industrial Machinery
+HOS,Industrials,Marine Shipping
+HP,Energy,Oil & Gas Drilling
+COAG,Health Care,Biotechnology
+HRI,Industrials,Rental & Leasing Services
+HRTG,Financials,Insurance - Property & Casualty
+HTZ,Industrials,Rental & Leasing Services
+HPK,Energy,Oil & Gas E&P
+HIW,Real Estate,REIT - Office
+HLMN,Industrials,Tools & Accessories
+CNTN,Health Care,Biotechnology
+HTH,Financials,Financial Conglomerates
+HGV,Consumer Discretionary,Resorts & Casinos
+HIMS,Health Care,Drug Manufacturers - Specialty & Generic
+HNGE,Health Care,Health Information Services
+HQI,Industrials,Staffing & Employment Services
+HIPO,Financials,Insurance - Property & Casualty
+HLLY,Consumer Discretionary,Auto Parts
+HOMB,Financials,Banks - Regional
+HBCP,Financials,Banks - Regional
+MCHB,Financials,Banks - Regional
+HTB,Financials,Banks - Regional
+HNST,Consumer Staples,Household & Personal Products
+HOPE,Financials,Banks - Regional
+HOV,Consumer Discretionary,Residential Construction
+HUBG,Industrials,Integrated Freight & Logistics
+HPP,Real Estate,REIT - Office
+HUN,Materials,Chemicals
+HURN,Industrials,Consulting Services
+HUT,Financials,Capital Markets
+HYMC,Materials,Gold
+IDT,Communication Services,Telecom Services
+HYLN,Industrials,Electrical Equipment & Parts
+HYPR,Health Care,Medical Devices
+PURR,Financials,Capital Markets
+HY,Industrials,Farm & Heavy Construction Machinery
+ICFI,Industrials,Consulting Services
+CRGY,Energy,Oil & Gas E&P
+IRTC,Health Care,Medical Devices
+IBTA,Information Technology,Software - Application
+IDYA,Health Care,Biotechnology
+IHRT,Communication Services,Broadcasting
+IMAX,Communication Services,Entertainment
+IMMR,Information Technology,Software - Application
+IMRX,Health Care,Biotechnology
+IBRX,Health Care,Biotechnology
+IMNM,Health Care,Biotechnology
+IMMX,Health Care,Biotechnology
+IMVT,Health Care,Biotechnology
+PI,Information Technology,Semiconductors
+IRT,Real Estate,REIT - Residential
+INDB,Financials,Banks - Regional
+INDI,Information Technology,Semiconductors
+ILPT,Real Estate,REIT - Industrial
+III,Information Technology,Information Technology Services
+INFQ,Information Technology,Software - Infrastructure
+INFU,Health Care,Medical Devices
+NGVT,Materials,Specialty Chemicals
+INR,Energy,Oil & Gas E&P
+IMKTA,Consumer Staples,Grocery Stores
+IKT,Health Care,Biotechnology
+INBX,Health Care,Biotechnology
+INOD,Information Technology,Information Technology Services
+INVX,Energy,Oil & Gas Equipment & Services
+NSIT,Information Technology,Electronics & Computer Distribution
+IOSP,Materials,Specialty Chemicals
+IA,Industrials,Aerospace & Defense
+INSP,Health Care,Medical Devices
+IIIN,Industrials,Metal Fabrication
+NSP,Industrials,Staffing & Employment Services
+INGN,Health Care,Medical Devices
+IBP,Consumer Discretionary,Residential Construction
+INVA,Health Care,Biotechnology
+IIPR,Real Estate,REIT - Industrial
+INSG,Information Technology,Communication Equipment
+INSE,Consumer Discretionary,Gambling
+INNV,Health Care,Medical Care Facilities
+VATE,Industrials,Engineering & Construction
+INV,Financials,Asset Management
+IART,Health Care,Medical Devices
+IDN,Information Technology,Software - Application
+ITGR,Health Care,Medical Devices
+NTLA,Health Care,Biotechnology
+INTA,Information Technology,Software - Application
+IPAR,Consumer Staples,Household & Personal Products
+TILE,Consumer Discretionary,"Furnishings, Fixtures & Appliances"
+IDCC,Information Technology,Software - Application
+IBOC,Financials,Banks - Regional
+IMXI,Information Technology,Software - Infrastructure
+INTT,Information Technology,Semiconductor Equipment & Materials
+IPI,Materials,Agricultural Inputs
+IVT,Real Estate,REIT - Retail
+LUNR,Industrials,Aerospace & Defense
+IVR,Real Estate,REIT - Mortgage
+ISTR,Financials,Banks - Regional
+ITIC,Financials,Insurance - Specialty
+IOVA,Health Care,Biotechnology
+IRMD,Health Care,Medical Devices
+IRWD,Health Care,Drug Manufacturers - Specialty & Generic
+ISBA,Financials,Banks - Regional
+CATX,Health Care,Medical Devices
+IIIV,Information Technology,Software - Infrastructure
+ITRI,Information Technology,Scientific & Technical Instruments
+IE,Materials,Copper
+JBGS,Real Estate,REIT - Diversified
+JJSF,Consumer Staples,Packaged Foods
+JILL,Consumer Discretionary,Apparel Retail
+JACK,Consumer Discretionary,Restaurants
+DC,Materials,Gold
+JXN,Financials,Insurance - Life
+JRVR,Financials,Insurance - Specialty
+JAKK,Consumer Discretionary,Leisure
+JANX,Health Care,Biotechnology
+JBI,Industrials,Building Products & Equipment
+JBLU,Industrials,Airlines
+JBTM,Industrials,Specialty Industrial Machinery
+JMSB,Financials,Banks - Regional
+JOUT,Consumer Discretionary,Leisure
+ZD,Communication Services,Advertising Agencies
+OPLN,Consumer Discretionary,Auto & Truck Dealerships
+KREF,Real Estate,REIT - Mortgage
+KAI,Industrials,Specialty Industrial Machinery
+KLRA,Health Care,Biotechnology
+KALU,Materials,Aluminum
+KLTR,Information Technology,Software - Application
+KRT,Consumer Discretionary,Packaging & Containers
+KPTIQ,,
+KARD,Health Care,Biotechnology
+KBH,Consumer Discretionary,Residential Construction
+KEEL,Information Technology,Information Technology Services
+KRNY,Financials,Banks - Regional
+KELYA,Industrials,Staffing & Employment Services
+KMPR,Financials,Insurance - Property & Casualty
+ZVRA,Health Care,Biotechnology
+KMT,Industrials,Tools & Accessories
+KROS,Health Care,Biotechnology
+KFRC,Industrials,Staffing & Employment Services
+KE,Industrials,Electrical Equipment & Parts
+KWY,Financials,Asset Management
+KRG,Real Estate,REIT - Retail
+KNF,Materials,Building Materials
+KN,Information Technology,Electronic Components
+KGS,Energy,Oil & Gas Equipment & Services
+KOD,Health Care,Biotechnology
+KGEI,Energy,Oil & Gas E&P
+KTB,Consumer Discretionary,Apparel Manufacturing
+KOPN,Industrials,Aerospace & Defense
+KOP,Materials,Specialty Chemicals
+KFY,Industrials,Staffing & Employment Services
+KOS,Energy,Oil & Gas E&P
+KRRO,Health Care,Biotechnology
+DNUT,Consumer Staples,Grocery Stores
+KRO,Materials,Specialty Chemicals
+KRYS,Health Care,Biotechnology
+KLIC,Information Technology,Semiconductor Equipment & Materials
+KRUS,Consumer Discretionary,Restaurants
+KURA,Health Care,Biotechnology
+KYMR,Health Care,Biotechnology
+LBRX,Health Care,Biotechnology
+LCNB,Financials,Banks - Regional
+LGIH,Consumer Discretionary,Residential Construction
+LCII,Consumer Discretionary,Recreational Vehicles
+KYTX,Health Care,Biotechnology
+LXU,Materials,Chemicals
+LYTS,Industrials,Business Equipment & Supplies
+LTC,Real Estate,REIT - Healthcare Facilities
+LZB,Consumer Discretionary,"Furnishings, Fixtures & Appliances"
+LADR,Real Estate,REIT - Mortgage
+LKFN,Financials,Banks - Regional
+MZTI,Consumer Staples,Packaged Foods
+LARK,Financials,Banks - Regional
+LE,Consumer Discretionary,Apparel Retail
+LNTH,Health Care,Drug Manufacturers - Specialty & Generic
+LTRX,Information Technology,Communication Equipment
+LRMR,Health Care,Biotechnology
+SWIM,Industrials,Building Products & Equipment
+LAUR,Consumer Staples,Education & Training Services
+DSGR,Industrials,Industrial Distribution
+LEE,Communication Services,Publishing
+LZ,Industrials,Specialty Business Services
+LEGH,Consumer Discretionary,Residential Construction
+LGN,Industrials,Engineering & Construction
+LMAT,Health Care,Medical Instruments & Supplies
+LMND,Financials,Insurance - Property & Casualty
+HAPN,Financials,Banks - Regional
+TREE,Financials,Insurance Brokers
+LENZ,Health Care,Biotechnology
+LXEO,Health Care,Biotechnology
+LXRX,Health Care,Biotechnology
+LBRT,Energy,Oil & Gas Equipment & Services
+LTH,Consumer Discretionary,Leisure
+LWAY,Consumer Staples,Packaged Foods
+LFMD,Health Care,Health Information Services
+LIF,Information Technology,Software - Application
+LGND,Health Care,Biotechnology
+LCUT,Consumer Discretionary,"Furnishings, Fixtures & Appliances"
+LTBR,Industrials,Electrical Equipment & Parts
+LPTH,Information Technology,Electronic Components
+LWLG,Materials,Specialty Chemicals
+LFST,Health Care,Medical Care Facilities
+LFTO,Communication Services,Advertising Agencies
+LMB,Industrials,Building Products & Equipment
+LMNR,Consumer Staples,Farm Products
+LINC,Consumer Staples,Education & Training Services
+LCLN,Financials,Capital Markets
+LIND,Consumer Discretionary,Travel Services
+LNN,Industrials,Farm & Heavy Construction Machinery
+LCTX,Health Care,Biotechnology
+LION,,
+LQDT,Consumer Discretionary,Internet Retail
+LQDA,Health Care,Drug Manufacturers - Specialty & Generic
+LOB,Financials,Banks - Regional
+LVWR,Consumer Discretionary,Recreational Vehicles
+LDI,Financials,Mortgage Finance
+LOVE,Consumer Discretionary,"Furnishings, Fixtures & Appliances"
+LUCD,Health Care,Medical Devices
+LCID,Consumer Discretionary,Auto Manufacturers
+LUMN,Communication Services,Telecom Services
+LMRI,Health Care,Medical Devices
+LYEL,Health Care,Biotechnology
+MBI,Financials,Insurance - Specialty
+MFA,Real Estate,REIT - Mortgage
+MGEE,Utilities,Utilities - Regulated Electric
+MBX,Health Care,Biotechnology
+MHO,Consumer Discretionary,Residential Construction
+MNTN,Information Technology,Software - Application
+MPTI,Information Technology,Electronic Components
+MVBF,Financials,Banks - Regional
+MYRG,Industrials,Engineering & Construction
+MAC,Real Estate,REIT - Retail
+MGNX,Health Care,Biotechnology
+SHOO,Consumer Discretionary,Footwear & Accessories
+MSGE,Communication Services,Entertainment
+SPHR,Communication Services,Entertainment
+MAGN,Consumer Staples,Household & Personal Products
+MGNI,Communication Services,Advertising Agencies
+MGY,Energy,Oil & Gas E&P
+MNSB,Financials,Banks - Regional
+MBUU,Consumer Discretionary,Recreational Vehicles
+MAMA,Consumer Staples,Packaged Foods
+MTW,Industrials,Farm & Heavy Construction Machinery
+MNKD,Health Care,Biotechnology
+MAN,Industrials,Staffing & Employment Services
+MPLT,Health Care,Biotechnology
+MARA,Financials,Capital Markets
+MRVI,Health Care,Biotechnology
+MMI,Real Estate,Real Estate Services
+MCS,Communication Services,Entertainment
+HZO,Consumer Discretionary,Specialty Retail
+MKTW,Financials,Financial Data & Stock Exchanges
+MQ,Information Technology,Software - Infrastructure
+VAC,Consumer Discretionary,Resorts & Casinos
+MRTN,Industrials,Trucking
+MCFT,Consumer Discretionary,Recreational Vehicles
+MBC,Consumer Discretionary,"Furnishings, Fixtures & Appliances"
+MTRN,Materials,Other Industrial Metals & Mining
+MTRX,Industrials,Engineering & Construction
+MATX,Industrials,Marine Shipping
+MATW,Industrials,Conglomerates
+MLP,Real Estate,Real Estate Services
+MXL,Information Technology,Semiconductors
+MMS,Industrials,Specialty Business Services
+MEC,Industrials,Metal Fabrication
+MAZE,Health Care,Biotechnology
+MUX,Materials,Other Precious Metals & Mining
+MGRC,Industrials,Rental & Leasing Services
+MH,Consumer Staples,Education & Training Services
+SLNH,Financials,Capital Markets
+MFIN,Financials,Credit Services
+MAX,Communication Services,Internet Content & Information
+MD,Health Care,Medical Care Facilities
+MBWM,Financials,Banks - Regional
+MBIN,Financials,Banks - Regional
+MRCY,Industrials,Aerospace & Defense
+MCY,Financials,Insurance - Property & Casualty
+MRBK,Financials,Banks - Regional
+MMSI,Health Care,Medical Instruments & Supplies
+MTH,Consumer Discretionary,Residential Construction
+RJET,Industrials,Airlines
+MLAB,Information Technology,Scientific & Technical Instruments
+CASH,Financials,Banks - Regional
+MEI,Information Technology,Electronic Components
+MCBS,Financials,Banks - Regional
+MCB,Financials,Banks - Regional
+MIAX,Financials,Capital Markets
+MVST,Consumer Discretionary,Auto Parts
+MPB,Financials,Banks - Regional
+MSEX,Utilities,Utilities - Regulated Water
+MSBI,Financials,Banks - Regional
+MLKN,Consumer Discretionary,"Furnishings, Fixtures & Appliances"
+MDXG,Health Care,Biotechnology
+MTX,Materials,Specialty Chemicals
+MLYS,Health Care,Biotechnology
+NERV,Health Care,Biotechnology
+MMED,Health Care,Medical Instruments & Supplies
+MIR,Industrials,Specialty Industrial Machinery
+MIRM,Health Care,Biotechnology
+AVO,Consumer Staples,Food Distribution
+MG,Industrials,Security & Protection Services
+MITK,Information Technology,Software - Application
+MOBI,Health Care,Medical Devices
+MC,Financials,Capital Markets
+MCRI,Consumer Discretionary,Resorts & Casinos
+MNRO,Consumer Discretionary,Auto Parts
+MNPR,Health Care,Biotechnology
+AIRJ,Industrials,Building Products & Equipment
+MNTK,Materials,Specialty Chemicals
+GLUE,Health Care,Biotechnology
+ONT,Industrials,Waste Management
+MOG-A,Industrials,Aerospace & Defense
+MPAA,Consumer Discretionary,Auto Parts
+MOV,Consumer Discretionary,Luxury Goods
+MWA,Industrials,Specialty Industrial Machinery
+CTEV,Health Care,Health Information Services
+MUR,Energy,Oil & Gas E&P
+MYE,Consumer Discretionary,Packaging & Containers
+MYGN,Health Care,Diagnostics & Research
+NBTB,Financials,Banks - Regional
+NABL,Information Technology,Information Technology Services
+VYX,Information Technology,Information Technology Services
+NL,Industrials,Security & Protection Services
+NMIH,Financials,Insurance - Specialty
+NC,Energy,Thermal Coal
+NATL,Information Technology,Software - Application
+NNE,Industrials,Specialty Industrial Machinery
+NSSC,Industrials,Security & Protection Services
+NBHC,Financials,Banks - Regional
+NKSH,Financials,Banks - Regional
+FIZZ,Consumer Staples,Beverages - Non-Alcoholic
+NCMI,Communication Services,Advertising Agencies
+NHC,Health Care,Medical Care Facilities
+NHI,Real Estate,REIT - Healthcare Facilities
+NPK,Industrials,Aerospace & Defense
+NRC,Health Care,Health Information Services
+EYE,Consumer Discretionary,Specialty Retail
+NGS,Energy,Oil & Gas Equipment & Services
+NGVC,Consumer Staples,Grocery Stores
+NAUT,Health Care,Biotechnology
+NAVN,Information Technology,Software - Application
+NAVI,Financials,Credit Services
+NVTS,Information Technology,Semiconductors
+NBBK,Financials,Banks - Regional
+NCNO,Information Technology,Software - Application
+NKTR,Health Care,Biotechnology
+NNI,Financials,Credit Services
+NEOG,Health Care,Medical Devices
+NEO,Health Care,Diagnostics & Research
+NP,Financials,Insurance Brokers
+NRDS,Communication Services,Internet Content & Information
+NMRA,Health Care,Biotechnology
+NPWR,Industrials,Specialty Industrial Machinery
+NLOP,Real Estate,REIT - Office
+NTGR,Information Technology,Communication Equipment
+NTCT,Information Technology,Software - Infrastructure
+NTST,Real Estate,REIT - Retail
+LIME,Industrials,Rental & Leasing Services
+NPCE,Health Care,Medical Devices
+NGNE,Health Care,Biotechnology
+AESI,Energy,Oil & Gas Equipment & Services
+NUAI,Information Technology,Software - Infrastructure
+IDR,Materials,Gold
+NJR,Utilities,Utilities - Regulated Gas
+ADAM,Real Estate,REIT - Mortgage
+NWL,Consumer Staples,Household & Personal Products
+NMRK,Real Estate,Real Estate Services
+NPKI,Industrials,Building Products & Equipment
+NMAX,Communication Services,Broadcasting
+NEWT,Financials,Banks - Regional
+NXDT,Real Estate,REIT - Diversified
+NXRT,Real Estate,REIT - Residential
+NEXT,Energy,Oil & Gas Equipment & Services
+NODK,Financials,Insurance - Property & Casualty
+NREF,Real Estate,REIT - Mortgage
+NXDR,Communication Services,Internet Content & Information
+NN,Information Technology,Software - Infrastructure
+NIC,Financials,Banks - Regional
+MASS,Health Care,Medical Devices
+NB,Materials,Other Industrial Metals & Mining
+LASR,Information Technology,Semiconductors
+NKTX,Health Care,Biotechnology
+NOG,Energy,Oil & Gas E&P
+NPB,Financials,Banks - Regional
+NRIM,Financials,Banks - Regional
+NWBI,Financials,Banks - Regional
+NWN,Utilities,Utilities - Regulated Gas
+NWPX,Materials,Steel
+NWE,Utilities,Utilities - Regulated Electric
+NWFL,Financials,Banks - Regional
+XMAX,Information Technology,Software - Infrastructure
+NG,Materials,Gold
+NVAX,Health Care,Biotechnology
+NOVT,Information Technology,Scientific & Technical Instruments
+DNOW,Industrials,Industrial Distribution
+NUS,Consumer Staples,Household & Personal Products
+SMR,Industrials,Specialty Industrial Machinery
+NUTX,Health Care,Medical Care Facilities
+NRIX,Health Care,Biotechnology
+NUVB,Health Care,Biotechnology
+NVCT,Health Care,Biotechnology
+OFG,Financials,Banks - Regional
+OSIS,Information Technology,Electronic Components
+OPBK,Financials,Banks - Regional
+OVLY,Financials,Banks - Regional
+OII,Energy,Oil & Gas Equipment & Services
+OCFC,Financials,Banks - Regional
+ONIT,Financials,Mortgage Finance
+OCUL,Health Care,Biotechnology
+OCGN,Health Care,Biotechnology
+IRD,Health Care,Biotechnology
+ODTX,Health Care,Biotechnology
+OVBC,Financials,Banks - Regional
+ODC,Materials,Specialty Chemicals
+OIS,Energy,Oil & Gas Equipment & Services
+OSBC,Financials,Banks - Regional
+OMDA,Health Care,Health Information Services
+OFLX,Industrials,Specialty Industrial Machinery
+OMCL,Health Care,Health Information Services
+OMER,Health Care,Biotechnology
+OABI,Health Care,Biotechnology
+OGS,Utilities,Utilities - Regulated Gas
+ONDS,Information Technology,Communication Equipment
+STLN,Health Care,Medical Care Facilities
+OFRM,Consumer Staples,Packaged Foods
+OLP,Real Estate,REIT - Diversified
+FLWS,Consumer Discretionary,Specialty Retail
+OSS,Information Technology,Computer Hardware
+OKUR,Health Care,Biotechnology
+ONEW,Consumer Discretionary,Specialty Retail
+OSPN,Information Technology,Software - Infrastructure
+OOMA,Information Technology,Software - Application
+OPAL,Industrials,Engineering & Construction
+OPEN,Real Estate,Real Estate Services
+OPK,Health Care,Diagnostics & Research
+OPRT,Financials,Credit Services
+OPFI,Financials,Credit Services
+ORMP,Health Care,Biotechnology
+OPCH,Health Care,Medical Care Facilities
+OSUR,Health Care,Medical Instruments & Supplies
+ORC,Real Estate,REIT - Mortgage
+OBIO,Health Care,Biotechnology
+ORGO,Health Care,Drug Manufacturers - Specialty & Generic
+OBK,Financials,Banks - Regional
+ORIC,Health Care,Biotechnology
+ORN,Industrials,Engineering & Construction
+ONL,Real Estate,REIT - Office
+ORA,Utilities,Utilities - Renewable
+ORRF,Financials,Banks - Regional
+KIDS,Health Care,Medical Devices
+OFIX,Health Care,Medical Devices
+ORKA,Health Care,Biotechnology
+OSCR,Health Care,Healthcare Plans
+OTTR,Industrials,Conglomerates
+OUST,Information Technology,Electronic Components
+OUT,Real Estate,REIT - Specialty
+NXH,Consumer Discretionary,Internet Retail
+OVID,Health Care,Biotechnology
+OXM,Consumer Discretionary,Apparel Manufacturing
+PAMT,Industrials,Trucking
+PBF,Energy,Oil & Gas Refining & Marketing
+CNXN,Information Technology,Electronics & Computer Distribution
+PCB,Financials,Banks - Regional
+PDFS,Information Technology,Software - Application
+PJT,Financials,Capital Markets
+TXNM,Utilities,Utilities - Regulated Electric
+PRAA,Financials,Credit Services
+PTCT,Health Care,Biotechnology
+RPC,Financials,Asset Management
+PACS,Health Care,Medical Care Facilities
+PACB,Health Care,Medical Devices
+PCRX,Health Care,Drug Manufacturers - Specialty & Generic
+PD,Information Technology,Software - Application
+PALI,Health Care,Biotechnology
+PLMR,Financials,Insurance - Property & Casualty
+PVLA,Health Care,Biotechnology
+PAR,Information Technology,Software - Application
+PARR,Energy,Oil & Gas Refining & Marketing
+PBLS,Health Care,Biotechnology
+PKE,Industrials,Aerospace & Defense
+TRAK,Information Technology,Software - Application
+PK,Real Estate,REIT - Hotel & Motel
+PKOH,Industrials,Specialty Industrial Machinery
+PKBK,Financials,Banks - Regional
+PATK,Consumer Discretionary,Recreational Vehicles
+PTRN,Consumer Discretionary,Internet Retail
+PTEN,Energy,Oil & Gas Drilling
+PAY,Information Technology,Software - Infrastructure
+PAYS,Information Technology,Software - Infrastructure
+PAYO,Information Technology,Software - Infrastructure
+BTU,Energy,Thermal Coal
+PGC,Financials,Banks - Regional
+PEB,Real Estate,REIT - Hotel & Motel
+PTON,Consumer Discretionary,Leisure
+PENG,Information Technology,Information Technology Services
+PENN,Consumer Discretionary,Resorts & Casinos
+PNTG,Health Care,Medical Care Facilities
+PMT,Real Estate,REIT - Mortgage
+PFSI,Financials,Mortgage Finance
+PEBO,Financials,Banks - Regional
+PEBK,Financials,Banks - Regional
+PFIS,Financials,Banks - Regional
+PRDO,Consumer Staples,Education & Training Services
+PWP,Financials,Capital Markets
+PESI,Industrials,Waste Management
+PPIH,Industrials,Building Products & Equipment
+PPTA,Materials,Other Precious Metals & Mining
+PSNL,Health Care,Diagnostics & Research
+WOOF,Consumer Discretionary,Specialty Retail
+PHAT,Health Care,Biotechnology
+PAHC,Health Care,Drug Manufacturers - Specialty & Generic
+PECO,Real Estate,REIT - Retail
+PHIN,Consumer Discretionary,Auto Parts
+PXED,Consumer Staples,Education & Training Services
+PLAB,Information Technology,Semiconductor Equipment & Materials
+PHR,Health Care,Health Information Services
+PDM,Real Estate,REIT - Office
+PLBY,Consumer Discretionary,Apparel Manufacturing
+PLTK,Communication Services,Electronic Gaming & Multimedia
+PLXS,Information Technology,Electronic Components
+PLUG,Industrials,Electrical Equipment & Parts
+PLBC,Financials,Banks - Regional
+PII,Consumer Discretionary,Recreational Vehicles
+PDLB,Financials,Banks - Regional
+SBC,Industrials,Consulting Services
+PRCH,Financials,Insurance - Property & Casualty
+PTLO,Consumer Discretionary,Restaurants
+PSTL,Real Estate,REIT - Office
+POWI,Information Technology,Semiconductors
+AIOT,Information Technology,Software - Application
+PSIX,Industrials,Specialty Industrial Machinery
+PRAX,Health Care,Biotechnology
+PGEN,Health Care,Biotechnology
+DTIL,Health Care,Biotechnology
+PFBC,Financials,Banks - Regional
+PLPC,Industrials,Electrical Equipment & Parts
+PRLD,Health Care,Biotechnology
+PBH,Health Care,Drug Manufacturers - Specialty & Generic
+PSMT,Consumer Staples,Discount Stores
+PNRG,Energy,Oil & Gas E&P
+FRST,Financials,Banks - Regional
+PRME,Health Care,Biotechnology
+BPRN,Financials,Banks - Regional
+PDEX,Health Care,Medical Instruments & Supplies
+PRTH,Information Technology,Software - Infrastructure
+PRCT,Health Care,Medical Devices
+PRVA,Health Care,Health Information Services
+SVIA,Financials,Capital Markets
+PROK,Health Care,Biotechnology
+PAL,Industrials,Integrated Freight & Logistics
+ACDC,Energy,Oil & Gas Equipment & Services
+PRG,Industrials,Rental & Leasing Services
+PGNY,Health Care,Healthcare Plans
+PUMP,Energy,Oil & Gas Equipment & Services
+PLX,Health Care,Biotechnology
+TARA,Health Care,Biotechnology
+PTGX,Health Care,Biotechnology
+PRLB,Industrials,Metal Fabrication
+PFS,Financials,Banks - Regional
+PPHC,Industrials,Consulting Services
+PUBM,Information Technology,Software - Application
+PLSE,Health Care,Medical Instruments & Supplies
+PBYI,Health Care,Biotechnology
+PCYO,Utilities,Utilities - Regulated Water
+PCT,Industrials,Pollution & Treatment Controls
+QCRH,Financials,Banks - Regional
+QUAD,Industrials,Specialty Business Services
+KWR,Materials,Specialty Chemicals
+QTWO,Information Technology,Software - Application
+QLYS,Information Technology,Software - Infrastructure
+NX,Industrials,Building Products & Equipment
+QTRX,Health Care,Medical Devices
+QUBT,Information Technology,Computer Hardware
+QUIK,Information Technology,Semiconductors
+QNST,Communication Services,Advertising Agencies
+RBB,Financials,Banks - Regional
+RICK,Consumer Discretionary,Restaurants
+RCMT,Industrials,Conglomerates
+RGCO,Utilities,Utilities - Regulated Gas
+RLJ,Real Estate,REIT - Hotel & Motel
+RES,Energy,Oil & Gas Equipment & Services
+RMR,Real Estate,Real Estate Services
+RH,Consumer Discretionary,Specialty Retail
+RXO,Industrials,Trucking
+RXT,Information Technology,Software - Infrastructure
+RDN,Financials,Insurance - Specialty
+RLGT,Industrials,Integrated Freight & Logistics
+RDNT,Health Care,Diagnostics & Research
+METC,Materials,Coking Coal
+RNGR,Energy,Oil & Gas Equipment & Services
+PACK,Consumer Discretionary,Packaging & Containers
+RPD,Information Technology,Software - Infrastructure
+REA,Materials,Other Industrial Metals & Mining
+RAPP,Health Care,Biotechnology
+RYAM,Materials,Chemicals
+RC,Real Estate,REIT - Mortgage
+ALOY,Materials,Other Industrial Metals & Mining
+RXRX,Health Care,Biotechnology
+RCAT,Industrials,Aerospace & Defense
+RRBI,Financials,Banks - Regional
+RRR,Consumer Discretionary,Resorts & Casinos
+RDVT,Information Technology,Software - Application
+RDW,Industrials,Aerospace & Defense
+RWT,Real Estate,REIT - Mortgage
+REF,Consumer Discretionary,Apparel Retail
+RGNX,Health Care,Biotechnology
+RM,Financials,Credit Services
+RLAY,Health Care,Biotechnology
+RLMD,Health Care,Biotechnology
+RELY,Information Technology,Software - Infrastructure
+RNST,Financials,Banks - Regional
+KRMD,Health Care,Medical Instruments & Supplies
+UPBD,Information Technology,Software - Application
+RENT,Consumer Discretionary,Apparel Retail
+RPAY,Information Technology,Software - Infrastructure
+REPL,Health Care,Biotechnology
+REZI,Industrials,Industrial Distribution
+RSVR,Communication Services,Entertainment
+RHLD,Industrials,Specialty Business Services
+RVLV,Consumer Discretionary,Internet Retail
+REX,Materials,Chemicals
+RZLT,Health Care,Biotechnology
+RBKB,Financials,Banks - Regional
+RYTM,Health Care,Biotechnology
+RBBN,Information Technology,Software - Application
+RELL,Information Technology,Electronic Components
+RR,Industrials,Specialty Industrial Machinery
+RIGL,Health Care,Biotechnology
+RGTI,Information Technology,Computer Hardware
+REPX,Energy,Oil & Gas E&P
+RMNI,Information Technology,Software - Application
+REI,Energy,Oil & Gas E&P
+RIOT,Financials,Capital Markets
+RCKT,Health Care,Biotechnology
+RCKY,Consumer Discretionary,Footwear & Accessories
+ROG,Information Technology,Electronic Components
+REAX,Real Estate,Real Estate Services
+ROOT,Financials,Insurance - Property & Casualty
+SHAZ,Information Technology,Information Technology Services
+RUM,Communication Services,Internet Content & Information
+RDNW,Consumer Discretionary,Auto & Truck Dealerships
+RSI,Consumer Discretionary,Gambling
+RXST,Health Care,Medical Devices
+RYZ,Industrials,Metal Fabrication
+RHP,Real Estate,REIT - Hotel & Motel
+STBA,Financials,Banks - Regional
+SES,Consumer Discretionary,Auto Parts
+SABS,Health Care,Biotechnology
+SMHI,Industrials,Marine Shipping
+HTO,Utilities,Utilities - Regulated Water
+SEZL,Financials,Credit Services
+SLG,Real Estate,REIT - Office
+SM,Energy,Oil & Gas E&P
+SPSC,Information Technology,Software - Application
+SSRM,Materials,Gold
+SBRA,Real Estate,REIT - Healthcare Facilities
+SABR,Information Technology,Software - Infrastructure
+SOC,Energy,Oil & Gas Drilling
+SAFE,Real Estate,REIT - Diversified
+SAFT,Financials,Insurance - Property & Casualty
+SGMT,Health Care,Biotechnology
+JOE,Real Estate,Real Estate - Diversified
+SBH,Consumer Discretionary,Specialty Retail
+SANA,Health Care,Biotechnology
+SMTI,Health Care,Medical Instruments & Supplies
+SD,Energy,Oil & Gas E&P
+PDYN,Information Technology,Software - Infrastructure
+SRPT,Health Care,Biotechnology
+SATL,Industrials,Aerospace & Defense
+BFS,Real Estate,REIT - Retail
+SVRA,Health Care,Biotechnology
+SVV,Consumer Discretionary,Specialty Retail
+SCSC,Information Technology,Electronics & Computer Distribution
+SCHL,Communication Services,Publishing
+SRRK,Health Care,Biotechnology
+SDGR,Health Care,Health Information Services
+MATV,Materials,Specialty Chemicals
+SCTX,Health Care,Biotechnology
+SBCF,Financials,Banks - Regional
+SEG,Real Estate,Real Estate Services
+SPTX,Health Care,Biotechnology
+PRKS,Consumer Discretionary,Leisure
+SNFCA,Financials,Insurance - Life
+WTTR,Energy,Oil & Gas Equipment & Services
+RNAC,Health Care,Biotechnology
+SIGI,Financials,Insurance - Property & Casualty
+SLS,Health Care,Biotechnology
+WGS,Health Care,Diagnostics & Research
+SENEA,Consumer Staples,Packaged Foods
+SXT,Materials,Specialty Chemicals
+SENS,Health Care,Medical Devices
+SEPN,Health Care,Biotechnology
+SVC,Real Estate,REIT - Hotel & Motel
+TTAN,Information Technology,Software - Application
+SFBS,Financials,Banks - Regional
+SEVN,Real Estate,REIT - Mortgage
+SHAK,Consumer Discretionary,Restaurants
+SBET,Financials,Capital Markets
+STTK,Health Care,Biotechnology
+SHIM,Industrials,Engineering & Construction
+SHOE,Consumer Discretionary,Apparel Retail
+SHLS,Information Technology,Solar
+SHBI,Financials,Banks - Regional
+SI,,
+SSTK,Communication Services,Internet Content & Information
+SIBN,Health Care,Medical Devices
+SIDU,Industrials,Aerospace & Defense
+BSRR,Financials,Banks - Regional
+SGHT,Health Care,Medical Devices
+SIGA,Health Care,Drug Manufacturers - Specialty & Generic
+SLAB,Information Technology,Semiconductors
+SVCO,Information Technology,Software - Application
+SBMT,Materials,Other Industrial Metals & Mining
+SAMG,Financials,Asset Management
+SPRY,Health Care,Biotechnology
+SFNC,Financials,Banks - Regional
+SMPL,Consumer Staples,Packaged Foods
+SBGI,Communication Services,Broadcasting
+SION,Health Care,Biotechnology
+SITC,Real Estate,REIT - Retail
+SKY,Consumer Discretionary,Residential Construction
+SKYH,Real Estate,Real Estate - Development
+SKYW,Industrials,Airlines
+SKWD,Financials,Insurance - Property & Casualty
+SLDE,Financials,Insurance - Property & Casualty
+SWBI,Industrials,Aerospace & Defense
+SMBK,Financials,Banks - Regional
+SND,Energy,Oil & Gas Equipment & Services
+SMA,Real Estate,REIT - Industrial
+SMRT,Information Technology,Software - Application
+SMID,Materials,Building Materials
+SEI,Energy,Oil & Gas Equipment & Services
+SLDB,Health Care,Biotechnology
+SLDP,Consumer Discretionary,Auto Parts
+SAH,Consumer Discretionary,Auto & Truck Dealerships
+SONO,Information Technology,Consumer Electronics
+SOUN,Information Technology,Software - Application
+SPFI,Financials,Banks - Regional
+SFST,Financials,Banks - Regional
+SMBC,Financials,Banks - Regional
+SBSI,Financials,Banks - Regional
+SWX,Utilities,Utilities - Regulated Gas
+SPB,Consumer Staples,Household & Personal Products
+SPIR,Industrials,Specialty Business Services
+SR,Utilities,Utilities - Regulated Gas
+SPOK,Health Care,Health Information Services
+CXM,Information Technology,Software - Application
+SPRB,Health Care,Biotechnology
+SPT,Information Technology,Software - Application
+SGP,Health Care,Biotechnology
+SRBK,Financials,Banks - Regional
+STAA,Health Care,Medical Instruments & Supplies
+TRON,Consumer Discretionary,Leisure
+STGW,Communication Services,Advertising Agencies
+SMP,Consumer Discretionary,Auto Parts
+FJET,Industrials,Aerospace & Defense
+SCL,Materials,Specialty Chemicals
+STEP,Financials,Asset Management
+STXS,Health Care,Medical Instruments & Supplies
+STC,Financials,Insurance - Property & Casualty
+SFIX,Consumer Discretionary,Apparel Retail
+SYBT,Financials,Banks - Regional
+STOK,Health Care,Biotechnology
+SRI,Consumer Discretionary,Auto Parts
+SNEX,Financials,Capital Markets
+STRA,Consumer Staples,Education & Training Services
+ASST,Financials,Asset Management
+STRT,Consumer Discretionary,Auto Parts
+STRW,Real Estate,REIT - Healthcare Facilities
+LRN,Consumer Staples,Education & Training Services
+STUB,Communication Services,Internet Content & Information
+RGR,Industrials,Aerospace & Defense
+SUJA,Consumer Staples,Beverages - Non-Alcoholic
+INN,Real Estate,REIT - Hotel & Motel
+SMC,Energy,Oil & Gas Midstream
+SXC,Materials,Coking Coal
+RUN,Information Technology,Solar
+SSMR,Materials,Other Industrial Metals & Mining
+SHO,Real Estate,REIT - Hotel & Motel
+SGRY,Health Care,Medical Care Facilities
+STRO,Health Care,Biotechnology
+SWMR,Information Technology,Software - Infrastructure
+SG,Consumer Discretionary,Restaurants
+SLVM,Materials,Paper & Paper Products
+SYNA,Information Technology,Semiconductors
+SNDX,Health Care,Biotechnology
+OPTX,Information Technology,Electronic Components
+TRTX,Real Estate,REIT - Mortgage
+TSSI,Information Technology,Information Technology Services
+TCMD,Health Care,Medical Devices
+TALO,Energy,Oil & Gas E&P
+TNDM,Health Care,Medical Devices
+SKT,Real Estate,REIT - Retail
+TNGX,Health Care,Biotechnology
+TH,Industrials,Specialty Business Services
+TARS,Health Care,Biotechnology
+TAYD,Industrials,Specialty Industrial Machinery
+TSHA,Health Care,Biotechnology
+TTGT,Information Technology,Information Technology Services
+TGLS,Materials,Building Materials
+TECX,Health Care,Biotechnology
+TRC,Industrials,Conglomerates
+TDOC,Health Care,Health Information Services
+TLS,Information Technology,Software - Infrastructure
+TENB,Information Technology,Software - Infrastructure
+TXG,Health Care,Medical Devices
+TENX,Health Care,Biotechnology
+TNC,Industrials,Specialty Industrial Machinery
+TEX,Industrials,Farm & Heavy Construction Machinery
+TRNO,Real Estate,REIT - Industrial
+TTI,Energy,Oil & Gas Equipment & Services
+TGTX,Health Care,Biotechnology
+TCBX,Financials,Banks - Regional
+DDD,Information Technology,Computer Hardware
+TDUP,Consumer Discretionary,Internet Retail
+THRY,Information Technology,Software - Application
+TDW,Energy,Oil & Gas Equipment & Services
+TYGO,Information Technology,Solar
+TTSH,Consumer Discretionary,Home Improvement Retail
+TSBK,Financials,Banks - Regional
+MTUS,Materials,Steel
+TIPT,Financials,Asset Management
+TWI,Industrials,Farm & Heavy Construction Machinery
+TITN,Industrials,Industrial Distribution
+TMP,Financials,Banks - Regional
+TNXP,Health Care,Biotechnology
+CURV,Consumer Discretionary,Apparel Retail
+TRNS,Industrials,Specialty Business Services
+TCI,Real Estate,Real Estate Services
+TMDX,Health Care,Medical Devices
+TVTX,Health Care,Biotechnology
+TG,Industrials,Metal Fabrication
+TRVI,Health Care,Biotechnology
+TCBK,Financials,Banks - Regional
+TRS,Consumer Discretionary,Packaging & Containers
+TNET,Industrials,Staffing & Employment Services
+TRN,Industrials,Railroads
+TFIN,Financials,Banks - Regional
+TLSI,Health Care,Medical Devices
+TRIP,Consumer Discretionary,Travel Services
+TBI,Industrials,Staffing & Employment Services
+TRUP,Financials,Insurance - Property & Casualty
+TRMK,Financials,Banks - Regional
+TPB,Consumer Staples,Tobacco
+TBCH,Information Technology,Consumer Electronics
+TPC,Industrials,Engineering & Construction
+TWIN,Industrials,Specialty Industrial Machinery
+TWST,Health Care,Biotechnology
+TYRA,Health Care,Biotechnology
+UFPT,Health Care,Medical Devices
+UMBF,Financials,Banks - Regional
+UFPI,Materials,Lumber & Wood Production
+UMH,Real Estate,REIT - Residential
+USNA,Consumer Staples,Packaged Foods
+USCB,Financials,Banks - Regional
+UCTT,Information Technology,Semiconductor Equipment & Materials
+RARE,Health Care,Biotechnology
+UAA,Consumer Discretionary,Apparel Manufacturing
+UNCY,Health Care,Biotechnology
+UNF,Industrials,Specialty Business Services
+UIS,Information Technology,Information Technology Services
+UCB,Financials,Banks - Regional
+UFCS,Financials,Insurance - Property & Casualty
+ACIC,Financials,Insurance - Property & Casualty
+UNFI,Consumer Staples,Food Distribution
+UAMY,Materials,Other Industrial Metals & Mining
+USLM,Materials,Building Materials
+UNIT,Real Estate,REIT - Specialty
+UTL,Utilities,Utilities - Diversified
+UHT,Real Estate,REIT - Healthcare Facilities
+UVE,Financials,Insurance - Property & Casualty
+ULH,Industrials,Trucking
+UTI,Consumer Staples,Education & Training Services
+UVSP,Financials,Banks - Regional
+UMAC,Information Technology,Computer Hardware
+UPB,Health Care,Biotechnology
+UPST,Financials,Credit Services
+UPWK,Communication Services,Internet Content & Information
+URG,Energy,Uranium
+UEC,Energy,Uranium
+URBN,Consumer Discretionary,Apparel Retail
+UE,Real Estate,REIT - Retail
+USAR,Materials,Other Industrial Metals & Mining
+UTMD,Health Care,Medical Instruments & Supplies
+UTZ,Consumer Staples,Packaged Foods
+VSEC,Industrials,Aerospace & Defense
+VLY,Financials,Banks - Regional
+VALU,Financials,Financial Data & Stock Exchanges
+VNDA,Health Care,Biotechnology
+VREX,Health Care,Medical Devices
+VRNS,Information Technology,Software - Infrastructure
+VECO,Information Technology,Semiconductor Equipment & Materials
+VVX,Industrials,Aerospace & Defense
+PCVX,Health Care,Biotechnology
+VELO,Information Technology,Computer Hardware
+VEL,Financials,Mortgage Finance
+MANE,Health Care,Biotechnology
+VENU,Consumer Discretionary,Restaurants
+VSTM,Health Care,Biotechnology
+VCYT,Health Care,Diagnostics & Research
+VERA,Health Care,Biotechnology
+VUECF,Energy,Uranium
+VCEL,Health Care,Biotechnology
+VERI,Information Technology,Software - Infrastructure
+VRRM,Information Technology,Information Technology Services
+VERX,Information Technology,Software - Application
+PRSU,Consumer Discretionary,Travel Services
+VSAT,Information Technology,Communication Equipment
+VIA,Information Technology,Software - Application
+DSP,Information Technology,Software - Application
+VSXY,Consumer Discretionary,Apparel Retail
+VCTR,Financials,Asset Management
+VMD,Health Care,Medical Devices
+VLGEA,Consumer Staples,Grocery Stores
+VIR,Health Care,Biotechnology
+SPCE,Industrials,Aerospace & Defense
+VGZ,Materials,Gold
+VABK,Financials,Banks - Regional
+VRTS,Financials,Asset Management
+VSH,Information Technology,Electronic Components
+VPG,Information Technology,Scientific & Technical Instruments
+VC,Consumer Discretionary,Auto Parts
+COCO,Consumer Staples,Beverages - Non-Alcoholic
+VITL,Consumer Staples,Farm Products
+VTS,Energy,Oil & Gas E&P
+VOR,Health Care,Biotechnology
+VYGR,Health Care,Biotechnology
+VOXR,Materials,Other Precious Metals & Mining
+VUZI,Information Technology,Consumer Electronics
+WTI,Energy,Oil & Gas E&P
+WDFC,Materials,Specialty Chemicals
+WSFS,Financials,Banks - Regional
+WNC,Industrials,Farm & Heavy Construction Machinery
+WD,Financials,Mortgage Finance
+WRBY,Health Care,Medical Instruments & Supplies
+HCC,Materials,Coking Coal
+WAFD,Financials,Banks - Regional
+WASH,Financials,Banks - Regional
+WSBF,Financials,Banks - Regional
+WVE,Health Care,Biotechnology
+CLMB,Information Technology,Electronics & Computer Distribution
+WAY,Health Care,Health Information Services
+WLTH,Information Technology,Software - Application
+WBTN,Communication Services,Internet Content & Information
+WMK,Consumer Staples,Grocery Stores
+WEN,Consumer Discretionary,Restaurants
+WERN,Industrials,Trucking
+WSBC,Financials,Banks - Regional
+WNEB,Financials,Banks - Regional
+WEST,Consumer Staples,Packaged Foods
+WHG,Financials,Asset Management
+WEYS,Consumer Discretionary,Footwear & Accessories
+UP,Industrials,Airports & Air Services
+WHK,Energy,Oil & Gas Midstream
+WLY,Communication Services,Publishing
+WLDN,Industrials,Engineering & Construction
+WLFC,Industrials,Rental & Leasing Services
+WINA,Consumer Discretionary,Specialty Retail
+WGO,Consumer Discretionary,Recreational Vehicles
+WT,Financials,Asset Management
+WOLF,Information Technology,Semiconductors
+WK,Information Technology,Software - Application
+WRLD,Financials,Credit Services
+WKC,Energy,Oil & Gas Refining & Marketing
+WOR,Industrials,Metal Fabrication
+WS,Materials,Steel
+XPEL,Consumer Discretionary,Auto Parts
+XHR,Real Estate,REIT - Hotel & Motel
+XNCR,Health Care,Biotechnology
+XENE,Health Care,Biotechnology
+XFOR,Health Care,Biotechnology
+XRX,Industrials,Business Equipment & Supplies
+XERS,Health Care,Drug Manufacturers - Specialty & Generic
+XPOF,Consumer Discretionary,Leisure
+XMTR,Industrials,Industrial Distribution
+XPER,Information Technology,Software - Application
+YELP,Communication Services,Internet Content & Information
+YSWY,Consumer Staples,Grocery Stores
+YEXT,Information Technology,Software - Infrastructure
+YSS,Industrials,Aerospace & Defense
+YORW,Utilities,Utilities - Regulated Water
+ZSQR,Information Technology,Software - Infrastructure
+ZENA,Information Technology,Software - Infrastructure
+ZBIO,Health Care,Biotechnology
+ZNTL,Health Care,Biotechnology
+ZETA,Information Technology,Software - Infrastructure
+ZIP,Communication Services,Internet Content & Information
+GTM,Information Technology,Software - Application
+ZUMZ,Consumer Discretionary,Apparel Retail
+ZWS,Industrials,Pollution & Treatment Controls
+ZYME,Health Care,Biotechnology
+TTAM,Materials,Building Materials
+TSEOQ,Materials,Specialty Chemicals
+CSTM,Materials,Aluminum
+ADNT,Consumer Discretionary,Auto Parts
+ARX,Financials,Insurance Brokers
+ALKS,Health Care,Drug Manufacturers - Specialty & Generic
+AMBA,Information Technology,Semiconductor Equipment & Materials
+BHVN,Health Care,Biotechnology
+BTDR,Information Technology,Software - Application
+BTBT,Financials,Capital Markets
+BORR,Energy,Oil & Gas Drilling
+CMCL,Materials,Gold
+BUR,Financials,Asset Management
+CPRI,Consumer Discretionary,Luxury Goods
+CMPR,Industrials,Specialty Business Services
+CLVT,Information Technology,Information Technology Services
+CNTB,Health Care,Biotechnology
+CWCO,Utilities,Utilities - Regulated Water
+CBIO,Health Care,Biotechnology
+DMRA,Health Care,Biotechnology
+CRML,Materials,Other Industrial Metals & Mining
+CWK,Real Estate,Real Estate Services
+DOLE,Consumer Staples,Farm Products
+DLO,Information Technology,Software - Infrastructure
+ESTA,Health Care,Medical Devices
+ESNT,Financials,Insurance - Specialty
+XPRO,Energy,Oil & Gas Equipment & Services
+GSM,Materials,Other Industrial Metals & Mining
+PLGO,Financials,Insurance - Diversified
+FLNG,Energy,Oil & Gas Midstream
+DMC,Consumer Staples,Farm Products
+GCT,Information Technology,Software - Infrastructure
+GENI,Communication Services,Internet Content & Information
+GLRE,Financials,Insurance - Reinsurance
+HG,Financials,Insurance - Reinsurance
+HELE,Consumer Staples,Household & Personal Products
+HLF,Consumer Staples,Packaged Foods
+HSHP,Industrials,Marine Shipping
+IBEX,Information Technology,Information Technology Services
+ICHR,Information Technology,Semiconductor Equipment & Materials
+BRSL,Consumer Discretionary,Gambling
+KMTS,Health Care,Medical Instruments & Supplies
+KNSA,Health Care,Drug Manufacturers - Specialty & Generic
+LIVN,Health Care,Medical Devices
+LZM,Materials,Other Industrial Metals & Mining
+LXFR,Industrials,Specialty Industrial Machinery
+CD,Financials,Capital Markets
+MGTX,Health Care,Biotechnology
+MRX,Financials,Capital Markets
+AOSL,Information Technology,Semiconductors
+NBR,Energy,Oil & Gas Drilling
+NESR,Energy,Oil & Gas Equipment & Services
+JOBY,Industrials,Airports & Air Services
+NE,Energy,Oil & Gas Drilling
+NAT,Energy,Oil & Gas Midstream
+NVCR,Health Care,Medical Devices
+PAGS,Information Technology,Software - Infrastructure
+PANL,Industrials,Marine Shipping
+PAX,Financials,Asset Management
+PSFE,Information Technology,Software - Infrastructure
+RDZN,Information Technology,Software - Application
+SFL,Industrials,Marine Shipping
+SDRL,Energy,Oil & Gas Drilling
+SIG,Consumer Discretionary,Luxury Goods
+SPNT,Financials,Insurance - Reinsurance
+STNE,Information Technology,Software - Infrastructure
+SGHC,Consumer Discretionary,Gambling
+TK,Energy,Oil & Gas Midstream
+TNK,Energy,Oil & Gas Midstream
+TOYO,Information Technology,Solar
+LILA,Communication Services,Telecom Services
+TROX,Materials,Chemicals
+GLNG,Energy,Oil & Gas Midstream
+VAL,Energy,Oil & Gas Drilling
+BULL,Information Technology,Software - Application
+VGNT,Consumer Discretionary,Auto Parts
+WYFI,Information Technology,Information Technology Services
+PRGO,Health Care,Drug Manufacturers - Specialty & Generic
+ZURA,Health Care,Biotechnology
+ADCT,Health Care,Drug Manufacturers - Specialty & Generic
+AEBI,Industrials,Farm & Heavy Construction Machinery
+CRSP,Health Care,Biotechnology
+RIG,Energy,Oil & Gas Drilling
+FROG,Information Technology,Software - Application
+MDWD,Health Care,Biotechnology
+ODD,Consumer Staples,Household & Personal Products
+TATT,Industrials,Aerospace & Defense
+TBLA,Communication Services,Internet Content & Information
+NEXN,Communication Services,Advertising Agencies
+URGN,Health Care,Biotechnology
+BLX,Financials,Banks - Regional
