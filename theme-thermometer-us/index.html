@@ -74,6 +74,7 @@ tr.now td:first-child{box-shadow:inset 4px 0 0 var(--orange)}
 .why .tk{height:10px;border-radius:5px;background:var(--band);position:relative;overflow:hidden}
 .why .tk i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
 .why p{margin:2px 0 0;font-size:13.5px;color:var(--sub);line-height:1.5}
+.wt{margin-top:4px;font-size:13px;color:var(--sub)}
 .dd{margin-top:8px;font-size:13.5px;color:var(--sub)}
 .dd b{color:#C0392B}
 .hist{margin-top:10px;font-size:14px;background:#FFF6EF;border:1px solid #F7C9A8;border-radius:8px;padding:6px 8px;line-height:1.45}
@@ -155,7 +156,7 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
       </div>
     </div>
 
-    <h2 class="sec">바스켓별 온도 <small>카드를 누르면 구성 종목과 과거 통계가 펼쳐집니다</small></h2>
+    <h2 class="sec">테마별 온도 <small>테마마다 잘 맞았던 지표에 비중을 다르게 줍니다 · 카드를 누르면 구성 종목과 과거 통계가 펼쳐집니다</small></h2>
     <div class="bk" id="bk"></div>
     <div id="detail"></div>
 
@@ -168,7 +169,8 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
     <details class="ex" id="exp">
       <summary>📘 산식 · 백테스트 · 한계</summary>
       <h4>1. 산식</h4>
-      <p>구성 지표 8개를 각각 직전 3년(756거래일) 중 백분위(0~100)로 바꾸고 평균한 뒤, 다시 3년 백분위로 펴서 0~100 게이지로 표시합니다. 바스켓 점수 = 공통 점수 80% + 바스켓 자체 20일 변동성(낮을수록 점수↑) 20%. 통합 점수 = 공통 점수 100%.</p>
+      <p>구성 지표 8개를 각각 직전 3년(756거래일) 중 백분위(0~100)로 바꿉니다. 통합 점수 = 8개 백분위의 단순 평균을 다시 3년 백분위로 편 값입니다. 테마 점수(2026-12-05부터) = 같은 8개 백분위를 테마마다 다른 가중치로 평균한 뒤 3년 백분위로 편 값입니다.</p>
+      <p>테마별 가중치는 매달 말 다시 계산합니다. 그 시점에서 62거래일 이전까지 5년 동안, 각 지표가 높을 때 그 테마의 이후 60거래일 수익률이 얼마나 나빴는지(순위상관)를 재서 잘 맞은 지표에 더 큰 비중을 줍니다. 그 시점에 이미 알 수 있던 데이터만 쓰므로 미래 정보는 들어가지 않습니다(워크포워드). 각 카드에 지금 비중이 큰 지표 3개를 표시합니다.</p>
       <p>모든 지표는 2거래일 늦춰 반영합니다. 미 연준 경제 데이터(FRED, Federal Reserve Economic Data) 발표 지연을 감안한 것으로, 백테스트와 같은 조건이라 아래 통계가 그대로 성립합니다. 그래서 오늘 시장 급변은 2거래일 뒤 점수에 반영됩니다.</p>
       <p>바스켓 자체의 주가 모멘텀(RSI(Relative Strength Index, 상대강도지수)·이동평균 괴리 등)은 넣지 않았습니다. 백테스트에서 밈·적자기업은 '많이 오른 뒤 더 오르는' 경향이 있어 '높으면 매도'와 반대로 작동했기 때문입니다.</p>
       <p>코인 레버리지 바스켓을 '많이 빠질수록 낮은 점수'가 되도록 자체 가격(52주 고점 대비·60일 수익률)만으로 만들어 보면, 0~25 구간 이후 60거래일 평균 +10.1%·상승확률 49%로 75 이상 구간(+44.9%·53%)보다 오히려 나빴습니다(2015~2026-12-01). 하락 폭보다 금리·달러·유동성 환경이 이후 수익률을 더 잘 설명했습니다.</p>
@@ -181,21 +183,23 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
         <tr><td><span class="chip" style="background:var(--z4)"></span>75~90</td><td>경계</td><td>신규매수 중단, 일부 차익</td></tr>
         <tr><td><span class="chip" style="background:var(--z5)"></span>90~100</td><td>매도 신호</td><td>매도</td></tr>
       </table></div>
-      <h4>3. 매매 규칙 백테스트 (2016-01 ~ 2026-12-01, 기획서 기준)</h4>
+      <h4>3. 매매 규칙 백테스트 (2016-01 ~ 2026-12-01, 25 미만 매수 · 90 이상 매도)</h4>
       <div class="tblx"><table>
-        <tr><th>바스켓</th><th>계속 보유<br>연복리 / 최대낙폭</th><th>25↓매수 · 90↑매도</th></tr>
-        <tr><td>빅테크</td><td>+34.0% / −49%</td><td>+32.5% / −33%</td></tr>
-        <tr><td>데이터센터</td><td>+44.9% / −43%</td><td>+34.8% / −40%</td></tr>
-        <tr><td>밈</td><td>+15.4% / −82%</td><td>+15.5% / −66%</td></tr>
-        <tr><td>적자기업</td><td>+46.5% / −73%</td><td>+31.5% / −47%</td></tr>
-        <tr><td>S&amp;P500</td><td>+14.4% / −34%</td><td>+14.5% / −34%</td></tr>
+        <tr><th>테마</th><th>계속 보유<br>연복리 / 최대낙폭</th><th>이전 방식<br>(공통 80%+변동성 20%)</th><th>현재 방식<br>(테마별 가중치)</th></tr>
+        <tr><td>빅테크</td><td>+34.0% / −49%</td><td>+30.8% / −33%</td><td>+34.9% / −33%</td></tr>
+        <tr><td>데이터센터</td><td>+44.9% / −43%</td><td>+34.7% / −40%</td><td>+33.3% / −37%</td></tr>
+        <tr><td>밈</td><td>+6.8% / −84%</td><td>+7.4% / −68%</td><td>+22.8% / −65%</td></tr>
+        <tr><td>적자기업</td><td>+46.5% / −73%</td><td>+40.7% / −41%</td><td>+62.2% / −41%</td></tr>
+        <tr><td>코인 레버리지</td><td>+36.5% / −91%</td><td>+46.7% / −83%</td><td>+82.5% / −81%</td></tr>
+        <tr><td>원전·우라늄</td><td>+34.1% / −73%</td><td>+34.3% / −41%</td><td>+29.9% / −42%</td></tr>
+        <tr><td>배터리·ESS</td><td>+24.9% / −84%</td><td>+23.9% / −83%</td><td>+58.2% / −75%</td></tr>
+        <tr><td>중국 ADR</td><td>+9.9% / −69%</td><td>+18.1% / −38%</td><td>+21.5% / −33%</td></tr>
       </table></div>
-      <p class="note">2026-12-03 추가한 코인·원전·배터리ESS·중국ADR은 같은 점수로 별도 검증했습니다(0~25 → 60일 평균: 코인 +30.6%, 원전 +18.7%, 배터리ESS +13.0%(2021~), 중국ADR +8.5%). 각 카드의 주황 상자가 테마별 실제 통계입니다.</p>
-      <p class="note">현금 구간은 3개월 국채금리, 교체비용 0.1% 반영. 이 점수는 수익률을 높이기보다 '비슷한 수익에 낙폭을 줄이는' 효과가 더 컸습니다.</p>
+      <p class="note">매매는 신호 다음 거래일, 현금 구간은 3개월 국채금리, 교체비용 0.1% 반영. 바스켓 지수는 상장 전 종목을 빼고 계산해 코인·배터리 초기 구간은 종목 수가 적습니다.</p>
       <h4>4. 한계</h4>
       <ul>
         <li>바스켓 종목을 오늘 기준으로 골라(생존편향) 과거 절대 수익률이 부풀려져 있습니다. 구간끼리 비교로만 보세요.</li>
-        <li>'낮으면 매수'는 2015~2020, 2021~2026 두 기간 모두 성립했습니다. '높으면 매도'는 밈·적자기업에서 2021년 이후에만 성립했고, 빅테크·데이터센터는 점수가 높아도 이후 수익률이 플러스였습니다.</li>
+        <li>'낮으면 매수'는 모든 테마에서 성립했습니다. '높으면 매도'는 데이터센터(90 이상 구간 이후 60일 평균 +10.8%)와 빅테크(+1.8%)에서 약합니다. 예측력은 2021년 이후가 2016~2020년보다 훨씬 강했습니다.</li>
         <li>지표 8개는 같은 기간 데이터를 보고 골랐습니다. 앞으로의 효과는 표보다 약할 수 있습니다.</li>
         <li>60거래일 구간이 겹쳐 실제 독립 관측치는 약 50개 수준입니다. 2020-03 같은 극단 사례가 평균을 끌어올리므로 중앙값을 함께 보세요.</li>
         <li>Yahoo Finance 비공식 경로를 씁니다. 수집이 실패하면 직전 데이터가 유지됩니다.</li>
@@ -214,6 +218,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 const pct = (v, d=1) => v == null ? '<span class="na">-</span>' : `<span class="${v > 0 ? "up" : v < 0 ? "dn" : ""}">${v > 0 ? "+" : ""}${v.toFixed(d)}%</span>`;
 const num = (v, d=0) => v == null ? "-" : v.toFixed(d);
 const charts = [];
+const WN = {vix:"VIX",vixterm:"VIX기간구조",spyhigh:"S&P고점",ffr2y:"2년물−기준금리",y2chg:"2년물 변화",realchg:"실질금리",dxychg:"달러",liqchg:"유동성"};
 let D, OPEN = null;
 
 function gauge(el, v, small) {
@@ -261,6 +266,7 @@ function render() {
       <div class="gauge sm" id="g${i}"></div>
       <div class="st" style="color:${zcol(b.score)}">${esc(b.stage)}</div><div class="ac">${esc(b.action)}</div>
       <div class="dd">52주 고점 대비 <b>${pct(b.dd,1)}</b></div>
+      ${b.weights?`<div class="wt">주요 지표 ${Object.entries(b.weights).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([c,v])=>`${WN[c]||c} ${v}%`).join(" · ")}</div>`:""}
       <div class="rets"><div><span>1일</span><b>${pct(b.r1,2)}</b></div><div><span>5일</span><b>${pct(b.r5)}</b></div><div><span>20일</span><b>${pct(b.r20)}</b></div><div><span>60일</span><b>${pct(b.r60)}</b></div></div>
       <div class="hist">과거 ${s.b} 구간 → 60일 뒤 평균 <b>${s.mean>0?"+":""}${num(s.mean,1)}%</b>, 중앙값 ${s.med>0?"+":""}${num(s.med,1)}%, 상승확률 <b>${num(s.hit)}%</b></div>
       <div class="more">▼ 구성 종목 · 구간 통계</div></div>`;

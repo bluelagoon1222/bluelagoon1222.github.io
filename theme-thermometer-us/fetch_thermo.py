@@ -3,10 +3,10 @@
 Sources : Yahoo Finance daily chart (unofficial, free, no key) + FRED fredgraph.csv (free, no key)
 Output  : <out>/data.json  (read by index.html from the orphan branch theme-thermo-data)
 
-Score (0-100, low = fear = buy, high = greed = sell), validated in the 2026-12-02 plan backtest:
+Score (0-100, low = buy, high = sell), validated in the 2026-12-02 plan backtest:
   8 market components, each turned into a trailing-3y percentile (756 trading days, min 252),
-  averaged, then re-percentiled over 3y.  Basket score = 0.8 * common + 0.2 * pctl(-basket 20d vol),
-  re-percentiled.  Every component is lagged 2 trading days (publication delay of FRED, identical to the backtest),
+  averaged, then re-percentiled over 3y (= overall score).  Basket score (since 2026-12-05) = 3y percentile of a
+  per-theme weighted mean of the same 8 percentiles, weights learned walk-forward (see theme_score).  Every component is lagged 2 trading days (publication delay of FRED, identical to the backtest),
   so the published score's statistics match the validated ones exactly.
 """
 import argparse, csv, io, json, math, os, sys, time, datetime as dt
@@ -128,6 +128,24 @@ def rv(p, n=20):
     return np.log(p).diff().rolling(n).std() * math.sqrt(252)
 
 
+def theme_score(G, I):
+    """Per-theme walk-forward weights. At each month-end t, take the 5 years ending 62 trading days before t
+    (so every 60-day forward return used is already known at t), measure each component's rank correlation
+    with the basket's forward 60-day return, and weight components by max(0, -IC) (only those where a high
+    reading was followed by weak returns). Weights apply from the next trading day. No look-ahead."""
+    f = I.shift(-60) / I - 1
+    W = {}
+    for t in G.resample("ME").last().index:
+        if t < pd.Timestamp("2013-01-01"):
+            continue
+        end = t - pd.tseries.offsets.BDay(62); st = end - pd.DateOffset(years=5)
+        X = G.loc[st:end]; y = f.loc[st:end].rank()
+        w = pd.Series({c: max(0.0, -(X[c].rank().corr(y))) for c in G.columns}).fillna(0)
+        W[t] = w / w.sum() if w.sum() > 0 else pd.Series(1 / len(G.columns), index=G.columns)
+    W = pd.DataFrame(W).T.reindex(G.index, method="ffill").shift(1)
+    return pr((G * W).sum(axis=1).where(W.notna().all(axis=1))), W
+
+
 def stage(v):
     for hi, nm, act in STAGES:
         if v < hi:
@@ -181,11 +199,11 @@ def main():
     sent = pr(G[["vix", "vixterm", "spyhigh"]].mean(axis=1))
     macro = pr(G[["ffr2y", "y2chg", "realchg", "dxychg", "liqchg"]].mean(axis=1))
     R = P.pct_change(fill_method=None)
-    scores = {"ALL": common}; idx = {}
+    scores = {"ALL": common}; idx = {}; wts = {}
     for b in BASKETS:
         rr = R[b["members"]].clip(-0.6, 1.5)
         idx[b["id"]] = (1 + rr.mean(axis=1, skipna=True).fillna(0)).cumprod()
-        scores[b["id"]] = pr(0.8 * common + 0.2 * pr(-rv(idx[b["id"]])))
+        scores[b["id"]], wts[b["id"]] = theme_score(G, idx[b["id"]])
     S = pd.DataFrame(scores)
     last = S.dropna().index.max()
     log("score date", last.date(), S.loc[last].round(1).to_dict())
@@ -235,7 +253,8 @@ def main():
                                 "stage": stage(s[last])[0], "action": stage(s[last])[1],
                                 "r1": ret(idx[k], 1), "r5": ret(idx[k], 5), "r20": ret(idx[k], 20), "r60": ret(idx[k], 60),
                                 "dd": rnd((idx[k].loc[:last].iloc[-1] / idx[k].loc[:last].iloc[-252:].max() - 1) * 100),
-                                "stats": buckets(s, idx[k]), "members": mem})
+                                "stats": buckets(s, idx[k]), "members": mem,
+                                "weights": {c: rnd(v * 100, 0) for c, v in wts[k].loc[:last].dropna().iloc[-1].items()}})
     units = {"vix": "", "vixterm": "", "spyhigh": "%", "ffr2y": "bp", "y2chg": "bp", "realchg": "bp", "dxychg": "%", "liqchg": "%"}
     for cid, nm, note, dirn in COMPONENTS:
         v = raw[cid].loc[:last].dropna()
