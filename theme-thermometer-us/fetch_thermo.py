@@ -62,8 +62,9 @@ COMPONENTS = [  # id, Korean name, note, greed-direction text
  ("dxychg",  "달러인덱스 60일 변화",          "달러 강세 = 유동성 위축", "오를수록 점수↑"),
  ("liqchg",  "순유동성 60일 변화",            "연준 자산 − 역레포(RRP) − 재무부 계좌(TGA)", "줄어들수록 점수↑"),
 ]
-STAGES = [(25, "매수 적기", "저가매수"), (50, "매수 우위", "분할매수·보유"), (75, "중립", "보유, 추격매수 자제"),
-          (90, "경계", "신규매수 중단, 일부 차익"), (101, "매도 신호", "매도")]
+# Thresholds on the calibrated score = 100 - past 60d hit rate: >=75% / 60-75 / 45-60 / 35-45 / <35%
+STAGES = [(25, "매수 적기", "저가매수"), (40, "매수 우위", "분할매수·보유"), (55, "중립", "보유, 추격매수 자제"),
+          (65, "경계", "신규매수 중단, 일부 차익"), (101, "매도 신호", "매도")]
 
 
 def log(*a):
@@ -159,6 +160,27 @@ def stage_from_history(stats, v):
                         (35, "경계", "신규매수 중단, 일부 차익"), (-1, "매도 신호", "매도")]:
         if h >= lo:
             return nm, act
+
+
+def calibrate(rank, level, band=7.5, minn=60, since="2015-01-01"):
+    """Timing score shown on the gauge (since 2026-12-05) = 100 - share of past days (from 2015, with a known
+    60-trading-day outcome, i.e. at least 62 days old) whose rank score was within +-7.5 of today's and after which
+    the basket was higher 60 days later. 50 = coin flip, 20 = rose 4 times in 5, 80 = rose 1 time in 5.
+    Band widens by 5 until 60 observations. Walk-forward: each day only uses outcomes known that day."""
+    f = (level.shift(-60) / level - 1).reindex(rank.index)
+    r = rank.values; fv = f.values; ok = np.asarray(rank.index >= pd.Timestamp(since))
+    out = np.full(len(r), np.nan)
+    for i in range(len(r)):
+        j = i - 62
+        if j <= 0 or np.isnan(r[i]):
+            continue
+        m = ok[:j] & ~np.isnan(r[:j]) & ~np.isnan(fv[:j]); ps = r[:j][m]; pf = fv[:j][m]
+        b = band; sel = np.abs(ps - r[i]) <= b
+        while sel.sum() < minn and b < 50:
+            b += 5; sel = np.abs(ps - r[i]) <= b
+        if sel.sum() >= minn:
+            out[i] = 100 - (pf[sel] > 0).mean() * 100
+    return pd.Series(out, rank.index)
 
 
 def fg_stage(v):
@@ -284,10 +306,13 @@ def main():
         FG[b["id"]] = (anchor + fg_model(fg_components(P, mem, idx[b["id"]])) - mkt_fg).clip(0, 100)
     FG = pd.DataFrame(FG)
     last = S.dropna().index.max()
+    RK = S  # rank score (3y percentile of the weighted macro mean) — kept for reference
+    S = pd.DataFrame({"ALL": calibrate(RK.ALL, P.SPY), **{b["id"]: calibrate(RK[b["id"]], idx[b["id"]]) for b in BASKETS}})
+    log("calibrated", S.loc[last].round(1).to_dict())
     log("score date", last.date(), S.loc[last].round(1).to_dict())
 
     # Bucket statistics (fwd 60 trading days), 2015-01 .. now, same definition as the live score
-    BANDS = [(0, 25, "0~25"), (25, 50, "25~50"), (50, 75, "50~75"), (75, 90, "75~90"), (90, 100.01, "90~100")]
+    BANDS = [(0, 25, "0~25"), (25, 40, "25~40"), (40, 55, "40~55"), (55, 65, "55~65"), (65, 100.01, "65~100")]
     FG_BANDS = [(0, 25, "0~25"), (25, 45, "25~45"), (45, 55, "45~55"), (55, 75, "55~75"), (75, 100.01, "75~100")]
     def buckets(score, level, bands=BANDS):
         f = level.shift(-60) / level - 1
@@ -311,10 +336,9 @@ def main():
     data = {
         "meta": {"priceDate": str(last.date()), "updatedKST": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M"),
                  "updatedTs": int(time.time()), "fredDates": {k: str(v.index.max().date()) for k, v in F.items()},
-                 "statsFrom": "2015-01-02", "statsTo": str((S.dropna().index[-61]).date()) if len(S.dropna()) > 61 else None},
+                 "statsFrom": "2015-01-02", "statsTo": str((RK.dropna().index[-61]).date()) if len(RK.dropna()) > 61 else None},
         "overall": {"score": rnd(S.ALL[last]), "d1": ago(S.ALL, 1), "w1": ago(S.ALL, 5), "m1": ago(S.ALL, 21),
-                    "stage": stage_from_history(buckets(S.ALL, P.SPY), S.ALL[last])[0],
-                    "action": stage_from_history(buckets(S.ALL, P.SPY), S.ALL[last])[1],
+                    "stage": stage(S.ALL[last])[0], "action": stage(S.ALL[last])[1], "rank": rnd(RK.ALL[last]),
                     "sent": rnd(sent[last]), "macro": rnd(macro[last]),
                     "fg": rnd(FG.ALL[last]), "fgStage": fg_stage(FG.ALL[last]), "fgStats": buckets(FG.ALL, P.SPY, FG_BANDS),
                     "fgD1": ago(FG.ALL, 1), "fgW1": ago(FG.ALL, 5), "fgM1": ago(FG.ALL, 21),
@@ -339,8 +363,7 @@ def main():
                         "r1": ret(p, 1), "r5": ret(p, 5), "r20": ret(p, 20), "r60": ret(p, 60), "r250": ret(p, 250)})
         data["baskets"].append({"id": k, "name": b["name"], "en": b["en"], "badge": b.get("badge"), "score": rnd(s[last]),
                                 "d1": ago(s, 1), "w1": ago(s, 5), "m1": ago(s, 21),
-                                "stage": stage_from_history(buckets(s, idx[k]), s[last])[0],
-                                "action": stage_from_history(buckets(s, idx[k]), s[last])[1],
+                                "stage": stage(s[last])[0], "action": stage(s[last])[1], "rank": rnd(RK[k][last]),
                                 "r1": ret(idx[k], 1), "r5": ret(idx[k], 5), "r20": ret(idx[k], 20), "r60": ret(idx[k], 60),
                                 "dd": rnd((idx[k].loc[:last].iloc[-1] / idx[k].loc[:last].iloc[-252:].max() - 1) * 100),
                                 "stats": buckets(s, idx[k]), "members": mem,
