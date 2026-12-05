@@ -50,7 +50,7 @@ NAMES = {
  "STEM":"Stem","ENPH":"Enphase","BABA":"Alibaba","PDD":"PDD (Temu)","JD":"JD.com","BIDU":"Baidu","NTES":"NetEase","TCOM":"Trip.com",
  "BILI":"Bilibili","YUMC":"Yum China","NIO":"NIO","LI":"Li Auto","XPEV":"XPeng",
 }
-MARKET = ["SPY", "^VIX", "^VIX3M", "DX-Y.NYB"]
+MARKET = ["SPY", "^VIX", "^VIX3M", "DX-Y.NYB", "HYG", "IEF", "TLT"]  # HYG/IEF/TLT: CNN-style fear & greed
 FRED = ["DGS2", "DFF", "DFII10", "WALCL", "RRPONTSYD", "WTREGEN"]
 COMPONENTS = [  # id, Korean name, note, greed-direction text
  ("vix",     "VIX (변동성지수)",            "S&P500 옵션의 30일 변동성. 낮을수록 시장이 안심", "낮을수록 점수↑"),
@@ -146,6 +146,33 @@ def theme_score(G, I):
     return pr((G * W).sum(axis=1).where(W.notna().all(axis=1))), W
 
 
+FG_STAGES = [(25, "극단적 공포"), (45, "공포"), (55, "중립"), (75, "탐욕"), (101, "극단적 탐욕")]  # CNN's bands
+
+
+def fg_stage(v):
+    for hi, nm in FG_STAGES:
+        if v < hi:
+            return nm
+    return FG_STAGES[-1][1]
+
+
+def fear_greed(P, members, I=None):
+    """CNN Fear & Greed look-alike (display gauge; NOT the buy/sell timing score). Six of CNN's seven inputs,
+    each a trailing-3y percentile, simple mean (no re-percentile, like CNN). Put/call ratio has no free source.
+    For a theme, momentum and price strength use the theme index instead of the S&P 500. Same-day data."""
+    spy = P.SPY.ffill(); r20 = lambda s: s.ffill() / s.ffill().shift(20) - 1
+    U = P[members]; ma50 = U.rolling(50).mean()
+    base = I if I is not None else spy
+    c = {"mom": base / base.rolling(125).mean() - 1,
+         "str": base / base.rolling(252, min_periods=60).max() - 1,
+         "breadth": (U > ma50).where(ma50.notna()).mean(axis=1),
+         "junk": r20(P.HYG) - r20(P.IEF),
+         "vix": -(P["^VIX"].ffill() / P["^VIX"].ffill().rolling(50).mean() - 1),
+         "safe": r20(spy) - r20(P.TLT)}
+    Z = pd.DataFrame({k: pr(v) for k, v in c.items()})
+    return Z.mean(axis=1).where(Z.notna().sum(axis=1) >= 5), Z
+
+
 def stage(v):
     for hi, nm, act in STAGES:
         if v < hi:
@@ -205,15 +232,22 @@ def main():
         idx[b["id"]] = (1 + rr.mean(axis=1, skipna=True).fillna(0)).cumprod()
         scores[b["id"]], wts[b["id"]] = theme_score(G, idx[b["id"]])
     S = pd.DataFrame(scores)
+    stocks = sorted({t for b in BASKETS for t in b["members"]} - {"URA"})
+    FG = {}; fgall, FGZ = fear_greed(P, stocks); FG["ALL"] = fgall
+    for b in BASKETS:
+        FG[b["id"]] = fear_greed(P, stocks, idx[b["id"]])[0]
+    FG = pd.DataFrame(FG)
     last = S.dropna().index.max()
     log("score date", last.date(), S.loc[last].round(1).to_dict())
 
     # Bucket statistics (fwd 60 trading days), 2015-01 .. now, same definition as the live score
-    def buckets(score, level):
+    BANDS = [(0, 25, "0~25"), (25, 50, "25~50"), (50, 75, "50~75"), (75, 90, "75~90"), (90, 100.01, "90~100")]
+    FG_BANDS = [(0, 25, "0~25"), (25, 45, "25~45"), (45, 55, "45~55"), (55, 75, "55~75"), (75, 100.01, "75~100")]
+    def buckets(score, level, bands=BANDS):
         f = level.shift(-60) / level - 1
         d = pd.DataFrame({"s": score, "f": f}).loc["2015":].dropna()
         out = []
-        for lo, hi, lab in [(0, 25, "0~25"), (25, 50, "25~50"), (50, 75, "50~75"), (75, 90, "75~90"), (90, 100.01, "90~100")]:
+        for lo, hi, lab in bands:
             x = d.f[(d.s >= lo) & (d.s < hi)] if lo else d.f[d.s < hi]
             out.append({"b": lab, "mean": rnd(x.mean() * 100), "med": rnd(x.median() * 100),
                         "hit": rnd((x > 0).mean() * 100, 0), "n": int(len(x))})
@@ -227,6 +261,7 @@ def main():
 
     hist_from = last - pd.Timedelta(days=400)
     H = S.loc[hist_from:last].round(1)
+    HF = FG.loc[hist_from:last].round(1)
     data = {
         "meta": {"priceDate": str(last.date()), "updatedKST": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M"),
                  "updatedTs": int(time.time()), "fredDates": {k: str(v.index.max().date()) for k, v in F.items()},
@@ -234,10 +269,14 @@ def main():
         "overall": {"score": rnd(S.ALL[last]), "d1": ago(S.ALL, 1), "w1": ago(S.ALL, 5), "m1": ago(S.ALL, 21),
                     "stage": stage(S.ALL[last])[0], "action": stage(S.ALL[last])[1],
                     "sent": rnd(sent[last]), "macro": rnd(macro[last]),
+                    "fg": rnd(FG.ALL[last]), "fgStage": fg_stage(FG.ALL[last]), "fgStats": buckets(FG.ALL, P.SPY, FG_BANDS),
+                    "fgD1": ago(FG.ALL, 1), "fgW1": ago(FG.ALL, 5), "fgM1": ago(FG.ALL, 21),
+                    "fgComp": {k: rnd(FGZ[k].loc[:last].dropna().iloc[-1], 0) for k in FGZ.columns},
                     "stats": buckets(S.ALL, P.SPY), "statsLabel": "S&P500(SPY)",
                     "spy": {"px": rnd(P.SPY.dropna().iloc[-1], 2), "r1": ret(P.SPY, 1), "r5": ret(P.SPY, 5), "r20": ret(P.SPY, 20)}},
         "baskets": [], "components": [],
-        "hist": {"d": [str(d.date()) for d in H.index], **{k: [rnd(v) for v in H[k]] for k in S.columns}},
+        "hist": {"d": [str(d.date()) for d in H.index], **{k: [rnd(v) for v in H[k]] for k in S.columns},
+                 **{"FG_" + k: [rnd(v) for v in HF[k]] for k in FG.columns}},
     }
     for b in BASKETS:
         k = b["id"]; s = S[k]
@@ -254,6 +293,7 @@ def main():
                                 "r1": ret(idx[k], 1), "r5": ret(idx[k], 5), "r20": ret(idx[k], 20), "r60": ret(idx[k], 60),
                                 "dd": rnd((idx[k].loc[:last].iloc[-1] / idx[k].loc[:last].iloc[-252:].max() - 1) * 100),
                                 "stats": buckets(s, idx[k]), "members": mem,
+                                "fg": rnd(FG[k][last]), "fgStage": fg_stage(FG[k][last]), "fgStats": buckets(FG[k], idx[k], FG_BANDS),
                                 "weights": {c: rnd(v * 100, 0) for c, v in wts[k].loc[:last].dropna().iloc[-1].items()}})
     units = {"vix": "", "vixterm": "", "spyhigh": "%", "ffr2y": "bp", "y2chg": "bp", "realchg": "bp", "dxychg": "%", "liqchg": "%"}
     for cid, nm, note, dirn in COMPONENTS:

@@ -36,6 +36,18 @@ h2.sec small{font-size:15px;color:var(--sub);font-weight:400;margin-left:8px}
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:stretch}
 .gauge{width:100%;height:360px}
 .gauge.sm{height:230px}
+.gauge.md{height:270px}
+.gauge.xs{height:165px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.duo .gt{font-size:15px;font-weight:800;color:var(--navy);text-align:center;margin-top:4px}
+.duo .gt small{display:block;font-size:12.5px;font-weight:600;color:var(--sub)}
+.bcard .duo .gt{font-size:13.5px}
+.bcard .duo .st{font-size:16px}
+.bcard .duo .ac{font-size:13px}
+.stage2{text-align:center}
+.stage2 .nm{font-size:24px;font-weight:800}
+.stage2 .act{display:inline-block;margin-top:4px;font-size:15px;font-weight:800;padding:4px 12px;border-radius:999px;color:#fff}
+.side h3+.tblx{margin-bottom:6px}
 .stage{text-align:center;margin-top:0}
 .stage .nm{font-size:30px;font-weight:800}
 .stage .act{display:inline-block;margin-top:6px;font-size:18px;font-weight:800;padding:6px 16px;border-radius:999px;color:#fff}
@@ -117,6 +129,8 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
   .bar{min-width:90px}
   .gauge{height:300px}
   .gauge.sm{height:190px}
+  .gauge.md{height:200px}
+  .gauge.xs{height:150px}
   .bcard{padding:10px 8px 12px}
   .bcard .t{font-size:17px}
   .bcard .st{font-size:16px}
@@ -132,38 +146,44 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
   <a class="home" href="https://bluelagoon1222.github.io/" title="SJ Market Desk 홈" aria-label="SJ Market Desk 홈">🏠</a>
   <div>
     <h1>US Theme Thermometer <span class="en">미국 테마 온도계</span></h1>
-    <p>빅테크 · 데이터센터 · 밈 · 적자기업 · 코인 · 원전 · 배터리ESS · 중국ADR 8개 테마의 매수·매도 온도를 0~100으로 매일 봅니다. 낮을수록 매수 적기, 높을수록 매도 신호</p>
+    <p>빅테크 · 데이터센터 · 밈 · 적자기업 · 코인 · 원전 · 배터리ESS · 중국ADR 8개 테마를 두 게이지로 매일 봅니다. 공포·탐욕(CNN 지수 방식, 지금 시장 심리)과 매수·매도 타이밍(백테스트로 검증한 향후 60거래일 신호)</p>
     <div class="meta2" id="asof"><span>불러오는 중…</span></div>
   </div>
 </div></header>
 <main class="cw">
   <div id="status">데이터를 불러오는 중…</div>
   <div id="app" hidden>
-    <p class="lead"><b>보는 법</b> · 0~25 매수 적기 = <b>저가매수</b>, 25~50 매수 우위 = 분할매수·보유, 50~75 중립 = 보유·추격매수 자제, 75~90 경계 = <b>신규매수 중단</b>, 90~100 매도 신호 = <b>매도</b>. 이 점수는 '시장이 얼마나 겁먹었나'가 아니라 '앞으로 60거래일 수익률이 좋을 환경인가'를 잽니다. 그래서 주가가 급락해도 금리·달러가 함께 오르는 중이면 점수가 높게(경계) 나올 수 있습니다. 각 게이지 아래 주황 상자는 과거(2015년~)에 같은 점수 구간에서 이후 60거래일 동안 실제로 어땠는지입니다.</p>
+    <p class="lead"><b>보는 법</b> · <b>공포·탐욕</b>은 CNN 공포·탐욕지수와 같은 방식(모멘텀·주가 강도·시장 폭·정크본드 수요·VIX·안전자산 수요)으로 지금 시장이 얼마나 겁먹었는지 보여줍니다. 0~25 극단적 공포, 25~45 공포, 45~55 중립, 55~75 탐욕, 75~100 극단적 탐욕. 다만 테마에서는 탐욕이 높을수록 이후에도 더 오르는 경향이 있어 매도 신호로 쓰기 어렵습니다. <b>매수·매도 타이밍</b>: 0~25 매수 적기 = <b>저가매수</b>, 25~50 매수 우위 = 분할매수·보유, 50~75 중립 = 보유·추격매수 자제, 75~90 경계 = <b>신규매수 중단</b>, 90~100 매도 신호 = <b>매도</b>. 이 점수는 '시장이 얼마나 겁먹었나'가 아니라 '앞으로 60거래일 수익률이 좋을 환경인가'를 잽니다. 그래서 주가가 급락해도 금리·달러가 함께 오르는 중이면 점수가 높게(경계) 나올 수 있습니다. 각 게이지 아래 주황 상자는 과거(2015년~)에 같은 점수 구간에서 이후 60거래일 동안 실제로 어땠는지입니다.</p>
 
-    <h2 class="sec">통합 온도 <small>8개 테마 공통 시장 환경</small></h2>
+    <h2 class="sec">통합 <small>S&amp;P500 기준 시장 전체</small></h2>
     <div class="hero">
       <div class="card">
-        <div id="gAll" class="gauge"></div>
-        <div class="stage"><div class="nm" id="allStage"></div><span class="act" id="allAct"></span></div>
+        <div class="duo">
+          <div><div class="gt">공포·탐욕 <small>CNN 지수 방식 · 지금 시장 심리</small></div><div id="gFg" class="gauge md"></div>
+            <div class="stage2"><div class="nm" id="fgStage"></div></div></div>
+          <div><div class="gt">매수·매도 타이밍 <small>향후 60거래일 신호 · 2거래일 전 지표</small></div><div id="gAll" class="gauge md"></div>
+            <div class="stage2"><div class="nm" id="allStage"></div><span class="act" id="allAct"></span></div></div>
+        </div>
         <div class="ago" id="allAgo"></div>
         <div class="why" id="allWhy"></div>
       </div>
       <div class="card side">
-        <h3>점수 구간별 이후 60거래일 S&amp;P500 수익률</h3>
+        <h3>공포·탐욕 구간별 이후 60거래일 S&amp;P500 수익률</h3>
+        <div class="tblx"><table id="fgStats"></table></div>
+        <h3>매수·매도 타이밍 구간별 이후 60거래일 S&amp;P500 수익률</h3>
         <div class="tblx"><table id="allStats"></table></div>
         <p class="note" id="statsNote"></p>
       </div>
     </div>
 
-    <h2 class="sec">테마별 온도 <small>테마마다 잘 맞았던 지표에 비중을 다르게 줍니다 · 카드를 누르면 구성 종목과 과거 통계가 펼쳐집니다</small></h2>
+    <h2 class="sec">테마별 온도 <small>왼쪽 공포·탐욕(테마 주가 기준), 오른쪽 매수·매도 타이밍(테마마다 잘 맞았던 지표에 비중을 다르게) · 카드를 누르면 구성 종목과 과거 통계가 펼쳐집니다</small></h2>
     <div class="bk" id="bk"></div>
     <div id="detail"></div>
 
     <h2 class="sec">무엇이 점수를 움직이나 <small>구성 지표 8개 · 검은 선이 지금 위치, 오른쪽일수록 점수↑(매도 쪽) · 위 3개는 시장 심리, 아래 5개는 매크로 역풍 · 값은 2거래일 전 기준</small></h2>
     <div class="wrap card" style="padding:0 0 4px"><table id="ct"></table></div>
 
-    <h2 class="sec">최근 1년 추이 <small>범례를 눌러 테마를 켜고 끕니다</small></h2>
+    <h2 class="sec">최근 1년 추이 <small>범례를 눌러 켜고 끕니다 · 빨간 점선 = 통합 공포·탐욕, 나머지 = 매수·매도 타이밍</small></h2>
     <div class="card"><div id="trend" class="trend"></div></div>
 
     <details class="ex" id="exp">
@@ -174,6 +194,8 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
       <p>모든 지표는 2거래일 늦춰 반영합니다. 미 연준 경제 데이터(FRED, Federal Reserve Economic Data) 발표 지연을 감안한 것으로, 백테스트와 같은 조건이라 아래 통계가 그대로 성립합니다. 그래서 오늘 시장 급변은 2거래일 뒤 점수에 반영됩니다.</p>
       <p>바스켓 자체의 주가 모멘텀(RSI(Relative Strength Index, 상대강도지수)·이동평균 괴리 등)은 넣지 않았습니다. 백테스트에서 밈·적자기업은 '많이 오른 뒤 더 오르는' 경향이 있어 '높으면 매도'와 반대로 작동했기 때문입니다.</p>
       <p>코인 레버리지 바스켓을 '많이 빠질수록 낮은 점수'가 되도록 자체 가격(52주 고점 대비·60일 수익률)만으로 만들어 보면, 0~25 구간 이후 60거래일 평균 +10.1%·상승확률 49%로 75 이상 구간(+44.9%·53%)보다 오히려 나빴습니다(2015~2026-12-01). 하락 폭보다 금리·달러·유동성 환경이 이후 수익률을 더 잘 설명했습니다.</p>
+      <p><b>공포·탐욕(CNN 지수 방식)</b> = CNN 공포·탐욕지수의 7개 지표 중 6개를 같은 방식으로 재현해 각각 직전 3년 백분위로 바꾼 뒤 단순 평균한 값입니다. ① 모멘텀: 지수 vs 125일 이동평균 ② 주가 강도: 52주 고점 대비 위치 ③ 시장 폭: 수집 종목 중 50일선 위 비율 ④ 정크본드 수요: 하이일드채(HYG) − 중기국채(IEF) 20일 수익률 차 ⑤ VIX(변동성지수) vs 50일 평균 ⑥ 안전자산 수요: S&amp;P500 − 장기국채(TLT) 20일 수익률 차. 풋콜비율은 무료 데이터가 없어 뺐습니다. 테마 게이지는 ①·②를 테마 지수로 계산합니다. 당일 종가까지 반영하며, CNN 공식 값과 정확히 같지는 않습니다.</p>
+      <p>백테스트(2016~2026-12-01)에서 공포·탐욕 게이지는 '낮을 때 매수'는 대체로 맞았지만, 밈·적자기업·코인·배터리는 75 이상(극단적 탐욕) 이후에도 평균적으로 더 올랐습니다. 그래서 매도 판단은 매수·매도 타이밍 게이지로 하도록 둘을 나눴습니다.</p>
       <h4>2. 단계와 행동</h4>
       <div class="tblx"><table>
         <tr><th>점수</th><th>단계</th><th>행동</th></tr>
@@ -213,6 +235,8 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
 const DATA_URL = "https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/theme-thermo-data/data.json";
 const ZC = ["#1E8E3E","#7CC47F","#F5B041","#F08A5D","#C62828"];
 const zcol = v => v < 25 ? ZC[0] : v < 50 ? ZC[1] : v < 75 ? ZC[2] : v < 90 ? ZC[3] : ZC[4];
+const fgcol = v => v < 25 ? ZC[0] : v < 45 ? ZC[1] : v < 55 ? ZC[2] : v < 75 ? ZC[3] : ZC[4];
+const fgBucket = v => v < 25 ? 0 : v < 45 ? 1 : v < 55 ? 2 : v < 75 ? 3 : 4;
 const bucketOf = v => v < 25 ? 0 : v < 50 ? 1 : v < 75 ? 2 : v < 90 ? 3 : 4;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pct = (v, d=1) => v == null ? '<span class="na">-</span>' : `<span class="${v > 0 ? "up" : v < 0 ? "dn" : ""}">${v > 0 ? "+" : ""}${v.toFixed(d)}%</span>`;
@@ -221,20 +245,22 @@ const charts = [];
 const WN = {vix:"VIX",vixterm:"VIX기간구조",spyhigh:"S&P고점",ffr2y:"2년물−기준금리",y2chg:"2년물 변화",realchg:"실질금리",dxychg:"달러",liqchg:"유동성"};
 let D, OPEN = null;
 
-function gauge(el, v, small) {
+function gauge(el, v, small, fg, size) {
+  const cf = fg ? fgcol : zcol, stops = fg ? [.25,.45,.55,.75,1] : [.25,.5,.75,.9,1];
+  const sm = small || size==="xs";
   const c = echarts.init(el); charts.push(c);
-  c.setOption({series:[{type:"gauge",startAngle:180,endAngle:0,min:0,max:100,splitNumber:4,radius:small?"100%":"98%",center:["50%",small?"70%":"66%"],
-    axisLine:{lineStyle:{width:small?18:28,color:[[.25,ZC[0]],[.5,ZC[1]],[.75,ZC[2]],[.9,ZC[3]],[1,ZC[4]]]}},
-    pointer:{length:"62%",width:small?6:9,itemStyle:{color:"#1B2230"}},anchor:{show:true,size:small?12:18,itemStyle:{color:"#1B2230"}},
+  c.setOption({series:[{type:"gauge",startAngle:180,endAngle:0,min:0,max:100,splitNumber:4,radius:sm?"100%":"98%",center:["50%",sm?"70%":"66%"],
+    axisLine:{lineStyle:{width:size==="xs"?13:sm?18:24,color:stops.map((s,i)=>[s,ZC[i]])}},
+    pointer:{length:"62%",width:sm?5:8,itemStyle:{color:"#1B2230"}},anchor:{show:true,size:sm?10:15,itemStyle:{color:"#1B2230"}},
     axisTick:{show:false},splitLine:{show:false},
-    axisLabel:{show:!small,distance:-62,color:"#5B6475",fontSize:14,formatter:x=>[0,25,50,75,100].includes(x)?x:""},
+    axisLabel:{show:!sm,distance:-50,color:"#5B6475",fontSize:14,fontSize:12,formatter:x=>[0,25,50,75,100].includes(x)?x:""},
     title:{show:false},
-    detail:{valueAnimation:true,offsetCenter:[0,small?"30%":"28%"],fontSize:small?34:54,fontWeight:800,color:zcol(v),formatter:x=>Math.round(x)},
+    detail:{valueAnimation:true,offsetCenter:[0,sm?"30%":"28%"],fontSize:size==="xs"?26:sm?34:44,fontWeight:800,color:cf(v),formatter:x=>Math.round(x)},
     data:[{value:v}]}]});
 }
 
-function statsTable(stats, cur, label) {
-  const b = bucketOf(cur);
+function statsTable(stats, cur, label, fg) {
+  const b = fg ? fgBucket(cur) : bucketOf(cur);
   return `<tr><th class="l">점수 구간</th><th>평균</th><th>중앙값</th><th>상승확률</th><th>관측일</th></tr>` +
     stats.map((s,i) => `<tr class="${i===b?"now":""}"><td class="l"><span class="chip" style="background:${ZC[i]}"></span>${s.b}${i===b?" ◀ 지금":""}</td><td>${pct(s.mean)}</td><td>${pct(s.med)}</td><td>${num(s.hit)}%</td><td>${s.n.toLocaleString()}</td></tr>`).join("");
 }
@@ -244,11 +270,14 @@ function render() {
   document.getElementById("asof").innerHTML =
     `<span>기준 <b>${m.priceDate}</b> 미국 종가</span><span>갱신 ${esc(m.updatedKST)} KST</span><span>FRED 2년물 ${m.fredDates.DGS2} · 연준 자산 ${m.fredDates.WALCL}</span>`;
   gauge(document.getElementById("gAll"), o.score, false);
+  gauge(document.getElementById("gFg"), o.fg, false, true);
+  document.getElementById("fgStage").textContent = o.fgStage; document.getElementById("fgStage").style.color = fgcol(o.fg);
+  document.getElementById("fgStats").innerHTML = statsTable(o.fgStats, o.fg, null, true);
   document.getElementById("allStage").textContent = o.stage;
   document.getElementById("allStage").style.color = zcol(o.score);
   const act = document.getElementById("allAct"); act.textContent = o.action; act.style.background = zcol(o.score);
-  document.getElementById("allAgo").innerHTML = [["전일",o.d1],["1주 전",o.w1],["1개월 전",o.m1]]
-    .map(([l,v]) => `<div><span>${l}</span><b style="color:${v==null?"#999":zcol(v)}">${num(v)}</b></div>`).join("") +
+  document.getElementById("allAgo").innerHTML = [["공포·탐욕 1주 전",o.fgW1,fgcol],["공포·탐욕 1개월 전",o.fgM1,fgcol],["타이밍 1주 전",o.w1,zcol],["타이밍 1개월 전",o.m1,zcol]]
+    .map(([l,v,c]) => `<div><span>${l}</span><b style="color:${v==null?"#999":c(v)}">${num(v)}</b></div>`).join("") +
     `<div><span>S&P500 20일</span><b style="font-size:18px">${pct(o.spy.r20,1)}</b></div>`;
   const mood = v => v<25?"극단적 공포":v<50?"공포":v<75?"탐욕":"극단적 탐욕";
   const head = v => v<25?"약함":v<50?"보통":v<75?"강함":"매우 강함";
@@ -263,15 +292,17 @@ function render() {
     const s = b.stats[bucketOf(b.score)];
     return `<div class="card bcard" role="button" tabindex="0" aria-pressed="false" data-i="${i}">
       <div class="t">${esc(b.name)}</div><div class="e">${esc(b.en)} · ${b.members.length}종목</div>${b.badge?`<div class="badge">${esc(b.badge)}</div>`:""}
-      <div class="gauge sm" id="g${i}"></div>
-      <div class="st" style="color:${zcol(b.score)}">${esc(b.stage)}</div><div class="ac">${esc(b.action)}</div>
+      <div class="duo">
+        <div><div class="gt">공포·탐욕</div><div class="gauge xs" id="f${i}"></div><div class="st" style="color:${fgcol(b.fg)}">${esc(b.fgStage)}</div></div>
+        <div><div class="gt">매수·매도 타이밍</div><div class="gauge xs" id="g${i}"></div><div class="st" style="color:${zcol(b.score)}">${esc(b.stage)}</div><div class="ac">${esc(b.action)}</div></div>
+      </div>
       <div class="dd">52주 고점 대비 <b>${pct(b.dd,1)}</b></div>
       ${b.weights?`<div class="wt">주요 지표 ${Object.entries(b.weights).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([c,v])=>`${WN[c]||c} ${v}%`).join(" · ")}</div>`:""}
       <div class="rets"><div><span>1일</span><b>${pct(b.r1,2)}</b></div><div><span>5일</span><b>${pct(b.r5)}</b></div><div><span>20일</span><b>${pct(b.r20)}</b></div><div><span>60일</span><b>${pct(b.r60)}</b></div></div>
-      <div class="hist">과거 ${s.b} 구간 → 60일 뒤 평균 <b>${s.mean>0?"+":""}${num(s.mean,1)}%</b>, 중앙값 ${s.med>0?"+":""}${num(s.med,1)}%, 상승확률 <b>${num(s.hit)}%</b></div>
+      <div class="hist">타이밍 ${s.b} 구간 과거 → 60일 뒤 평균 <b>${s.mean>0?"+":""}${num(s.mean,1)}%</b>, 중앙값 ${s.med>0?"+":""}${num(s.med,1)}%, 상승확률 <b>${num(s.hit)}%</b></div>
       <div class="more">▼ 구성 종목 · 구간 통계</div></div>`;
   }).join("");
-  D.baskets.forEach((b,i) => gauge(document.getElementById("g"+i), b.score, true));
+  D.baskets.forEach((b,i) => { gauge(document.getElementById("g"+i), b.score, false, false, "xs"); gauge(document.getElementById("f"+i), b.fg, false, true, "xs"); });
   document.querySelectorAll(".bcard").forEach(el => {
     const go = () => toggle(+el.dataset.i);
     el.addEventListener("click", go); el.addEventListener("keydown", e => { if (e.key==="Enter"||e.key===" ") { e.preventDefault(); go(); } });
@@ -283,14 +314,14 @@ function render() {
       <td class="l"><div class="bar"><i style="left:${c.pctl}%"></i></div></td><td><b style="color:${zcol(c.pctl)}">${num(c.pctl)}</b></td></tr>`).join("");
 
   const t = echarts.init(document.getElementById("trend")); charts.push(t);
-  const H = D.hist, names = {ALL:"통합",BIG:"빅테크",DC:"데이터센터",MEME:"밈",SPEC:"적자기업",CRYPTO:"코인",NUKE:"원전",BATT:"배터리ESS",CHINA:"중국ADR"};
-  const cols = {ALL:"#0B2D5B",BIG:"#5B6475",DC:"#1D5FD1",MEME:"#F37321",SPEC:"#8E44AD",CRYPTO:"#B8860B",NUKE:"#2E8B57",BATT:"#C2185B",CHINA:"#795548"};
-  const sel = {}; Object.keys(names).forEach(k => sel[names[k]] = ["ALL","BIG","DC","MEME","SPEC"].includes(k));
+  const H = D.hist, names = {FG_ALL:"통합 공포·탐욕",ALL:"통합 타이밍",BIG:"빅테크",DC:"데이터센터",MEME:"밈",SPEC:"적자기업",CRYPTO:"코인",NUKE:"원전",BATT:"배터리ESS",CHINA:"중국ADR"};
+  const cols = {FG_ALL:"#C62828",ALL:"#0B2D5B",BIG:"#5B6475",DC:"#1D5FD1",MEME:"#F37321",SPEC:"#8E44AD",CRYPTO:"#B8860B",NUKE:"#2E8B57",BATT:"#C2185B",CHINA:"#795548"};
+  const sel = {}; Object.keys(names).forEach(k => sel[names[k]] = ["FG_ALL","ALL","BIG","DC","MEME","SPEC"].includes(k));
   t.setOption({tooltip:{trigger:"axis",valueFormatter:v=>v==null?"-":Math.round(v)},legend:{top:0,textStyle:{fontSize:14},selected:sel},
     grid:{left:40,right:16,top:innerWidth<820?64:40,bottom:30},xAxis:{type:"category",data:H.d,axisLabel:{fontSize:12}},
     yAxis:{type:"value",min:0,max:100,interval:25,axisLabel:{fontSize:12}},
     series:Object.keys(names).filter(k => H[k]).map((k,j) => ({name:names[k],type:"line",data:H[k],showSymbol:false,smooth:false,
-      lineStyle:{width:k==="ALL"?3.5:1.8,color:cols[k]},itemStyle:{color:cols[k]},
+      lineStyle:{width:k==="ALL"||k==="FG_ALL"?3.5:1.8,color:cols[k],type:k==="FG_ALL"?"dashed":"solid"},itemStyle:{color:cols[k]},
       markArea:j?undefined:{silent:true,data:[[{yAxis:0,itemStyle:{color:"rgba(30,142,62,.10)"}},{yAxis:25}],[{yAxis:90,itemStyle:{color:"rgba(198,40,40,.10)"}},{yAxis:100}]]}}))});
   window.addEventListener("resize", () => charts.forEach(c => c.resize()));
 }
