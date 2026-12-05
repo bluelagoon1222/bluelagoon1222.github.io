@@ -186,6 +186,14 @@ def cnn_history(sess):
         r = sess.get(CNN_URL, timeout=30)
         d = r.json()
         s = pd.Series({pd.Timestamp(k): float(v) for k, v in d.items() if v is not None}).sort_index()
+        # The history file keeps the first value it saw for a date (can be an intraday snapshot); CNN's current
+        # close-of-day score lives in latest.json -> us.score for us.asof, so that one wins.
+        try:
+            us = sess.get(CNN_URL.replace("us_feargreed.json", "latest.json"), timeout=30).json().get("us") or {}
+            if us.get("score") is not None and us.get("asof"):
+                s.loc[pd.Timestamp(us["asof"])] = float(us["score"]); s = s.sort_index()
+        except Exception as e:
+            log("CNN latest unavailable:", e)
         log("CNN F&G", len(s), s.index.max().date(), s.iloc[-1]); return s
     except Exception as e:
         log("CNN F&G unavailable:", e); return pd.Series(dtype=float)
