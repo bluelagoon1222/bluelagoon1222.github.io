@@ -1,0 +1,10 @@
+week_start,week_end,theme,signal_src,score,stage,fg,ret_pct,excess_pct,side,dir_ok
+2026-11-27,2026-12-04,ALL,backfill,22.2,매수 적기,24.8,-0.03,,buy,False
+2026-11-27,2026-12-04,BIG,backfill,43.9,중립,30.2,-1.97,-1.94,neutral,
+2026-11-27,2026-12-04,DC,backfill,31.6,매수 우위,22.9,7.89,7.93,buy,True
+2026-11-27,2026-12-04,MEME,backfill,58.3,경계,31.2,11.17,11.21,sell,False
+2026-11-27,2026-12-04,SPEC,backfill,60.6,경계,23.5,8.5,8.53,sell,False
+2026-11-27,2026-12-04,CRYPTO,backfill,65.7,매도 신호,28.8,-5.39,-5.36,sell,True
+2026-11-27,2026-12-04,NUKE,backfill,55.4,경계,25.4,0.67,0.71,sell,False
+2026-11-27,2026-12-04,BATT,backfill,63.3,경계,24.8,25.31,25.35,sell,False
+2026-11-27,2026-12-04,CHINA,backfill,62.5,경계,42.0,-5.9,-5.87,sell,True
