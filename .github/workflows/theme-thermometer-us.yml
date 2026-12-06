@@ -66,6 +66,20 @@ jobs:
         if: steps.fresh.outputs.skip != 'true'
         run: python theme-thermometer-us/fetch_thermo.py --out out
 
+      - name: Log published signals (for the weekly check)
+        if: steps.fresh.outputs.skip != 'true'
+        continue-on-error: true
+        run: |
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git clone -q --depth 1 -b theme-thermo-log "$URL" log || { mkdir -p log && cd log && git init -q -b theme-thermo-log && git remote add origin "$URL" && cd ..; }
+          python theme-thermometer-us/log_snapshot.py out/data.json log
+          cd log
+          git config user.name "theme-thermo-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -q -m "Signals $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
+          git push -q origin theme-thermo-log
+
       - name: Publish to theme-thermo-data branch
         if: steps.fresh.outputs.skip != 'true'
         run: |

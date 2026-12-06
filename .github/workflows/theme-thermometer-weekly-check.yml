@@ -1,0 +1,50 @@
+name: US Theme Thermometer weekly check
+
+# Every Sunday ~08:20 KST (Sat 23:20 UTC, backup Sun 00:40 UTC): compares the thermometer's past signals
+# (timing score / stage / fear & greed) with the basket returns that followed, and writes a report to the
+# "theme-thermo-log" branch (reports/<date>.json, scorecard.csv). Read-only for the live page: nothing here
+# changes the score. Claude reads reports/latest.json at ~10:00 KST and sends the weekly review.
+
+on:
+  schedule:
+    - cron: '20 23 * * 6'
+    - cron: '40 0 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: theme-thermometer-us
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -q curl_cffi pandas numpy
+
+      - name: Run check
+        run: |
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git clone -q --depth 1 -b theme-thermo-log "$URL" log || { mkdir -p log && cd log && git init -q -b theme-thermo-log && git remote add origin "$URL" && cd ..; }
+          curl -sf "https://raw.githubusercontent.com/${{ github.repository }}/theme-thermo-data/data.json" -o data.json
+          ASOF=$(python3 -c "import json;print(json.load(open('data.json'))['meta']['priceDate'])")
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -f "log/reports/$ASOF.json" ]; then
+            echo "report for $ASOF already exists, skip"; exit 0
+          fi
+          python theme-thermometer-us/weekly_check.py --data data.json --log log
+          cd log
+          git config user.name "theme-thermo-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -q -m "Weekly check $ASOF ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST'))"
+          git push -q origin theme-thermo-log
