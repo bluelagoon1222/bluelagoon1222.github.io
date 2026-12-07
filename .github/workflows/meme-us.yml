@@ -86,8 +86,8 @@ jobs:
       - name: Cross-check returns (Nasdaq.com, Stooq)
         if: steps.fresh.outputs.skip != 'true'
         continue-on-error: true
-        timeout-minutes: 10
-        run: python meme-us/audit_returns.py out
+        timeout-minutes: 6
+        run: python -u meme-us/audit_returns.py out
 
       - name: Publish to meme-us-data branch
         if: steps.fresh.outputs.skip != 'true'

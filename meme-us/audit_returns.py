@@ -16,7 +16,7 @@ S = cr.Session(impersonate="chrome")
 def nasdaq(t):
     r = S.get(f"https://api.nasdaq.com/api/quote/{t}/historical",
               params={"assetclass": "stocks", "fromdate": (dt.date.today() - dt.timedelta(days=400)).isoformat(),
-                      "todate": dt.date.today().isoformat(), "limit": 400}, timeout=30)
+                      "todate": dt.date.today().isoformat(), "limit": 400}, timeout=15)
     rows = ((r.json().get("data") or {}).get("tradesTable") or {}).get("rows") or []
     out = []
     for x in rows:
@@ -29,7 +29,7 @@ def nasdaq(t):
 
 
 def stooq(t):
-    r = S.get("https://stooq.com/q/d/l/", params={"s": t.lower() + ".us", "i": "d"}, timeout=30)
+    r = S.get("https://stooq.com/q/d/l/", params={"s": t.lower() + ".us", "i": "d"}, timeout=15)
     out = []
     for x in csv.DictReader(io.StringIO(r.text)):
         try:
@@ -43,17 +43,24 @@ def stooq(t):
 def main(d):
     data = json.load(open(os.path.join(d, "data.json")))
     res, bad = [], []
+    fails = {"nasdaq": 0, "stooq": 0}
     for row in data["rows"]:
         t = row["t"]
         ours = row["r"]
         ent = {"t": t, "pd": row["pd"], "ours": ours}
         for name, fn, keys in (("nasdaq", nasdaq, ["1D", "1W", "1M", "3M", "6M", "1Y"]),
                                ("stooq", stooq, [k for k, _ in PERIODS])):
+            if fails[name] >= 4:
+                ent[name] = None
+                continue
             try:
                 rows = fn(t)
+                fails[name] = 0 if rows else fails[name] + 1
             except Exception as e:
                 rows = []
+                fails[name] += 1
                 ent[name + "_err"] = repr(e)[:120]
+                print(f"{t} {name} error {e!r}"[:200], flush=True)
             rows = [r for r in rows if r[0] <= dt.date.fromisoformat(row["pd"])]
             if len(rows) < 2 or rows[-1][0].isoformat() != row["pd"]:
                 ent[name] = None
