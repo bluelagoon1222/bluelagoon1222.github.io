@@ -292,7 +292,8 @@ const GROUPS = [
   { title:"상품·고객 자산", note:"고객 보유 상품 점검", sites:[
     { icon:"📊", name:"액티브 ETF CHECK", repo:"ActiveETF-Check", desc:"같은 섹터 액티브 ETF의 구성종목·비중 변화·성과 비교 (국내/해외)", when:"평일 08:50 외" },
     { icon:"🎯", name:"MIRAE ELS/ELT CHECK", repo:"MIRAE-ELS-CHECK", desc:"공모 ELS·Premier ELT 회차를 입력하면 조기상환 가능일과 상환 조건 조회", when:"매일 배치" },
-    { icon:"💰", name:"ETF 분배금 플래너", repo:"ETF-Dividend-Korea", desc:"국내 ETF 분배율·수익률 Top 30, 비율 입력 시 12개월 월별 분배금·과표 추정", when:"평일 08:00" }
+    { icon:"💰", name:"ETF 분배금 플래너", repo:"ETF-Dividend-Korea", desc:"국내 ETF 분배율·수익률 Top 30, 비율 입력 시 12개월 월별 분배금·과표 추정", when:"평일 08:00" },
+    { icon:"🧮", name:"적립식 투자 플래너", repo:"dca-planner", tags:["#적립식","#백테스트","#미래계산서"], desc:"국내 ETF·미국 대표 ETF 10·펀드를 최대 5개 섞어 매월 적립 시 최근 3·5·10년 실제 결과(IRR·거치식 비교)와 미래 예상 금액, PDF·공유", when:"평일 07:40 · 16:50" }
   ]}
 ];
 
@@ -329,7 +330,8 @@ const GUIDE = {
   "Memory-Price-Desk":     { sit:["ai","am"],    use:"SK하이닉스·삼성전자 주가가 크게 움직인 날, 메모리 가격이 같이 움직였는지 확인", read:"현물÷계약 배수가 1 아래로 내려가면 계약가 인하 압력, 연속 하락 신호와 함께 볼 것", pair:["AI-Token-Check","AI-Backlog-Radar"] },
   "ActiveETF-Check":       { sit:["client"],     use:"고객에게 같은 섹터 액티브 ETF를 비교 제안할 때", read:"구성종목 비중 변화와 기간별 성과를 함께 비교", pair:["US-Active-ETF","ETF-Dividend-Korea"] },
   "MIRAE-ELS-CHECK":       { sit:["client","event"], use:"고객 보유 ELS·ELT의 조기상환 가능일과 조건 확인", read:"회차 입력 후 다음 평가일과 상환 기준 가격을 확인", pair:["Market-Calendar-Korea","Fred-Macro-Desk"] },
-  "ETF-Dividend-Korea":    { sit:["client"],     use:"월 분배금(배당) 현금흐름이 필요한 고객 상담 시", read:"비율을 입력하면 12개월 월별 예상 분배금·과세표준을 추정", pair:["ActiveETF-Check","MIRAE-ELS-CHECK"] }
+  "ETF-Dividend-Korea":    { sit:["client"],     use:"월 분배금(배당) 현금흐름이 필요한 고객 상담 시", read:"비율을 입력하면 12개월 월별 예상 분배금·과세표준을 추정", pair:["ActiveETF-Check","MIRAE-ELS-CHECK"] },
+  "dca-planner":           { sit:["client"],     use:"적립식 상담 시 ‘최근 3·5·10년 매월 넣었다면 지금 얼마’와 ‘앞으로 N년 후 얼마’를 보여줄 때", read:"누적 수익률보다 연환산(IRR)으로 비교하고, 같은 돈을 한 번에 넣은 거치식 결과와 나란히 설명", pair:["ETF-Dividend-Korea","ActiveETF-Check"] }
 };
 
 const BASE = "https://bluelagoon1222.github.io/";

@@ -173,6 +173,8 @@ def seibro_rows(fr, to):
             amt = 0
         if amt <= 0 or len(isin) != 12 or not b.get("RGT_STD_DT"):
             continue
+        if "청산" in b.get("RGT_RSN_DTAIL_NM", ""):      # liquidation payout at delisting, not a distribution
+            continue
         out.append({"code": isin[3:9], "rec": b["RGT_STD_DT"], "amt": amt,
                     "kind": b.get("RGT_RSN_DTAIL_NM", "")})
     return out
@@ -197,6 +199,8 @@ def distributions():
         rows = keep + recent
     dedup, out = set(), []
     for r in sorted(rows, key=lambda x: (x["code"], x["rec"])):
+        if "청산" in r.get("kind", ""):
+            continue
         k = (r["code"], r["rec"], r["kind"])
         if k in dedup:
             continue
@@ -351,8 +355,9 @@ def main():
                 continue
             dv.append((i, r["amt"]))
         # suspicious one-day moves (possible unadjusted split / data error)
-        jumps = [dates[i].isoformat() for i in range(1, len(px))
-                 if abs(px[i] / px[i - 1] - 1) > 0.40]
+        lev = any(k in it["itemname"] for k in ("레버리지", "인버스", "2X"))
+        jumps = [] if lev else [dates[i].isoformat() for i in range(1, len(px))
+                                if abs(px[i] / px[i - 1] - 1) > 0.40]
         obj = {"id": code, "n": it["itemname"], "cur": "KRW", **pack(dates, px, dv, 0)}
         if jumps:
             obj["warn"] = jumps[:5]

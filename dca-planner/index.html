@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>적립식 투자 플래너</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230B2D5B'/><rect x='18' y='58' width='14' height='22' fill='%23F37321'/><rect x='43' y='44' width='14' height='36' fill='%23F37321'/><rect x='68' y='26' width='14' height='54' fill='%23F37321'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<style>
+:root{
+  --orange:#F37321; --orange-soft:#FDE6D5; --orange-ink:#A3460B; --navy:#0B2D5B; --navy-soft:#DCE5F2;
+  --ink:#1B2230; --sub:#5B6475; --line:#E3E6EB; --band:#F4F6F9; --bg:#FFFFFF;
+  --font:"Nanum Gothic","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.55;
+  word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+td,.num,input{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+header{background:var(--navy);color:#fff;padding:24px 0 20px;border-bottom:4px solid var(--orange)}
+header h1{margin:0;font-size:30px;font-weight:800}
+header p{margin:4px 0 0;color:#C9D6EA;font-size:16px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;font-size:14px;color:#C9D6EA}
+.meta b{color:#fff}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--line);margin:18px 0 0}
+.tab{border:0;background:none;padding:12px 22px;font-size:18px;font-weight:800;color:var(--sub);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
+.tab[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--orange)}
+.panel[hidden]{display:none}
+h2{margin:0 0 6px;font-size:22px;font-weight:800;color:var(--navy)}
+h3{margin:0 0 8px;font-size:18px;font-weight:800;color:var(--navy)}
+.lead{margin:0 0 12px;color:var(--sub);font-size:15px}
+.step{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;flex:none;
+  background:var(--orange);color:#fff;font-weight:800;font-size:15px;margin-right:8px;vertical-align:2px}
+.blk{padding:22px 0;border-bottom:1px solid var(--line)}
+.src{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:15px;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.chip.src-c[aria-pressed="true"]{background:var(--orange);border-color:var(--orange)}
+.fgroup{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.search{border:1.5px solid var(--line);border-radius:6px;padding:8px 12px;font-size:16px;width:340px;max-width:100%}
+.pick{border:1px solid var(--line);border-radius:8px;max-height:380px;overflow:auto;background:#fff}
+.pick table{width:100%;border-collapse:collapse}
+.pick th,.pick td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-size:15px;white-space:nowrap}
+.pick th{position:sticky;top:0;background:var(--band);color:var(--sub);font-size:13.5px;z-index:1}
+.pick .l{text-align:left}
+.pick td.nm{font-weight:800;white-space:normal;min-width:220px;overflow-wrap:anywhere}
+.pick td.nm small{display:block;font-weight:400;color:var(--sub);font-size:12.5px}
+.pick tr{cursor:pointer}
+.pick tr:hover td{background:#FFF8F2}
+.pick tr.sel td{background:#FFF1E6}
+.addbox{width:22px;height:22px;border:2px solid #C7CDD6;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:14px}
+tr.sel .addbox{background:var(--orange);border-color:var(--orange)}
+.uscards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.uscard{border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;background:#fff;text-align:left}
+.uscard b{display:block;font-size:18px;color:var(--navy)}
+.uscard span{display:block;font-size:13px;color:var(--sub);line-height:1.35}
+.uscard.sel{border:2px solid var(--orange);background:#FFF8F2}
+.fundbox{border:1.5px dashed #C7CDD6;border-radius:8px;padding:16px;background:var(--band)}
+.fundbox ol{margin:6px 0 10px;padding-left:20px;font-size:15px}
+.fundbox .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.fundbox input[type=text]{border:1.5px solid var(--line);border-radius:6px;padding:8px 10px;font-size:15px;width:320px;max-width:100%}
+.fundbox textarea{width:100%;min-height:90px;border:1.5px solid var(--line);border-radius:6px;padding:8px;font-size:14px;font-family:monospace}
+.selbox{border:2px solid var(--navy);border-radius:10px;padding:14px 16px;background:#fff}
+.srow{display:grid;grid-template-columns:14px minmax(0,1fr) 150px 30px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}
+.srow .dot{width:12px;height:12px;border-radius:3px}
+.srow .n{font-weight:800;font-size:15.5px;line-height:1.35;overflow-wrap:anywhere}
+.srow .n small{display:block;font-weight:400;color:var(--sub);font-size:12.5px}
+.inbox{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:6px;background:#fff}
+.inbox input{border:0;outline:0;width:100%;min-width:0;text-align:right;padding:7px 4px 7px 8px;font-weight:800;font-size:16px;background:transparent}
+.inbox span{color:var(--sub);font-size:13px;padding-right:8px;white-space:nowrap}
+.rm{border:0;background:none;color:#98A2B3;font-size:22px;cursor:pointer;line-height:1}
+.empty{color:var(--sub);font-size:15px;padding:10px 0}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f > label,.f > .fl{font-weight:800;color:var(--navy);font-size:16px}
+.f .hint{font-size:13px;color:var(--sub)}
+.big{display:flex;align-items:center;border:2px solid var(--navy);border-radius:6px;background:#fff;max-width:360px}
+.big input{border:0;outline:0;padding:9px 12px;width:100%;min-width:0;font-size:22px;font-weight:800;text-align:right}
+.big span{padding:0 14px 0 4px;font-weight:700;color:var(--sub);white-space:nowrap}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.qbtn{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:14px}
+.qbtn:hover{border-color:var(--orange)}
+.seg{display:inline-flex;border:1.5px solid var(--navy);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:#fff;padding:8px 14px;font-size:15px;cursor:pointer;color:var(--navy);font-weight:700}
+.seg button+button{border-left:1px solid var(--navy-soft)}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+select.sel{border:1.5px solid var(--line);border-radius:6px;padding:8px 10px;font-size:15px;background:#fff;max-width:360px}
+.btn{border:0;border-radius:6px;padding:12px 18px;font-weight:800;cursor:pointer}
+.btn.pri{background:var(--orange);color:#fff;font-size:18px;min-width:220px}
+.btn.pri:disabled{background:#F3B48A;cursor:not-allowed}
+.btn.act{background:var(--navy);color:#fff;font-size:15px;padding:10px 16px}
+.btn.act.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn.sm{background:#fff;border:1.5px solid var(--line);font-size:14px;padding:8px 12px}
+.calcrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.msg{font-size:14px;color:var(--orange-ink);font-weight:700;min-height:1em}
+.sum{font-weight:800}
+.sum .bad{color:var(--orange-ink)}
+/* result */
+.result{padding:24px 0}
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.actions{display:flex;gap:8px}
+.actions2{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0 14px}
+.actions2 input{border:1.5px solid var(--line);border-radius:6px;padding:7px 10px;font-size:14px;width:200px}
+.sharewrap{position:relative}
+.sharemenu{position:absolute;right:0;top:calc(100% + 6px);z-index:25;background:#fff;border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 10px 28px rgba(11,45,91,.18);padding:6px;min-width:270px}
+.sharemenu button{display:grid;grid-template-columns:30px 1fr;align-items:center;width:100%;border:0;background:none;text-align:left;
+  padding:9px 10px;border-radius:8px;cursor:pointer;font-size:15px;font-weight:700;color:var(--ink)}
+.sharemenu button span{grid-row:1 / 3;font-size:19px}
+.sharemenu button small{grid-column:2;font-size:12px;font-weight:400;color:var(--sub)}
+.sharemenu button:hover{background:var(--band)}
+.sharemenu button[hidden]{display:none}
+.sharednote{border-left:4px solid var(--navy);background:var(--navy-soft);padding:10px 14px;font-size:14.5px;margin-bottom:12px}
+.warnnote{border-left:4px solid var(--orange);background:#FFF6EF;padding:10px 14px;font-size:14.5px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+.kpi.main{border:2px solid var(--navy)}
+.kpi .k{font-size:14px;color:var(--sub);font-weight:700}
+.kpi .v{font-size:26px;font-weight:800;color:var(--navy);line-height:1.2;margin-top:2px}
+.kpi .s{font-size:13.5px;color:var(--sub)}
+.up{color:#C8331C;font-weight:800} .dn{color:#1D5FC2;font-weight:800}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:3px;padding:1px 6px;margin-left:4px;vertical-align:2px;white-space:nowrap}
+.tag.fact{background:var(--navy-soft);color:var(--navy)}
+.tag.est{background:var(--orange-soft);color:var(--orange-ink)}
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+table.t{width:100%;border-collapse:collapse}
+table.t th,table.t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;font-size:15px;white-space:nowrap}
+table.t th{background:var(--band);color:var(--sub);font-size:13.5px;font-weight:700}
+table.t .l{text-align:left}
+table.t td.nm{white-space:normal;font-weight:800;min-width:180px;overflow-wrap:anywhere}
+table.t td.nm small{display:block;font-weight:400;color:var(--sub);font-size:12.5px}
+table.t tr.tot td{background:var(--band);font-weight:800}
+table.t tr.cur td{background:#FFF6EF}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+.chartbox{position:relative;height:360px;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;margin-bottom:16px}
+.sec{margin-top:20px}
+.notes{margin-top:28px;font-size:15px}
+.notes dl{display:grid;grid-template-columns:200px 1fr;gap:8px 16px;margin:0}
+.notes dt{font-weight:800;color:var(--navy)}
+.notes dd{margin:0}
+.loading{padding:50px;text-align:center;color:var(--sub)}
+footer{margin-top:40px;padding:22px 0 36px;background:var(--band);font-size:13.5px;color:var(--sub)}
+.na{color:#98A2B3}
+.scen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.scen .kpi.mid{border:2px solid var(--orange)}
+.fromhist{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+@media (max-width:900px){
+  .uscards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .form{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .wrap{padding:0 14px}
+  header h1{font-size:24px}
+  .tab{padding:10px 12px;font-size:16px}
+  .srow{grid-template-columns:12px minmax(0,1fr) 120px 26px;gap:8px}
+  .kpi .v{font-size:21px}
+  .scen{grid-template-columns:1fr}
+  .notes dl{grid-template-columns:1fr;gap:2px 0}
+  .notes dd{margin-bottom:10px}
+  .rhead .actions{width:100%}
+  .rhead .btn.act{flex:1}
+  .sharewrap{flex:1} .sharewrap .btn{width:100%}
+  .sharemenu{left:0;right:auto;min-width:0;width:min(320px,calc(100vw - 28px))}
+  .actions2 input{width:100%}
+  .chartbox{height:280px}
+  .pick th:nth-child(3),.pick td:nth-child(3),.pick th:nth-child(6),.pick td:nth-child(6){display:none}
+}
+/* ---------- print report (separate layout used only for PDF) ---------- */
+#printReport{display:none}
+@media print{
+  @page{size:A4;margin:10mm 10mm 9mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{background:#fff;font-size:9pt;padding:0!important;margin:0}
+  body > *:not(#printReport){display:none!important}
+  #printReport{display:block}
+}
+.rp{font-family:var(--font);color:var(--ink);font-size:9pt;line-height:1.4;word-break:keep-all}
+.rp-page{height:277mm;display:flex;flex-direction:column;overflow:hidden;break-after:page;page-break-after:always}
+.rp-page:last-child{break-after:auto;page-break-after:auto}
+.rp-head{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--navy);color:#fff;border-bottom:3px solid var(--orange);padding:9px 12px}
+.rp-t{font-size:15pt;font-weight:800;line-height:1.2}
+.rp-s{font-size:8.5pt;color:#C9D6EA;margin-top:2px}
+.rp-meta{border-collapse:collapse;font-size:8pt;color:#fff}
+.rp-meta th{color:#C9D6EA;font-weight:400;text-align:left;padding:0 10px 1px 0;white-space:nowrap}
+.rp-meta td{text-align:right;font-weight:700;white-space:nowrap}
+.rp h3{font-size:10.5pt;font-weight:800;color:var(--navy);margin:11px 0 5px;padding-left:7px;border-left:4px solid var(--orange)}
+.rp .rsec{padding-top:2px}
+.rp table.t{border-collapse:collapse;width:100%;font-size:8.3pt;table-layout:fixed}
+.rp table.t th,.rp table.t td{border:1px solid #D5DAE1;padding:3px 5px;text-align:right;white-space:normal;font-size:8.3pt}
+.rp table.t th{background:var(--band);color:var(--sub);font-weight:700;font-size:8pt}
+.rp table.t .l{text-align:left}
+.rp table.t tr.tot td{background:#EEF2F7;font-weight:800}
+.rp table.t tr.cur td{background:#FFF1E6;font-weight:700}
+.rp table.kv th{text-align:left;width:18%}
+.rp table.kv td{font-weight:700}
+.rp table.kpi4 td{font-size:11pt;font-weight:800;color:var(--navy);text-align:center}
+.rp table.kpi4 th{text-align:center}
+.rp table.kpi4 td small{display:block;font-size:7.5pt;font-weight:400;color:var(--sub)}
+.rp .chart{border:1px solid #D5DAE1;padding:4px}
+.rp .chart img{width:100%;display:block;aspect-ratio:1000/430;height:auto}
+.rp .note{border-top:1px solid #D5DAE1;padding-top:5px;font-size:7.3pt;color:var(--sub);line-height:1.45;margin-top:8px}
+.rp .dot{width:8px;height:8px;margin-right:4px}
+.rp .up{color:#C8331C} .rp .dn{color:#1D5FC2}
+.rp-run{font-size:7.5pt;color:#A3ACBB;border-bottom:1px solid #E3E6EB;padding-bottom:3px;margin-bottom:2px}
+.rp-foot{margin-top:auto;display:flex;justify-content:space-between;font-size:7.5pt;color:#B4BCC8;padding-top:4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>적립식 투자 플래너</h1>
+    <p>국내 상장 ETF·미국 대표 ETF·펀드를 최대 5개 골라 매월 적립했을 때, 과거 3·5·10년 실제 결과와 미래 예상 금액을 계산합니다.</p>
+    <div class="meta">
+      <span>데이터 기준 <b id="asof">—</b></span>
+      <span>국내 ETF 시세 <b>네이버 금융</b> · 분배금 <b>SEIBro(한국예탁결제원)</b></span>
+      <span>미국 ETF·환율 <b>Yahoo Finance</b></span>
+      <span>펀드 기준가 <b>금융투자협회 전자공시 파일</b></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-past" aria-selected="true" aria-controls="panel-past">과거 적립 백테스트</button>
+    <button class="tab" role="tab" id="tab-fut" aria-selected="false" aria-controls="panel-fut">미래 투자계산서</button>
+  </div>
+
+  <!-- ===================== PAST ===================== -->
+  <div class="panel" id="panel-past" role="tabpanel" aria-labelledby="tab-past">
+    <section class="blk" aria-labelledby="h-pick">
+      <h2 id="h-pick"><span class="step">1</span>상품 고르기 <small style="font-size:15px;color:var(--sub);font-weight:700">(최대 5개)</small></h2>
+      <div class="src" role="group" aria-label="상품 종류">
+        <button class="chip src-c" data-src="KR" aria-pressed="true">국내 상장 ETF</button>
+        <button class="chip src-c" data-src="US" aria-pressed="false">미국 대표 ETF 10</button>
+        <button class="chip src-c" data-src="FUND" aria-pressed="false">펀드 (기준가 파일)</button>
+      </div>
+      <div id="srcKR">
+        <div class="fgroup" id="cats"></div>
+        <div class="fgroup"><input class="search" id="q" type="search" placeholder="ETF 이름 또는 종목코드 (예: 200, 나스닥, 360750)" aria-label="ETF 검색"><span class="lead" id="krCount" style="margin:0"></span></div>
+        <div class="pick" id="krPick"><div class="loading">데이터를 불러오는 중입니다.</div></div>
+      </div>
+      <div id="srcUS" hidden>
+        <p class="lead">미국 상장 원본 ETF입니다. 매월 원화로 적립해 그날 환율로 달러 환전 후 매수한 것으로 계산하고, 평가금액도 원화로 환산합니다(환율 효과 포함).</p>
+        <div class="uscards" id="usCards"></div>
+      </div>
+      <div id="srcFUND" hidden>
+        <div class="fundbox">
+          <b>펀드는 기준가 파일을 올려 계산합니다.</b>
+          <ol>
+            <li>금융투자협회 전자공시(<a href="https://dis.kofia.or.kr" target="_blank" rel="noopener">dis.kofia.or.kr</a>) → 펀드공시 → 펀드기준가격 → <b>기준가격변동추이</b>에서 펀드를 조회합니다.</li>
+            <li>기간을 원하는 만큼(예: 10년) 넣고 엑셀로 저장합니다. 판매사 HTS 기준가 엑셀도 됩니다.</li>
+            <li>아래에 파일을 올리거나, 날짜·기준가 두 열을 복사해 붙여넣습니다.</li>
+          </ol>
+          <div class="row"><input type="text" id="fundName" placeholder="펀드 이름 (예: 미래에셋 ○○ 펀드 C-e)"></div>
+          <div class="row"><input type="file" id="fundFile" accept=".xlsx,.xls,.csv,.txt"><span class="lead" style="margin:0">또는 붙여넣기 ↓</span></div>
+          <div class="row" style="display:block"><textarea id="fundPaste" placeholder="2016-01-04	1,023.45&#10;2016-01-05	1,019.80&#10;…"></textarea></div>
+          <div class="row"><button class="btn sm" id="fundAdd">펀드 담기</button><span class="msg" id="fundMsg"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="blk" aria-labelledby="h-amt">
+      <h2 id="h-amt"><span class="step">2</span>담은 상품과 매월 적립 금액</h2>
+      <div class="fgroup" style="margin-bottom:10px">
+        <span class="seg" role="group" aria-label="입력 방식">
+          <button data-mode="w" aria-pressed="true">월 총액 + 비율(%)</button>
+          <button data-mode="a" aria-pressed="false">상품별 금액(원)</button>
+        </span>
+      </div>
+      <div class="f" id="totalWrap" style="margin-bottom:12px">
+        <label for="mTotal">매월 적립 총액</label>
+        <div class="big"><input id="mTotal" inputmode="numeric" value="1,000,000"><span>원</span></div>
+        <div class="quick"></div>
+      </div>
+      <div class="selbox"><div id="selList"></div><div class="sum" id="selSum" style="margin-top:8px"></div></div>
+    </section>
+
+    <section class="blk" aria-labelledby="h-cond">
+      <h2 id="h-cond"><span class="step">3</span>조건</h2>
+      <div class="form">
+        <div class="f">
+          <span class="fl">적립 기간 (평가 기준일부터 거꾸로)</span>
+          <span class="seg" id="yrs" role="group" aria-label="기간">
+            <button data-y="3" aria-pressed="false">최근 3년</button>
+            <button data-y="5" aria-pressed="true">최근 5년</button>
+            <button data-y="10" aria-pressed="false">최근 10년</button>
+            <button data-y="c" aria-pressed="false">시작월 직접</button>
+          </span>
+          <select class="sel" id="startYM" hidden aria-label="시작월"></select>
+          <span class="hint">결과에는 3·5·10년 비교표가 함께 나옵니다.</span>
+        </div>
+        <div class="f">
+          <label for="buyDay">매수일</label>
+          <select class="sel" id="buyDay"></select>
+          <span class="hint">휴장일이면 다음 거래일 종가로 매수합니다.</span>
+        </div>
+        <div class="f">
+          <span class="fl">분배금·배당금</span>
+          <span class="seg" id="divMode" role="group" aria-label="분배금 처리">
+            <button data-d="g" aria-pressed="true">재투자 (세전)</button>
+            <button data-d="n" aria-pressed="false">재투자 (세후 15.4%)</button>
+            <button data-d="c" aria-pressed="false">현금 보관</button>
+          </span>
+          <span class="hint">펀드는 기준가에 이미 반영되어 있어 해당 없음.</span>
+        </div>
+        <div class="f">
+          <label for="initAmt">시작 시 일시 투자금 (선택)</label>
+          <div class="big"><input id="initAmt" inputmode="numeric" value="0"><span>원</span></div>
+          <span class="hint">첫 적립일에 같은 비율로 함께 매수합니다.</span>
+        </div>
+      </div>
+      <div class="calcrow"><button class="btn pri" id="calc" disabled>계산하기</button><span class="msg" id="msg"></span></div>
+    </section>
+    <section class="result" id="resPast" hidden></section>
+  </div>
+
+  <!-- ===================== FUTURE ===================== -->
+  <div class="panel" id="panel-fut" role="tabpanel" aria-labelledby="tab-fut" hidden>
+    <section class="blk">
+      <h2><span class="step">1</span>투자 조건</h2>
+      <div class="form">
+        <div class="f"><label for="fM">매월 적립액</label><div class="big"><input id="fM" inputmode="numeric" value="1,000,000"><span>원</span></div>
+          <div class="quick" id="fMq"></div></div>
+        <div class="f"><label for="fI">시작 시 일시 투자금 (선택)</label><div class="big"><input id="fI" inputmode="numeric" value="0"><span>원</span></div></div>
+        <div class="f"><label for="fY">투자 기간</label><div class="big"><input id="fY" inputmode="numeric" value="10"><span>년</span></div>
+          <div class="quick" id="fYq"></div></div>
+        <div class="f"><label for="fR">예상 연 수익률</label><div class="big"><input id="fR" inputmode="decimal" value="7"><span>% / 년</span></div>
+          <div class="quick" id="fRq"></div>
+          <div class="fromhist" id="fromHist"></div></div>
+        <div class="f"><label for="fG">적립액 연 증액률 (선택)</label><div class="big"><input id="fG" inputmode="decimal" value="0"><span>% / 년</span></div>
+          <span class="hint">예: 3% → 매년 1월부터 월 적립액을 3%씩 늘림</span></div>
+        <div class="f"><label for="fS">시나리오 폭</label><div class="big"><input id="fS" inputmode="decimal" value="2"><span>%p</span></div>
+          <span class="hint">예상 수익률 ± 이 값으로 보수·낙관 시나리오를 같이 계산</span></div>
+      </div>
+      <div class="calcrow"><button class="btn pri" id="fCalc">계산하기</button><span class="msg" id="fMsg"></span></div>
+    </section>
+    <section class="result" id="resFut" hidden></section>
+  </div>
+
+  <section class="notes" aria-labelledby="h-notes">
+    <h2 id="h-notes">계산 기준</h2>
+    <dl>
+      <dt>매수 방식</dt><dd>매월 정한 날(휴장 시 다음 거래일) 종가로 금액만큼 매수합니다. 계산을 위해 소수점 수량 매수를 가정합니다. 매매 수수료·호가 차이는 반영하지 않습니다(ETF 보수는 가격에 이미 반영).</dd>
+      <dt>기간</dt><dd>평가 기준일(선택한 상품 모두 가격이 있는 마지막 날)에서 거꾸로 셉니다. ‘최근 5년’은 60회 적립이며, 마지막 적립은 기준일 이전에 매수일이 지난 가장 최근 달입니다. 상장이 늦은 상품이 있으면 그 상품의 첫 거래 이후로 시작월을 자동으로 늦추고 결과에 표시합니다.</dd>
+      <dt>분배금 <span class="tag fact">실제 지급분</span></dt><dd>국내 ETF는 SEIBro 지급기준일 기준, 분배락일(기준일 전 거래일)에 보유 수량만큼 받아 그날 종가로 재투자합니다. 미국 ETF는 Yahoo 배당락일 기준입니다. 세후는 분배금 전액에 15.4%를 뗀 값(보수적)이며, 매도 시 세금은 반영하지 않습니다.</dd>
+      <dt>미국 ETF 환율</dt><dd>매수일 원/달러 환율(Yahoo KRW=X)로 환전한 것으로 보고, 평가금액도 평가 기준일 환율로 원화 환산합니다. 환전 수수료는 반영하지 않습니다.</dd>
+      <dt>연환산 수익률(IRR)</dt><dd>적립식은 돈이 들어간 시점이 다르므로 매월 납입일과 금액을 반영한 내부수익률(XIRR, 금액가중 수익률)입니다. 누적 수익률(평가손익 ÷ 납입원금)과 다릅니다.</dd>
+      <dt>거치식 비교</dt><dd>같은 총 납입원금을 첫 적립일에 한 번에 넣었을 때의 결과입니다.</dd>
+      <dt>펀드 기준가</dt><dd>올린 파일의 기준가를 그대로 씁니다. 결산 재투자로 기준가가 1,000원 근처로 내려간 날은 자동으로 이어 붙여 보정하고 결과에 표시합니다. 수정기준가 파일이면 보정 없이 그대로 씁니다.</dd>
+      <dt>미래 투자계산서 <span class="tag est">추정</span></dt><dd>입력한 연 수익률을 월 복리로 나눠(월 수익률 = (1+연 수익률)^(1/12)−1) 매월 초 적립한다고 가정한 추정치입니다. 실제 수익률은 매년 달라지며 손실이 날 수 있습니다.</dd>
+    </dl>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  과거 결과는 실제 가격·분배 기록으로 계산한 값이며 미래 수익을 보장하지 않습니다. 미래 투자계산서는 입력한 수익률을 가정한 추정치입니다. 투자 권유가 아닙니다.
+</div></footer>
+
+<script>
+"use strict";
+const RAW = "https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/dca-planner-data/";
+const MAX_SEL = 5;
+const COLORS = ["#0B2D5B", "#F37321", "#2A9D8F", "#7A5195", "#8D99AE"];
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const won = v => v == null || !isFinite(v) ? "—" : Math.round(v).toLocaleString("ko-KR") + "원";
+const man = v => {
+  if (v == null || !isFinite(v)) return "—";
+  const sgn = v < 0 ? "-" : "", a = Math.abs(Math.round(v));
+  if (a >= 1e8){ const e = Math.floor(a / 1e8), m = Math.round((a - e * 1e8) / 1e4); return `${sgn}${e.toLocaleString("ko-KR")}억${m ? " " + m.toLocaleString("ko-KR") + "만" : ""}원`; }
+  if (a >= 1e4) return `${sgn}${Math.round(a / 1e4).toLocaleString("ko-KR")}만원`;
+  return sgn + a.toLocaleString("ko-KR") + "원";
+};
+const pct = (v, d = 2) => v == null || !isFinite(v) ? '<span class="na">—</span>' : `<span class="${v >= 0 ? "up" : "dn"}">${v >= 0 ? "+" : ""}${(v * 100).toFixed(d)}%</span>`;
+const pctPlain = (v, d = 2) => v == null || !isFinite(v) ? "—" : `${v >= 0 ? "+" : ""}${(v * 100).toFixed(d)}%`;
+const num = s => parseFloat(String(s).replace(/[^0-9.\-]/g, "")) || 0;
+/* calendar days as integers (days since 1970-01-01, UTC) */
+const dayOf = (y, m, d) => Math.round(Date.UTC(y, m - 1, d) / 864e5);
+const dayISO = s => dayOf(+s.slice(0, 4), +s.slice(5, 7), +s.slice(8, 10));
+const dDate = n => new Date(n * 864e5);
+const fmtDay = n => { const d = dDate(n); return `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, "0")}.${String(d.getUTCDate()).padStart(2, "0")}`; };
+const fmtYM = ym => `${Math.floor(ym / 12)}.${String(ym % 12 + 1).padStart(2, "0")}`;
+const ymOfDay = n => { const d = dDate(n); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
+const lastDom = ym => new Date(Date.UTC(Math.floor(ym / 12), ym % 12 + 1, 0)).getUTCDate();
+const targetDay = (ym, bd) => dayOf(Math.floor(ym / 12), ym % 12 + 1, Math.min(bd, lastDom(ym)));
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`; };
+
+let U = null;                 // universe
+const SERIES = {};            // id -> unpacked series
+const state = { src: "KR", cat: "전체", q: "", sel: [], mode: "w", years: "5", startYM: null, buyDay: 1, div: "g" };
+let lastPast = null, lastFut = null, chartPast = null, chartFut = null, sharedView = false;
+
+/* ---------- series ---------- */
+function unpack(j){
+  const n = j.px.length, days = new Int32Array(n), px = new Float64Array(n);
+  days[0] = dayISO(j.d0); px[0] = j.px[0];
+  for (let i = 1; i < n; i++){ days[i] = days[i - 1] + j.dd[i - 1]; px[i] = j.px[i]; }
+  const dv = (j.dv || []).map(([i, a]) => [i, a]).sort((a, b) => a[0] - b[0]);
+  return { id: j.id, n: j.n, cur: j.cur || "KRW", days, px, dv, warn: j.warn || null };
+}
+async function loadSeries(id){
+  if (SERIES[id]) return SERIES[id];
+  const r = await fetch(RAW + "p/" + encodeURIComponent(id) + ".json", {cache: "no-cache"});
+  if (!r.ok) throw new Error("시세를 불러오지 못했습니다: " + id);
+  return SERIES[id] = unpack(await r.json());
+}
+/* first index with day >= d */
+function idxOnAfter(s, d){ let lo = 0, hi = s.days.length; while (lo < hi){ const m = (lo + hi) >> 1; if (s.days[m] < d) lo = m + 1; else hi = m; } return lo < s.days.length ? lo : -1; }
+/* last index with day <= d */
+function idxOnBefore(s, d){ let lo = 0, hi = s.days.length; while (lo < hi){ const m = (lo + hi) >> 1; if (s.days[m] <= d) lo = m + 1; else hi = m; } return lo - 1; }
+
+/* ---------- universe / picker ---------- */
+const CATS = ["전체", "국내 시장지수", "국내 업종·테마", "해외 주식", "채권", "원자재", "레버리지·인버스", "기타"];
+function itemInfo(id){ return state.sel.find(s => s.id === id); }
+function renderCats(){
+  $("#cats").innerHTML = CATS.map(c => `<button class="chip" data-cat="${esc(c)}" aria-pressed="${state.cat === c}">${esc(c)}</button>`).join("");
+  $$("#cats .chip").forEach(b => b.onclick = () => { state.cat = b.dataset.cat; renderCats(); renderKR(); });
+}
+function renderKR(){
+  if (!U) return;
+  const q = state.q.toLowerCase().replace(/\s+/g, "");
+  let list = U.list.filter(u => u.k === "KR");
+  if (state.cat !== "전체") list = list.filter(u => u.cat === state.cat);
+  if (q) list = list.filter(u => (u.n + u.id).toLowerCase().replace(/\s+/g, "").includes(q));
+  list.sort((a, b) => (b.aum || 0) - (a.aum || 0));
+  $("#krCount").textContent = `${list.length.toLocaleString("ko-KR")}개 · 순자산 큰 순`;
+  const show = list.slice(0, 150);
+  $("#krPick").innerHTML = `<table><thead><tr><th class="l"></th><th class="l">ETF</th><th class="l">유형</th><th>현재가</th><th>순자산</th><th>데이터 시작</th></tr></thead><tbody>${
+    show.map(u => `<tr data-id="${u.id}" class="${itemInfo(u.id) ? "sel" : ""}"><td class="l"><span class="addbox">${itemInfo(u.id) ? "✓" : ""}</span></td>
+      <td class="l nm">${esc(u.n)}<small>${u.id}${u.warn ? " · 가격 급변 구간 있음(분할 등 확인)" : ""}</small></td><td class="l">${esc(u.cat)}</td>
+      <td>${Math.round(u.px).toLocaleString("ko-KR")}</td><td>${u.aum ? u.aum.toLocaleString("ko-KR") + "억" : "—"}</td><td>${u.first.slice(0, 7).replace("-", ".")}</td></tr>`).join("")
+  }</tbody></table>${list.length > show.length ? `<p class="lead" style="padding:8px 10px">상위 ${show.length}개만 표시합니다. 이름·코드로 검색해 주세요.</p>` : ""}`;
+  $$("#krPick tr[data-id]").forEach(tr => tr.onclick = () => toggleItem({id: tr.dataset.id, kind: "KR"}));
+}
+function renderUS(){
+  if (!U) return;
+  $("#usCards").innerHTML = U.list.filter(u => u.k === "US").map(u => `<button class="uscard ${itemInfo(u.id) ? "sel" : ""}" data-id="${u.id}"><b>${u.id}</b><span>${esc(u.n)}</span><span>${esc(u.cat)} · ${u.first.slice(0, 4)}년~</span></button>`).join("");
+  $$("#usCards .uscard").forEach(b => b.onclick = () => toggleItem({id: b.dataset.id, kind: "US"}));
+}
+function nameOf(it){ if (it.kind === "FUND") return it.name; const u = U.list.find(x => x.id === it.id); return u ? u.n : it.id; }
+function subOf(it){
+  if (it.kind === "FUND") return `펀드 · 기준가 ${it.series.days.length.toLocaleString("ko-KR")}일 (${fmtDay(it.series.days[0])}~)${it.resets ? ` · 결산 보정 ${it.resets}회` : ""}`;
+  const u = U.list.find(x => x.id === it.id);
+  return it.kind === "US" ? `미국 ETF ${u.id} · 원화 환산` : `${u.id} · ${u.cat}`;
+}
+function toggleItem(it){
+  const i = state.sel.findIndex(s => s.id === it.id);
+  if (i >= 0) state.sel.splice(i, 1);
+  else {
+    if (state.sel.length >= MAX_SEL){ $("#msg").textContent = `최대 ${MAX_SEL}개까지 담을 수 있습니다.`; return; }
+    state.sel.push({...it, w: 0, a: 0});
+    equalize();
+  }
+  $("#msg").textContent = "";
+  renderSel(); renderKR(); renderUS();
+}
+function equalize(){
+  const n = state.sel.length; if (!n) return;
+  const base = Math.floor(1000 / n) / 10;
+  state.sel.forEach((s, i) => s.w = i === 0 ? +(100 - base * (n - 1)).toFixed(1) : base);
+  const tot = num($("#mTotal").value);
+  state.sel.forEach(s => s.a = Math.round(tot * s.w / 100));
+}
+function monthlyAmounts(){
+  if (state.mode === "w"){ const tot = num($("#mTotal").value); return state.sel.map(s => tot * (s.w || 0) / 100); }
+  return state.sel.map(s => s.a || 0);
+}
+function renderSel(){
+  const box = $("#selList");
+  $("#totalWrap").hidden = state.mode !== "w";
+  if (!state.sel.length){ box.innerHTML = `<div class="empty">위에서 상품을 눌러 담아주세요. 최대 5개까지 섞을 수 있습니다.</div>`; $("#selSum").textContent = ""; $("#calc").disabled = true; return; }
+  box.innerHTML = state.sel.map((s, i) => `<div class="srow"><span class="dot" style="background:${COLORS[i]}"></span>
+    <div class="n">${esc(nameOf(s))}<small>${esc(subOf(s))}</small></div>
+    <div class="inbox">${state.mode === "w"
+      ? `<input data-i="${i}" data-f="w" inputmode="decimal" value="${s.w}" aria-label="비율"><span>%</span>`
+      : `<input data-i="${i}" data-f="a" inputmode="numeric" value="${Math.round(s.a).toLocaleString("ko-KR")}" aria-label="월 금액"><span>원</span>`}</div>
+    <button class="rm" data-rm="${i}" aria-label="빼기">×</button></div>`).join("")
+    + (state.mode === "w" ? `<div style="margin-top:8px"><button class="btn sm" id="eqBtn">균등 배분</button></div>` : "");
+  $$("#selList input").forEach(inp => inp.addEventListener("input", () => {
+    const s = state.sel[+inp.dataset.i];
+    if (inp.dataset.f === "w") s.w = num(inp.value);
+    else { const v = num(inp.value); s.a = v; inp.value = v ? Math.round(v).toLocaleString("ko-KR") : ""; }
+    updSum();
+  }));
+  $$("#selList .rm").forEach(b => b.onclick = () => { state.sel.splice(+b.dataset.rm, 1); if (state.mode === "w") equalize(); renderSel(); renderKR(); renderUS(); });
+  const eq = $("#eqBtn"); if (eq) eq.onclick = () => { equalize(); renderSel(); };
+  updSum();
+}
+function updSum(){
+  const amts = monthlyAmounts(), tot = amts.reduce((a, b) => a + b, 0);
+  let ok = tot > 0;
+  if (state.mode === "w"){
+    const ws = state.sel.reduce((a, s) => a + (s.w || 0), 0);
+    const bad = Math.abs(ws - 100) > 0.05;
+    if (bad) ok = false;
+    $("#selSum").innerHTML = `비율 합계 <span class="${bad ? "bad" : ""}">${ws.toFixed(1)}%</span>${bad ? " — 100%가 되도록 맞춰주세요" : ""} · 매월 ${won(tot)}`;
+  } else $("#selSum").innerHTML = `매월 적립 합계 <b>${won(tot)}</b> (${man(tot)})`;
+  $("#calc").disabled = !ok || !state.sel.length;
+}
+
+/* ---------- fund file ---------- */
+async function readFundRows(){
+  const f = $("#fundFile").files[0];
+  let rows = [];
+  if (f){
+    if (/\.(xlsx|xls)$/i.test(f.name)){
+      if (!window.XLSX) await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; s.onload = res; s.onerror = () => rej(new Error("엑셀 읽기 도구를 불러오지 못했습니다.")); document.head.appendChild(s); });
+      const wb = XLSX.read(await f.arrayBuffer(), {type: "array", cellDates: true});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      rows = XLSX.utils.sheet_to_json(ws, {header: 1, raw: true, defval: ""});
+    } else {
+      const txt = await f.text();
+      rows = txt.split(/\r?\n/).map(l => l.split(/\t|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(c => c.replace(/^"|"$/g, "").trim()));
+    }
+  } else {
+    rows = $("#fundPaste").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => l.split(/\t|\s{2,}|\s(?=[\d,.]+$)/));
+  }
+  return rows;
+}
+function parseDateCell(v){
+  if (v instanceof Date && !isNaN(v)) return dayOf(v.getFullYear(), v.getMonth() + 1, v.getDate());
+  if (typeof v === "number" && v > 20000 && v < 80000){ /* Excel serial */ return Math.round(v - 25569); }
+  const s = String(v).trim(); let m;
+  if ((m = s.match(/^(\d{4})[.\-/년\s]*(\d{1,2})[.\-/월\s]*(\d{1,2})/))) return dayOf(+m[1], +m[2], +m[3]);
+  if ((m = s.match(/^(\d{4})(\d{2})(\d{2})$/))) return dayOf(+m[1], +m[2], +m[3]);
+  return null;
+}
+function buildFund(rows){
+  /* find columns: header row with 일자/기준일 and 기준가 (prefer 수정기준가) */
+  let dc = -1, pc = -1, start = 0, adjusted = false;
+  for (let r = 0; r < Math.min(rows.length, 15); r++){
+    const h = rows[r].map(c => String(c).replace(/\s/g, ""));
+    const d = h.findIndex(c => /기준일|일자|날짜|date/i.test(c));
+    let p = h.findIndex(c => /수정기준가/.test(c));
+    if (p >= 0) adjusted = true;
+    else p = h.findIndex(c => /^기준가|기준가격|nav/i.test(c) && !/과표|등락|대비|전일/.test(c));
+    if (d >= 0 && p >= 0){ dc = d; pc = p; start = r + 1; break; }
+  }
+  if (dc < 0){ /* no header: first column that parses as dates, next numeric column */
+    dc = 0; pc = 1; start = 0;
+  }
+  const pts = [];
+  for (let r = start; r < rows.length; r++){
+    const row = rows[r]; if (!row || row.length <= Math.max(dc, pc)) continue;
+    const d = parseDateCell(row[dc]); const p = typeof row[pc] === "number" ? row[pc] : parseFloat(String(row[pc]).replace(/[^0-9.\-]/g, ""));
+    if (d != null && p > 0) pts.push([d, p]);
+  }
+  pts.sort((a, b) => a[0] - b[0]);
+  const ded = []; pts.forEach(p => { if (!ded.length || ded[ded.length - 1][0] !== p[0]) ded.push(p); else ded[ded.length - 1] = p; });
+  if (ded.length < 30) throw new Error("날짜·기준가를 30일 이상 읽지 못했습니다. 열 제목(기준일자, 기준가격)이 있는지 확인해 주세요.");
+  /* settlement re-investment: NAV reset to ~1,000 -> chain-link so the investor's value stays continuous */
+  let resets = 0; const px = [ded[0][1]]; let f = 1;
+  for (let i = 1; i < ded.length; i++){
+    const prev = ded[i - 1][1], cur = ded[i][1];
+    if (!adjusted && cur < prev * 0.97 && cur >= 990 && cur <= 1010 && prev > 1015){ f *= prev / cur; resets++; }
+    px.push(cur * f);
+  }
+  const days = Int32Array.from(ded.map(p => p[0]));
+  return { series: { id: "", n: "", cur: "KRW", days, px: Float64Array.from(px), dv: [] }, resets, adjusted };
+}
+async function addFund(){
+  const msg = $("#fundMsg"); msg.textContent = "";
+  try {
+    if (state.sel.length >= MAX_SEL) throw new Error(`최대 ${MAX_SEL}개까지 담을 수 있습니다.`);
+    const rows = await readFundRows();
+    const {series, resets, adjusted} = buildFund(rows);
+    const name = $("#fundName").value.trim() || `펀드 ${state.sel.filter(s => s.kind === "FUND").length + 1}`;
+    const id = "FUND" + Date.now();
+    series.id = id; series.n = name; SERIES[id] = series;
+    state.sel.push({id, kind: "FUND", name, series, resets, adjusted, w: 0, a: 0});
+    equalize(); renderSel();
+    msg.textContent = `담았습니다: ${fmtDay(series.days[0])} ~ ${fmtDay(series.days[series.days.length - 1])}, ${series.days.length.toLocaleString("ko-KR")}일${resets ? `, 결산 재투자 ${resets}회 보정` : ""}${adjusted ? " (수정기준가 사용)" : ""}`;
+    $("#fundFile").value = ""; $("#fundPaste").value = ""; $("#fundName").value = "";
+  } catch(e){ msg.textContent = e.message; }
+}
+
+/* ---------- engine ---------- */
+let FX = null;
+function fxAt(d){ const i = idxOnBefore(FX, d); return i >= 0 ? FX.px[i] : FX.px[0]; }
+const taxRate = () => state.div === "n" ? 0.154 : 0;
+
+/* common evaluation date and month window for a set of loaded items */
+function window_(items, nMonths, startYM, bd){
+  let end = Math.min(...items.map(it => it.s.days[it.s.days.length - 1]));
+  if (items.some(it => it.kind === "US")) end = Math.min(end, FX.days[FX.days.length - 1]);
+  let firstOK = Math.max(...items.map(it => it.s.days[0]));
+  if (items.some(it => it.kind === "US")) firstOK = Math.max(firstOK, FX.days[0]);
+  /* last month whose buy can happen on or before the evaluation date for every item */
+  let last = ymOfDay(end);
+  const feasible = ym => items.every(it => { const i = idxOnAfter(it.s, targetDay(ym, bd)); return i >= 0 && it.s.days[i] <= end; });
+  while (!feasible(last)) last--;
+  let first = startYM != null ? startYM : last - nMonths + 1;
+  let adjusted = false;
+  while (targetDay(first, bd) < firstOK){ first++; adjusted = true; }
+  if (first > last) return null;
+  return {end, first, last, n: last - first + 1, adjusted, wanted: startYM != null ? null : nMonths};
+}
+
+/* simulate one item: contributions [{ym, amt}] (KRW), returns timeline + totals */
+function simItem(it, contribs, bd, end, tax, cashMode){
+  const s = it.s, us = it.kind === "US";
+  const buys = contribs.map(c => { const i = idxOnAfter(s, targetDay(c.ym, bd)); return {i, amt: c.amt}; }).filter(b => b.i >= 0 && s.days[b.i] <= end);
+  const endIdx = idxOnBefore(s, end);
+  const ev = [];                                   // [idx, type, value]  type 0 = distribution (processed first), 1 = buy
+  buys.forEach(b => ev.push([b.i, 1, b.amt]));
+  const firstBuy = buys.length ? buys[0].i : Infinity;
+  s.dv.forEach(([i, a]) => { if (i > firstBuy && i <= endIdx) ev.push([i, 0, a]); });
+  ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  let units = 0, cash = 0, principal = 0, distGross = 0, distNet = 0;
+  const tl = [];                                   // after each event: [day, units, cash, principal]
+  const flows = [];
+  for (const [i, type, v] of ev){
+    const fx = us ? fxAt(s.days[i]) : 1;
+    if (type === 1){
+      units += v / (s.px[i] * fx); principal += v; flows.push([s.days[i], -v]);
+    } else {
+      const g = units * v * fx, n = g * (1 - tax);
+      distGross += g; distNet += n;
+      if (cashMode) cash += n; else units += n / (s.px[i] * fx);
+    }
+    tl.push([s.days[i], units, cash, principal]);
+  }
+  const valueAt = d => {
+    let lo = 0, hi = tl.length; while (lo < hi){ const m = (lo + hi) >> 1; if (tl[m][0] <= d) lo = m + 1; else hi = m; }
+    if (lo === 0) return {v: 0, p: 0};
+    const [, u, c, p] = tl[lo - 1]; const k = idxOnBefore(s, d);
+    return {v: u * s.px[k] * (us ? fxAt(d) : 1) + c, p};
+  };
+  const fin = valueAt(end);
+  return {it, units, cash, principal, value: fin.v, distGross, distNet, flows, valueAt, nBuys: buys.length,
+          firstDay: buys.length ? s.days[buys[0].i] : null, lastPx: s.px[endIdx], endDay: s.days[endIdx]};
+}
+
+function xirr(flows){
+  if (!flows.length) return null;
+  const t0 = flows[0][0];
+  const f = r => flows.reduce((a, [d, v]) => a + v / Math.pow(1 + r, (d - t0) / 365), 0);
+  let lo = -0.99, hi = 10, flo = f(lo), fhi = f(hi);
+  if (flo * fhi > 0) return null;
+  for (let k = 0; k < 200; k++){
+    const mid = (lo + hi) / 2, fm = f(mid);
+    if (Math.abs(fm) < 1e-7) return mid;
+    if (flo * fm < 0){ hi = mid; fhi = fm; } else { lo = mid; flo = fm; }
+  }
+  return (lo + hi) / 2;
+}
+
+function runPeriod(items, amts, init, nMonths, startYM){
+  const bd = state.buyDay, tax = taxRate(), cashMode = state.div === "c";
+  const w = window_(items, nMonths, startYM, bd);
+  if (!w) return null;
+  const totM = amts.reduce((a, b) => a + b, 0);
+  const res = items.map((it, k) => {
+    const contribs = [];
+    for (let ym = w.first; ym <= w.last; ym++) contribs.push({ym, amt: amts[k] + (ym === w.first && init ? init * amts[k] / totM : 0)});
+    return simItem(it, contribs, bd, w.end, tax, cashMode);
+  });
+  const principal = res.reduce((a, r) => a + r.principal, 0);
+  const value = res.reduce((a, r) => a + r.value, 0);
+  const flows = res.flatMap(r => r.flows).sort((a, b) => a[0] - b[0]);
+  const irr = xirr([...flows, [w.end, value]]);
+  res.forEach(r => r.irr = xirr([...r.flows, [w.end, r.value]]));
+  /* lump sum: the same total principal on the first buy date, same weights */
+  const lump = items.map((it, k) => simItem(it, [{ym: w.first, amt: principal * amts[k] / totM}], bd, w.end, tax, cashMode));
+  const lumpValue = lump.reduce((a, r) => a + r.value, 0);
+  const lumpFirst = Math.min(...lump.map(r => r.firstDay));
+  /* month-end points */
+  const pts = [];
+  for (let ym = w.first; ym <= ymOfDay(w.end); ym++){
+    const d = Math.min(targetDay(ym + 1, 1) - 1, w.end);
+    const v = res.reduce((a, r) => a + r.valueAt(d).v, 0), p = res.reduce((a, r) => a + r.valueAt(d).p, 0);
+    pts.push({d, v, p});
+  }
+  if (pts[pts.length - 1].d !== w.end) pts.push({d: w.end, v: value, p: principal});
+  let worst = null;
+  pts.forEach(pt => { if (pt.p > 0){ const r = pt.v / pt.p - 1; if (!worst || r < worst.r) worst = {r, d: pt.d}; } });
+  const years = [];
+  const yEnd = new Map(); pts.forEach(pt => yEnd.set(dDate(pt.d).getUTCFullYear(), pt));
+  yEnd.forEach((pt, y) => years.push({y, ...pt}));
+  return {w, res, principal, value, irr, profit: value - principal, ret: principal ? value / principal - 1 : null,
+          lumpValue, lumpRet: principal ? lumpValue / principal - 1 : null, lumpIrr: xirr([[lumpFirst, -principal], [w.end, lumpValue]]),
+          pts, worst, years, init};
+}
+
+async function calculate(){
+  const msg = $("#msg"); msg.textContent = "";
+  if (!state.sel.length) return;
+  $("#calc").disabled = true; $("#calc").textContent = "계산 중…";
+  try {
+    const items = [];
+    for (const s of state.sel){
+      const ser = s.kind === "FUND" ? s.series : await loadSeries(s.id);
+      items.push({kind: s.kind, id: s.id, name: nameOf(s), s: ser, sel: s});
+    }
+    if (items.some(it => it.kind === "US") && !FX) FX = await loadSeries("USDKRW");
+    const amts = monthlyAmounts(), init = num($("#initAmt").value);
+    const main = state.years === "c" ? runPeriod(items, amts, init, null, state.startYM) : runPeriod(items, amts, init, +state.years * 12, null);
+    if (!main) throw new Error("선택한 기간에 계산할 수 있는 적립 회차가 없습니다. 기간이나 상품을 바꿔 주세요.");
+    const comp = [3, 5, 10].map(y => ({y, r: runPeriod(items, amts, init, y * 12, null)}));
+    lastPast = {items, amts, init, main, comp, label: state.years === "c" ? `${fmtYM(main.w.first)}부터` : `최근 ${state.years}년`,
+                div: state.div, buyDay: state.buyDay, mode: state.mode};
+    renderPast();
+    renderFromHist();
+  } catch(e){ msg.textContent = e.message || String(e); console.error(e); }
+  $("#calc").textContent = "계산하기"; updSum();
+}
+
+/* ---------- past result ---------- */
+const DIV_TXT = {g: "분배금 재투자(세전)", n: "분배금 재투자(세후 15.4%)", c: "분배금 현금 보관"};
+function renderPast(){
+  const P = lastPast, m = P.main, R = $("#resPast");
+  const prev = {c: $("#pCust")?.value || "", a: $("#pAuthor")?.value || ""};
+  R.hidden = false;
+  const adjNote = m.w.adjusted ? `<div class="warnnote">상장(또는 기준가 데이터 시작)이 늦은 상품이 있어 적립 시작을 <b>${fmtYM(m.w.first)}</b>로 늦췄습니다. 실제 적립 ${m.w.n}회${m.w.wanted ? ` (요청 ${m.w.wanted}회)` : ""}.</div>` : "";
+  const fundWarn = P.items.some(it => it.kind === "FUND") ? `<div class="warnnote">펀드는 공유 링크에 포함되지 않습니다(기준가 파일이 이 기기에만 있음). PDF로 저장해 전달해 주세요.</div>` : "";
+  const warnETF = P.items.filter(it => it.s.warn).map(it => it.name);
+  R.innerHTML = `
+    <div class="rhead">
+      <h2><span class="step">4</span>${esc(P.label)} 적립 결과 <span class="tag fact">과거 실제 가격 기준</span></h2>
+      <div class="actions">
+        <button class="btn act" id="pPdf">PDF로 저장 (A4)</button>
+        ${shareBtn("p")}
+      </div>
+    </div>
+    <div class="actions2">
+      <input id="pCust" placeholder="고객명 (선택, PDF에만 표시)" aria-label="고객명">
+      <input id="pAuthor" placeholder="작성자 (선택)" aria-label="작성자">
+      <span class="msg" id="pShareMsg"></span>
+    </div>
+    ${sharedView ? `<div class="sharednote">공유받은 시뮬레이션입니다. 상품·금액·조건은 공유 당시와 같고, 계산은 최신 데이터(평가 기준일 ${fmtDay(m.w.end)})로 다시 수행됩니다.</div>` : ""}
+    ${adjNote}${fundWarn}
+    ${warnETF.length ? `<div class="warnnote">${esc(warnETF.join(", "))}: 하루 40% 넘는 가격 변화가 있어 액면분할 등 미반영 가능성이 있습니다. 결과를 한 번 더 확인해 주세요.</div>` : ""}
+    <div class="kpis">
+      <div class="kpi"><div class="k">총 납입원금</div><div class="v">${man(m.principal)}</div><div class="s">${won(m.principal)} · ${m.w.n}회</div></div>
+      <div class="kpi main"><div class="k">평가금액 (${fmtDay(m.w.end)})</div><div class="v">${man(m.value)}</div><div class="s">${won(m.value)}</div></div>
+      <div class="kpi"><div class="k">평가손익 · 누적 수익률</div><div class="v">${pct(m.ret)}</div><div class="s">${m.profit >= 0 ? "+" : ""}${won(m.profit)}</div></div>
+      <div class="kpi"><div class="k">연환산 수익률 (IRR)</div><div class="v">${pct(m.irr)}</div><div class="s">최저 평가수익률 ${m.worst ? pctPlain(m.worst.r) + " (" + fmtDay(m.worst.d).slice(0, 7) + ")" : "—"}</div></div>
+    </div>
+    <dl class="kv" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 20px;margin:0 0 14px;font-size:14.5px">
+      <div><dt style="display:inline;color:var(--sub)">적립 기간</dt> <dd style="display:inline;margin:0;font-weight:800">${fmtYM(m.w.first)} ~ ${fmtYM(m.w.last)} · 매월 ${P.buyDay}일</dd></div>
+      <div><dt style="display:inline;color:var(--sub)">매월 적립</dt> <dd style="display:inline;margin:0;font-weight:800">${won(P.amts.reduce((a, b) => a + b, 0))}${P.init ? ` + 시작 일시금 ${man(P.init)}` : ""}</dd></div>
+      <div><dt style="display:inline;color:var(--sub)">분배금</dt> <dd style="display:inline;margin:0;font-weight:800">${DIV_TXT[P.div]}</dd></div>
+      <div><dt style="display:inline;color:var(--sub)">같은 돈 거치식이면</dt> <dd style="display:inline;margin:0;font-weight:800">${man(m.lumpValue)} (${pctPlain(m.lumpRet)})</dd></div>
+    </dl>
+    <div class="chartbox"><canvas id="pChart" aria-label="납입원금과 평가금액 추이"></canvas></div>
+
+    <div class="sec"><h3>기간별 비교 (최근 3·5·10년 적립)</h3>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th class="l">기간</th><th class="l">적립 기간</th><th>횟수</th><th>납입원금</th><th>평가금액</th><th>누적 수익률</th><th>연환산(IRR)</th><th>거치식 수익률</th></tr></thead><tbody>
+      ${P.comp.map(c => { const r = c.r; if (!r) return `<tr><td class="l">${c.y}년</td><td class="l na" colspan="7">데이터 부족</td></tr>`;
+        return `<tr class="${state.years === String(c.y) ? "cur" : ""}"><td class="l"><b>최근 ${c.y}년</b>${r.w.adjusted ? ' <span class="tag est">상장 이후</span>' : ""}</td><td class="l">${fmtYM(r.w.first)} ~ ${fmtYM(r.w.last)}</td><td>${r.w.n}회</td>
+          <td>${man(r.principal)}</td><td><b>${man(r.value)}</b></td><td>${pct(r.ret)}</td><td>${pct(r.irr)}</td><td>${pct(r.lumpRet)}</td></tr>`; }).join("")}
+    </tbody></table></div></div>
+
+    <div class="sec"><h3>상품별 결과</h3>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th class="l">상품</th><th>매월</th><th>납입원금</th><th>평가금액</th><th>누적 수익률</th><th>연환산(IRR)</th><th>받은 분배금(세전)</th></tr></thead><tbody>
+      ${m.res.map((r, i) => `<tr><td class="l nm"><span class="dot" style="background:${COLORS[i]}"></span>${esc(r.it.name)}<small>${r.it.kind === "US" ? "미국 ETF · 원화 환산" : r.it.kind === "FUND" ? "펀드 기준가" : r.it.id}</small></td>
+        <td>${won(P.amts[i])}</td><td>${won(r.principal)}</td><td><b>${won(r.value)}</b></td><td>${pct(r.principal ? r.value / r.principal - 1 : null)}</td><td>${pct(r.irr)}</td>
+        <td>${r.it.kind === "FUND" ? '<span class="na">기준가 반영</span>' : won(r.distGross)}</td></tr>`).join("")}
+      <tr class="tot"><td class="l">합계</td><td>${won(P.amts.reduce((a, b) => a + b, 0))}</td><td>${won(m.principal)}</td><td>${won(m.value)}</td><td>${pct(m.ret)}</td><td>${pct(m.irr)}</td><td>${won(m.res.reduce((a, r) => a + r.distGross, 0))}</td></tr>
+    </tbody></table></div></div>
+
+    <div class="sec"><h3>연도별 흐름 (연말 기준)</h3>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th class="l">연도</th><th>누적 납입원금</th><th>평가금액</th><th>평가손익</th><th>누적 수익률</th></tr></thead><tbody>
+      ${m.years.map(y => `<tr><td class="l">${y.y}${y.d === m.w.end ? ` <small style="color:var(--sub)">(${fmtDay(y.d).slice(5)})</small>` : ""}</td><td>${won(y.p)}</td><td>${won(y.v)}</td><td>${y.v - y.p >= 0 ? "+" : ""}${won(y.v - y.p)}</td><td>${pct(y.p ? y.v / y.p - 1 : null)}</td></tr>`).join("")}
+    </tbody></table></div></div>`;
+  $("#pCust").value = prev.c; $("#pAuthor").value = prev.a;
+  if (chartPast) chartPast.destroy();
+  chartPast = new Chart($("#pChart"), pastChartCfg(m, false));
+  $("#pPdf").onclick = () => printReport("p");
+  wireShare("p");
+  if (!sharedView) R.scrollIntoView({behavior: "smooth", block: "start"});
+}
+function pastChartCfg(m, forPrint){
+  const fs = forPrint ? 16 : (matchMedia("(max-width:600px)").matches ? 10 : 12);
+  return { type: "line",
+    data: { labels: m.pts.map(p => fmtDay(p.d).slice(2, 7)),
+      datasets: [
+        { label: "평가금액", data: m.pts.map(p => p.v), borderColor: "#0B2D5B", backgroundColor: "rgba(11,45,91,.08)", fill: true, borderWidth: forPrint ? 3 : 2.2, pointRadius: 0, tension: .15 },
+        { label: "누적 납입원금", data: m.pts.map(p => p.p), borderColor: "#F37321", borderWidth: forPrint ? 3 : 2, borderDash: [6, 4], pointRadius: 0, stepped: true, fill: false }
+      ] },
+    options: { responsive: !forPrint, maintainAspectRatio: false, animation: forPrint ? false : undefined, devicePixelRatio: forPrint ? 2 : undefined,
+      interaction: {mode: "index", intersect: false},
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 14, font: {size: fs + 1} } },
+        tooltip: { callbacks: { label: c => `${c.dataset.label}: ${won(c.raw)}`, afterBody: it => { const p = m.pts[it[0].dataIndex]; return p.p ? `수익률 ${pctPlain(p.v / p.p - 1)}` : ""; } } } },
+      scales: { x: { grid: {display: false}, ticks: { maxTicksLimit: 10, font: {size: fs} } },
+                y: { ticks: { callback: v => man(v), font: {size: fs} }, grid: {color: "#E3E6EB"} } } } };
+}
+
+/* ---------- future ---------- */
+function futSim(M, I, Y, r, g){
+  const i = Math.pow(1 + r, 1 / 12) - 1;
+  let v = I, p = I, c = M; const rows = [], pts = [{m: 0, v, p}];
+  for (let y = 1; y <= Y; y++){
+    for (let k = 0; k < 12; k++){ v = (v + c) * (1 + i); p += c; pts.push({m: (y - 1) * 12 + k + 1, v, p}); }
+    rows.push({y, p, v, c});
+    c = c * (1 + g);
+  }
+  return {v, p, rows, pts};
+}
+function calcFuture(){
+  const M = num($("#fM").value), I = num($("#fI").value), Y = Math.round(num($("#fY").value)), r = num($("#fR").value) / 100, g = num($("#fG").value) / 100, sp = num($("#fS").value) / 100;
+  const msg = $("#fMsg"); msg.textContent = "";
+  if (!(Y >= 1 && Y <= 50)){ msg.textContent = "투자 기간은 1~50년으로 넣어주세요."; return; }
+  if (!(M > 0 || I > 0)){ msg.textContent = "적립액 또는 일시 투자금을 넣어주세요."; return; }
+  if (r <= -1 || r > 1){ msg.textContent = "연 수익률을 확인해 주세요."; return; }
+  const sc = [r - sp, r, r + sp].map(x => ({r: x, ...futSim(M, I, Y, x, g)}));
+  lastFut = {M, I, Y, r, g, sp, sc};
+  renderFuture();
+}
+function renderFuture(){
+  const F = lastFut, [lo, mid, hi] = F.sc, R = $("#resFut");
+  const prev = {c: $("#fCust")?.value || "", a: $("#fAuthor")?.value || ""};
+  R.hidden = false;
+  R.innerHTML = `
+    <div class="rhead">
+      <h2><span class="step">2</span>${F.Y}년 후 예상 금액 <span class="tag est">추정</span></h2>
+      <div class="actions"><button class="btn act" id="fPdf">PDF로 저장 (A4)</button>${shareBtn("f")}</div>
+    </div>
+    <div class="actions2">
+      <input id="fCust" placeholder="고객명 (선택, PDF에만 표시)" aria-label="고객명">
+      <input id="fAuthor" placeholder="작성자 (선택)" aria-label="작성자">
+      <span class="msg" id="fShareMsg"></span>
+    </div>
+    ${sharedView ? `<div class="sharednote">공유받은 계산입니다. 입력 조건은 공유 당시와 같습니다.</div>` : ""}
+    <div class="scen">
+      ${[[lo, "보수적"], [mid, "기준"], [hi, "낙관적"]].map(([s, t], k) => `<div class="kpi ${k === 1 ? "mid" : ""}"><div class="k">${t} · 연 ${(s.r * 100).toFixed(1)}%</div><div class="v">${man(s.v)}</div>
+        <div class="s">평가손익 ${s.v - s.p >= 0 ? "+" : ""}${man(s.v - s.p)} · 수익률 ${pctPlain(s.p ? s.v / s.p - 1 : null, 1)}</div></div>`).join("")}
+    </div>
+    <dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 20px;margin:0 0 14px;font-size:14.5px">
+      <div><span style="color:var(--sub)">총 납입원금</span> <b>${won(mid.p)}</b> (${man(mid.p)})</div>
+      <div><span style="color:var(--sub)">매월 적립</span> <b>${won(F.M)}</b>${F.g ? ` · 매년 ${(F.g * 100).toFixed(1)}% 증액` : ""}${F.I ? ` · 시작 일시금 ${man(F.I)}` : ""}</div>
+      <div><span style="color:var(--sub)">월 환산 수익률(기준)</span> <b>${((Math.pow(1 + F.r, 1 / 12) - 1) * 100).toFixed(3)}%</b></div>
+    </dl>
+    <div class="chartbox"><canvas id="fChart"></canvas></div>
+    <div class="sec"><h3>연도별 예상 금액</h3>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th class="l">연차</th><th>그해 월 적립액</th><th>누적 납입원금</th><th>보수적 (${(lo.r * 100).toFixed(1)}%)</th><th>기준 (${(mid.r * 100).toFixed(1)}%)</th><th>낙관적 (${(hi.r * 100).toFixed(1)}%)</th></tr></thead><tbody>
+      ${mid.rows.map((row, k) => `<tr><td class="l">${row.y}년차</td><td>${won(row.c)}</td><td>${won(row.p)}</td><td>${won(lo.rows[k].v)}</td><td><b>${won(row.v)}</b></td><td>${won(hi.rows[k].v)}</td></tr>`).join("")}
+    </tbody></table></div></div>`;
+  $("#fCust").value = prev.c; $("#fAuthor").value = prev.a;
+  if (chartFut) chartFut.destroy();
+  chartFut = new Chart($("#fChart"), futChartCfg(F, false));
+  $("#fPdf").onclick = () => printReport("f");
+  wireShare("f");
+  if (!sharedView) R.scrollIntoView({behavior: "smooth", block: "start"});
+}
+function futChartCfg(F, forPrint){
+  const fs = forPrint ? 16 : (matchMedia("(max-width:600px)").matches ? 10 : 12);
+  const [lo, mid, hi] = F.sc, step = F.Y > 15 ? 12 : (F.Y > 5 ? 6 : 1);
+  const idx = mid.pts.map((_, k) => k).filter(k => k % step === 0 || k === mid.pts.length - 1);
+  const L = k => { const m = mid.pts[k].m; return m % 12 === 0 ? `${m / 12}년` : `${Math.floor(m / 12)}년 ${m % 12}개월`; };
+  return { type: "line",
+    data: { labels: idx.map(L), datasets: [
+      { label: `낙관적 ${(hi.r * 100).toFixed(1)}%`, data: idx.map(k => hi.pts[k].v), borderColor: "#2A9D8F", borderWidth: forPrint ? 2.5 : 1.8, pointRadius: 0, tension: .2 },
+      { label: `기준 ${(mid.r * 100).toFixed(1)}%`, data: idx.map(k => mid.pts[k].v), borderColor: "#0B2D5B", borderWidth: forPrint ? 3.5 : 2.6, pointRadius: 0, tension: .2 },
+      { label: `보수적 ${(lo.r * 100).toFixed(1)}%`, data: idx.map(k => lo.pts[k].v), borderColor: "#8D99AE", borderWidth: forPrint ? 2.5 : 1.8, pointRadius: 0, tension: .2 },
+      { label: "누적 납입원금", data: idx.map(k => mid.pts[k].p), borderColor: "#F37321", borderDash: [6, 4], borderWidth: forPrint ? 3 : 2, pointRadius: 0 } ] },
+    options: { responsive: !forPrint, maintainAspectRatio: false, animation: forPrint ? false : undefined, devicePixelRatio: forPrint ? 2 : undefined,
+      interaction: {mode: "index", intersect: false},
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 14, font: {size: fs + 1} } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${won(c.raw)}` } } },
+      scales: { x: { grid: {display: false}, ticks: { maxTicksLimit: 12, font: {size: fs} } }, y: { ticks: { callback: v => man(v), font: {size: fs} }, grid: {color: "#E3E6EB"} } } } };
+}
+function renderFromHist(){
+  const box = $("#fromHist"); if (!box) return;
+  if (!lastPast){ box.innerHTML = `<span class="hint" style="font-size:13px;color:var(--sub)">‘과거 적립 백테스트’를 먼저 계산하면 그 연환산 수익률을 불러올 수 있습니다.</span>`; return; }
+  const opts = lastPast.comp.filter(c => c.r && c.r.irr != null);
+  box.innerHTML = `<span style="font-size:13px;color:var(--sub)">과거 백테스트에서 불러오기:</span>` + opts.map(c => `<button class="qbtn" data-hr="${(c.r.irr * 100).toFixed(2)}">최근 ${c.y}년 IRR ${(c.r.irr * 100).toFixed(2)}%</button>`).join("");
+  $$("#fromHist .qbtn").forEach(b => b.onclick = () => { $("#fR").value = b.dataset.hr; });
+}
+
+/* ---------- share ---------- */
+function shareBtn(p){
+  return `<div class="sharewrap"><button class="btn act ghost" id="${p}Share" aria-haspopup="true" aria-expanded="false">공유하기 ▾</button>
+    <div class="sharemenu" id="${p}ShareMenu" hidden>
+      <button data-s="native" class="sm-native"><span>📲</span>앱으로 공유<small>카카오톡·메일·문자 등 기기 공유창</small></button>
+      <button data-s="mail"><span>✉️</span>이메일로 보내기<small>결과 요약 + 링크가 본문에 들어감</small></button>
+      <button data-s="sms" class="sm-sms"><span>💬</span>문자로 보내기<small>휴대폰 문자 앱 열기</small></button>
+      <button data-s="copy"><span>🔗</span>링크 복사<small>원하는 곳에 붙여넣기</small></button>
+    </div></div>`;
+}
+function wireShare(p){
+  const btn = $(`#${p}Share`), menu = $(`#${p}ShareMenu`);
+  const toggle = force => { const open = force ?? menu.hidden; menu.hidden = !open; btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open){ menu.querySelector(".sm-native").hidden = !navigator.share; menu.querySelector(".sm-sms").hidden = !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent); } };
+  btn.onclick = e => { e.stopPropagation(); toggle(); };
+  if (!wireShare[p]){ wireShare[p] = true;
+    document.addEventListener("click", ev => { const b = $(`#${p}Share`), mm = $(`#${p}ShareMenu`); if (b && mm && !b.parentElement.contains(ev.target)){ mm.hidden = true; b.setAttribute("aria-expanded", "false"); } }); }
+  menu.querySelectorAll("button[data-s]").forEach(b => b.onclick = () => { toggle(false); doShare(p, b.dataset.s); });
+}
+function shareURL(p){
+  const base = location.origin + location.pathname;
+  if (p === "f"){ const F = lastFut; return `${base}#t=f&m=${F.M}&i=${F.I}&y=${F.Y}&r=${+(F.r * 100).toFixed(3)}&g=${+(F.g * 100).toFixed(3)}&s=${+(F.sp * 100).toFixed(3)}`; }
+  const P = lastPast;
+  const items = state.sel.filter(s => s.kind !== "FUND");
+  const amts = monthlyAmounts();
+  const list = state.sel.map((s, k) => s.kind === "FUND" ? null : `${s.id}:${P.mode === "w" ? s.w : Math.round(amts[k])}`).filter(Boolean).join(",");
+  const per = state.years === "c" ? `c${P.main.w.first}` : state.years;
+  return `${base}#t=p&md=${P.mode}&m=${num($("#mTotal").value)}&p=${encodeURIComponent(list)}&y=${per}&d=${P.buyDay}&dv=${P.div}&i=${P.init || 0}` + (items.length < state.sel.length ? "&nf=1" : "");
+}
+function shareText(p){
+  if (p === "f"){ const F = lastFut, mid = F.sc[1];
+    return [`[적립식 투자 플래너] 월 ${man(F.M)} × ${F.Y}년, 예상 연 ${(F.r * 100).toFixed(1)}% 가정`,
+      `예상 평가금액(추정) ${man(mid.v)} / 납입원금 ${man(mid.p)}`,
+      `보수적(${(F.sc[0].r * 100).toFixed(1)}%) ${man(F.sc[0].v)} · 낙관적(${(F.sc[2].r * 100).toFixed(1)}%) ${man(F.sc[2].v)}`,
+      "※ 입력 수익률을 가정한 추정치이며 투자 권유가 아닙니다."].join("\n"); }
+  const P = lastPast, m = P.main;
+  const lines = [`[적립식 투자 플래너] ${P.label} 매월 ${man(P.amts.reduce((a, b) => a + b, 0))} 적립 (평가 기준일 ${fmtDay(m.w.end)})`];
+  P.items.forEach((it, k) => lines.push(`· ${it.name} ${won(P.amts[k])}`));
+  lines.push(`납입원금 ${man(m.principal)} → 평가금액 ${man(m.value)} (${pctPlain(m.ret)}, 연환산 ${pctPlain(m.irr)})`);
+  lines.push("※ 과거 실제 가격 기준 계산이며 미래 수익을 보장하지 않습니다.");
+  return lines.join("\n");
+}
+async function doShare(p, kind){
+  const url = shareURL(p), text = shareText(p), msg = $(`#${p}ShareMsg`), title = "적립식 투자 플래너";
+  if (kind === "native"){ try { await navigator.share({title, text, url}); } catch(e){ if (e.name !== "AbortError") msg.textContent = "이 기기에서는 앱 공유를 사용할 수 없습니다."; } return; }
+  if (kind === "mail"){ location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(text + "\n\n" + url)}`; return; }
+  if (kind === "sms"){ const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "&" : "?"; location.href = `sms:${sep}body=${encodeURIComponent(text + "\n" + url)}`; return; }
+  try { await navigator.clipboard.writeText(url); msg.textContent = "링크를 복사했습니다."; } catch(e){ window.prompt("아래 링크를 복사하세요", url); }
+}
+async function readShare(){
+  const h = location.hash.slice(1); if (!h || !h.includes("t=")) return;
+  const q = new URLSearchParams(h);
+  sharedView = true;
+  try {
+    if (q.get("t") === "f"){
+      showTab("fut");
+      $("#fM").value = (+q.get("m") || 0).toLocaleString("ko-KR"); $("#fI").value = (+q.get("i") || 0).toLocaleString("ko-KR");
+      $("#fY").value = q.get("y") || 10; $("#fR").value = q.get("r") || 7; $("#fG").value = q.get("g") || 0; $("#fS").value = q.get("s") || 2;
+      calcFuture(); setTimeout(() => $("#resFut").scrollIntoView({block: "start"}), 300);
+    } else {
+      state.mode = q.get("md") === "a" ? "a" : "w"; setSeg("[data-mode]", "mode", state.mode);
+      $("#mTotal").value = (+q.get("m") || 0).toLocaleString("ko-KR");
+      state.sel = (q.get("p") || "").split(",").map(x => x.split(":")).filter(x => x.length === 2 && U.list.some(u => u.id === x[0]))
+        .slice(0, MAX_SEL).map(([id, v]) => { const u = U.list.find(x => x.id === id); return {id, kind: u.k, w: state.mode === "w" ? +v : 0, a: state.mode === "a" ? +v : 0}; });
+      const y = q.get("y") || "5";
+      if (y.startsWith("c")){ state.years = "c"; state.startYM = +y.slice(1); } else state.years = y;
+      state.buyDay = Math.min(28, Math.max(1, +q.get("d") || 1)); $("#buyDay").value = state.buyDay;
+      state.div = ["g", "n", "c"].includes(q.get("dv")) ? q.get("dv") : "g";
+      $("#initAmt").value = (+q.get("i") || 0).toLocaleString("ko-KR");
+      syncCondUI(); renderSel(); renderKR(); renderUS();
+      if (q.get("nf")) $("#msg").textContent = "공유 당시 포함된 펀드는 링크로 전달되지 않아 빠져 있습니다.";
+      if (state.sel.length){ await calculate(); setTimeout(() => $("#resPast").scrollIntoView({block: "start"}), 300); }
+    }
+  } finally { sharedView = false; }
+}
+
+/* ---------- PDF ---------- */
+function chartImg(cfg){
+  const cv = document.createElement("canvas"); cv.width = 1000; cv.height = 430;
+  const c = new Chart(cv, cfg); const url = c.toBase64Image("image/png", 1); c.destroy(); return url;
+}
+function printReport(p){
+  const cust = ($(`#${p}Cust`)?.value || "").trim(), author = ($(`#${p}Author`)?.value || "").trim();
+  let box = $("#printReport"); if (!box){ box = document.createElement("div"); box.id = "printReport"; document.body.appendChild(box); }
+  const today = todayStr(), todayF = `${today.slice(0, 4)}.${today.slice(4, 6)}.${today.slice(6)}`;
+  const head = (t, s, meta) => `<div class="rp-head"><div><div class="rp-t">${t}</div><div class="rp-s">${s}</div></div>
+    <table class="rp-meta">${meta.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table></div>`;
+  let pages;
+  if (p === "p"){
+    const P = lastPast, m = P.main;
+    const meta = [...(cust ? [["고객", esc(cust)]] : []), ["작성일", todayF], ["평가 기준일", fmtDay(m.w.end)], ...(author ? [["작성", esc(author)]] : [])];
+    const s1 = head(`적립식 투자 백테스트 · ${esc(P.label)}`, `매월 ${won(P.amts.reduce((a, b) => a + b, 0))} 적립 · ${DIV_TXT[P.div]} · 과거 실제 가격 기준`, meta)
+      + `<div class="rsec"><h3>1. 결과 요약</h3><table class="t kpi4"><tr><th>총 납입원금</th><th>평가금액</th><th>누적 수익률</th><th>연환산 수익률(IRR)</th></tr>
+        <tr><td>${man(m.principal)}<small>${won(m.principal)}</small></td><td>${man(m.value)}<small>${won(m.value)}</small></td><td>${pct(m.ret)}<small>손익 ${m.profit >= 0 ? "+" : ""}${won(m.profit)}</small></td><td>${pct(m.irr)}<small>거치식 ${pctPlain(m.lumpRet)}</small></td></tr></table>
+        <table class="t kv" style="margin-top:5px"><tr><th>적립 기간</th><td class="l">${fmtYM(m.w.first)} ~ ${fmtYM(m.w.last)} (${m.w.n}회) · 매월 ${P.buyDay}일 (휴장 시 다음 거래일)${m.w.adjusted ? " · 상장일 이후로 조정" : ""}</td></tr>
+        <tr><th>시작 일시금</th><td class="l">${P.init ? won(P.init) : "없음"}</td></tr>
+        <tr><th>최저 평가수익률</th><td class="l">${m.worst ? pctPlain(m.worst.r) + " (" + fmtDay(m.worst.d) + ")" : "—"}</td></tr></table></div>`
+      + `<div class="rsec"><h3>2. 납입원금과 평가금액 추이</h3><div class="chart"><img src="${chartImg(pastChartCfg(m, true))}" alt=""></div></div>`
+      + `<div class="rsec"><h3>3. 상품별 결과</h3><table class="t"><colgroup><col style="width:30%"><col><col><col><col><col><col></colgroup>
+        <tr><th class="l">상품</th><th>매월</th><th>납입원금</th><th>평가금액</th><th>누적 수익률</th><th>IRR</th><th>분배금(세전)</th></tr>
+        ${m.res.map((r, i) => `<tr><td class="l"><span class="dot" style="background:${COLORS[i]};display:inline-block"></span>${esc(r.it.name)}</td><td>${won(P.amts[i])}</td><td>${won(r.principal)}</td><td>${won(r.value)}</td><td>${pct(r.principal ? r.value / r.principal - 1 : null)}</td><td>${pct(r.irr)}</td><td>${r.it.kind === "FUND" ? "—" : won(r.distGross)}</td></tr>`).join("")}
+        <tr class="tot"><td class="l">합계</td><td>${won(P.amts.reduce((a, b) => a + b, 0))}</td><td>${won(m.principal)}</td><td>${won(m.value)}</td><td>${pct(m.ret)}</td><td>${pct(m.irr)}</td><td>${won(m.res.reduce((a, r) => a + r.distGross, 0))}</td></tr></table></div>`;
+    const s2 = `<div class="rsec"><h3>4. 기간별 비교 (같은 금액을 최근 3·5·10년 적립했다면)</h3><table class="t"><colgroup><col style="width:10%"><col style="width:19%"><col style="width:7%"><col><col><col><col><col></colgroup><tr><th class="l">기간</th><th class="l">적립 기간</th><th>횟수</th><th>납입원금</th><th>평가금액</th><th>누적 수익률</th><th>IRR</th><th>거치식</th></tr>
+        ${P.comp.map(c => c.r ? `<tr class="${state.years === String(c.y) ? "cur" : ""}"><td class="l">최근 ${c.y}년${c.r.w.adjusted ? "*" : ""}</td><td class="l">${fmtYM(c.r.w.first)}~${fmtYM(c.r.w.last)}</td><td>${c.r.w.n}</td><td>${man(c.r.principal)}</td><td>${man(c.r.value)}</td><td>${pct(c.r.ret)}</td><td>${pct(c.r.irr)}</td><td>${pct(c.r.lumpRet)}</td></tr>` : `<tr><td class="l">최근 ${c.y}년</td><td class="l" colspan="7">데이터 부족</td></tr>`).join("")}</table>
+        ${P.comp.some(c => c.r && c.r.w.adjusted) ? `<div style="font-size:7.3pt;color:var(--sub);margin-top:2px">* 상장이 늦은 상품이 있어 상장 이후부터 계산</div>` : ""}</div>`
+      + `<div class="rsec"><h3>5. 연도별 흐름 (연말 기준)</h3><table class="t"><tr><th class="l">연도</th><th>누적 납입원금</th><th>평가금액</th><th>평가손익</th><th>누적 수익률</th></tr>
+        ${m.years.map(y => `<tr><td class="l">${y.y}${y.d === m.w.end ? " (" + fmtDay(y.d).slice(5) + ")" : ""}</td><td>${won(y.p)}</td><td>${won(y.v)}</td><td>${won(y.v - y.p)}</td><td>${pct(y.p ? y.v / y.p - 1 : null)}</td></tr>`).join("")}</table></div>`
+      + `<div class="note">본 자료는 공개 데이터(네이버 금융 시세, SEIBro 분배 내역, Yahoo Finance 미국 ETF·환율${P.items.some(it => it.kind === "FUND") ? ", 사용자가 제공한 펀드 기준가 파일" : ""})로 계산한 <b>과거 시뮬레이션</b>이며 미래 수익을 보장하지 않고 투자 권유가 아닙니다. 매월 ${P.buyDay}일(휴장 시 다음 거래일) 종가 매수, 소수점 수량 매수 가정, 매매 수수료·환전 수수료·매도 시 세금 미반영. ${DIV_TXT[P.div]}. 미국 ETF는 매수일·평가일 원/달러 환율로 원화 환산. 연환산 수익률은 납입 시점을 반영한 내부수익률(XIRR)입니다.</div>`;
+    pages = [s1, s2];
+  } else {
+    const F = lastFut, [lo, mid, hi] = F.sc;
+    const meta = [...(cust ? [["고객", esc(cust)]] : []), ["작성일", todayF], ...(author ? [["작성", esc(author)]] : [])];
+    const s1 = head(`미래 투자계산서 · ${F.Y}년 적립`, `매월 ${won(F.M)}${F.g ? ` (매년 ${(F.g * 100).toFixed(1)}% 증액)` : ""}${F.I ? ` + 시작 일시금 ${man(F.I)}` : ""} · 예상 연 수익률 ${(F.r * 100).toFixed(1)}% <b>추정</b>`, meta)
+      + `<div class="rsec"><h3>1. 예상 결과 (추정)</h3><table class="t kpi4"><tr><th>총 납입원금</th><th>보수적 · 연 ${(lo.r * 100).toFixed(1)}%</th><th>기준 · 연 ${(mid.r * 100).toFixed(1)}%</th><th>낙관적 · 연 ${(hi.r * 100).toFixed(1)}%</th></tr>
+        <tr><td>${man(mid.p)}<small>${won(mid.p)}</small></td>${[lo, mid, hi].map(s => `<td>${man(s.v)}<small>수익률 ${pctPlain(s.v / s.p - 1, 1)}</small></td>`).join("")}</tr></table></div>`
+      + `<div class="rsec"><h3>2. 예상 평가금액 추이</h3><div class="chart"><img src="${chartImg(futChartCfg(F, true))}" alt=""></div></div>`
+      + `<div class="rsec"><h3>3. 연도별 예상 금액</h3><table class="t"><tr><th class="l">연차</th><th>월 적립액</th><th>누적 납입원금</th><th>보수적</th><th>기준</th><th>낙관적</th></tr>
+        ${mid.rows.map((row, k) => `<tr><td class="l">${row.y}년차</td><td>${won(row.c)}</td><td>${won(row.p)}</td><td>${won(lo.rows[k].v)}</td><td><b>${won(row.v)}</b></td><td>${won(hi.rows[k].v)}</td></tr>`).join("")}</table></div>`
+      + `<div class="note">본 계산서는 입력한 연 수익률이 매년 일정하게 유지된다고 가정한 <b>추정치</b>입니다. 월 수익률 = (1+연 수익률)^(1/12)−1, 매월 초 적립. 실제 수익률은 매년 달라지며 원금 손실이 날 수 있습니다. 세금·수수료 미반영. 투자 권유가 아닙니다.</div>`;
+    pages = splitIfLong(s1);
+  }
+  box.innerHTML = paginate(pages, p === "p" ? `적립식 투자 백테스트${cust ? " · " + esc(cust) : ""}` : `미래 투자계산서${cust ? " · " + esc(cust) : ""}`);
+  const t0 = document.title;
+  document.title = `${p === "p" ? "적립식 백테스트" : "미래 투자계산서"}${cust ? "_" + cust : ""}_${today}`;
+  const back = () => { document.title = t0; window.removeEventListener("afterprint", back); };
+  window.addEventListener("afterprint", back);
+  setTimeout(() => window.print(), 120);
+}
+function splitIfLong(html){ return [html]; }
+/* place blocks on A4 pages; a block (rsec) never splits, long tables split between rows */
+function paginate(blocks, runTitle){
+  const MM = 96 / 25.4, CAP = 268 * MM, RUN = 7 * MM;
+  const meas = document.createElement("div"); meas.className = "rp"; meas.style.cssText = "position:absolute;left:-10000px;top:0;width:190mm;visibility:hidden";
+  document.body.appendChild(meas);
+  const pieces = [];
+  blocks.forEach(b => { meas.innerHTML = b; [...meas.children].forEach(ch => pieces.push(ch.outerHTML)); });
+  const pages = [[]]; let used = 0;
+  const cap = () => CAP - (pages.length > 1 ? RUN : 0);
+  for (const html of pieces){
+    meas.innerHTML = html; const el = meas.firstElementChild, h = el.getBoundingClientRect().height;
+    if (h <= cap() - used){ pages[pages.length - 1].push(html); used += h; continue; }
+    const tbl = el.querySelector("table.t:not(.kpi4):not(.kv)");
+    if (!(tbl && tbl.rows.length > 6) && h <= CAP - RUN){ pages.push([html]); used = h; continue; }
+    if (tbl && tbl.rows.length > 4){
+      /* split rows across pages, repeating the header row */
+      const headRow = tbl.rows[0].outerHTML, rows = [...tbl.rows].slice(1).map(r => r.outerHTML), titleHTML = el.querySelector("h3")?.outerHTML || "";
+      const colg = tbl.querySelector("colgroup")?.outerHTML || "";
+      let k = 0, part = 0;
+      while (k < rows.length){
+        let take = rows.length - k;
+        const build = n => `<div class="rsec">${part ? titleHTML.replace("</h3>", " (계속)</h3>") : titleHTML}<table class="t">${colg}${headRow}${rows.slice(k, k + n).join("")}</table></div>`;
+        while (take > 1){ meas.innerHTML = build(take); if (meas.firstElementChild.getBoundingClientRect().height <= cap() - used) break; take--; }
+        if (take < 3 && used > 0 && rows.length - k > take){ pages.push([]); used = 0; continue; }
+        meas.innerHTML = build(take); const hh = meas.firstElementChild.getBoundingClientRect().height;
+        pages[pages.length - 1].push(build(take)); used += hh; k += take; part++;
+        if (k < rows.length){ pages.push([]); used = 0; }
+      }
+    } else { pages.push([html]); used = h; }
+  }
+  meas.remove();
+  const n = pages.length;
+  return pages.map((pg, i) => `<div class="rp rp-page">${i > 0 ? `<div class="rp-run">${runTitle}</div>` : ""}${pg.join("")}
+    <div class="rp-foot"><span>${i < n - 1 ? "다음 페이지에 이어집니다 ›" : ""}</span><span>${i + 1} / ${n}</span></div></div>`).join("");
+}
+
+/* ---------- UI wiring ---------- */
+function setSeg(sel, key, val){ $$(sel).forEach(b => b.setAttribute("aria-pressed", String(b.dataset[key] === val))); }
+function showTab(t){
+  $("#tab-past").setAttribute("aria-selected", String(t === "past")); $("#tab-fut").setAttribute("aria-selected", String(t === "fut"));
+  $("#panel-past").hidden = t !== "past"; $("#panel-fut").hidden = t !== "fut";
+}
+function syncCondUI(){
+  $$("#yrs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.y === state.years)));
+  $("#startYM").hidden = state.years !== "c";
+  if (state.years === "c"){ if (state.startYM == null) state.startYM = +$("#startYM").value; else $("#startYM").value = state.startYM; }
+  $$("#divMode button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.d === state.div)));
+  setSeg("[data-mode]", "mode", state.mode);
+}
+function moneyInput(el){ const f = () => { const v = num(el.value); el.value = v ? Math.round(v).toLocaleString("ko-KR") : "0"; }; el.addEventListener("input", f); el.addEventListener("blur", f); }
+
+async function init(){
+  /* static parts that need JS */
+  const qk = [[3e5, "30만"], [5e5, "50만"], [1e6, "100만"], [2e6, "200만"], [3e6, "300만"], [5e6, "500만"]];
+  $("#totalWrap .quick").innerHTML = qk.map(([v, t]) => `<button class="qbtn" data-v="${v}">${t}</button>`).join("");
+  $$("#totalWrap .qbtn").forEach(b => b.onclick = () => { $("#mTotal").value = (+b.dataset.v).toLocaleString("ko-KR"); state.sel.forEach(s => s.a = Math.round(+b.dataset.v * s.w / 100)); updSum(); });
+  $("#fMq").innerHTML = qk.map(([v, t]) => `<button class="qbtn" data-fv="${v}">${t}</button>`).join("");
+  $$("#fMq .qbtn").forEach(b => b.onclick = () => $("#fM").value = (+b.dataset.fv).toLocaleString("ko-KR"));
+  $("#fYq").innerHTML = [3, 5, 10, 15, 20, 30].map(y => `<button class="qbtn" data-fy="${y}">${y}년</button>`).join("");
+  $("#fRq").innerHTML = [3, 5, 7, 10, 12].map(r => `<button class="qbtn" data-fr="${r}">${r}%</button>`).join("");
+  $$("[data-fy]").forEach(b => b.onclick = () => $("#fY").value = b.dataset.fy);
+  $$("[data-fr]").forEach(b => b.onclick = () => $("#fR").value = b.dataset.fr);
+  $("#buyDay").innerHTML = Array.from({length: 28}, (_, i) => `<option value="${i + 1}">매월 ${i + 1}일</option>`).join("");
+  ["#mTotal", "#initAmt", "#fM", "#fI"].forEach(s => moneyInput($(s)));
+  $("#mTotal").addEventListener("input", updSum);
+  $("#tab-past").onclick = () => showTab("past"); $("#tab-fut").onclick = () => showTab("fut");
+  $$(".src-c").forEach(b => b.onclick = () => { state.src = b.dataset.src; $$(".src-c").forEach(x => x.setAttribute("aria-pressed", String(x === b))); ["KR", "US", "FUND"].forEach(k => $("#src" + k).hidden = k !== state.src); });
+  $$("[data-mode]").forEach(b => b.onclick = () => {
+    const nm = b.dataset.mode; if (nm === state.mode) return;
+    const amts = monthlyAmounts(), tot = amts.reduce((a, c) => a + c, 0);
+    if (nm === "a") state.sel.forEach((s, k) => s.a = Math.round(amts[k]));
+    else { $("#mTotal").value = Math.round(tot).toLocaleString("ko-KR"); state.sel.forEach((s, k) => s.w = tot ? +(amts[k] / tot * 100).toFixed(1) : 0); }
+    state.mode = nm; setSeg("[data-mode]", "mode", nm); renderSel();
+  });
+  $$("#yrs button").forEach(b => b.onclick = () => { state.years = b.dataset.y; syncCondUI(); });
+  $("#startYM").onchange = e => state.startYM = +e.target.value;
+  $("#buyDay").onchange = e => state.buyDay = +e.target.value;
+  $$("#divMode button").forEach(b => b.onclick = () => { state.div = b.dataset.d; syncCondUI(); });
+  $("#q").addEventListener("input", e => { state.q = e.target.value.trim(); renderKR(); });
+  $("#calc").onclick = calculate;
+  $("#fCalc").onclick = calcFuture;
+  $("#fundAdd").onclick = addFund;
+  renderSel(); renderFromHist();
+
+  try {
+    const r = await fetch(RAW + "universe.json", {cache: "no-cache"});
+    if (!r.ok) throw new Error();
+    U = await r.json();
+  } catch(e){ $("#krPick").innerHTML = `<div class="loading">데이터를 아직 불러올 수 없습니다. 잠시 후 새로고침해 주세요.</div>`; return; }
+  const M = U.meta;
+  $("#asof").textContent = `국내 ${M.kr_asof?.replace(/-/g, ".")} · 미국 ${M.us_asof?.replace(/-/g, ".")} 종가 (원/달러 ${M.fx_last?.toLocaleString("ko-KR")}) · 국내 ETF ${M.n_kr.toLocaleString("ko-KR")}개`;
+  /* start-month options: from 2015.06 to last month */
+  const lastYM = ymOfDay(dayISO(M.kr_asof));
+  const opts = []; for (let ym = lastYM - 1; ym >= 2015 * 12 + 5; ym--) opts.push(`<option value="${ym}">${fmtYM(ym)}부터</option>`);
+  $("#startYM").innerHTML = opts.join("");
+  $("#startYM").value = String(lastYM - 36);
+  renderCats(); renderKR(); renderUS();
+  await readShare();
+}
+init();
+</script>
+</body>
+</html>
