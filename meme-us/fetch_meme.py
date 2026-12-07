@@ -507,6 +507,15 @@ def main():
                     splits.append({"date": int(fts) + 43200, "numerator": 1, "denominator": round(f["factor"], 2)})
         if nq is None:
             nq_fail += 1
+        # Drop one-day bad prints that revert the next day (BTOG 2026-11-12: 4.29 -> 0.40 -> 2.90).
+        i = 1
+        while i < len(rows) - 1:
+            p0, p1, p2 = rows[i - 1][2], rows[i][2], rows[i + 1][2]
+            if p0 and p1 and (p1 / p0 > 3 or p1 / p0 < 0.33) and 0.67 < p2 / p0 < 1.5:
+                log(f"{t}: bad print dropped {rows[i][0]} ({p1:.4g} between {p0:.4g} and {p2:.4g})")
+                rows.pop(i)
+                continue
+            i += 1
         if len(rows) < 2:
             excluded.append({"t": t, "why": "시세·일봉 없음(상장폐지·티커변경 가능)"})
             continue
@@ -524,6 +533,12 @@ def main():
         rows_by[t] = {"splits": splits, "dv": dv}
         time.sleep(0.25)
 
+    # Names with no trade for 5+ calendar days behind the market (halted / delisted) are dropped.
+    last_mkt = max((r[-1][0] for r in hist.values()), default=None)
+    for t in list(hist):
+        if last_mkt and (last_mkt - hist[t][-1][0]).days > 5:
+            excluded.append({"t": t, "why": f"최근 거래 없음(마지막 {hist[t][-1][0]}, 거래정지·상장폐지 가능)"})
+            hist.pop(t)
     keep = [t for t in hist if t in curated]
     auto_keep = [t for t in hist if t not in curated]
     auto_keep.sort(key=lambda t: reddit.get(t, {}).get("rank", 999))
