@@ -382,11 +382,17 @@ def align_to_nasdaq(t, rows, nq):
         r1 = rows[i1][2] / nq[rows[i1][0]]
         r0 = rows[i0][2] / nq[rows[i0][0]]
         k = r1 / r0
-        if k > 1.25 or k < 0.8:
+        if k > 1.08 or k < 0.926:
             rows[:i0 + 1] = [(d0, c0 * k, a0 * k, v0 / k) for d0, c0, a0, v0 in rows[:i0 + 1]]
             fixes.append({"date": rows[i1][0].isoformat(), "factor": round(k, 4)})
             log(f"{t}: Yahoo vs Nasdaq step on {rows[i1][0]} (factor {k:.4f}) - earlier history rescaled")
-    # Latest close: if Nasdaq has a newer/different last close for the same day, keep Yahoo's (same source as quote)
+    # Latest close: Yahoo's quote price can differ from the official closing print (2026-12-04 SLNH
+    # 0.350 vs 0.353). Use Nasdaq's official close for the same day.
+    d, c, a, v = rows[-1]
+    nc = nq.get(d)
+    if nc and c and abs(nc / c - 1) > 0.002:
+        rows[-1] = (d, nc, a * nc / c, v)
+        fixes.append({"date": d.isoformat(), "last_close": [c, nc]})
     return fixes
 
 
@@ -476,7 +482,7 @@ def main():
         if fx:
             audit_fix[t] = fx
             for f in fx:
-                if f["factor"] > 1 and not any(abs(x.get("date", 0) - dt.datetime.fromisoformat(f["date"]).timestamp()) < 5 * 86400 for x in splits):
+                if f.get("factor", 1) > 1.5 and f["factor"] > 1 and not any(abs(x.get("date", 0) - dt.datetime.fromisoformat(f["date"]).timestamp()) < 5 * 86400 for x in splits):
                     splits.append({"date": int(dt.datetime.fromisoformat(f["date"]).timestamp()) + 43200, "numerator": 1, "denominator": round(f["factor"], 2)})
         if nq is None:
             nq_fail += 1
