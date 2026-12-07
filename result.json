@@ -1,0 +1,227 @@
+{
+ "fg": {
+  "ok": true,
+  "r": {
+   "/Fund/FundInfo?fundCd=KR5209950314": {
+    "st": 200,
+    "len": 251569,
+    "title": "페이지 없음 오류 | 펀드가이드",
+    "bundle_/bundles/view/Fund/FundInfo?v=CYvwIp4W3ZGVx8IHYjZrkLKyHF10n3": [
+     [
+      "/Api/Fund/GetFundInfo",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundPortfolio",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRate",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRateChart",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRateGrid",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRisk",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRiskChart",
+      ""
+     ]
+    ]
+   },
+   "/Fund/FundInfo?FundCd=KR5209950314": {
+    "st": 200,
+    "len": 251569,
+    "title": "페이지 없음 오류 | 펀드가이드",
+    "bundle_/bundles/view/Fund/FundInfo?v=CYvwIp4W3ZGVx8IHYjZrkLKyHF10n3": [
+     [
+      "/Api/Fund/GetFundInfo",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundPortfolio",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRate",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRateChart",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRateGrid",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRisk",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRiskChart",
+      ""
+     ]
+    ]
+   },
+   "/Fund/FundInfo?fund_cd=KR5209950314": {
+    "st": 200,
+    "len": 251569,
+    "title": "페이지 없음 오류 | 펀드가이드",
+    "bundle_/bundles/view/Fund/FundInfo?v=CYvwIp4W3ZGVx8IHYjZrkLKyHF10n3": [
+     [
+      "/Api/Fund/GetFundInfo",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundPortfolio",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRate",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRateChart",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRateGrid",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRisk",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRiskChart",
+      ""
+     ]
+    ]
+   },
+   "/Fund/SimpleSearch": {
+    "st": 200,
+    "len": 352449,
+    "title": "간편검색 | 펀드가이드",
+    "bundle_/bundles/view/Fund/FundInfo?v=CYvwIp4W3ZGVx8IHYjZrkLKyHF10n3": [
+     [
+      "/Api/Fund/GetFundInfo",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundPortfolio",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRate",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRateChart",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRateGrid",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRisk",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRiskChart",
+      ""
+     ]
+    ],
+    "bundle_/bundles/view/fund/SimpleSearch?v=gEK3SWkKL4m3q1OKwavzDcUjyh": [
+     [
+      "",
+      "/Api/Fund/TestSun"
+     ],
+     [
+      "/Api/Fund/GetFundCnt",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundList",
+      ""
+     ],
+     [
+      "/Api/Fund/SearchCnd",
+      ""
+     ]
+    ]
+   },
+   "/": {
+    "st": 200,
+    "len": 270009,
+    "title": "펀드시장 동향 | 펀드가이드",
+    "bundle_/bundles/view/Fund/FundInfo?v=CYvwIp4W3ZGVx8IHYjZrkLKyHF10n3": [
+     [
+      "/Api/Fund/GetFundInfo",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundPortfolio",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRate",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRateChart",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRateGrid",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRisk",
+      ""
+     ],
+     [
+      "/Api/Fund/GetFundRiskChart",
+      ""
+     ]
+    ],
+    "bundle_/bundles/view/Invest/MarketTrend?v=w3mAcuO-mDvdioyd0aHk5gu0W": [
+     [
+      "/Api/Invest/LineChart",
+      ""
+     ],
+     [
+      "/Api/Invest/MapChart",
+      ""
+     ],
+     [
+      "/Api/Invest/NewFund",
+      ""
+     ],
+     [
+      "/Api/Invest/News",
+      ""
+     ],
+     [
+      "/Api/Invest/TopFund",
+      ""
+     ],
+     [
+      "/Invest/getNoticeList",
+      ""
+     ]
+    ]
+   }
+  },
+  "sec": 4.2
+ }
+}
