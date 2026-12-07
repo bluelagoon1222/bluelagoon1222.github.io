@@ -147,15 +147,30 @@ def funetf():
     return {"status": r.status_code, "keys": list((r.json() or {}).keys())[:20]}
 
 
-t("naver_list", naver_list)
-t("naver_069500", naver_daily("069500"))
-t("naver_360750", naver_daily("360750"))
-t("yahoo_SPY_req", yahoo("SPY"))
-t("yahoo_SPY_cffi", yahoo("SPY", True))
-t("yahoo_KRW_cffi", yahoo("KRW=X", True))
-t("yahoo_069500KS_cffi", yahoo("069500.KS", True))
-t("fred_dexkous", fred)
-t("seibro", seibro_count)
-t("kofia", kofia)
-t("funetf", funetf)
+
+def reach():
+    out = {}
+    for u in ["http://dis.kofia.or.kr/websquare/index.jsp?w2xPath=/wq/main/main.xml",
+              "http://dis.kofia.or.kr/proframeWeb/XMLSERVICES",
+              "https://freesis.kofia.or.kr/",
+              "https://www.fundguide.net/",
+              "https://www.funddoctor.co.kr/",
+              "https://www.fosskorea.com/",
+              "https://www.funetf.co.kr/",
+              "https://securities.miraeasset.com/",
+              "https://investments.miraeasset.com/",
+              "https://www.samsungfund.com/",
+              "https://m.stock.naver.com/api/fund/K55301BC4917/basic",
+              "https://api.stock.naver.com/fund/K55301BC4917/basic",
+              "https://www.kbsec.com/",
+              "https://apis.data.go.kr/1160100/service/GetFundProductInfoService/getStandardCodeInfo"]:
+        try:
+            r = requests.get(u, headers={"User-Agent": UA}, timeout=20)
+            out[u] = [r.status_code, len(r.content), r.text[:300]]
+        except Exception as e:  # noqa
+            out[u] = ["ERR", repr(e)[:150]]
+    return {"r": out}
+
+
+t("reach", reach)
 (OUT / "result.json").write_text(json.dumps(R, ensure_ascii=False, indent=1), encoding="utf-8")
