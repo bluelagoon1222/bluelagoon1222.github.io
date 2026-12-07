@@ -148,29 +148,32 @@ def funetf():
 
 
 
-def reach():
+def fd():
+    s = requests.Session(); s.headers.update({"User-Agent": UA})
     out = {}
-    for u in ["http://dis.kofia.or.kr/websquare/index.jsp?w2xPath=/wq/main/main.xml",
-              "http://dis.kofia.or.kr/proframeWeb/XMLSERVICES",
-              "https://freesis.kofia.or.kr/",
-              "https://www.fundguide.net/",
-              "https://www.funddoctor.co.kr/",
-              "https://www.fosskorea.com/",
-              "https://www.funetf.co.kr/",
-              "https://securities.miraeasset.com/",
-              "https://investments.miraeasset.com/",
-              "https://www.samsungfund.com/",
-              "https://m.stock.naver.com/api/fund/K55301BC4917/basic",
-              "https://api.stock.naver.com/fund/K55301BC4917/basic",
-              "https://www.kbsec.com/",
-              "https://apis.data.go.kr/1160100/service/GetFundProductInfoService/getStandardCodeInfo"]:
+    for u in ["https://www.funddoctor.co.kr/afn/fund/fprofile.jsp?fund_cd=KR5209950314",
+              "https://www.funddoctor.co.kr/afn/fund/fprofile2.jsp?fund_cd=KR5209950314",
+              "https://www.fundguide.net/Fund/SnapShot?fundCd=KR5209950314"]:
         try:
-            r = requests.get(u, headers={"User-Agent": UA}, timeout=20)
-            out[u] = [r.status_code, len(r.content), r.text[:300]]
+            r = s.get(u, timeout=30)
+            name = re.sub(r"\W+", "_", u.split("//")[1])[:80]
+            save("fd_" + name + ".html", r.content.decode(r.apparent_encoding or "utf-8", "replace"))
+            txt = r.content.decode(r.apparent_encoding or "utf-8", "replace")
+            urls = sorted(set(re.findall(r"""["'(]([^"'()\s]*?(?:\.jsp|\.do|\.json|ajax|Ajax|Api|api)[^"'()\s]*)""", txt)))
+            scripts = sorted(set(re.findall(r'<script[^>]+src="([^"]+)"', txt)))
+            out[u] = {"st": r.status_code, "len": len(txt), "urls": urls[:120], "scripts": scripts[:40]}
+            for sc in scripts:
+                if any(k in sc for k in ("fprofile", "fund", "chart", "common")) and not sc.startswith("http"):
+                    base = u.split("/afn")[0] if "/afn" in u else "https://www.fundguide.net"
+                    try:
+                        rs = s.get(base + (sc if sc.startswith("/") else "/afn/fund/" + sc), timeout=20)
+                        save("fdjs_" + re.sub(r"\W+", "_", sc)[:80] + ".js", rs.text)
+                    except Exception:
+                        pass
         except Exception as e:  # noqa
-            out[u] = ["ERR", repr(e)[:150]]
+            out[u] = repr(e)[:200]
     return {"r": out}
 
 
-t("reach", reach)
+t("fd", fd)
 (OUT / "result.json").write_text(json.dumps(R, ensure_ascii=False, indent=1), encoding="utf-8")
