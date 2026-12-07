@@ -82,7 +82,7 @@ class Yahoo:
         return self.crumb
 
     def quote(self, symbols):
-        fields = ("longName,shortName,marketCap,regularMarketPrice,regularMarketTime,regularMarketVolume,regularMarketChangePercent,"
+        fields = ("longName,shortName,marketCap,regularMarketPrice,regularMarketTime,regularMarketVolume,regularMarketPreviousClose,regularMarketChangePercent,"
                   "exchange,fullExchangeName,quoteType,averageDailyVolume10Day,sharesOutstanding,currency")
         out = {}
         for i in range(0, len(symbols), 100):
@@ -416,8 +416,22 @@ def main():
             qd = dt.datetime.fromtimestamp(qt, ET).date()
             if qd > rows[-1][0] and qd.weekday() < 5:
                 ld, lc, la, _ = rows[-1]
-                rows.append((qd, qp, qp * (la / lc if lc else 1.0), qq.get("regularMarketVolume") or 0))
-                n_fill += 1
+                pc = qq.get("regularMarketPreviousClose")
+                k = (pc / lc) if (pc and lc) else 1.0
+                if k > 1.5 or k < 0.67:
+                    # Split/ADS-ratio change on the new session that the chart has not applied yet
+                    # (2026-12-04 CAN 1-for-25 showed +1839% 1D). Rescale history to the quote's
+                    # split-adjusted previous close and record the split.
+                    rows[:] = [(d0, c0 * k, a0 * k, v0 / k) for d0, c0, a0, v0 in rows]
+                    ld, lc, la, _ = rows[-1]
+                    if k > 1:
+                        splits.append({"date": qt, "numerator": 1, "denominator": round(k, 2)})
+                    log(f"{t}: split detected on {qd} (factor {k:.3f}), history rescaled")
+                if lc and not (0.25 <= qp / lc <= 4):
+                    log(f"{t}: quote {qp} vs last close {lc:.4f} on {ld} - implausible jump, not filled")
+                else:
+                    rows.append((qd, qp, qp * (la / lc if lc else 1.0), qq.get("regularMarketVolume") or 0))
+                    n_fill += 1
         if len(rows) < 2:
             excluded.append({"t": t, "why": "시세·일봉 없음(상장폐지·티커변경 가능)"})
             continue
