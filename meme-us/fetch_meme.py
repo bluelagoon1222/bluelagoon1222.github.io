@@ -386,6 +386,17 @@ def align_to_nasdaq(t, rows, nq):
             rows[:i0 + 1] = [(d0, c0 * k, a0 * k, v0 / k) for d0, c0, a0, v0 in rows[:i0 + 1]]
             fixes.append({"date": rows[i1][0].isoformat(), "factor": round(k, 4)})
             log(f"{t}: Yahoo vs Nasdaq step on {rows[i1][0]} (factor {k:.4f}) - earlier history rescaled")
+    # Fill sessions missing from Yahoo's chart (CAN lacked 2026-12-02/03) with Nasdaq closes.
+    have = {r[0] for r in rows}
+    miss = sorted(d for d in nq if d > rows[0][0] and d not in have and d <= rows[-1][0])
+    if miss:
+        for d in miss:
+            prev = max((r for r in rows if r[0] < d), key=lambda r: r[0])
+            f = prev[2] / prev[1] if prev[1] else 1.0
+            rows.append((d, nq[d], nq[d] * f, 0))
+        rows.sort(key=lambda r: r[0])
+        fixes.append({"filled_days": [d.isoformat() for d in miss]})
+        log(f"{t}: {len(miss)} sessions missing in Yahoo filled from Nasdaq ({miss[0]}..{miss[-1]})")
     # Latest close: Yahoo's quote price can differ from the official closing print (2026-12-04 SLNH
     # 0.350 vs 0.353). Use Nasdaq's official close for the same day.
     d, c, a, v = rows[-1]
@@ -468,8 +479,9 @@ def main():
         # Split / ADS-ratio change that Yahoo's daily chart has not applied yet (2026-12-04 CAN
         # 1-for-25 showed +1839% 1D): the quote's previousClose is already split-adjusted, so a
         # big gap between it and the chart's prior close means history must be rescaled.
+        nq = nasdaq_hist(y.s, t) if rows else None
         pc = qq.get("regularMarketPreviousClose")
-        if len(rows) >= 2 and pc and qd == rows[-1][0] and rows[-2][1] and rows[-2][2]:
+        if not nq and len(rows) >= 2 and pc and qd == rows[-1][0] and rows[-2][1] and rows[-2][2]:
             kc, ka = pc / rows[-2][1], pc / rows[-2][2]
             if not (0.67 < kc < 1.5) or not (0.67 < ka < 1.5):
                 # close and adjclose can be in different states (CAN 2026-12-04: close raw, adjclose
@@ -479,7 +491,6 @@ def main():
                     splits.append({"date": qt, "numerator": 1, "denominator": round(ka, 2)})
                 log(f"{t}: unapplied split on {qd} (close x{kc:.3f}, adj x{ka:.3f}) - history rescaled")
                 n_split += 1
-        nq = nasdaq_hist(y.s, t) if rows else None
         fx = align_to_nasdaq(t, rows, nq)
         if fx:
             audit_fix[t] = fx
