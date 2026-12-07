@@ -482,8 +482,16 @@ def main():
         if fx:
             audit_fix[t] = fx
             for f in fx:
-                if f.get("factor", 1) > 1.5 and f["factor"] > 1 and not any(abs(x.get("date", 0) - dt.datetime.fromisoformat(f["date"]).timestamp()) < 5 * 86400 for x in splits):
-                    splits.append({"date": int(dt.datetime.fromisoformat(f["date"]).timestamp()) + 43200, "numerator": 1, "denominator": round(f["factor"], 2)})
+                if "factor" not in f:
+                    continue
+                fts = dt.datetime.fromisoformat(f["date"]).timestamp()
+                near = [x for x in splits if abs(x.get("date", 0) - fts) < 5 * 86400 and x.get("numerator")]
+                if near:   # refine a split already recorded on that date (e.g. quote-based estimate)
+                    x = near[0]
+                    x["denominator"] = round(x["denominator"] / x["numerator"] * f["factor"], 2)
+                    x["numerator"] = 1
+                elif f["factor"] > 1.5:
+                    splits.append({"date": int(fts) + 43200, "numerator": 1, "denominator": round(f["factor"], 2)})
         if nq is None:
             nq_fail += 1
         if len(rows) < 2:
