@@ -469,13 +469,15 @@ def main():
         # 1-for-25 showed +1839% 1D): the quote's previousClose is already split-adjusted, so a
         # big gap between it and the chart's prior close means history must be rescaled.
         pc = qq.get("regularMarketPreviousClose")
-        if len(rows) >= 2 and pc and qd == rows[-1][0] and rows[-2][1]:
-            k = pc / rows[-2][1]
-            if k > 1.5 or k < 0.67:
-                rows[:-1] = [(d0, c0 * k, a0 * k, v0 / k) for d0, c0, a0, v0 in rows[:-1]]
-                if k > 1 and not any(abs(x.get("date", 0) - qt) < 5 * 86400 for x in splits):
-                    splits.append({"date": qt, "numerator": 1, "denominator": round(k, 2)})
-                log(f"{t}: unapplied split on {qd} (factor {k:.3f}) - history rescaled")
+        if len(rows) >= 2 and pc and qd == rows[-1][0] and rows[-2][1] and rows[-2][2]:
+            kc, ka = pc / rows[-2][1], pc / rows[-2][2]
+            if not (0.67 < kc < 1.5) or not (0.67 < ka < 1.5):
+                # close and adjclose can be in different states (CAN 2026-12-04: close raw, adjclose
+                # already /25), so scale each column by its own factor.
+                rows[:-1] = [(d0, c0 * kc, a0 * ka, v0 / kc) for d0, c0, a0, v0 in rows[:-1]]
+                if ka > 1 and not any(abs(x.get("date", 0) - qt) < 5 * 86400 for x in splits):
+                    splits.append({"date": qt, "numerator": 1, "denominator": round(ka, 2)})
+                log(f"{t}: unapplied split on {qd} (close x{kc:.3f}, adj x{ka:.3f}) - history rescaled")
                 n_split += 1
         nq = nasdaq_hist(y.s, t) if rows else None
         fx = align_to_nasdaq(t, rows, nq)
