@@ -1,0 +1,53 @@
+name: Update DCA planner data
+
+# ETF 적립식 플래너 (dca-planner/) data collector.
+# 07:40 KST Tue-Sat (after the US close) and 16:50 KST Mon-Fri (after the Korean close).
+# Data is force-pushed as a single commit to the orphan branch "dca-planner-data";
+# the page reads it from raw.githubusercontent.com. The SEIBro distribution cache is
+# restored from that branch so weekday runs only refresh the last 400 days.
+
+on:
+  schedule:
+    - cron: '40 22 * * 1-5'
+    - cron: '50 7 * * 1-5'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "dca-planner/build_dca.py"
+      - ".github/workflows/dca-planner.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dca-planner
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q requests
+      - name: Restore cache
+        run: |
+          mkdir -p cache
+          git fetch --depth 1 origin dca-planner-data || true
+          git show origin/dca-planner-data:dist_cache.json > cache/dist_cache.json 2>/dev/null || rm -f cache/dist_cache.json
+          ls -la cache
+      - name: Build
+        run: python dca-planner/build_dca.py out cache
+      - name: Publish to dca-planner-data branch
+        run: |
+          cd out
+          git init -q -b dca-planner-data
+          git config user.name "dca-planner-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "DCA planner data $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dca-planner-data
