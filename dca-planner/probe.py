@@ -148,32 +148,27 @@ def funetf():
 
 
 
-def fd():
+def fg():
     s = requests.Session(); s.headers.update({"User-Agent": UA})
     out = {}
-    for u in ["https://www.funddoctor.co.kr/afn/fund/fprofile.jsp?fund_cd=KR5209950314",
-              "https://www.funddoctor.co.kr/afn/fund/fprofile2.jsp?fund_cd=KR5209950314",
-              "https://www.fundguide.net/Fund/SnapShot?fundCd=KR5209950314"]:
+    base = "https://www.fundguide.net"
+    pages = ["/Fund/FundInfo?fundCd=KR5209950314", "/Fund/FundInfo?FundCd=KR5209950314",
+             "/Fund/FundInfo?fund_cd=KR5209950314", "/Fund/SimpleSearch", "/"]
+    for p in pages:
         try:
-            r = s.get(u, timeout=30)
-            name = re.sub(r"\W+", "_", u.split("//")[1])[:80]
-            save("fd_" + name + ".html", r.content.decode(r.apparent_encoding or "utf-8", "replace"))
-            txt = r.content.decode(r.apparent_encoding or "utf-8", "replace")
-            urls = sorted(set(re.findall(r"""["'(]([^"'()\s]*?(?:\.jsp|\.do|\.json|ajax|Ajax|Api|api)[^"'()\s]*)""", txt)))
-            scripts = sorted(set(re.findall(r'<script[^>]+src="([^"]+)"', txt)))
-            out[u] = {"st": r.status_code, "len": len(txt), "urls": urls[:120], "scripts": scripts[:40]}
-            for sc in scripts:
-                if any(k in sc for k in ("fprofile", "fund", "chart", "common")) and not sc.startswith("http"):
-                    base = u.split("/afn")[0] if "/afn" in u else "https://www.fundguide.net"
-                    try:
-                        rs = s.get(base + (sc if sc.startswith("/") else "/afn/fund/" + sc), timeout=20)
-                        save("fdjs_" + re.sub(r"\W+", "_", sc)[:80] + ".js", rs.text)
-                    except Exception:
-                        pass
+            r = s.get(base + p, timeout=30)
+            txt = r.text
+            title = re.search(r"<title>([^<]*)", txt)
+            out[p] = {"st": r.status_code, "len": len(txt), "title": title and title.group(1).strip()}
+            save("fg_" + re.sub(r"\W+", "_", p)[:60] + ".html", txt)
+            for sc in sorted(set(re.findall(r'<script[^>]+src="(/bundles/view[^"]+)"', txt))):
+                rs = s.get(base + sc, timeout=30)
+                save("fgjs_" + re.sub(r"\W+", "_", sc)[:70] + ".js", rs.text)
+                out[p]["bundle_" + sc[:60]] = sorted(set(re.findall(r"""url\s*:\s*['"]([^'"]+)['"]|['"](/(?:Fund|Api|api|Common)/[A-Za-z/]+)['"]""", rs.text)))[:80]
         except Exception as e:  # noqa
-            out[u] = repr(e)[:200]
+            out[p] = repr(e)[:200]
     return {"r": out}
 
 
-t("fd", fd)
+t("fg", fg)
 (OUT / "result.json").write_text(json.dumps(R, ensure_ascii=False, indent=1), encoding="utf-8")
