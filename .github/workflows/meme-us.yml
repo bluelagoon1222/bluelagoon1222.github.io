@@ -83,6 +83,12 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python meme-us/fetch_meme.py --out out --cache cache
 
+      - name: Cross-check returns (Nasdaq.com, Stooq)
+        if: steps.fresh.outputs.skip != 'true'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python meme-us/audit_returns.py out
+
       - name: Publish to meme-us-data branch
         if: steps.fresh.outputs.skip != 'true'
         run: |

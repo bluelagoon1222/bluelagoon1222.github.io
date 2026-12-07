@@ -405,33 +405,30 @@ def main():
     log(f"price/exchange filter: {len(cands)} candidates ({len(auto_ok)} auto)")
 
     hist, rows_by = {}, {}
-    n_fill = 0
+    n_fill = n_split = 0
     for t in cands:
         rows, splits = y.chart(t)
         # Yahoo's daily chart often lacks the latest session for hours after the close (bar missing
         # or close/adjclose null). Fill it from the quote's regularMarketPrice/Time when newer.
         qq = quotes.get(t) or {}
         qp, qt = qq.get("regularMarketPrice"), qq.get("regularMarketTime")
-        if rows and qp and qt:
-            qd = dt.datetime.fromtimestamp(qt, ET).date()
-            if qd > rows[-1][0] and qd.weekday() < 5:
-                ld, lc, la, _ = rows[-1]
-                pc = qq.get("regularMarketPreviousClose")
-                k = (pc / lc) if (pc and lc) else 1.0
-                if k > 1.5 or k < 0.67:
-                    # Split/ADS-ratio change on the new session that the chart has not applied yet
-                    # (2026-12-04 CAN 1-for-25 showed +1839% 1D). Rescale history to the quote's
-                    # split-adjusted previous close and record the split.
-                    rows[:] = [(d0, c0 * k, a0 * k, v0 / k) for d0, c0, a0, v0 in rows]
-                    ld, lc, la, _ = rows[-1]
-                    if k > 1:
-                        splits.append({"date": qt, "numerator": 1, "denominator": round(k, 2)})
-                    log(f"{t}: split detected on {qd} (factor {k:.3f}), history rescaled")
-                if lc and not (0.25 <= qp / lc <= 4):
-                    log(f"{t}: quote {qp} vs last close {lc:.4f} on {ld} - implausible jump, not filled")
-                else:
-                    rows.append((qd, qp, qp * (la / lc if lc else 1.0), qq.get("regularMarketVolume") or 0))
-                    n_fill += 1
+        qd = dt.datetime.fromtimestamp(qt, ET).date() if qt else None
+        if rows and qp and qd and qd > rows[-1][0] and qd.weekday() < 5:
+            ld, lc, la, _ = rows[-1]
+            rows.append((qd, qp, qp * (la / lc if lc else 1.0), qq.get("regularMarketVolume") or 0))
+            n_fill += 1
+        # Split / ADS-ratio change that Yahoo's daily chart has not applied yet (2026-12-04 CAN
+        # 1-for-25 showed +1839% 1D): the quote's previousClose is already split-adjusted, so a
+        # big gap between it and the chart's prior close means history must be rescaled.
+        pc = qq.get("regularMarketPreviousClose")
+        if len(rows) >= 2 and pc and qd == rows[-1][0] and rows[-2][1]:
+            k = pc / rows[-2][1]
+            if k > 1.5 or k < 0.67:
+                rows[:-1] = [(d0, c0 * k, a0 * k, v0 / k) for d0, c0, a0, v0 in rows[:-1]]
+                if k > 1 and not any(abs(x.get("date", 0) - qt) < 5 * 86400 for x in splits):
+                    splits.append({"date": qt, "numerator": 1, "denominator": round(k, 2)})
+                log(f"{t}: unapplied split on {qd} (factor {k:.3f}) - history rescaled")
+                n_split += 1
         if len(rows) < 2:
             excluded.append({"t": t, "why": "시세·일봉 없음(상장폐지·티커변경 가능)"})
             continue
@@ -458,7 +455,7 @@ def main():
         for t in keep[MAX_NAMES:]:
             excluded.append({"t": t, "why": "100개 초과(거래대금 하위)"})
         keep = keep[:MAX_NAMES]
-    log(f"latest session filled from quote for {n_fill} symbols")
+    log(f"latest session filled from quote for {n_fill} symbols, unapplied splits fixed {n_split}")
     log(f"final universe: {len(keep)}")
 
     sec = sec_tickers()
