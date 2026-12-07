@@ -22,4 +22,6 @@ jobs:
           git fetch --depth 1 origin meme-us-data
           mkdir d && git archive origin/meme-us-data | tar -x -C d
       - name: Audit
+        env:
+          AUDIT_SHOW: CAN
         run: python -u meme-us/audit_returns.py d

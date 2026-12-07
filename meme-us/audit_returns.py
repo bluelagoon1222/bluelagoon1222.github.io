@@ -41,6 +41,12 @@ def stooq(t):
 
 
 def main(d):
+    for t in filter(None, os.environ.get("AUDIT_SHOW", "").split(",")):
+        print(t, "nasdaq last 8:", nasdaq(t)[-8:])
+        print(t, "stooq last 8:", stooq(t)[-8:])
+        h = json.load(open(os.path.join(d, "hist", t + ".json")))
+        d0 = dt.date.fromisoformat(h["d0"])
+        print(t, "ours last 8:", [((d0 + dt.timedelta(days=x)).isoformat(), c) for x, c in zip(h["d"][-8:], h["c"][-8:])])
     data = json.load(open(os.path.join(d, "data.json")))
     res, bad = [], []
     fails = {"nasdaq": 0, "stooq": 0}
