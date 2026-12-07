@@ -349,6 +349,47 @@ def reverse_split(splits):
     return best
 
 
+def nasdaq_hist(sess, t):
+    """Nasdaq.com daily closes for ~1 year (split-adjusted, no dividend adjustment)."""
+    try:
+        r = sess.get(f"https://api.nasdaq.com/api/quote/{t}/historical",
+                     params={"assetclass": "stocks", "fromdate": (dt.date.today() - dt.timedelta(days=400)).isoformat(),
+                             "todate": dt.date.today().isoformat(), "limit": 400}, timeout=15)
+        rows = ((r.json().get("data") or {}).get("tradesTable") or {}).get("rows") or []
+        out = {}
+        for x in rows:
+            try:
+                out[dt.datetime.strptime(x["date"], "%m/%d/%Y").date()] = float(x["close"].replace("$", "").replace(",", ""))
+            except Exception:
+                pass
+        return out
+    except Exception as e:
+        log(f"nasdaq {t}: {e!r}"[:160])
+        return None
+
+
+def align_to_nasdaq(t, rows, nq):
+    """Yahoo's chart sometimes misses a split/consolidation (2026-12 CAN 1:25, GNS 1:10 showed
+    +1839% / +392%). Compare Yahoo adjclose with Nasdaq.com closes day by day; wherever their ratio
+    steps by more than 25% between consecutive common days, rescale all earlier Yahoo rows so the
+    series is continuous with Nasdaq. Dividend gaps (small) are ignored. Returns list of fixes."""
+    if not nq:
+        return []
+    idx = [i for i, r in enumerate(rows) if r[0] in nq and nq[r[0]] > 0 and r[2] > 0]
+    fixes = []
+    for j in range(len(idx) - 1, 0, -1):
+        i1, i0 = idx[j], idx[j - 1]
+        r1 = rows[i1][2] / nq[rows[i1][0]]
+        r0 = rows[i0][2] / nq[rows[i0][0]]
+        k = r1 / r0
+        if k > 1.25 or k < 0.8:
+            rows[:i0 + 1] = [(d0, c0 * k, a0 * k, v0 / k) for d0, c0, a0, v0 in rows[:i0 + 1]]
+            fixes.append({"date": rows[i1][0].isoformat(), "factor": round(k, 4)})
+            log(f"{t}: Yahoo vs Nasdaq step on {rows[i1][0]} (factor {k:.4f}) - earlier history rescaled")
+    # Latest close: if Nasdaq has a newer/different last close for the same day, keep Yahoo's (same source as quote)
+    return fixes
+
+
 def reaction_day(ts, dates):
     """News published at epoch ts -> first trading day whose close reflects it."""
     t = dt.datetime.fromtimestamp(ts, ET)
@@ -405,7 +446,8 @@ def main():
     log(f"price/exchange filter: {len(cands)} candidates ({len(auto_ok)} auto)")
 
     hist, rows_by = {}, {}
-    n_fill = n_split = 0
+    n_fill = n_split = nq_fail = 0
+    audit_fix = {}
     for t in cands:
         rows, splits = y.chart(t)
         # Yahoo's daily chart often lacks the latest session for hours after the close (bar missing
@@ -429,6 +471,15 @@ def main():
                     splits.append({"date": qt, "numerator": 1, "denominator": round(k, 2)})
                 log(f"{t}: unapplied split on {qd} (factor {k:.3f}) - history rescaled")
                 n_split += 1
+        nq = nasdaq_hist(y.s, t) if rows else None
+        fx = align_to_nasdaq(t, rows, nq)
+        if fx:
+            audit_fix[t] = fx
+            for f in fx:
+                if f["factor"] > 1 and not any(abs(x.get("date", 0) - dt.datetime.fromisoformat(f["date"]).timestamp()) < 5 * 86400 for x in splits):
+                    splits.append({"date": int(dt.datetime.fromisoformat(f["date"]).timestamp()) + 43200, "numerator": 1, "denominator": round(f["factor"], 2)})
+        if nq is None:
+            nq_fail += 1
         if len(rows) < 2:
             excluded.append({"t": t, "why": "시세·일봉 없음(상장폐지·티커변경 가능)"})
             continue
@@ -455,7 +506,7 @@ def main():
         for t in keep[MAX_NAMES:]:
             excluded.append({"t": t, "why": "100개 초과(거래대금 하위)"})
         keep = keep[:MAX_NAMES]
-    log(f"latest session filled from quote for {n_fill} symbols, unapplied splits fixed {n_split}")
+    log(f"latest session filled from quote for {n_fill} symbols, unapplied splits fixed {n_split}, Nasdaq-aligned {len(audit_fix)}, Nasdaq fetch failed {nq_fail}")
     log(f"final universe: {len(keep)}")
 
     sec = sec_tickers()
@@ -552,7 +603,7 @@ def main():
     dump(os.path.join(a.out, "r2k.json"), r2k)
     dump(os.path.join(a.out, "trans_cache.json"), trans)
     dump(os.path.join(a.out, "news_log.json"), nlog)
-    dump(os.path.join(a.out, "debug.json"), {"excluded": excluded, "reddit_top": auto_cands[:30],
+    dump(os.path.join(a.out, "debug.json"), {"split_fixes": audit_fix, "excluded": excluded, "reddit_top": auto_cands[:30],
                                              "sample_quote": quotes.get(keep[0]) if keep else None}, pretty=True)
     log("meta:", json.dumps({k: v for k, v in data["meta"].items() if k != "excluded"}, ensure_ascii=False))
     log(f"excluded {len(excluded)}:", json.dumps(excluded, ensure_ascii=False))
