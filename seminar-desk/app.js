@@ -5,7 +5,7 @@
   var DEMO = !API;
   var IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   var S = {
-    pin: localStorage.getItem('sd_pin') || '', me: localStorage.getItem('sd_me') || '',
+    pin: window.SD_PIN || localStorage.getItem('sd_pin') || '', me: localStorage.getItem('sd_me') || '',
     staff: [], events: [], demand: [], ev: null, guests: [], tasks: [], files: [], logs: [],
     tab: 'home', gFilter: 'all', tFilter: 'all', tpl: 0, msgGuest: '', busy: false, modal: false
   };
@@ -75,7 +75,7 @@
   function run(p, okMsg) {
     S.busy = true; spin(true);
     return p.then(function (d) { S.busy = false; spin(false); if (okMsg) toast(okMsg); return d; })
-      .catch(function (e) { S.busy = false; spin(false); toast('⚠ ' + e.message); if (/PIN/.test(e.message)) { logout(); } throw e; });
+      .catch(function (e) { S.busy = false; spin(false); toast('⚠ ' + e.message); if (/PIN/.test(e.message) && !window.SD_PIN) { logout(); } throw e; });
   }
   function spin(on) { document.body.classList.toggle('loading', !!on); }
 
@@ -135,6 +135,7 @@
   }
 
   function renderLogin() {
+    if (S.pin && !S.staff.length && !S.loadingStaff) { S.loadingStaff = true; loadHome().then(function () { S.loadingStaff = false; render(); }).catch(function () { S.loadingStaff = false; }); }
     var step2 = S.pin && S.staff.length;
     shell('<header class="top center"><div class="brand">대치WM <b>Seminar Desk</b></div></header>',
       '<div class="card login">' +
@@ -155,7 +156,7 @@
       document.getElementById('pin').onkeydown = function (e) { if (e.key === 'Enter') go(); };
     }
   }
-  function logout() { S.pin = ''; S.me = ''; localStorage.removeItem('sd_pin'); localStorage.removeItem('sd_me'); S.tab = 'home'; S.ev = null; render(); }
+  function logout() { S.pin = window.SD_PIN || ''; S.me = ''; localStorage.removeItem('sd_pin'); localStorage.removeItem('sd_me'); S.tab = 'home'; S.ev = null; render(); }
 
   function renderHome() {
     var evs = S.events.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
