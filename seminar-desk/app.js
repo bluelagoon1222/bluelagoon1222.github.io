@@ -159,7 +159,7 @@
 
   function renderHome() {
     var evs = S.events.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-    var open = evs.filter(function (e) { return e.status !== '종료'; }), closed = evs.filter(function (e) { return e.status === '종료'; });
+    var open = evs.filter(function (e) { return e.status !== '종료'; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }), closed = evs.filter(function (e) { return e.status === '종료'; });
     function card(e) {
       var cs = {}; try { cs = JSON.parse(e.costs || '{}'); } catch (x) { }
       return '<button class="evcard ' + (e.status === '종료' ? 'closed' : '') + '" data-ev="' + e.id + '">' +
@@ -459,7 +459,7 @@
     var cand = active().filter(function (g) { return g.status !== '불참'; }).sort(function (x, y) { return x.slot - y.slot; });
     var mine = cand.filter(function (g) { return g.pb === S.me; });
     var list = mine.length ? mine : cand;
-    if (!S.msgGuest || !cand.some(function (g) { return g.id === S.msgGuest; })) S.msgGuest = list[0] ? list[0].id : '';
+    if (S.msgGuest !== 'none' && (!S.msgGuest || !cand.some(function (g) { return g.id === S.msgGuest; }))) S.msgGuest = list[0] ? list[0].id : 'none';
     var g = cand.filter(function (x) { return x.id === S.msgGuest; })[0];
     var text = fill(t.body, g);
     function opt(x) { var sent = (x.sent || '').split(',').indexOf(t.key) >= 0; return '<option value="' + x.id + '" ' + (x.id === S.msgGuest ? 'selected' : '') + '>' + (sent ? '✓ ' : '') + x.slot + '. ' + esc(fullName(x)) + ' (' + esc(x.pb) + ')</option>'; }
@@ -467,8 +467,9 @@
     return '<div class="chips wrap">' + tpl.map(function (x, i) { return '<button class="chip ' + (i === S.tpl ? 'on' : '') + '" data-tpl="' + i + '">' + esc(x.name) + '</button>'; }).join('') + '</div>' +
       '<label class="lbl">받는 고객 ' + (mine.length ? '<span class="muted">(내 고객 ' + sentMine + '/' + mine.length + ' 발송)</span>' : '') + '<select id="mg">' +
       (mine.length ? '<optgroup label="내 고객">' + mine.map(opt).join('') + '</optgroup><optgroup label="전체">' + cand.filter(function (x) { return x.pb !== S.me; }).map(opt).join('') + '</optgroup>' : cand.map(opt).join('')) +
-      '</select></label>' +
+      '<option value="none" ' + (S.msgGuest === 'none' ? 'selected' : '') + '>— 고객 지정 없이 보내기 (명단에 없는 고객·단체 안내) —</option></select></label>' +
       '<div class="preview" id="pv">' + esc(text) + '</div>' +
+      (!g ? '<p class="hint">고객 지정 없이 보내면 {고객명} 자리에 \'고객님\'이 들어가고, [문자]를 누른 뒤 받는 사람을 직접 고르면 됩니다.</p>' : '') +
       (g && !g.phone ? '<p class="hint red">이 고객은 연락처가 없어 [문자] 버튼을 누르면 받는 사람을 직접 고르셔야 합니다.</p>' : '') +
       (/\{[^}]+\}/.test(text) ? '<p class="hint red">채워지지 않은 칸이 있습니다: ' + esc(text.match(/\{[^}]+\}/g).join(' ')) + '</p>' : '') +
       (!staffPhone(g ? g.pb : S.me) ? '<p class="hint red">PB 연락처가 비어 있습니다. 홈 ⚙ 설정에서 직원 연락처를 입력하세요.</p>' : '') +
