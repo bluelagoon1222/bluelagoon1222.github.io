@@ -81,6 +81,36 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
 .ib{border:1px solid var(--line);background:#fff;border-radius:6px;min-width:36px;min-height:36px;font-size:0.875rem}
 .ib.del{color:var(--bad)}
 .sum{display:flex;gap:14px;flex-wrap:wrap;font-size:0.875rem;font-weight:700}
+/* live weight panel */
+#wp{position:fixed;z-index:19;background:#fff;box-shadow:0 0 18px rgba(4,59,114,.18);transition:transform .28s ease,visibility 0s linear .28s;visibility:hidden}
+body.wpo #wp{visibility:visible;transition:transform .28s ease,visibility 0s}
+#wp .t{font-weight:900;color:var(--navy);font-size:.95rem}
+#wp .big{font-size:2.2rem;font-weight:900;line-height:1.1;letter-spacing:-.02em}
+#wp .big small{font-size:1rem;color:var(--sub);font-weight:700}
+#wp .bar{position:relative;height:12px;background:var(--soft);border-radius:6px;overflow:hidden;margin:6px 0}
+#wp .bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+#wp .bar .lim{position:absolute;top:0;bottom:0;left:70%;width:2px;background:var(--navy)}
+#wp .ln{display:flex;justify-content:space-between;font-size:.9rem;margin:3px 0}
+#wp .st{margin-top:8px;font-size:.88rem;font-weight:700;border-radius:8px;padding:7px 9px}
+#wp .st.ok{background:#E6F4EC;color:var(--ok)}#wp .st.bad{background:#FDECEA;color:var(--bad)}#wp .st.warn{background:#FFF4E0;color:var(--warn)}
+.c-ok{color:var(--ok)}.c-bad{color:var(--bad)}.c-warn{color:var(--warn)}
+@media (min-width:900px){
+  #wp{top:0;right:0;bottom:0;width:290px;padding:90px 20px 90px;transform:translateX(100%);overflow:auto}
+  body.wpo #wp{transform:none}
+  body.wpo main.wrap,body.wpo .foot .wrap,body.wpo header.top>.wrap,body.wpo nav.steps{padding-right:310px;transition:padding .28s ease}
+  #wp .sec{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+}
+@media (max-width:899px){
+  #wp{left:0;right:0;bottom:62px;padding:8px 14px;border-top:2px solid var(--or);transform:translateY(130%)}
+  body.wpo #wp{transform:none}
+  body.wpo main.wrap{padding-bottom:230px}
+  #wp .t,#wp .sec .t{display:none}
+  #wp .big{font-size:1.35rem;display:inline-block;margin-right:8px}
+  #wp .m1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #wp .st{margin-top:4px;padding:4px 8px}
+  #wp .ln{font-size:.82rem;margin:1px 0}
+  #wp .bar{height:9px;margin:4px 0}
+}
 .foot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:20}
 .foot .wrap{display:flex;gap:8px;justify-content:space-between;align-items:center;padding-block:10px}
 .foot .hint{font-size:0.8125rem;color:var(--sub);flex:1;text-align:center}
@@ -330,6 +360,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
 </section>
 </main>
 
+<aside id="wp" aria-live="polite" hidden></aside>
 <div class="foot"><div class="wrap"><button class="btn" type="button" id="bPrev">← 이전</button><span class="hint" id="hint"></span><button class="btn pri" type="button" id="bNext">다음 →</button></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -421,6 +452,7 @@ function render(){
   const err=S.step<5?check(S.step+1):'';$('bNext').disabled=!!err;
   $('hint').textContent=err||['유형을 고르면 다음으로 넘어갈 수 있습니다','담은 ETF '+S.items.length+'개','',"내용 확인 후 다음",''][S.step-1];
   if(S.step===1)r1();if(S.step===2)r2s();if(S.step===3)r3();if(S.step===4)r4();if(S.step===5)r5();
+  livePanel();
 }
 
 /* ====================================================================== step 1 */
@@ -567,6 +599,25 @@ function autoFix(){
   for(const [i,c] of a.cuts)i.w=r2(num(i.w)-c);
   const s0=a.safes[0];s0.w=r2((num(s0.w)||0)+ex);
   persist();r3();render();toast('위험자산 70%에 맞춰 조정했습니다');
+}
+
+function livePanel(){
+  const on=S.step===3&&S.useW&&S.items.length>0;
+  document.body.classList.toggle('wpo',on);
+  const wp=$('wp');wp.hidden=false;if(!on){wp.setAttribute('aria-hidden','true');return}
+  wp.removeAttribute('aria-hidden');
+  const st=wstat(),tot=st.tot||0,left=r2(100-tot),dc=S.type==='dc';
+  const tc=Math.abs(left)<0.001?'c-ok':left<0?'c-bad':'c-warn';
+  const filled=S.items.length-(st.miss||0);
+  let h=`<div class="t">비중 합계 (실시간)</div><div class="m1"><div class="big ${tc}">${f1(tot)}%<small> / 100%</small></div>
+    <span class="small">${Math.abs(left)<0.001?'딱 맞습니다':left>0?`<b class="c-warn">${f1(left)}%p 남음</b>`:`<b class="c-bad">${f1(-left)}%p 초과</b>`} · 입력 ${filled}/${S.items.length}개</span></div>
+    <div class="bar"><i style="width:${Math.min(100,tot)}%;background:${left<0?'var(--bad)':Math.abs(left)<0.001?'var(--ok)':'var(--or)'}"></i></div>`;
+  if(dc){const rk=st.risk||0;h+=`<div class="sec"><div class="t">위험자산 한도 (DC·IRP 70%)</div>
+    <div class="bar"><i style="width:${Math.min(100,rk)}%;background:${rk>LIMIT?'var(--bad)':'var(--risk)'}"></i><div class="lim"></div></div>
+    <div class="ln"><span style="color:var(--risk)">위험자산 <b>${f1(rk)}%</b></span><span style="color:var(--safe)">안전자산 <b>${f1(st.safe||0)}%</b></span></div></div>`}
+  const msg=st.miss?`비중이 빈 ETF ${st.miss}개`:(dc&&(st.risk||0)>LIMIT)?`위험자산 ${f1(st.risk-LIMIT)}%p 초과 → 위쪽 [자동 조정]`:Math.abs(left)>0.001?(left>0?`${f1(left)}%p 더 넣어 100% 맞추기`:`${f1(-left)}%p 줄이기`):'다음 단계로 넘어갈 수 있습니다';
+  h+=`<div class="st ${!st.err?'ok':(dc&&(st.risk||0)>LIMIT)||left<0?'bad':'warn'}">${!st.err?'✔ ':''}${esc(msg)}</div>`;
+  wp.innerHTML=h;
 }
 function r3(){
   $('wOn').classList.toggle('on',S.useW);$('wOff').classList.toggle('on',!S.useW);$('bEqual').hidden=!S.useW;
