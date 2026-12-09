@@ -1,0 +1,103 @@
+name: Update ETF proposal data
+
+# 연금 ETF 제안서 메이커 (etf-proposal/) data collector.
+# Runs after the Korean close: 07:40 UTC Mon-Fri = 16:40 KST, with backup slots because GitHub's free
+# scheduler often drops or delays cron runs. A scheduled run exits early when the data branch already
+# holds today's (KST) data, so the backups cost seconds.
+# Output is force-pushed as one commit to the orphan branch "etf-proposal-data"; the page reads it from
+# raw.githubusercontent.com. Caches (AI comments, Yahoo tickers, previous data) are restored from that branch.
+# Optional repository secret: GEMINI_API_KEY (free Google Gemini key) -> 2-sentence ETF feature comments.
+
+on:
+  schedule:
+    - cron: '40 7 * * 1-5'
+    - cron: '30 8 * * 1-5'
+    - cron: '40 9 * * 1-5'
+    - cron: '30 11 * * 1-5'
+    - cron: '10 14 * * 1-5'
+  push:
+    branches: [main]
+    paths:
+      - 'etf-proposal/fetch_etf.py'
+      - 'etf-proposal/overrides.json'
+      - '.github/workflows/etf-proposal.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: etf-proposal
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Skip if data is already current
+        id: fresh
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, datetime as dt
+          kst = dt.datetime.utcnow() + dt.timedelta(hours=9)
+          try:
+              url = "https://raw.githubusercontent.com/${{ github.repository }}/etf-proposal-data/status.json"
+              have = json.load(urllib.request.urlopen(url, timeout=30)).get("priceDate")
+          except Exception:
+              have = None
+          skip = "${{ github.event_name }}" == "schedule" and have == kst.date().isoformat()
+          print(f"today {kst.date()}, data has {have}, skip={skip}")
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"skip={'true' if skip else 'false'}\n")
+          PY
+
+      - uses: actions/checkout@v4
+        if: steps.fresh.outputs.skip != 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.fresh.outputs.skip != 'true'
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        if: steps.fresh.outputs.skip != 'true'
+        run: pip install -q requests
+
+      - name: Restore caches
+        if: steps.fresh.outputs.skip != 'true'
+        run: |
+          mkdir -p cache
+          git fetch --depth 1 origin etf-proposal-data || true
+          for f in etf.json comments.json tickers.json; do
+            git show origin/etf-proposal-data:$f > cache/$f 2>/dev/null || rm -f cache/$f
+          done
+          ls -la cache
+
+      - name: Collect
+        if: steps.fresh.outputs.skip != 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python -u etf-proposal/fetch_etf.py --out out --cache cache
+
+      - name: Publish to etf-proposal-data branch
+        if: always() && steps.fresh.outputs.skip != 'true' && hashFiles('out/etf.json') != ''
+        run: |
+          cd out
+          git init -q -b etf-proposal-data
+          git config user.name "etf-proposal-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "ETF proposal data $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" etf-proposal-data
+
+      - name: Publish log on failure
+        if: failure() && hashFiles('out/etf.json') == ''
+        run: |
+          mkdir -p logout && cp out/log.txt logout/ 2>/dev/null || echo "no log" > logout/log.txt
+          cd logout
+          git init -q -b etf-proposal-log
+          git config user.name "etf-proposal-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "ETF proposal failure log $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" etf-proposal-log
