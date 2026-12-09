@@ -410,7 +410,7 @@ function verify(r,forced){
   let v=null;
   if(isFinite(r.buy)&&isFinite(r.eval)&&r.eval>=0){const pl=r.eval-r.buy;
     if(r.plO!=null&&isFinite(r.plO))v=Math.abs(Math.abs(pl)-Math.abs(r.plO))<=1.01;
-    else if(r.rateO!=null&&isFinite(r.rateO)&&r.buy>0)v=Math.abs(Math.abs(pl/r.buy*100)-Math.abs(r.rateO))<=0.02}
+    else if(r.rateO!=null&&isFinite(r.rateO)&&r.buy>0)v=Math.abs(Math.abs(pl/r.buy*100)-Math.abs(r.rateO))<=0.006}
   r.chk=v;
   const odd=r.how==='ocr'&&(r.name.replace(/\s/g,'').length<2||r.name.replace(/\(USD\)/,'').replace(/[^가-힣A-Za-z]/g,'').length<2||/\d{1,3}(,\d{3}){2,}/.test(r.name)||/[ㄱ-ㅎㅏ-ㅣ^|\\{}?『』「」]/.test(r.name)||/^[^가-힣A-Za-z0-9]/.test(r.name)||(/\)/.test(r.name)&&!/\(/.test(r.name)));
   if(odd&&!/이름 확인/.test(r.why||''))r.why=(r.why?r.why+' · ':'')+'이름 확인 필요';
@@ -442,17 +442,31 @@ function clusters(ws){const s=ws.filter(w=>w.t&&w.t.trim()).slice().sort((a,b)=>
 function parseOcr(lines,img,sc){
   const L=lines.map(l=>({b:{x0:l.bbox.x0/sc,y0:l.bbox.y0/sc,x1:l.bbox.x1/sc,y1:l.bbox.y1/sc},conf:l.confidence,w:(l.words||[]).map(w=>({t:w.text,x0:w.bbox.x0/sc,x1:w.bbox.x1/sc,h:(w.bbox.y1-w.bbox.y0)/sc,c:w.confidence}))}));
   let hi=-1,cols=[];
-  L.forEach((l,i)=>{if(hi>=0)return;const ks=clusters(l.w).map(c=>({k:keyOf(c.t),x:(c.x0+c.x1)/2})).filter(c=>c.k);const u=new Set(ks.map(c=>c.k));if(u.size>=3&&(u.has('eval')||u.has('buy'))){hi=i;cols=ks}});
-  if(hi<0)return null;
+  L.forEach((l,i)=>{if(hi>=0)return;const ks=clusters(l.w).map(c=>({k:keyOf(c.t),x:(c.x0+c.x1)/2})).filter(c=>c.k);const u=new Set(ks.map(c=>c.k));if(u.size>=3){hi=i;cols=ks}});
   const seen=new Set();cols=cols.filter(c=>{if(seen.has(c.k))return false;seen.add(c.k);return true}).sort((a,b)=>a.x-b.x);
+  const body=hi>=0?L.slice(hi+1):L;
+  // number columns are found from where the numbers actually sit, not from the header text
+  const cl=t=>String(t).replace(/[|\]\[{}=!:;'"“”、]/g,'').replace(/[—–‒―]/g,'-');
+  const isA=t=>/^[-~(]?\d{1,3}([,.]\d{3})+\)?$/.test(t)||/^[-~]?\d{4,}$/.test(t);
+  const isR=t=>/^[-~]?\d{1,4}[.\/]\d{2}$/.test(t);
+  const A=[],Rt=[],hs=[];
+  for(const l of body)for(const w of l.w){const t=cl(w.t);if(!t)continue;hs.push(w.h);if(isA(t))A.push(w);else if(isR(t))Rt.push(w)}
+  if(A.length<2)return null;
+  hs.sort((a,b)=>a-b);const hM=hs[hs.length>>1]||20;
+  const grp=ws=>{const s=ws.slice().sort((a,b)=>a.x1-b.x1);const g=[];for(const w of s){const c=g[g.length-1];if(c&&w.x1-c.last<=Math.max(40,hM*2.5)){c.ws.push(w);c.last=w.x1}else g.push({ws:[w],last:w.x1})}return g.map(c=>{const xs=c.ws.map(w=>w.x1).sort((a,b)=>a-b);const x0s=c.ws.map(w=>w.x0).sort((a,b)=>a-b);return{n:c.ws.length,r:xs[xs.length>>1],x0:x0s[Math.floor(x0s.length*.1)]}})};
+  let aC=grp(A);const mxN=Math.max(...aC.map(c=>c.n));aC=aC.filter(c=>c.n>=Math.max(2,mxN*.25)).sort((a,b)=>a.r-b.r);
+  if(!aC.length)return null;
+  const rC=grp(Rt).filter(c=>c.n>=2&&c.r>aC[0].r).sort((a,b)=>b.n-a.n)[0]||null;
+  const hNum=cols.filter(c=>['buy','eval','pl'].includes(c.k));let keys=null;
+  if(hNum.length>=2&&aC.length>=2&&aC.length<=3){keys=aC.map(c=>{let best=null,bd=1e9;for(const h of hNum){const d=Math.abs(h.x-(c.x0+c.r)/2);if(d<bd){bd=d;best=h.k}}return best});if(new Set(keys).size!==keys.length)keys=null}
+  if(!keys){if(aC.length>3)aC=aC.slice(0,3);keys=aC.length===1?['eval']:['buy','eval','pl'].slice(0,aC.length)}
+  const R=aC.map((c,i)=>({k:keys[i],r:c.r}));if(rC)R.push({k:'rate',r:rC.r});
   const numK=['buy','eval','pl','rate'];
-  if(!cols.some(c=>c.k==='name')){const ai=cols.findIndex(c=>c.k==='acct'),bi=cols.findIndex(c=>numK.includes(c.k));const ax=ai>=0?cols[ai].x:0;cols.push({k:'name',x:(ax+cols[bi].x)/2});cols.sort((a,b)=>a.x-b.x)}
-  const R=cols.map((c,i)=>({k:c.k,x:c.x,r:i<cols.length-1?(c.x+cols[i+1].x)/2:c.x+80}));
-  const fi=R.findIndex(c=>numK.includes(c.k));const textEnd=R[fi].x-10;
-  let li=-1;R.forEach((c,i)=>{if(numK.includes(c.k))li=i});const tailStart=li<R.length-1?(R[li].r+R[li+1].x)/2:1e9;
-  const acctR=R.find(c=>c.k==='acct');
+  const textEnd=Math.min(...aC.map(c=>c.x0))-10;
+  const lastR=Math.max(...R.map(c=>c.r));const tailStart=lastR+Math.max(25,hM);
+  const TR=cols.filter(c=>c.x>lastR);
   const out=[];let total=null,gap=0;
-  for(const l of L.slice(hi+1)){
+  for(const l of body){
     const words=l.w.filter(w=>w.t&&w.t.trim());if(!words.length)continue;
     // account: leading digit/dash tokens before the first word with letters
     const srt=words.slice().sort((a,b)=>a.x0-b.x0);const lead=new Set();let ls='';
@@ -471,21 +485,20 @@ function parseOcr(lines,img,sc){
       if(cx>tailStart){tail.push(w);continue}
       const dg=(t.match(/\d/g)||[]).length;const numy=isNum(t)||(dg>=3&&dg/t.length>=0.6);
       if(numy&&cx>textEnd-30){let best=null,bd=1e9;for(const c of R){if(!numK.includes(c.k))continue;const d=Math.abs(w.x1-c.r);if(d<bd){bd=d;best=c.k}}nums[best]=(nums[best]||'')+t.replace(/[—–‒―]/g,'-').replace(/[^\d,.\-~/]/g,'');continue}
-      if(acctR&&cx<acctR.r&&/^\d{1,3}\.?$/.test(t))continue;
+      if(cx<textEnd&&!texts.length&&/^\d{1,3}\.?$/.test(t))continue;
       texts.push(w)}
     let name='',prev=null;for(const w of texts){const hh=/[가-힣]$/.test(prev?prev.t:'')&&/^[가-힣]/.test(w.t);if(prev&&w.x0-prev.x1>(hh?Math.max(10,w.h*.62):Math.max(6,w.h*.3)))name+=' ';name+=w.t;prev=w}
     name=name.replace(/\d{3}\s*[-–—~]\s*\d{6,}/g,' ').replace(/^\s*[\d+\-~=.,:;]+(?=[가-힣])/,'').replace(/^\s*[^가-힣A-Za-z(]*\s*/,'').replace(/\s{2,}/g,' ').trim();
     const tm=name.match(/\s([\-~]?\d{1,3}(?:[,.]\d{3})+)\s*\S?$/);if(tm){if(nums.buy==null)nums.buy=tm[1];else if(nums.eval==null)nums.eval=tm[1];name=name.slice(0,tm.index).trim()}
-    const tk={};const TR=R.slice(li+1);for(const w of tail){let best=null,bd=1e9;const cx=(w.x0+w.x1)/2;for(const c of TR){const d=Math.abs(cx-c.x);if(d<bd){bd=d;best=c.k}}if(best)tk[best]=(tk[best]||'')+w.t}
+    const tk={};if(!TR.length)tk.g2=tail.map(w=>w.t).join('');for(const w of tail){if(!TR.length)break;let best=null,bd=1e9;const cx=(w.x0+w.x1)/2;for(const c of TR){const d=Math.abs(cx-c.x);if(d<bd){bd=d;best=c.k}}if(best)tk[best]=(tk[best]||'')+w.t}
     const fixG=x=>String(x||'').replace(/편드/g,'펀드').replace(/혜외/g,'해외').replace(/메/g,'에').replace(/[_、,.|]/g,'').replace(/\d{4}\/\d.*$/,'').trim();
     const g1=fixG(tk.g1),g2=fixG(tk.g2);
     const isU=USDRE.test(name)||/미국달러/.test(name);const f=isU?amtUsd:amt;
     const row={acct,acctRaw,name,buy:nums.buy!=null?f(nums.buy):NaN,eval:nums.eval!=null?f(nums.eval):NaN,pl:nums.pl!=null?f(nums.pl):null,rate:nums.rate!=null?rateNum(nums.rate):null,g1,g2,conf:l.conf,src:{img,bbox:l.b}};
     if(/총평가|합계|총자산/.test(name)){if(row.eval>0)total=row.eval;continue}
     const hasNum=isFinite(row.eval)||isFinite(row.buy);
-    if(!hasNum||!name.replace(/[^가-힣A-Za-z]/g,'').length){if(out.length)gap++;if(gap>=3)break;continue}
+    if(!hasNum||!name.replace(/[^가-힣A-Za-z]/g,'').length||(!isFinite(row.eval)&&!row.acct&&!row.acctRaw)){if(out.length)gap++;if(gap>=3)break;continue}
     if(!row.acct&&!row.acctRaw&&out.length&&gap>=2)break;
-    if(!isFinite(row.eval)&&isFinite(row.buy))row.eval=row.buy;
     gap=0;out.push(row)}
   // resolve account numbers: suffix match, then snap single outliers between identical neighbours
   const cnt={};out.forEach(r=>{if(r.acct)cnt[r.acct]=(cnt[r.acct]||0)+1});
@@ -547,7 +560,7 @@ function render2(){
   const accOpts=a=>accs.map(k=>`<option value="${esc(k)}"${k===a?' selected':''}>${esc(k||'계좌번호 없음')}</option>`).join('');
   $('rows').innerHTML=S.rows.length?`<table class="ht2"><colgroup><col class="c1"><col><col class="c3"><col class="c3"><col class="c5"><col class="c6"><col class="c7"><col class="c8"></colgroup>
    <thead><tr><th>계좌 유형</th><th>종목·상품명</th><th class="r">매입금액</th><th class="r">평가금액</th><th class="r">수익률</th><th>자산유형</th><th>위험 그룹</th><th><span class="sr">삭제</span></th></tr></thead><tbody>`+
-   S.rows.map((r,i)=>{const pl=isFinite(r.buy)&&r.buy>0&&isFinite(r.eval)?(r.eval-r.buy)/r.buy*100:null;const u=r.ccy==='USD';const fmt=v=>isFinite(v)?(u?usd(v):won(v)):'';const a=r.acct||'';
+   S.rows.map((r,i)=>{const pl=rRate(r);const u=r.ccy==='USD';const fmt=v=>isFinite(v)?(u?usd(v):won(v)):'';const a=r.acct||'';
     return`<tr class="${r.flag?'flag':''}${S.sel===i?' sel':''}" data-i="${i}">
     <td class="tac"><span class="lab">계좌 유형</span>${tySel(a,'aty')}${r.acctGuess?`<select class="acs" aria-label="계좌번호">${accOpts(a)}</select>`:`<div class="ano">${esc(a||'계좌번호 없음')}</div>`}</td>
     <td class="tnm"><span class="lab">종목·상품명</span><input class="nm" type="text" value="${esc(r.name)}" aria-label="종목명" id="nm${r.id}">${r.why&&r.flag?`<div class="why">${esc(r.why)}</div>`:''}</td>
@@ -620,6 +633,8 @@ function donut(vals,size,groups){groups=groups||G;const k=2,c=document.createEle
   x.font='700 13px "Noto Sans KR","Apple SD Gothic Neo",sans-serif';x.textAlign='center';x.textBaseline='middle';for(const[l,t,s2,col]of labels){x.fillStyle=col;x.fillText(s2,l,t)}
   return`<img alt="" width="${size}" height="${size}" style="display:block;margin:0 auto" src="${c.toDataURL('image/png')}">`}
 
+const rRate=r=>{if(r.rateO!=null&&isFinite(r.rateO)){const d=isFinite(r.buy)&&isFinite(r.eval)?r.eval-r.buy:0;const sg=d>0?1:d<0?-1:(r.rateO<0?-1:1);return sg*Math.abs(r.rateO)}return isFinite(r.buy)&&r.buy>0&&isFinite(r.eval)?(r.eval-r.buy)/r.buy*100:null};
+const rTxt=r=>{const v=rRate(r);return v==null?'-':(v>0?'+':'')+p2(v)+'%'};
 const plC=v=>v>0.5?'up1':v<-0.5?'dw1':'';
 const sgn=v=>Math.abs(v)<0.5?'0':(v>0?'+':'')+won(v);
 const rateTxt=(b,e)=>b>0?(e-b>=0?'+':'')+p2((e-b)/b*100)+'%':'-';
@@ -653,7 +668,7 @@ function render5(){
   const accs=Object.keys(S.accts);const accV=accs.map(a=>{const rs=S.rows.filter(r=>(r.acct||'')===a);return{a,rs,b:rs.reduce((s,r)=>s+kBuy(r),0),e:rs.reduce((s,r)=>s+krw(r),0)}});
   addHtml(`<div class="ttl">계좌별 현황</div>`);
   addTable('','<tr><th>계좌</th><th class="r">종목 수</th>'+thAmt+'<th class="r">비중</th></tr>',accV.map(x=>`<tr><td><b>${esc(accLabel(x.a))}</b></td><td class="r">${x.rs.length}</td><td class="r">${won(x.b)}</td><td class="r">${won(x.e)}</td><td class="r ${plC(x.e-x.b)}">${sgn(x.e-x.b)}</td><td class="r ${plC(x.e-x.b)}">${rateTxt(x.b,x.e)}</td><td class="r">${sh(x.e)}</td></tr>`).concat([totRow(`<td class="r">${S.rows.length}</td>`)]));
-  for(const x of accV){addTable(esc(accLabel(x.a)),'<tr><th>종목·상품명</th><th>자산유형</th>'+thAmt+'</tr>',x.rs.slice().sort((a,b)=>krw(b)-krw(a)).map(r=>{const hb=isFinite(r.buy);const b=kBuy(r),e=krw(r);return`<tr><td>${esc(r.name)}${r.ccy==='USD'?' <span style="color:#6b7580;font-size:11px">($'+usd(r.eval)+')</span>':''}</td><td>${r.asset}</td><td class="r">${hb?won(b):'-'}</td><td class="r">${won(e)}</td><td class="r ${hb?plC(e-b):''}">${hb?sgn(e-b):'-'}</td><td class="r ${hb?plC(e-b):''}">${hb?rateTxt(b,e):'-'}</td></tr>`}).concat([`<tr class="gs"><td>소계</td><td></td><td class="r">${won(x.b)}</td><td class="r">${won(x.e)}</td><td class="r ${plC(x.e-x.b)}">${sgn(x.e-x.b)}</td><td class="r ${plC(x.e-x.b)}">${rateTxt(x.b,x.e)}</td></tr>`]))}
+  for(const x of accV){addTable(esc(accLabel(x.a)),'<tr><th>종목·상품명</th><th>자산유형</th>'+thAmt+'</tr>',x.rs.slice().sort((a,b)=>krw(b)-krw(a)).map(r=>{const hb=isFinite(r.buy);const b=kBuy(r),e=krw(r);return`<tr><td>${esc(r.name)}${r.ccy==='USD'?' <span style="color:#6b7580;font-size:11px">($'+usd(r.eval)+')</span>':''}</td><td>${r.asset}</td><td class="r">${hb?won(b):'-'}</td><td class="r">${won(e)}</td><td class="r ${hb?plC(e-b):''}">${hb?sgn(e-b):'-'}</td><td class="r ${hb?plC(e-b):''}">${rTxt(r)}</td></tr>`}).concat([`<tr class="gs"><td>소계</td><td></td><td class="r">${won(x.b)}</td><td class="r">${won(x.e)}</td><td class="r ${plC(x.e-x.b)}">${sgn(x.e-x.b)}</td><td class="r ${plC(x.e-x.b)}">${rateTxt(x.b,x.e)}</td></tr>`]))}
   if(S.rows.some(r=>r.ccy==='USD'))addHtml(`<p class="note">USD 표시 종목은 1달러 = ${S.fx?S.fx.toLocaleString('ko-KR'):'-'}원으로 환산했습니다.</p>`);
   // 3 자산유형별
   newPage();
