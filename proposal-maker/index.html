@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>고객 제안서 메이커</title>
-<meta name="description" content="잔고 사진·엑셀을 올리고 버튼 클릭만으로 포트폴리오 현황 진단과 리밸런싱 제안서 PDF를 만드는 PB용 도구">
+<meta name="description" content="잔고 사진·엑셀을 올리고 버튼 클릭만으로 계좌별·자산유형별·위험도별 현황과 리밸런싱 제안서 PDF를 만드는 PB용 도구">
 <meta name="theme-color" content="#043B72">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@ html,body{margin:0;background:#f4f6f9;color:var(--ink);font:16px/1.55 "Noto Sans
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,label.up:focus-within{outline:3px solid var(--or);outline-offset:2px}
-.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(16px,3vw)}
 header.top{background:var(--navy);color:#fff}
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
 header.top h1{margin:0;font-size:20px;font-weight:900;letter-spacing:-.02em}
@@ -31,8 +31,9 @@ header.top h1 i{font-style:normal;color:var(--or)}
 .steps button:disabled{opacity:.45;cursor:default}
 main{padding-block:22px 120px}
 h2{font-size:clamp(22px,3vw,28px);margin:0 0 6px;letter-spacing:-.02em;line-height:1.2}
+h3.sh{font-size:17px;margin:0 0 4px}
 .lead{color:var(--sub);margin:0 0 18px}
-.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:14px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media(max-width:800px){.grid3{grid-template-columns:minmax(0,1fr)}}
 .up{display:flex;flex-direction:column;gap:6px;border:2px dashed #b8c4d2;border-radius:8px;padding:18px;background:#fff;cursor:pointer;min-height:150px;position:relative}
@@ -43,10 +44,9 @@ h2{font-size:clamp(22px,3vw,28px);margin:0 0 6px;letter-spacing:-.02em;line-heig
 .up h3{margin:4px 0 0;font-size:17px}
 .up p{margin:0;font-size:14px;color:var(--sub)}
 textarea{width:100%;border:1px solid #b8c4d2;border-radius:6px;padding:10px;font-size:15px;resize:vertical;background:#fff}
-input[type=text],input[type=number],input:not([type]){border:1px solid #b8c4d2;border-radius:6px;padding:8px 10px;font-size:16px;background:#fff;min-height:42px;width:100%}
+input[type=text],input[type=number],input:not([type]),select{border:1px solid #b8c4d2;border-radius:6px;padding:6px 8px;font-size:16px;background:#fff;min-height:40px;width:100%}
 .btn{min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;font-size:15px}
 .btn.main{background:var(--navy);color:#fff}
-.btn.org{background:var(--or);border-color:var(--or);color:#fff}
 .btn.sm{min-height:36px;padding:0 10px;font-size:14px}
 .btn:disabled{opacity:.4;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -55,34 +55,56 @@ input[type=text],input[type=number],input:not([type]){border:1px solid #b8c4d2;b
 .msg{font-size:14px;color:var(--sub);margin-top:8px}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .thumbs img{height:72px;border:1px solid var(--line);border-radius:4px}
-/* step 2 */
-.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.small{font-size:13px;color:var(--sub)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px}
 .sum div{background:#fff;padding:10px 14px}
 .sum span{display:block;font-size:13px;color:var(--sub)}
-.sum strong{font-size:20px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
-.alert{border-left:4px solid var(--or);background:var(--warn);padding:10px 14px;border-radius:4px;font-size:14px;margin-bottom:12px}
+.sum strong{font-size:19px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum input{max-width:9em;font-weight:700}
+.alert{border-left:4px solid var(--or);background:var(--warn);padding:10px 14px;border-radius:4px;font-size:14px;margin-bottom:10px}
 .alert.ok{border-color:var(--navy);background:#eaf1f8}
-.edit{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
-@media(max-width:860px){.edit{grid-template-columns:minmax(0,1fr)}.zoom{order:-1}}
-.zoom{position:sticky;top:10px}
-.zoom canvas{width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;display:block}
-.zoom p{font-size:13px;color:var(--sub);margin:6px 0 0}
-.hrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px;border-bottom:1px solid var(--line);background:#fff}
-.hrow.flag{background:var(--warn)}
-.hrow.flag input{border-color:var(--or)}
-.hrow.sel{box-shadow:inset 4px 0 0 var(--navy)}
-.hrow input.amt{text-align:right;font-variant-numeric:tabular-nums}
-.seg{display:flex;border:1px solid #b8c4d2;border-radius:6px;overflow:hidden}
-.seg button{border:0;background:#fff;padding:0 8px;min-height:40px;font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
-.seg button+button{border-left:1px solid #d5dbe3}
-.seg button.on{color:#fff}
-.del{border:0;background:none;color:var(--gr);font-size:20px;width:40px;min-height:40px}
-.hhead{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto auto;gap:8px;padding:8px;font-size:13px;color:var(--sub);font-weight:700;background:var(--soft);border-radius:6px 6px 0 0}
-@media(max-width:600px){.hrow{grid-template-columns:minmax(0,1fr) 40px}.hrow>div:first-child{grid-column:1}.hrow .del{grid-column:2;grid-row:1}.hrow input.amt,.hrow .seg{grid-column:1/-1}.hhead{display:none}.seg button{flex:1}}
-/* step 3 */
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid #b8c4d2;background:#fff;border-radius:20px;padding:0 14px;min-height:42px;font-weight:700;font-size:15px;color:var(--sub)}
+.chip{border:1px solid #b8c4d2;background:#fff;border-radius:20px;padding:0 13px;min-height:38px;font-weight:700;font-size:14px;color:var(--sub)}
 .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.acc{display:grid;grid-template-columns:15em minmax(0,1fr);gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.acc .no{font-weight:700;font-variant-numeric:tabular-nums}
+.acc .no small{display:block;font-weight:400;color:var(--sub)}
+.acc input{max-width:12em;min-height:38px}
+@media(max-width:700px){.acc{grid-template-columns:minmax(0,1fr)}}
+.ht{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.hr{display:grid;grid-template-columns:8.2em minmax(12em,1fr) 8.6em 8.6em 5.4em 5.6em auto 30px;gap:6px;align-items:center;padding:6px 8px;border-top:1px solid var(--line)}
+.hr.h{background:var(--soft);font-size:13px;color:var(--sub);font-weight:700;border-top:0}
+.hr.flag{background:var(--warn)}
+.hr.flag input{border-color:var(--or)}
+.hr.sel{box-shadow:inset 4px 0 0 var(--navy)}
+.hr .ac{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.hr .ac select{font-size:12.5px;min-height:34px;padding:2px 2px;border-color:transparent;background:transparent;color:var(--sub)}.hr .ac select:hover,.hr .ac select:focus{border-color:#b8c4d2;background:#fff}
+.hr input.n{text-align:right;font-variant-numeric:tabular-nums;font-size:15px;min-height:36px}
+.hr input.nm{min-height:36px;font-size:15px}
+.hr select.as{font-size:14px;min-height:36px;padding:2px 4px}
+.rt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.rt.p{color:#CB6015}.rt.m{color:#0086B8}
+.why{font-size:12px;color:#CB6015;margin-top:2px}
+.cur{display:inline-block;font-size:11px;font-weight:700;border:1px solid #b8c4d2;border-radius:4px;padding:0 4px;margin-left:4px;background:#fff;color:var(--sub);min-height:22px}
+.cur.usd{background:#00468C;color:#fff;border-color:#00468C}
+.lab{display:none;font-size:12px;color:var(--sub)}
+.seg{display:flex;border:1px solid #b8c4d2;border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:0 7px;min-height:36px;font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+.seg button+button{border-left:1px solid #d5dbe3}
+.del{border:0;background:none;color:var(--gr);font-size:20px;width:36px;min-height:36px}
+@media(max-width:980px){
+ .hr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;row-gap:6px}
+ .hr.h{display:none}
+ .hr .nmc{grid-column:1/3;grid-row:1}.hr .del{grid-column:3;grid-row:1}
+ .hr .ac{grid-column:1;grid-row:2}.hr .asc{grid-column:2/4;grid-row:2}
+ .hr .bc{grid-column:1;grid-row:3}.hr .ec{grid-column:2/4;grid-row:3}
+ .hr .rt{grid-column:1;grid-row:4;text-align:left}.hr .seg{grid-column:2/4;grid-row:4}
+ .lab{display:block}.seg button{flex:1}
+}
+.edit{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.zoom{position:sticky;top:0;z-index:4;background:#f4f6f9;padding-bottom:6px}
+.zoom canvas{width:100%;max-height:160px;object-fit:contain;border:1px solid var(--line);border-radius:6px;background:#fff;display:block}
+.zoom p{font-size:13px;color:var(--sub);margin:4px 0 0}
 .field{margin-bottom:16px}
 .field>label,.field>.lb{display:block;font-weight:700;margin-bottom:6px}
 .tg{display:grid;grid-template-columns:7em minmax(0,1fr) 3.5em auto 3.5em;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -92,8 +114,7 @@ input[type=text],input[type=number],input:not([type]){border:1px solid #b8c4d2;b
 .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pm{display:flex;gap:4px}
 .pm button{width:44px;min-height:40px;border:1px solid #b8c4d2;background:#fff;border-radius:6px;font-weight:700}
-@media(max-width:600px){.tg{grid-template-columns:5.5em minmax(0,1fr) 3em;row-gap:4px}.tg .pm{grid-column:1/-1;justify-content:flex-end;order:1}.tg .cur{display:none}}
-/* step 4 */
+@media(max-width:600px){.tg{grid-template-columns:5.5em minmax(0,1fr) 3em;row-gap:4px}.tg .pm{grid-column:1/-1;justify-content:flex-end;order:1}.tg .cur3{display:none}}
 .gcard{background:#fff;border:1px solid var(--line);border-top:5px solid var(--c);border-radius:8px;padding:14px 16px;margin-bottom:12px}
 .gcard h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .gcard h3 small{font-weight:500;color:var(--sub);font-size:14px}
@@ -104,46 +125,50 @@ input[type=text],input[type=number],input:not([type]){border:1px solid #b8c4d2;b
 .pk[aria-pressed=true] .bx{background:var(--or);border-color:var(--or)}
 .pk em{display:block;font-style:normal;font-size:12px;color:var(--sub)}
 .ops{display:grid;gap:6px}
-.ops .pk{min-height:44px}
-/* step 5 */
 .outbar{position:sticky;top:0;z-index:5;background:#f4f6f9;padding:10px 0;display:flex;flex-wrap:wrap;gap:8px}
 .docwrap{overflow:hidden;margin:0 auto}
 #doc{width:794px;transform-origin:0 0}
 .pg{width:794px;height:1123px;background:#fff;color:#1b2430;position:relative;overflow:hidden;box-shadow:0 2px 12px rgba(4,59,114,.12);margin-bottom:18px;font-family:"Noto Sans KR",sans-serif}
-.pdfmode .pg{box-shadow:none;margin:0;height:1116px}
 .pg .ptop{height:10px;background:var(--navy)}
-.pg .ph{display:flex;justify-content:space-between;align-items:flex-end;padding:22px 44px 12px;border-bottom:1px solid #e3e6ea}
+.pg .ph{height:66px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 44px 10px;border-bottom:1px solid #e3e6ea}
 .pg .brand{font-weight:900;color:var(--navy);font-size:15px;letter-spacing:.02em}.pg .brand i{font-style:normal;color:var(--or);margin:0 6px}
-.pg .meta{font-size:12px;color:#6b7580;text-align:right;line-height:1.5}
-.pg .pb{padding:22px 44px}
-.pg .tt{font-size:27px;font-weight:900;color:var(--navy);letter-spacing:-.02em;line-height:1.25;margin:0}
-.pg .st{font-size:13px;color:#6b7580;margin:6px 0 18px}
-.pg .concl{border:2px solid var(--or);background:#fff7ef;border-radius:6px;padding:14px 18px}
+.pg .meta{font-size:11.5px;color:#6b7580;text-align:right;line-height:1.45}
+.pg .pb{position:absolute;top:76px;left:0;right:0;bottom:86px;padding:18px 44px 0;overflow:hidden}
+.pg .ttl{font-size:21px;font-weight:900;color:var(--navy);margin:0 0 12px;letter-spacing:-.02em}
+.pg .tt{font-size:26px;font-weight:900;color:var(--navy);letter-spacing:-.02em;line-height:1.25;margin:0}
+.pg .st{font-size:13px;color:#6b7580;margin:6px 0 14px}
+.pg .kp{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #e3e6ea;border-radius:6px;margin-bottom:14px}
+.pg .kp div{padding:8px 12px}.pg .kp div+div{border-left:1px solid #e3e6ea}
+.pg .kp span{display:block;font-size:11.5px;color:#6b7580}.pg .kp b{font-size:16px;font-weight:900;color:var(--navy);white-space:nowrap}
+.pg .concl{border:2px solid var(--or);background:#fff7ef;border-radius:6px;padding:12px 16px}
 .pg .concl .h{font-size:12px;font-weight:700;color:var(--or)}
-.pg .concl .big{font-size:20px;font-weight:900;color:var(--navy);margin:2px 0 6px;line-height:1.35}
-.pg .concl p{margin:0;font-size:14.5px;line-height:1.65}
-.pg .dn{display:grid;grid-template-columns:1fr 50px 1fr;align-items:center;margin:20px 0 4px}
+.pg .concl .big{font-size:19px;font-weight:900;color:var(--navy);margin:2px 0 6px;line-height:1.35}
+.pg .concl p{margin:0;font-size:14px;line-height:1.65}
+.pg .dn{display:grid;grid-template-columns:1fr 46px 1fr;align-items:center;margin:14px 0 2px}
 .pg .dn .cap{text-align:center;font-weight:700;font-size:15px;margin-bottom:4px}
-.pg .dn svg{display:block;margin:0 auto}
 .pg .dn .ar{text-align:center;font-size:30px;font-weight:900;color:var(--or)}
-.pg .lg{display:flex;justify-content:center;gap:18px;font-size:13px;margin:4px 0 16px}
+.pg .lg{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;margin:4px 0 12px}
 .pg .lg span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:-1px}
-.pg .sec{font-weight:900;color:var(--navy);font-size:16px;margin:18px 0 8px;padding-left:10px;border-left:4px solid var(--or)}
-.pg table{width:100%;border-collapse:collapse;font-size:13px}
-.pg th{background:#ECEFF4;padding:7px 8px;text-align:left;font-weight:700;border-bottom:1px solid #cfd5dc;white-space:nowrap}
-.pg td{padding:7px 8px;border-bottom:1px solid #e6e9ed;vertical-align:top}
-.pg tr.gsum td{background:#f7f8fa;font-weight:700}
-.pg .up1{color:#CB6015;font-weight:700}.pg .dw1{color:#0086B8;font-weight:700}
-.pg .ft{position:absolute;left:44px;right:44px;bottom:22px;font-size:10.5px;color:#7b848d;line-height:1.5;border-top:1px solid #e3e6ea;padding-top:8px}
-.pg .ft .pn{float:right;font-weight:700;color:var(--navy)}
-.pg ul.op{margin:0;padding-left:20px;font-size:14px;line-height:1.75}
-.pg .sign{margin-top:18px;border:1px solid #e3e6ea;border-radius:6px;padding:12px 16px;font-size:13.5px;display:flex;justify-content:space-between;gap:12px}
+.pg .two{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:center;margin-bottom:12px}
+.pg .sec{font-weight:900;color:var(--navy);font-size:15px;margin:14px 0 7px;padding-left:10px;border-left:4px solid var(--or)}
+.pg table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:4px}
+.pg th{background:#ECEFF4;padding:6px 7px;text-align:left;font-weight:700;border-bottom:1px solid #cfd5dc;white-space:nowrap}
+.pg td{padding:5px 7px;border-bottom:1px solid #e6e9ed;vertical-align:top}
+.pg td.r,.pg th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pg tr.gs td{background:#f7f8fa;font-weight:700}
+.pg tr.tot td{background:#e9eef5;font-weight:900;color:var(--navy)}
+.pg .up1{color:#CB6015}.pg .dw1{color:#0086B8}
+.pg .barc{height:10px;background:#eef1f5;border-radius:2px;min-width:60px}
+.pg .barc i{display:block;height:100%;border-radius:2px}
+.pg .ft{position:absolute;left:44px;right:44px;bottom:18px;font-size:10px;color:#7b848d;line-height:1.5;border-top:1px solid #e3e6ea;padding-top:7px;height:62px;overflow:hidden}
+.pg .ft .pn{float:right;font-weight:700;color:var(--navy);margin-left:12px}
+.pg ul.op{margin:0;padding-left:20px;font-size:13.5px;line-height:1.75}
+.pg .sign{margin-top:14px;border:1px solid #e3e6ea;border-radius:6px;padding:10px 14px;font-size:13px;display:flex;justify-content:space-between;gap:12px}
+.pg .note{font-size:11.5px;color:#6b7580;margin:4px 0 8px}
 .hist{font-size:13px;color:var(--sub);margin-top:14px}
-/* bottom nav */
 .navb{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:20}
 .navb .wrap{display:flex;justify-content:space-between;gap:10px;padding-block:10px}
 .navb .hint{font-size:13px;color:var(--sub);align-self:center;flex:1;text-align:center}
-/* dialog */
 .dlg{position:fixed;inset:0;background:rgba(10,20,35,.5);z-index:50;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 10px}
 .dlg.on{display:flex}
 .dlg .box{background:#fff;border-radius:10px;max-width:760px;width:100%;padding:20px}
@@ -152,7 +177,6 @@ input[type=text],input[type=number],input:not([type]){border:1px solid #b8c4d2;b
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:600px){.g2{grid-template-columns:minmax(0,1fr)}}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#1b2430;color:#fff;padding:10px 16px;border-radius:6px;font-size:14px;z-index:60;display:none;max-width:90vw}
-.small{font-size:13px;color:var(--sub)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -166,25 +190,24 @@ input[type=text],input[type=number],input:not([type]){border:1px solid #b8c4d2;b
 </header>
 
 <main class="wrap">
-<!-- STEP 1 -->
 <section id="s1">
   <h2>1. 잔고 자료 올리기</h2>
-  <p class="lead">사진·엑셀·붙여넣기 중 편한 방법을 고르세요. 자료는 이 기기 안에서만 처리되고 서버로 전송되지 않습니다. <button class="btn sm" id="bSample" type="button">견본 데이터로 체험</button></p>
+  <p class="lead">잔고평가 화면을 찍은 사진, 엑셀 파일, 붙여넣기 모두 됩니다. 맨 위 제목행(계좌번호·종목명·매입금액·평가금액 등)을 기준으로 열을 찾습니다. 자료는 이 기기 안에서만 처리됩니다. <button class="btn sm" id="bSample" type="button">견본 데이터로 체험</button></p>
   <div class="grid3">
     <label class="up or" for="fImg">
       <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6l2-3h4l2 3"/></svg></span>
-      <h3>잔고 화면 사진</h3><p>캡처·촬영 이미지 여러 장 가능. 글자 인식 후 표에서 수정합니다.</p>
+      <h3>잔고 화면 사진</h3><p>모니터 화면을 정면에서 찍어 주세요. 제목행이 보이게, 여러 장 가능.</p>
       <input type="file" id="fImg" accept="image/*" multiple>
     </label>
     <label class="up" for="fXls">
       <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l8 8M16 8l-8 8"/></svg></span>
-      <h3>엑셀·CSV 파일</h3><p>잔고 다운로드 파일(.xlsx .xls .csv). 종목명·평가금액 열을 자동으로 찾습니다.</p>
+      <h3>엑셀·CSV 파일</h3><p>잔고평가정보 다운로드 파일(.xlsx .xls .csv)</p>
       <input type="file" id="fXls" accept=".xlsx,.xls,.csv">
     </label>
     <div class="up" style="cursor:default">
       <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6"/></svg></span>
       <h3>붙여넣기</h3>
-      <textarea id="tPaste" rows="3" placeholder="메일·메신저의 잔고 내용을 붙여넣으세요&#10;예) 삼성전자 120,000,000"></textarea>
+      <textarea id="tPaste" rows="3" placeholder="엑셀에서 제목행까지 복사해 붙여넣으세요"></textarea>
       <button class="btn sm" id="bPaste" type="button">붙여넣은 내용 반영</button>
     </div>
   </div>
@@ -196,23 +219,20 @@ input[type=text],input[type=number],input:not([type]){border:1px solid #b8c4d2;b
   </div>
 </section>
 
-<!-- STEP 2 -->
 <section id="s2" hidden>
-  <h2>2. 인식 결과 확인·수정</h2>
-  <p class="lead">오렌지색 줄만 확인하면 됩니다. 줄을 누르면 원본 사진의 해당 부분이 확대됩니다.</p>
+  <h2>2. 인식 결과 확인 · 계좌 유형 · 위험 그룹</h2>
+  <p class="lead">오렌지색 줄만 확인하세요. 매입·평가·손익이 서로 맞으면 자동으로 확인 완료 처리됩니다. 줄을 누르면 원본 사진이 확대됩니다.</p>
   <div class="sum" id="sumBox"></div>
   <div id="chk"></div>
+  <div class="card" id="accBox"></div>
   <div class="edit">
-    <div>
-      <div class="hhead"><span>종목·상품명</span><span style="text-align:right">평가금액(원)</span><span>위험 그룹</span><span></span></div>
-      <div id="rows"></div>
-      <div class="row" style="margin-top:10px"><button class="btn sm" id="bAdd" type="button">+ 행 추가</button><button class="btn sm" id="bUndo" type="button">되돌리기</button><button class="btn sm" id="bMore" type="button">자료 더 올리기</button></div>
-    </div>
-    <div class="zoom" id="zoom" hidden><canvas id="zc" width="600" height="200"></canvas><p id="zt">원본 사진 확대</p></div>
+    <div class="zoom" id="zoom" hidden><canvas id="zc" width="600" height="160"></canvas><p id="zt">원본 사진 확대</p></div>
+    <div class="ht" id="rows"></div>
   </div>
+  <div class="row" style="margin-top:10px"><button class="btn sm" id="bAdd" type="button">+ 행 추가</button><button class="btn sm" id="bUndo" type="button">되돌리기</button><button class="btn sm" id="bMore" type="button">자료 더 올리기</button></div>
+  <p class="small" style="margin-top:10px">자산유형·위험 그룹 기본값: CMA·RP·외화 → 초안정 / 국고채 → 초안정 / 기타 채권 → 안정 / 해외채권 → 중립 / 주식형 펀드 → 공격 / 혼합·재간접 펀드 → 중립 / 주식·주식형 ETF → 공격. 고객 상황에 맞게 바꾸세요.</p>
 </section>
 
-<!-- STEP 3 -->
 <section id="s3" hidden>
   <h2>3. 고객 정보와 목표 비중</h2>
   <p class="lead">고객명만 입력하고 나머지는 버튼으로 고르세요. 목표 비중은 연령대·성향 기준으로 자동 설정됩니다.</p>
@@ -227,7 +247,6 @@ input[type=text],input[type=number],input:not([type]){border:1px solid #b8c4d2;b
   </div>
 </section>
 
-<!-- STEP 4 -->
 <section id="s4" hidden>
   <h2>4. 실행 상품과 의견 선택</h2>
   <p class="lead">그룹별로 편입할 상품을 누르세요. 금액은 선택한 상품에 균등 배분됩니다. 상품 목록은 설정에서 바꿀 수 있습니다.</p>
@@ -240,7 +259,6 @@ input[type=text],input[type=number],input:not([type]){border:1px solid #b8c4d2;b
   </div>
 </section>
 
-<!-- STEP 5 -->
 <section id="s5" hidden>
   <h2>5. 최종 제안서</h2>
   <div class="outbar">
@@ -285,232 +303,350 @@ input[type=text],input[type=number],input:not([type]){border:1px solid #b8c4d2;b
 
 <script>
 {
-const LIB={
-  ocr:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
-  xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
-  pdf:'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'
-};
+const LIB={ocr:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',pdf:'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'};
 const G=[{k:'공격형',c:'#F58220',t:'#fff'},{k:'중립형',c:'#F0B26B',t:'#1b2430'},{k:'안정형',c:'#7E9FC3',t:'#1b2430'},{k:'초안정형',c:'#043B72',t:'#fff'}];
+const AS=['주식','ETF','펀드','채권','파생상품','현금성','기타'];
+const AG=[{k:'주식',of:['주식'],c:'#F58220',t:'#fff'},{k:'ETF',of:['ETF'],c:'#F0B26B',t:'#1b2430'},{k:'펀드',of:['펀드'],c:'#7E9FC3',t:'#1b2430'},{k:'채권',of:['채권'],c:'#043B72',t:'#fff'},{k:'파생상품',of:['파생상품'],c:'#48535B',t:'#fff'},{k:'현금성',of:['현금성'],c:'#C2AC97',t:'#1b2430'},{k:'기타',of:['기타'],c:'#A0A6A8',t:'#1b2430'}];
+const ACT=['CMA','종합','랩','ISA','연금계좌','IRP','DC','기타'];
 const RISKS=['안정형','안정추구형','위험중립형','적극투자형','공격투자형'];
 const RISK_SHIFT={'안정형':-10,'안정추구형':-5,'위험중립형':0,'적극투자형':5,'공격투자형':10};
-const DEF={
-  pb:'',br:'',tel:'',mail:'',
+const DEF={pb:'',br:'',tel:'',mail:'',
   ages:[['40대 이하',60,20,15,5],['50대',50,20,20,10],['60대',40,20,20,20],['70대 이상',25,20,30,25]],
-  prod:{'공격형':['TIGER 200','TIGER 미국S&P500','TIGER 미국나스닥100','TIGER 반도체TOP10'],
-        '중립형':['TIGER 미국배당다우존스','TIGER 미국배당다우존스타겟커버드콜2호','미래에셋전략배분TDF2030','TIGER 리츠부동산인프라'],
-        '안정형':['TIGER 국고채3년','TIGER 미국채10년선물','TIGER 종합채권(AA-이상)액티브','TIGER 단기채권액티브'],
-        '초안정형':['MMF','RP','발행어음','TIGER CD금리투자KIS(합성)']},
+  prod:{'공격형':['TIGER 200','TIGER 미국S&P500','TIGER 미국나스닥100','TIGER 반도체TOP10'],'중립형':['TIGER 미국배당다우존스','TIGER 미국배당다우존스타겟커버드콜2호','미래에셋전략배분TDF2030','TIGER 리츠부동산인프라'],'안정형':['TIGER 국고채3년','TIGER 미국채10년선물','TIGER 종합채권(AA-이상)액티브','TIGER 단기채권액티브'],'초안정형':['MMF','RP','발행어음','TIGER CD금리투자KIS(합성)']},
   ops:['공격형 비중을 단계적으로 줄여 변동성을 낮춥니다.','현금성 자산은 연말까지 분할매수로 투입합니다.','3개월에 걸쳐 나누어 실행해 매수 시점 위험을 줄입니다.','배당·인컴 자산으로 정기적인 현금흐름을 확보합니다.','해외자산은 환율 수준을 보며 나누어 편입합니다.','은퇴 시점을 고려해 안정형 비중을 유지합니다.','분기 1회 비중을 점검하고 재조정합니다.'],
-  dis:'본 자료는 고객의 투자 판단을 돕기 위한 참고자료이며, 최종 투자 결정과 그 결과에 대한 책임은 투자자 본인에게 있습니다. 금융투자상품은 예금자보호법에 따라 보호되지 않으며 운용 결과에 따라 원금 손실이 발생할 수 있습니다. 투자 전 상품설명서와 약관을 반드시 확인하시기 바랍니다.'
-};
+  dis:'본 자료는 고객의 투자 판단을 돕기 위한 참고자료이며, 최종 투자 결정과 그 결과에 대한 책임은 투자자 본인에게 있습니다. 금융투자상품은 예금자보호법에 따라 보호되지 않으며 운용 결과에 따라 원금 손실이 발생할 수 있습니다. 투자 전 상품설명서와 약관을 반드시 확인하시기 바랍니다.'};
 const LS='pbProposalSettings.v1',LSH='pbProposalHistory.v1';
 let SET;try{SET=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){SET=JSON.parse(JSON.stringify(DEF))}
 const saveSet=()=>{try{localStorage.setItem(LS,JSON.stringify(SET))}catch(e){}};
-
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=v=>Math.round(v).toLocaleString('ko-KR');
+const usd=v=>(Math.round(v*100)/100).toLocaleString('en-US');
 const eok=v=>{const a=Math.abs(v);if(a>=1e8)return(Math.round(v/1e6)/100).toLocaleString('ko-KR')+'억';if(a>=1e4)return Math.round(v/1e4).toLocaleString('ko-KR')+'만';return won(v)};
 const pct=v=>(Math.round(v*10)/10).toLocaleString('ko-KR');
+const p2=v=>(Math.round(v*100)/100).toFixed(2);
 const today=()=>{const d=new Date();return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`};
-const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)};
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3400)};
 const loadLib=(u,glob)=>window[glob]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.'));document.head.appendChild(s)});
 
-let S;
-const fresh=()=>({step:1,max:1,rows:[],imgs:[],ocrTotal:null,client:{name:'',age:'60대',risk:'위험중립형'},target:null,picks:{},keep:{'공격형':true,'중립형':true,'안정형':true,'초안정형':true},ops:{},memo:'',sel:-1});
-S=fresh();let undo=[];let nid=1;
+let S,undo=[],nid=1;
+const fresh=()=>({step:1,max:1,rows:[],imgs:[],ocrTotal:null,fx:null,fxNote:'',accts:{},accShow:'type',client:{name:'',age:'60대',risk:'위험중립형'},target:null,picks:{},keep:{'공격형':true,'중립형':true,'안정형':true,'초안정형':true},ops:{},memo:'',sel:-1});
+S=fresh();
 
-/* ---------- classification ---------- */
-function cls(n){
-  const s=String(n).toUpperCase().replace(/\s/g,'');
-  if(/MMF|RP|CMA|예수금|예탁금|발행어음|정기예금|예금|CD금리|KOFR|머니마켓|현금/.test(s))return'초안정형';
+const ETFB=/^(KODEX|TIGER|ACE|RISE|SOL|KBSTAR|HANARO|PLUS|ARIRANG|KOSEF|TIMEFOLIO|KIWOOM|1Q|WON|BNK|파워|마이티|히어로즈|에셋플러스|TRUSTON|UNICORN)\b/i;
+function clsName(n){const s=String(n).toUpperCase().replace(/\s/g,'');
+  if(/MMF|RP|CMA|예수금|예탁금|발행어음|정기예금|예금|CD금리|KOFR|머니마켓|현금|달러\(USD\)$/.test(s))return'초안정형';
   if(/레버리지|인버스|2X|3X|ELS|DLS|주식형/.test(s))return'공격형';
-  if(/TDF|TIF|자산배분|배분|혼합|배당|인컴|커버드콜|리츠|REIT|인프라|밸런스|EMP|ELB|DLB/.test(s))return'중립형';
-  if(/채권|국고채|국채|회사채|통안|금융채|단기채|크레딧|TREASURY|BOND|채|원금보장/.test(s))return'안정형';
-  return'공격형';
-}
-const parseNum=t=>{if(t==null)return NaN;let s=String(t).trim();let m=1;if(/억/.test(s)){const a=s.split('억');return(parseFloat(a[0].replace(/[^\d.\-]/g,''))||0)*1e8+(a[1]&&/만/.test(a[1])?(parseFloat(a[1].replace(/[^\d.\-]/g,''))||0)*1e4:0)}if(/만/.test(s)){m=1e4}s=s.replace(/[oO]/g,'0').replace(/[lI|]/g,'1').replace(/[^\d.\-]/g,'');if(!s)return NaN;const v=parseFloat(s);return isNaN(v)?NaN:v*m};
-const SKIP=/합계|총평가|총자산|총매입|평가손익|수익률|매입금액|보유수량|종목명|상품명|잔고|조회|기준일|계좌|평가금액$/;
-const TOTAL=/총평가|평가금액\s*합계|총자산|평가합계|자산총액|합계/;
-function parseLines(lines){ // lines:[{text,conf,bbox,img}]
-  const out=[];let pend=null;let total=null;
-  for(const L of lines){
-    let t=String(L.text||'').replace(/\s+/g,' ').trim();if(!t)continue;
-    t=t.replace(/(\d)\s*([,.])\s*(\d)/g,'$1$2$3');
-    const toks=t.split(' ');const AM=/^[-+]?\d[\d,]*(\.\d+)?(원|억|만|만원|억원|%|주|좌)?$/;const isAm=x=>AM.test(x)&&(/,|원|억|만|%|주|좌/.test(x)||parseNum(x)>=1000);
-    let k=0;while(k<toks.length&&!isAm(toks[k]))k++;
-    const name=toks.slice(0,k).join(' ').replace(/[^\p{L}\p{N}&()\-+.·\s]/gu,' ').replace(/\s+/g,' ').trim();
-    const big=toks.slice(k).filter(x=>isAm(x)&&!/%|주|좌$/.test(x)).map(parseNum).filter(v=>v>=1000);
-    if(TOTAL.test(t)&&big.length){total=Math.max(...big);pend=null;continue}
-    const hasName=/[가-힣A-Za-z]{2,}/.test(name)&&!SKIP.test(name);
-    if(hasName&&big.length){out.push({name,amt:Math.max(...big),conf:L.conf??100,src:L.img!=null?{img:L.img,bbox:L.bbox}:null,multi:big.length>1});pend=null}
-    else if(hasName){pend={name,conf:L.conf??100,src:L.img!=null?{img:L.img,bbox:L.bbox}:null}}
-    else if(big.length&&pend){const bb=pend.src&&L.bbox?{x0:Math.min(pend.src.bbox.x0,L.bbox.x0),y0:pend.src.bbox.y0,x1:Math.max(pend.src.bbox.x1,L.bbox.x1),y1:L.bbox.y1}:pend.src&&pend.src.bbox;out.push({name:pend.name,amt:Math.max(...big),conf:Math.min(pend.conf,L.conf??100),src:pend.src?{img:pend.src.img,bbox:bb}:null,multi:big.length>1});pend=null}
-  }
-  return{rows:out,total};
-}
-const KNOWN=['삼성전자','SK하이닉스','LG에너지솔루션','삼성바이오로직스','현대차','기아','셀트리온','KB금융','신한지주','하나금융지주','우리금융지주','NAVER','카카오','POSCO홀딩스','한화에어로스페이스','삼성물산','현대모비스','LG화학','삼성SDI','삼성생명','삼성화재','HD현대중공업','HD한국조선해양','두산에너빌리티','한국전력','KT&G','SK텔레콤','KT','LG전자','SK이노베이션','SK스퀘어','삼성전기','삼성중공업','한미반도체','에코프로비엠','에코프로','알테오젠','미래에셋증권','메리츠금융지주','고려아연',
-'KODEX 200','KODEX 레버리지','KODEX 인버스','KODEX 코스닥150','KODEX 미국S&P500','KODEX 미국나스닥100','KODEX 국고채3년','KODEX 국고채10년','KODEX 단기채권','KODEX 머니마켓액티브','KODEX CD금리액티브(합성)','TIGER 200','TIGER 미국S&P500','TIGER 미국나스닥100','TIGER 미국배당다우존스','TIGER 반도체TOP10','TIGER 국고채3년','TIGER 미국채10년선물','TIGER 단기채권액티브','TIGER CD금리투자KIS(합성)','TIGER 머니마켓액티브','TIGER 리츠부동산인프라','TIGER 미국테크TOP10 INDXX','ACE 미국S&P500','ACE 미국나스닥100','ACE 미국30년국채액티브','RISE 200','SOL 미국배당다우존스','MMF','RP','CMA','발행어음','예수금'];
-const norm=x=>String(x).toUpperCase().replace(/[\s·.\-()]/g,'');
+  if(/TDF|TIF|자산배분|혼합|배당|인컴|커버드콜|리츠|REIT|인프라|밸런스|EMP|ELB|DLB/.test(s))return'중립형';
+  if(/채권|국고채|국채|회사채|통안|금융채|단기채|크레딧|TREASURY|BOND|원금보장/.test(s))return'안정형';
+  return'공격형'}
+function assetOf(name,g1,g2){const g=(g1+' '+g2).replace(/편드/g,'펀드').replace(/혜외/g,'해외');const n=String(name);
+  if(/ETF/.test(g)||ETFB.test(n.trim()))return'ETF';
+  if(/ELS|DLS|ELB|DLB|파생|ELW|워런트/.test(g+n))return'파생상품';
+  if(/CMA|RP|MMF|외화|발행어음|예수금/.test(g)||/^CMA|RP_|MMF|발행어음|예수금|^미국달러|^달러|^USD|^엔화|^유로/.test(n))return'현금성';
+  if(/펀드/.test(g))return'펀드';
+  if(/채권|국채|국고|회사채/.test(g))return'채권';
+  if(/주식|코스피|코스닥|해외주식|KOSPI|KOSDAQ/.test(g))return'주식';
+  if(/투자신탁|사모|펀드|클래스|종류\s*[A-Z]/.test(n))return'펀드';
+  if(/채권|국고|국채|회사채|\d{2}\/\d{2}\/\d{2}/.test(n))return'채권';
+  return'주식'}
+function riskOf(asset,name,g2){const t=(name+' '+g2).replace(/편드/g,'펀드');
+  if(asset==='현금성')return'초안정형';
+  if(asset==='파생상품')return'공격형';
+  if(asset==='채권')return/국채|국고|통안/.test(t)?'초안정형':/해외|USD|BRAZIL|브라질/i.test(t)?'중립형':'안정형';
+  if(asset==='ETF')return clsName(name);
+  if(asset==='펀드'){if(/채권/.test(t))return'안정형';if(/주식/.test(t))return'공격형';if(/MMF/.test(t))return'초안정형';return'중립형'}
+  if(asset==='기타')return'중립형';
+  return'공격형'}
+
+const KNOWN=['삼성전자','SK하이닉스','LG에너지솔루션','삼성바이오로직스','현대차','기아','셀트리온','KB금융','신한지주','하나금융지주','NAVER','카카오','POSCO홀딩스','한화에어로스페이스','삼성물산','현대모비스','LG화학','삼성SDI','삼성생명','HD현대중공업','두산에너빌리티','한국전력','KT&G','SK텔레콤','LG전자','SK이노베이션','삼성전기','한미반도체','에코프로비엠','알테오젠','미래에셋증권','고려아연',
+ 'TIGER 반도체TOP10','TIGER 200','TIGER 미국S&P500','TIGER 미국나스닥100','TIGER 미국배당다우존스','TIGER 국고채3년','TIGER 미국채10년선물','TIGER 단기채권액티브','TIGER 머니마켓액티브','TIGER CD금리투자KIS(합성)','KODEX 200','KODEX 레버리지','KODEX 코스닥150','KODEX 미국S&P500','KODEX 국고채3년','KODEX 국고채10년',
+ '애플(USD)','엔비디아(USD)','마이크로소프트(USD)','알파벳 A(USD)','테슬라(USD)','아마존닷컴(USD)','메타 플랫폼스(USD)','브로드컴(USD)','미국달러(USD)','CMA RP_개인','MMF','RP','발행어음'];
+const norm=x=>String(x).toUpperCase().replace(/[\s·.\-()_]/g,'');
 const lev=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
-function fix(name){const a=norm(name);if(a.length<3)return null;const dict=[...new Set([...KNOWN,...Object.values(SET.prod).flat()])];let best=null,bs=0;for(const d of dict){const b=norm(d);if(b===a)return null;if(Math.abs(b.length-a.length)>3)continue;const sc=1-lev(a,b)/Math.max(a.length,b.length);if(sc>bs){bs=sc;best=d}}return bs>=0.6?best:null}
-function addRows(list,how){
-  snap();
-  for(const r of list){
-    if(S.rows.some(x=>x.name===r.name&&x.amt===r.amt))continue;
-    let name=r.name,why='';const fx=how==='ocr'?fix(name):null;if(fx){why=`자동 보정 (인식: ${name})`;name=fx}
-    const flag=!!fx||(r.conf!=null&&r.conf<75)||!(r.amt>0)||name.length<2;
-    if(!why&&flag)why=r.conf<75?'인식 불확실':'값 확인 필요';
-    S.rows.push({id:nid++,name,amt:r.amt,grp:r.grp||cls(name),flag,src:r.src||null,why});
-  }
-}
+function fixName(name){const a=norm(name);if(a.length<2)return null;const dict=[...new Set([...KNOWN,...Object.values(SET.prod).flat()])];let best=null,bs=0;for(const d of dict){const b=norm(d);if(b===a)return null;if(Math.abs(b.length-a.length)>3)continue;const sc=1-lev(a,b)/Math.max(a.length,b.length);if(sc>bs){bs=sc;best=d}}return bs>=0.62?best:null}
+const USDRE=/\((0?[0-9OoUu]?[0-9A-Za-z]?[045S5][0O0D]|USD|U5D|USO|US0)\)/;
+const cleanName=s=>{let t=String(s).replace(new RegExp(USDRE.source,'g'),'(USD)').replace(/\s*[\-~—]?\d{1,3}(,\d{3})+\S*$/,'').replace(/\s+\d{1,3}\/\d{1,3}$/,'');for(let i=0;i<3;i++){const m=t.match(/^(\S{1,2})\s+(?=\S)/);if(m&&!/^[가-힣]{1,2}$/.test(m[1])&&!/^[A-Z]{1,2}$/.test(m[1])||m&&/^(IB|II|ll|Il|lI|Ee|EE)$/.test(m[1]))t=t.slice(m[0].length);else break}return t.replace(/\(USD\)\s+\S+$/,'(USD)').replace(/[ㄱ-ㅎㅏ-ㅣ^]+$/,'')}
+const cleanName0=s=>String(s).replace(/미래메셋/g,'미래에셋').replace(/^[\s|\]\[=_:;'"“”,.~ㅣ!、i]+/,'').replace(/[\s|\]\[=_:;'"“”,~ㅣ!、]+$/,'').replace(/\s{2,}/g,' ').trim();
 
-/* ---------- inputs ---------- */
-$('bSample').onclick=()=>{S=fresh();undo=[];addRows([['삼성전자',200000000],['SK하이닉스',100000000],['KODEX 200',150000000],['TIGER 미국S&P500',150000000],['KODEX 국고채10년',120000000],['TIGER 미국채10년선물',80000000],['발행어음',100000000],['MMF',100000000]].map(a=>({name:a[0],amt:a[1],conf:100})),'sample');S.client.name='홍길동';go(2,true);toast('견본 데이터를 불러왔습니다')};
-$('bPaste').onclick=()=>{const v=$('tPaste').value;if(!v.trim())return toast('붙여넣을 내용이 없습니다');const lines=v.split(/\n/).map(x=>({text:x.replace(/\t/g,' '),conf:100}));const r=parseLines(lines);if(!r.rows.length)return toast('종목과 금액을 찾지 못했습니다. 한 줄에 "종목명 금액" 형식인지 확인하세요');if(r.total)S.ocrTotal=(S.ocrTotal||0)+r.total;addRows(r.rows,'paste');$('tPaste').value='';go(2,true);toast(r.rows.length+'개 종목을 반영했습니다')};
+const amt=t=>{if(t==null)return NaN;let s=String(t).trim();if(/억/.test(s)){const a=s.split('억');return(parseFloat(a[0].replace(/[^\d.]/g,''))||0)*1e8+(a[1]&&/만/.test(a[1])?(parseFloat(a[1].replace(/[^\d.]/g,''))||0)*1e4:0)}const m=/만/.test(s)?1e4:1;const neg=/^[\-−–~(]/.test(s);s=s.replace(/[oO]/g,'0').replace(/[lI|]/g,'1');const d=s.replace(/[^\d]/g,'');if(!d)return NaN;return(neg?-1:1)*parseInt(d,10)*m};
+const amtUsd=t=>{let s=String(t).trim();const neg=/^[\-−–~(]/.test(s);s=s.replace(/[^\d.,]/g,'');if(!s)return NaN;if(/,\d{3}(\.|$)/.test(s)||/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/[,.](?=\d{3}(\D|$))/g,'');s=s.replace(/,/g,'.');const v=parseFloat(s);return isNaN(v)?NaN:(neg?-v:v)};
+const rateNum=t=>{let s=String(t).trim();const neg=/^[\-−–~]/.test(s);s=s.replace(/\//g,'.').replace(/[^\d.]/g,'');const v=parseFloat(s);return isNaN(v)?NaN:(neg?-v:v)};
+const isNum=t=>/^[\-−–~(]?\$?[\d][\d,.]*\)?%?$/.test(String(t).replace(/[|\]\[{}=!:;'"]/g,''));
+
+function keyOf(h){h=String(h).replace(/\s/g,'').replace(/메입/g,'매입').replace(/금맥/g,'금액');
+  if(/계좌/.test(h))return'acct';if(/상세/.test(h))return'g2';if(/상품군|자산군|구분/.test(h))return'g1';
+  if(/종목|상품명|펀드명|자산명/.test(h))return'name';if(/매입|취득|원금|투자금/.test(h))return'buy';
+  if(/평가손|손익$/.test(h)&&!/률|율/.test(h))return'pl';if(/손익률|수익률|률$|율$/.test(h))return'rate';if(/평가|잔고금액|평가액|금액/.test(h))return'eval';
+  if(/매수일|만기/.test(h))return'date';return null}
+
+function mkRow(r,how){
+  let name=cleanName0(cleanName(r.name||''));let why='',fx=null;
+  if(how==='ocr'){fx=fixName(name);if(fx){why=`이름 자동 보정 (인식: ${name})`;name=fx}}
+  const ccy=/\(USD\)|^USD|미국달러/.test(name)?'USD':'KRW';
+  const g1=r.g1||'',g2=r.g2||'';const asset=r.asset||assetOf(name,g1,g2);
+  const row={id:nid++,acct:r.acct||'',name,buy:r.buy,eval:r.eval,plO:r.pl,rateO:r.rate,ccy,g1,g2,asset,grp:r.grp||riskOf(asset,name,g2),src:r.src||null,conf:r.conf??100,why,how,acctGuess:!!r.acctGuess};
+  if(row.acctGuess)row.why=(row.why?row.why+' · ':'')+'계좌번호 미인식 → 윗줄 계좌로 지정';
+  verify(row,!!fx);return row}
+function verify(r,forced){
+  let v=null;
+  if(isFinite(r.buy)&&isFinite(r.eval)&&r.eval>=0){const pl=r.eval-r.buy;
+    if(r.plO!=null&&isFinite(r.plO))v=Math.abs(Math.abs(pl)-Math.abs(r.plO))<=1.01;
+    else if(r.rateO!=null&&isFinite(r.rateO)&&r.buy>0)v=Math.abs(Math.abs(pl/r.buy*100)-Math.abs(r.rateO))<=0.02}
+  r.chk=v;
+  const odd=r.how==='ocr'&&(r.name.replace(/\s/g,'').length<3||/[ㄱ-ㅎㅏ-ㅣ^|\\{}]/.test(r.name)||/^[^가-힣A-Za-z0-9]/.test(r.name)||(/\)/.test(r.name)&&!/\(/.test(r.name)));
+  if(odd&&!/이름 확인/.test(r.why||''))r.why=(r.why?r.why+' · ':'')+'이름 확인 필요';
+  const bad=!(r.eval>0)||!r.name||r.name.length<2||odd;
+  r.flag=forced||r.acctGuess||bad||(r.how==='ocr'&&v!==true)||(v===false);
+  if(v===false&&!/불일치/.test(r.why))r.why=(r.why?r.why+' · ':'')+'매입·평가·손익 불일치 — 금액 확인';
+  if(r.how==='ocr'&&v===null&&!r.why)r.why='손익 대조 불가 — 금액 확인';
+  return r}
+function addRows(list,how){snap();let last='';for(const r of list){if(!r.acct&&last&&how==='ocr'){r.acct=last;r.acctGuess=true}if(r.acct)last=r.acct;const row=mkRow(r,how);if(S.rows.some(x=>x.acct===row.acct&&x.name===row.name&&x.eval===row.eval))continue;S.rows.push(row)}syncAccts();if(S.rows.some(r=>r.ccy==='USD'))getFx()}
+function syncAccts(){const seen={};for(const r of S.rows){const a=r.acct||'';if(seen[a])continue;seen[a]=1;if(!S.accts[a]){const rs=S.rows.filter(x=>(x.acct||'')===a);const cash=rs.every(x=>x.asset==='현금성');const pens=rs.some(x=>/연금|IRP|DC/.test(x.g1+x.g2));S.accts[a]={type:pens?'연금계좌':cash?'CMA':'종합',custom:''}}}for(const k of Object.keys(S.accts))if(!seen[k])delete S.accts[k]}
+async function getFx(){if(S.fx)return;try{const r=await fetch('https://open.er-api.com/v6/latest/USD');const j=await r.json();if(j&&j.rates&&j.rates.KRW&&!S.fx){S.fx=Math.round(j.rates.KRW*100)/100;S.fxNote='자동 조회 '+String(j.time_last_update_utc||'').slice(5,16)+' · 수정 가능';if(S.step===2)render2()}}catch(e){S.fxNote='자동 조회 실패 — 직접 입력';if(S.step===2)render2()}}
+const krw=(r,f)=>{const v=f??r.eval;return isFinite(v)?v*(r.ccy==='USD'?(S.fx||0):1):0};
+const kBuy=r=>krw(r,r.buy);
+
+function parseGrid(a){
+  let h=-1,map={};
+  for(let i=0;i<Math.min(a.length,25)&&h<0;i++){const m={};a[i].forEach((c,j)=>{const k=keyOf(c);if(k&&m[k]==null)m[k]=j});if(m.name!=null&&m.eval!=null){h=i;map=m}}
+  if(h<0)return null;
+  const out=[];let total=null;
+  for(const r of a.slice(h+1)){const nm=String(r[map.name]??'').trim();if(!nm)continue;const ev=String(r[map.eval]??'');
+    if(/합계|총계|소계/.test(nm)){const v=amt(ev);if(v>0)total=v;continue}
+    const isU=/\(USD\)|미국달러/.test(nm);const f=isU?amtUsd:amt;
+    const o={acct:map.acct!=null?String(r[map.acct]).trim():'',name:nm,buy:map.buy!=null?f(r[map.buy]):NaN,eval:f(ev),pl:map.pl!=null?f(r[map.pl]):null,rate:map.rate!=null?rateNum(r[map.rate]):null,g1:map.g1!=null?String(r[map.g1]):'',g2:map.g2!=null?String(r[map.g2]):''};
+    if(!(o.eval>=0))continue;out.push(o)}
+  return{rows:out,total}}
+function parseLoose(text){const out=[];for(const L of text.split('\n')){const t=L.replace(/\t/g,' ').trim();if(!t)continue;const toks=t.split(/\s+/);let k=0;while(k<toks.length&&!(isNum(toks[k])&&(/,/.test(toks[k])||amt(toks[k])>=1000)))k++;const name=toks.slice(0,k).join(' ');const nums=toks.slice(k).filter(isNum).map(amt).filter(v=>v>=1000);if(name&&nums.length&&!/합계|총평가/.test(name))out.push({name,eval:Math.max(...nums),buy:NaN})}return out}
+
+function clusters(ws){const s=ws.filter(w=>w.t&&w.t.trim()).slice().sort((a,b)=>a.x0-b.x0);const out=[];for(const w of s){const c=out[out.length-1];if(c&&w.x0-c.x1<Math.max(10,w.h*.6)){c.t+=w.t;c.x1=w.x1}else out.push({t:w.t,x0:w.x0,x1:w.x1})}return out}
+function parseOcr(lines,img,sc){
+  const L=lines.map(l=>({b:{x0:l.bbox.x0/sc,y0:l.bbox.y0/sc,x1:l.bbox.x1/sc,y1:l.bbox.y1/sc},conf:l.confidence,w:(l.words||[]).map(w=>({t:w.text,x0:w.bbox.x0/sc,x1:w.bbox.x1/sc,h:(w.bbox.y1-w.bbox.y0)/sc,c:w.confidence}))}));
+  let hi=-1,cols=[];
+  L.forEach((l,i)=>{if(hi>=0)return;const ks=clusters(l.w).map(c=>({k:keyOf(c.t),x:(c.x0+c.x1)/2})).filter(c=>c.k);const u=new Set(ks.map(c=>c.k));if(u.size>=3&&(u.has('eval')||u.has('buy'))){hi=i;cols=ks}});
+  if(hi<0)return null;
+  const seen=new Set();cols=cols.filter(c=>{if(seen.has(c.k))return false;seen.add(c.k);return true}).sort((a,b)=>a.x-b.x);
+  const numK=['buy','eval','pl','rate'];
+  if(!cols.some(c=>c.k==='name')){const ai=cols.findIndex(c=>c.k==='acct'),bi=cols.findIndex(c=>numK.includes(c.k));const ax=ai>=0?cols[ai].x:0;cols.push({k:'name',x:(ax+cols[bi].x)/2});cols.sort((a,b)=>a.x-b.x)}
+  const R=cols.map((c,i)=>({k:c.k,x:c.x,r:i<cols.length-1?(c.x+cols[i+1].x)/2:c.x+80}));
+  const fi=R.findIndex(c=>numK.includes(c.k));const textEnd=R[fi].x-10;
+  let li=-1;R.forEach((c,i)=>{if(numK.includes(c.k))li=i});const tailStart=li<R.length-1?(R[li].r+R[li+1].x)/2:1e9;
+  const acctR=R.find(c=>c.k==='acct');
+  const out=[];let total=null,gap=0;
+  for(const l of L.slice(hi+1)){
+    const words=l.w.filter(w=>w.t&&w.t.trim());if(!words.length)continue;
+    const full=words.map(w=>w.t).join(' ');
+    const am=full.match(/(\d{3})\s?-\s?(\d{8,9})/);
+    const nums={},texts=[],tail=[];
+    for(const w of words){
+      const t=w.t.replace(/[|\]\[{}=!:;'"“”、]/g,'');if(!t)continue;
+      if(am&&(w.t.includes(am[2])||w.t.includes(am[1]+'-')))continue;
+      const cx=(w.x0+w.x1)/2;
+      if(cx>tailStart){tail.push(w);continue}
+      const dg=(t.match(/\d/g)||[]).length;const numy=isNum(t)||(dg>=3&&dg/t.length>=0.6);
+      if(numy&&cx>textEnd-30){let best=null,bd=1e9;for(const c of R){if(!numK.includes(c.k))continue;const d=Math.abs(w.x1-c.r);if(d<bd){bd=d;best=c.k}}nums[best]=(nums[best]||'')+t.replace(/[—–‒―]/g,'-').replace(/[^\d,.\-~/]/g,'');continue}
+      if(acctR&&cx<acctR.r&&/^\d{1,3}\.?$/.test(t))continue;
+      texts.push(w)}
+    let name='',prev=null;for(const w of texts){const hh=/[가-힣]$/.test(prev?prev.t:'')&&/^[가-힣]/.test(w.t);if(prev&&w.x0-prev.x1>(hh?Math.max(10,w.h*.62):Math.max(6,w.h*.3)))name+=' ';name+=w.t;prev=w}
+    name=name.replace(/^\s*[^가-힣A-Za-z(]*\s*/,'');
+    const tk={};const TR=R.slice(li+1);for(const w of tail){let best=null,bd=1e9;const cx=(w.x0+w.x1)/2;for(const c of TR){const d=Math.abs(cx-c.x);if(d<bd){bd=d;best=c.k}}if(best)tk[best]=(tk[best]||'')+w.t}
+    const fixG=x=>String(x||'').replace(/편드/g,'펀드').replace(/혜외/g,'해외').replace(/메/g,'에').replace(/[_、,.|]/g,'').replace(/\d{4}\/\d.*$/,'').trim();
+    const g1=fixG(tk.g1),g2=fixG(tk.g2);
+    const isU=USDRE.test(name)||/미국달러/.test(name);const f=isU?amtUsd:amt;
+    const row={acct:am?am[1]+'-'+am[2]:'',name,buy:nums.buy!=null?f(nums.buy):NaN,eval:nums.eval!=null?f(nums.eval):NaN,pl:nums.pl!=null?f(nums.pl):null,rate:nums.rate!=null?rateNum(nums.rate):null,g1,g2,conf:l.conf,src:{img,bbox:l.b}};
+    if(/총평가|합계|총자산/.test(name)){if(row.eval>0)total=row.eval;continue}
+    const hasNum=isFinite(row.eval)||isFinite(row.buy);
+    if(!hasNum||!name.replace(/[^가-힣A-Za-z]/g,'').length){if(out.length)gap++;if(gap>=3)break;continue}
+    if(!row.acct&&out.length&&gap>=2)break;
+    if(!isFinite(row.eval)&&isFinite(row.buy))row.eval=row.buy;
+    gap=0;out.push(row)}
+  return{rows:out,total}}
+
+$('bSample').onclick=()=>{S=fresh();undo=[];const A='000-00000001',B='000-00000002',C='000-00000003';
+  addRows([[A,'삼성전자',150000000,200000000,'주식','코스피'],[A,'SK하이닉스',60000000,100000000,'주식','코스피'],[A,'KODEX 200',140000000,150000000,'주식','ETF'],[A,'TIGER 미국S&P500',120000000,150000000,'주식','ETF'],[C,'미래에셋전략배분TDF2030',95000000,100000000,'펀드','국내펀드(혼합자산)'],[C,'KODEX 국고채10년',118000000,120000000,'채권','국채'],[B,'CMA RP_개인',100000000,100200000,'CMA/RP','CMA'],[B,'미국달러(USD)',30000,30000,'외화','외화']].map(a=>({acct:a[0],name:a[1],buy:a[2],eval:a[3],pl:a[3]-a[2],g1:a[4],g2:a[5]})),'sample');
+  S.client.name='홍길동';if(!S.fx){S.fx=1450;S.fxNote='견본 환율'}go(2,true);toast('견본 데이터를 불러왔습니다')};
+$('bPaste').onclick=()=>{const v=$('tPaste').value;if(!v.trim())return toast('붙여넣을 내용이 없습니다');const grid=v.split('\n').map(l=>l.split('\t'));let p=parseGrid(grid);if(!p||!p.rows.length){const rows=parseLoose(v);if(!rows.length)return toast('종목과 금액을 찾지 못했습니다. 엑셀에서 제목행까지 함께 복사해 주세요');p={rows,total:null}}if(p.total)S.ocrTotal=p.total;addRows(p.rows,'paste');$('tPaste').value='';go(2,true);toast(p.rows.length+'개 종목을 반영했습니다')};
 $('fXls').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await loadLib(LIB.xlsx,'XLSX');const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const rows=[];let total=null;
-  for(const sn of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:''});
-    let h=-1,cn=-1,ca=-1,cg=-1;
-    for(let i=0;i<Math.min(a.length,20)&&h<0;i++){const r=a[i].map(x=>String(x).replace(/\s/g,''));const n=r.findIndex(x=>/종목명|상품명|종목|펀드명|자산명/.test(x));const m=r.findIndex(x=>/평가금액|평가액|잔고금액|평가잔액|금액/.test(x));if(n>=0&&m>=0){h=i;cn=n;ca=m;cg=r.findIndex(x=>/위험등급|등급/.test(x))}}
-    if(h<0){const lines=a.map(r=>({text:r.join(' '),conf:100}));const p=parseLines(lines);rows.push(...p.rows);if(p.total)total=p.total;continue}
-    for(const r of a.slice(h+1)){const nm=String(r[cn]||'').trim();const v=parseNum(r[ca]);if(!nm)continue;if(TOTAL.test(nm)){if(v>0)total=v;continue}if(!(v>0))continue;let grp;const g=parseInt(String(r[cg]??'').replace(/\D/g,''),10);if(cg>=0&&g>=1&&g<=6)grp=g<=2?'공격형':g===3?'중립형':g<=5?'안정형':'초안정형';rows.push({name:nm,amt:v,conf:100,grp})}
-  }
-  if(!rows.length)return toast('종목명·평가금액 열을 찾지 못했습니다');if(total)S.ocrTotal=total;addRows(rows,'xls');go(2,true);toast(rows.length+'개 종목을 읽었습니다')}catch(err){toast(err.message)}};
-
-function prep(img){const sc=Math.min(3,Math.max(1,1600/img.naturalWidth));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),p=d.data;let sum=0;for(let i=0;i<p.length;i+=4){const g=.299*p[i]+.587*p[i+1]+.114*p[i+2];p[i]=g;sum+=g}const avg=sum/(p.length/4);const inv=avg<110;for(let i=0;i<p.length;i+=4){let g=p[i];if(inv)g=255-g;g=Math.max(0,Math.min(255,(g-128)*1.5+128));p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0);return{c,sc}}
+  for(const sn of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:''});const p=parseGrid(a);if(p){rows.push(...p.rows);if(p.total)total=p.total}}
+  if(!rows.length)return toast('제목행(종목명·평가금액)을 찾지 못했습니다');if(total)S.ocrTotal=total;addRows(rows,'xls');go(2,true);toast(rows.length+'개 종목을 읽었습니다')}catch(err){toast(err.message)}};
+function prep(img){const sc=Math.min(2,Math.max(1,1800/img.naturalWidth));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),p=d.data;let sum=0;for(let i=0;i<p.length;i+=4){const g=.299*p[i]+.587*p[i+1]+.114*p[i+2];p[i]=g;sum+=g}const inv=sum/(p.length/4)<110;for(let i=0;i<p.length;i+=4){let g=p[i];if(inv)g=255-g;g=Math.max(0,Math.min(255,(g-128)*1.3+128));p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0);return{c,sc}}
 $('fImg').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;const box=$('ocrBox');box.hidden=false;const bar=$('ocrBar'),msg=$('ocrMsg');bar.style.width='3%';$('ocrTitle').textContent='사진 글자 인식 중 ('+files.length+'장)';
   try{await loadLib(LIB.ocr,'Tesseract');msg.textContent='한국어 인식 모델을 내려받는 중입니다…';
     let cur=0;const worker=await Tesseract.createWorker(['kor','eng'],1,{logger:m=>{if(m.status==='recognizing text'){bar.style.width=Math.round(((cur+m.progress)/files.length)*100)+'%';msg.textContent=`${cur+1}/${files.length}장 인식 중 ${Math.round(m.progress*100)}%`}else if(/load|download/i.test(m.status)){msg.textContent='인식 모델 준비 중… '+Math.round((m.progress||0)*100)+'%'}}});
+    await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
     let all=[];
-    for(const f of files){const url=URL.createObjectURL(f);const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});const idx=S.imgs.push(img)-1;$('thumbs').insertAdjacentHTML('beforeend',`<img alt="업로드 사진 ${idx+1}" src="${url}">`);const {c,sc}=prep(img);const r=await worker.recognize(c);const lines=(r.data.lines||[]).map(l=>({text:l.text,conf:l.confidence,img:idx,bbox:{x0:l.bbox.x0/sc,y0:l.bbox.y0/sc,x1:l.bbox.x1/sc,y1:l.bbox.y1/sc}}));const p=parseLines(lines);all.push(...p.rows);if(p.total)S.ocrTotal=Math.max(S.ocrTotal||0,p.total);cur++}
+    for(const f of files){const url=URL.createObjectURL(f);const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});const idx=S.imgs.push(img)-1;$('thumbs').insertAdjacentHTML('beforeend',`<img alt="업로드 사진 ${idx+1}" src="${url}">`);const {c,sc}=prep(img);const r=await worker.recognize(c);
+      const p=parseOcr(r.data.lines||[],idx,sc);
+      if(p&&p.rows.length){all.push(...p.rows);if(p.total)S.ocrTotal=Math.max(S.ocrTotal||0,p.total)}
+      else{const t=(r.data.lines||[]).map(l=>l.text).join('\n');all.push(...parseLoose(t).map(x=>({...x,conf:60})))}
+      cur++}
     await worker.terminate();bar.style.width='100%';
-    if(!all.length){msg.textContent='종목을 찾지 못했습니다. 더 선명한 캡처를 올리거나 다음 단계에서 직접 입력하세요.';addRows([],'ocr');S.max=Math.max(S.max,2);paintSteps();return}
+    if(!all.length){msg.textContent='표를 찾지 못했습니다. 제목행이 보이도록 정면에서 다시 찍거나, 다음 단계에서 직접 입력하세요.';S.max=Math.max(S.max,2);paintSteps();return}
     addRows(all,'ocr');msg.textContent=all.length+'개 종목 인식 완료';go(2,true)
   }catch(err){msg.textContent='인식 실패: '+err.message;toast(err.message)}};
 
-/* ---------- step 2 ---------- */
-const snap=()=>{undo.push(JSON.stringify(S.rows.map(r=>({...r}))));if(undo.length>40)undo.shift()};
-$('bUndo').onclick=()=>{if(!undo.length)return toast('되돌릴 내용이 없습니다');S.rows=JSON.parse(undo.pop());render2()};
-$('bAdd').onclick=()=>{snap();S.rows.push({id:nid++,name:'',amt:0,grp:'공격형',flag:true,src:null,why:'직접 입력'});render2();const ins=$('rows').querySelectorAll('input.nm');ins[ins.length-1]?.focus()};
+const snap=()=>{undo.push(JSON.stringify({rows:S.rows,accts:S.accts}));if(undo.length>40)undo.shift()};
+$('bUndo').onclick=()=>{if(!undo.length)return toast('되돌릴 내용이 없습니다');const u=JSON.parse(undo.pop());S.rows=u.rows.map(r=>({...r,buy:r.buy??NaN,eval:r.eval??NaN}));S.accts=u.accts;render2()};
+$('bAdd').onclick=()=>{snap();const a=Object.keys(S.accts)[0]||'';S.rows.push({id:nid++,acct:a,name:'',buy:NaN,eval:NaN,plO:null,rateO:null,ccy:'KRW',g1:'',g2:'',asset:'주식',grp:'공격형',flag:true,how:'manual',why:'직접 입력'});syncAccts();render2();const ins=$('rows').querySelectorAll('input.nm');ins[ins.length-1]?.focus()};
 $('bMore').onclick=()=>go(1);
-const totals=()=>{const t={};G.forEach(g=>t[g.k]=0);let sum=0;for(const r of S.rows){const v=+r.amt||0;t[r.grp]+=v;sum+=v}return{t,sum}};
+const totals=()=>{const t={};G.forEach(g=>t[g.k]=0);let sum=0;for(const r of S.rows){const v=krw(r);t[r.grp]+=v;sum+=v}return{t,sum}};
+function accLabel(a){const me=S.accts[a];if(!me)return a||'계좌';const nmOf=o=>o.type==='기타'?(o.custom||'기타'):o.type;const nm=nmOf(me);const same=Object.keys(S.accts).filter(k=>nmOf(S.accts[k])===nm);let lab=same.length>1?`${nm} ${'①②③④⑤⑥⑦⑧⑨⑩'[same.indexOf(a)]||same.indexOf(a)+1}`:nm;if(!a)return lab;
+  if(S.accShow==='tail')lab+=` (…${a.replace(/\D/g,'').slice(-4)})`;else if(S.accShow==='full')lab=`${lab} ${a}`;return lab}
 function render2(){
-  const {t,sum}=totals();
-  $('sumBox').innerHTML=`<div><span>종목 수</span><strong>${S.rows.length}</strong></div><div><span>합계 평가금액</span><strong>${won(sum)}원</strong></div>`+G.map(g=>`<div><span><i style="display:inline-block;width:10px;height:10px;background:${g.c};border-radius:2px;margin-right:4px"></i>${g.k}</span><strong>${sum?pct(t[g.k]/sum*100):0}%</strong></div>`).join('');
-  const nf=S.rows.filter(r=>r.flag).length;let h='';
-  if(S.ocrTotal){const d=sum-S.ocrTotal;h+=Math.abs(d)<1?`<div class="alert ok">자료 속 총액 ${won(S.ocrTotal)}원과 합계가 일치합니다.</div>`:`<div class="alert">자료 속 총액 ${won(S.ocrTotal)}원과 합계 차이 <b>${d>0?'+':''}${won(d)}원</b>. 빠진 종목이나 잘못 읽은 금액이 있는지 확인하세요.</div>`}
-  if(nf)h+=`<div class="alert">확인이 필요한 줄 <b>${nf}개</b> (오렌지색). 맞으면 금액 칸을 한 번 눌렀다 나오면 해제됩니다.</div>`;
+  const {sum}=totals();const buy=S.rows.reduce((s,r)=>s+kBuy(r),0);const hasU=S.rows.some(r=>r.ccy==='USD');
+  $('sumBox').innerHTML=`<div><span>종목 수</span><strong>${S.rows.length}</strong></div><div><span>총 평가금액(원)</span><strong>${won(sum)}</strong></div><div><span>총 매입금액(원)</span><strong>${won(buy)}</strong></div><div><span>평가손익</span><strong style="color:${sum-buy>=0?'#CB6015':'#0086B8'}">${sum-buy>=0?'+':''}${eok(sum-buy)} (${buy?p2((sum-buy)/buy*100):'0.00'}%)</strong></div>`+(hasU?`<div><span>USD 환율 <span class="small">${esc(S.fxNote)}</span></span><input id="iFx" inputmode="decimal" value="${S.fx||''}" placeholder="예) 1450" aria-label="USD 환율"></div>`:'');
+  const nf=S.rows.filter(r=>r.flag).length,nok=S.rows.filter(r=>r.chk===true).length;let h='';
+  if(hasU&&!S.fx)h+=`<div class="alert"><b>USD 환율을 입력하세요.</b> (USD) 표시 종목은 달러 금액으로 보고 원화로 환산합니다.</div>`;
+  if(S.ocrTotal){const d=sum-S.ocrTotal;h+=Math.abs(d)<1?`<div class="alert ok">자료 속 총액 ${won(S.ocrTotal)}원과 합계가 일치합니다.</div>`:`<div class="alert">자료 속 총액 ${won(S.ocrTotal)}원과 합계 차이 <b>${d>0?'+':''}${won(d)}원</b></div>`}
+  if(nok)h+=`<div class="alert ok">${nok}개 종목은 매입·평가·손익이 서로 맞아 확인 완료되었습니다 (✓ 표시).</div>`;
+  if(nf)h+=`<div class="alert">확인이 필요한 줄 <b>${nf}개</b> (오렌지색). 금액을 고치면 다시 대조합니다. 확인을 마쳤으면 <button class="btn sm" id="bOkAll" type="button">모두 확인 완료로 표시</button></div>`;
   $('chk').innerHTML=h;
-  $('rows').innerHTML=S.rows.map((r,i)=>`<div class="hrow${r.flag?' flag':''}${S.sel===i?' sel':''}" data-i="${i}">
-    <div><input class="nm" type="text" value="${esc(r.name)}" aria-label="종목명" id="nm${r.id}">${r.why&&r.flag?`<div class="small" style="color:#CB6015;margin-top:2px">${esc(r.why)}</div>`:''}</div>
-    <input class="amt" inputmode="numeric" value="${r.amt?won(r.amt):''}" aria-label="평가금액" id="am${r.id}">
+  const accs=Object.keys(S.accts);
+  $('accBox').innerHTML=`<h3 class="sh">계좌 유형 지정</h3><p class="small" style="margin:0 0 8px">제안서에는 계좌번호 대신 아래에서 고른 유형명이 표시됩니다. 같은 유형이 여러 개면 ①②로 구분합니다.</p>
+   <div class="row" style="margin-bottom:6px"><span class="small" style="font-weight:700">제안서 표시</span><div class="chips" id="accShow">${[['type','유형명만'],['tail','유형명+끝 4자리'],['full','계좌번호 그대로']].map(o=>`<button type="button" class="chip${S.accShow===o[0]?' on':''}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div></div>`+
+   accs.map(a=>{const rs=S.rows.filter(r=>(r.acct||'')===a);const v=rs.reduce((s,r)=>s+krw(r),0);const o=S.accts[a];return`<div class="acc" data-a="${esc(a)}"><div class="no">${esc(a||'계좌번호 없음')}<small>${rs.length}종목 · ${eok(v)}원 → 표시: <b style="color:var(--navy)">${esc(accLabel(a))}</b></small></div><div class="row"><div class="chips">${ACT.map(k=>`<button type="button" class="chip${o.type===k?' on':''}" data-t="${k}">${k==='기타'?'기타(직접입력)':k}</button>`).join('')}</div>${o.type==='기타'?`<input type="text" class="cu" value="${esc(o.custom)}" placeholder="유형명 입력" aria-label="기타 유형명">`:''}</div></div>`}).join('');
+  const accOpts=a=>accs.map(k=>`<option value="${esc(k)}"${k===a?' selected':''}>${esc(k||'없음')}</option>`).join('');
+  $('rows').innerHTML=`<div class="hr h"><span>계좌</span><span>종목·상품명</span><span style="text-align:right">매입금액</span><span style="text-align:right">평가금액</span><span style="text-align:right">수익률</span><span>자산유형</span><span>위험 그룹</span><span></span></div>`+
+   (S.rows.map((r,i)=>{const pl=isFinite(r.buy)&&r.buy>0&&isFinite(r.eval)?(r.eval-r.buy)/r.buy*100:null;const u=r.ccy==='USD';const fmt=v=>isFinite(v)?(u?usd(v):won(v)):'';
+    return`<div class="hr${r.flag?' flag':''}${S.sel===i?' sel':''}" data-i="${i}">
+    <div class="ac"><select class="acs" aria-label="계좌">${accOpts(r.acct||'')}</select></div>
+    <div class="nmc"><input class="nm" type="text" value="${esc(r.name)}" aria-label="종목명" id="nm${r.id}">${r.why&&r.flag?`<div class="why">${esc(r.why)}</div>`:''}</div>
+    <div class="bc"><span class="lab">매입금액${u?' (USD)':''}</span><input class="n bu" inputmode="decimal" value="${fmt(r.buy)}" aria-label="매입금액" id="bu${r.id}"></div>
+    <div class="ec"><span class="lab">평가금액${u?' (USD)':''}</span><input class="n ev" inputmode="decimal" value="${fmt(r.eval)}" aria-label="평가금액" id="ev${r.id}"></div>
+    <div class="rt ${pl>0?'p':pl<0?'m':''}">${pl==null?'-':(pl>0?'+':'')+p2(pl)+'%'}${r.chk===true?' <span title="매입·평가·손익 대조 일치" style="color:#043B72">✓</span>':''}${u?'<br><button type="button" class="cur usd" data-cur="1" title="원화로 바꾸기">USD</button>':''}</div>
+    <div class="asc"><select class="as" aria-label="자산유형">${AS.map(k=>`<option${r.asset===k?' selected':''}>${k}</option>`).join('')}</select></div>
     <div class="seg" role="group" aria-label="위험 그룹">${G.map(g=>`<button type="button" data-g="${g.k}" class="${r.grp===g.k?'on':''}" style="${r.grp===g.k?'background:'+g.c+';color:'+g.t:''}">${g.k.replace('형','')}</button>`).join('')}</div>
-    <button class="del" type="button" aria-label="삭제" title="${esc(r.why||'삭제')}">×</button></div>`).join('')||'<div class="card small">종목이 없습니다. 행 추가로 직접 입력하거나 자료를 올려 주세요.</div>';
-}
-$('rows').addEventListener('focusin',e=>{const row=e.target.closest('.hrow');if(!row)return;const i=+row.dataset.i;if(S.sel!==i){S.sel=i;$('rows').querySelectorAll('.hrow').forEach(x=>x.classList.toggle('sel',+x.dataset.i===i));showZoom(i)}});
-$('rows').addEventListener('change',e=>{const row=e.target.closest('.hrow');if(!row)return;const r=S.rows[+row.dataset.i];snap();if(e.target.classList.contains('nm')){r.name=e.target.value.trim();}else if(e.target.classList.contains('amt')){const v=parseNum(e.target.value);r.amt=isNaN(v)?0:v;}r.flag=!(r.amt>0)||r.name.length<2;render2();});
-$('rows').addEventListener('focusout',e=>{if(!e.target.classList.contains('amt'))return;const row=e.target.closest('.hrow');if(!row)return;const r=S.rows[+row.dataset.i];if(r&&r.flag&&r.amt>0&&r.name.length>=2){r.flag=false;render2()}});
-$('rows').addEventListener('click',e=>{const row=e.target.closest('.hrow');if(!row)return;const i=+row.dataset.i;const b=e.target.closest('button');if(!b)return;snap();if(b.classList.contains('del')){S.rows.splice(i,1);S.sel=-1;$('zoom').hidden=true}else if(b.dataset.g){S.rows[i].grp=b.dataset.g}render2()});
-function showZoom(i){const r=S.rows[i];const z=$('zoom');if(!r||!r.src||!S.imgs[r.src.img]){z.hidden=true;return}z.hidden=false;const img=S.imgs[r.src.img],b=r.src.bbox;const pad=Math.max(16,(b.y1-b.y0)*1.2);const x0=Math.max(0,0),x1=img.naturalWidth,y0=Math.max(0,b.y0-pad),y1=Math.min(img.naturalHeight,b.y1+pad);const c=$('zc');const w=x1-x0,h=y1-y0;c.width=Math.min(1200,w);c.height=Math.round(c.width*h/w);const x=c.getContext('2d');x.drawImage(img,x0,y0,w,h,0,0,c.width,c.height);const k=c.width/w;x.strokeStyle='#F58220';x.lineWidth=3;x.strokeRect((b.x0-x0)*k-3,(b.y0-y0)*k-3,(b.x1-b.x0)*k+6,(b.y1-b.y0)*k+6);$('zt').textContent=`사진 ${r.src.img+1} · 인식 글자와 대조하세요${r.why?' · '+r.why:''}`}
+    <button class="del" type="button" aria-label="삭제">×</button></div>`}).join('')||'<div class="small" style="padding:14px">종목이 없습니다. 행 추가로 직접 입력하거나 자료를 올려 주세요.</div>')}
+$('sumBox').addEventListener('change',e=>{if(e.target.id==='iFx'){const v=parseFloat(e.target.value.replace(/[^\d.]/g,''));S.fx=v>0?v:null;S.fxNote=v>0?'직접 입력':'';render2()}});
+$('chk').addEventListener('click',e=>{if(e.target.id==='bOkAll'){snap();S.rows.forEach(r=>{if(r.eval>0&&r.name)r.flag=false});render2()}});
+$('accBox').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.closest('#accShow')){S.accShow=b.dataset.v;render2();return}const a=b.closest('.acc').dataset.a;S.accts[a].type=b.dataset.t;render2();if(b.dataset.t==='기타')$('accBox').querySelector(`.acc[data-a="${CSS.escape(a)}"] .cu`)?.focus()});
+$('accBox').addEventListener('change',e=>{if(!e.target.classList.contains('cu'))return;const a=e.target.closest('.acc').dataset.a;S.accts[a].custom=e.target.value.trim();render2()});
+$('rows').addEventListener('focusin',e=>{const row=e.target.closest('.hr[data-i]');if(!row)return;const i=+row.dataset.i;if(S.sel!==i){S.sel=i;$('rows').querySelectorAll('.hr').forEach(x=>x.classList.toggle('sel',+x.dataset.i===i));showZoom(i)}});
+$('rows').addEventListener('change',e=>{const row=e.target.closest('.hr[data-i]');if(!row)return;const r=S.rows[+row.dataset.i];snap();const c=e.target.classList;const f=r.ccy==='USD'?amtUsd:amt;
+  if(c.contains('nm')){r.name=e.target.value.trim();if(/\(USD\)/i.test(r.name)&&r.ccy!=='USD'){r.ccy='USD';getFx()}}else if(c.contains('bu')){r.buy=f(e.target.value);r.why=''}else if(c.contains('ev')){r.eval=f(e.target.value);r.why=''}else if(c.contains('as')){r.asset=e.target.value;r.grp=riskOf(r.asset,r.name,r.g2)}else if(c.contains('acs')){r.acct=e.target.value;r.acctGuess=false;r.why=String(r.why||'').replace(/( · )?계좌번호 미인식[^·]*/,'')}
+  if(c.contains('bu')||c.contains('ev')||c.contains('nm')||c.contains('acs')){verify(r,false);if(r.chk!==false&&r.eval>0&&r.name.length>=2&&!r.acctGuess)r.flag=false}
+  render2()});
+$('rows').addEventListener('click',e=>{const row=e.target.closest('.hr[data-i]');if(!row)return;const i=+row.dataset.i;const b=e.target.closest('button');if(!b)return;snap();const r=S.rows[i];
+  if(b.classList.contains('del')){S.rows.splice(i,1);S.sel=-1;$('zoom').hidden=true;syncAccts()}else if(b.dataset.g){r.grp=b.dataset.g}else if(b.dataset.cur){r.ccy=r.ccy==='USD'?'KRW':'USD';if(r.ccy==='USD')getFx()}render2()});
+function showZoom(i){const r=S.rows[i];const z=$('zoom');if(!r||!r.src||!S.imgs[r.src.img]){z.hidden=true;return}z.hidden=false;const img=S.imgs[r.src.img],b=r.src.bbox;const pad=Math.max(16,(b.y1-b.y0)*1.4);const y0=Math.max(0,b.y0-pad),y1=Math.min(img.naturalHeight,b.y1+pad);const c=$('zc');const w=img.naturalWidth,h=y1-y0;c.width=Math.min(1400,w);c.height=Math.round(c.width*h/w);const x=c.getContext('2d');x.drawImage(img,0,y0,w,h,0,0,c.width,c.height);const k=c.width/w;x.strokeStyle='#F58220';x.lineWidth=3;x.strokeRect(b.x0*k-3,(b.y0-y0)*k-3,(b.x1-b.x0)*k+6,(b.y1-b.y0)*k+6);$('zt').textContent=`사진 ${r.src.img+1} 원본 · 인식값과 대조하세요${r.why?' · '+r.why:''}`}
 
-/* ---------- step 3 ---------- */
 const baseTarget=()=>{const a=SET.ages.find(x=>x[0]===S.client.age)||SET.ages[2];const t={};G.forEach((g,i)=>t[g.k]=+a[i+1]);const sh=RISK_SHIFT[S.client.risk]||0;if(sh){const mv=Math.min(sh>0?t['초안정형']:t['공격형'],Math.abs(sh));if(sh>0){t['공격형']+=mv;t['초안정형']-=mv}else{t['공격형']-=mv;t['초안정형']+=mv}}return t};
 function render3(){
-  if(!S.target)S.target=baseTarget();
-  $('iName').value=S.client.name;
+  if(!S.target)S.target=baseTarget();$('iName').value=S.client.name;
   $('cAge').innerHTML=SET.ages.map(a=>`<button type="button" class="chip${S.client.age===a[0]?' on':''}" data-v="${esc(a[0])}">${esc(a[0])}</button>`).join('');
   $('cRisk').innerHTML=RISKS.map(a=>`<button type="button" class="chip${S.client.risk===a?' on':''}" data-v="${a}">${a}</button>`).join('');
   const {t,sum}=totals();
-  $('tgBox').innerHTML=G.map(g=>{const c=sum?t[g.k]/sum*100:0,v=S.target[g.k];return`<div class="tg"><b style="color:${g.k==='중립형'?'#b36d1b':g.k==='안정형'?'#4f74a3':g.c}">${g.k}</b><div class="bar2"><i style="width:${Math.min(100,c)}%;background:${g.c}"></i><b style="width:${Math.min(100,v)}%;background:${g.c}"></b></div><span class="num cur small">${pct(c)}%</span><div class="pm"><button type="button" data-g="${g.k}" data-d="-5" aria-label="${g.k} 5%p 감소">−5</button><button type="button" data-g="${g.k}" data-d="5" aria-label="${g.k} 5%p 증가">+5</button></div><b class="num">${v}%</b></div>`}).join('');
-  const s=G.reduce((a,g)=>a+S.target[g.k],0);
-  $('tgSum').innerHTML=s===100?'목표 합계 100%':`<b style="color:#CB6015">목표 합계 ${s}% — 100%로 맞춰 주세요</b>`;
-}
+  $('tgBox').innerHTML=G.map(g=>{const c=sum?t[g.k]/sum*100:0,v=S.target[g.k];return`<div class="tg"><b style="color:${g.k==='중립형'?'#b36d1b':g.k==='안정형'?'#4f74a3':g.c}">${g.k}</b><div class="bar2"><i style="width:${Math.min(100,c)}%;background:${g.c}"></i><b style="width:${Math.min(100,v)}%;background:${g.c}"></b></div><span class="num cur3 small">${pct(c)}%</span><div class="pm"><button type="button" data-g="${g.k}" data-d="-5" aria-label="${g.k} 5%p 감소">−5</button><button type="button" data-g="${g.k}" data-d="5" aria-label="${g.k} 5%p 증가">+5</button></div><b class="num">${v}%</b></div>`}).join('');
+  const s=G.reduce((a,g)=>a+S.target[g.k],0);$('tgSum').innerHTML=s===100?'목표 합계 100%':`<b style="color:#CB6015">목표 합계 ${s}% — 100%로 맞춰 주세요</b>`}
 $('iName').oninput=e=>{S.client.name=e.target.value.trim()};
 $('cAge').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.client.age=b.dataset.v;S.target=baseTarget();render3()};
 $('cRisk').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.client.risk=b.dataset.v;S.target=baseTarget();render3()};
 $('tgBox').onclick=e=>{const b=e.target.closest('button[data-g]');if(!b)return;S.target[b.dataset.g]=Math.max(0,Math.min(100,S.target[b.dataset.g]+ +b.dataset.d));render3()};
 $('bTgReset').onclick=()=>{S.target=baseTarget();render3()};
 
-/* ---------- step 4 / plan ---------- */
-function plan(){
-  const {t,sum}=totals();const out=[];
-  for(const g of G){
-    const tgt=sum*S.target[g.k]/100,cur=t[g.k];const keep=S.keep[g.k];const ex=S.rows.filter(r=>r.grp===g.k);
+function plan(){const {t,sum}=totals();const out=[];
+  for(const g of G){const tgt=sum*S.target[g.k]/100,cur=t[g.k];const keep=S.keep[g.k];const ex=S.rows.filter(r=>r.grp===g.k);
     const picks=(SET.prod[g.k]||[]).filter(p=>S.picks[g.k+'|'+p]&&!ex.some(r=>r.name===p));
-    const exPick=ex.filter(r=>S.picks[g.k+'|'+r.name]);
     const items=[];let room;
-    if(keep){const f=cur>0?Math.min(1,tgt/cur):0;for(const r of ex)items.push({name:r.name,cur:r.amt,pro:r.amt*f,act:f>=0.9999?'유지':f<=0?'매도':'축소'});room=Math.max(0,tgt-cur*f)}
-    else{for(const r of ex)items.push({name:r.name,cur:r.amt,pro:0,act:'매도'});room=tgt}
-    const buys=[...picks.map(p=>({name:p,cur:0})),...(keep?[]:exPick.map(r=>({name:r.name,cur:0})))];
-    if(room>0.5&&buys.length){const each=room/buys.length;for(const b of buys){const it=items.find(x=>x.name===b.name);if(it){it.pro+=each;it.act='재편입'}else items.push({name:b.name,cur:0,pro:each,act:'신규'})}room=0}
-    out.push({g,cur,tgt,items,unalloc:room>0.5?room:0});
-  }
-  return{groups:out,sum};
-}
-function render4(){
-  const P=plan();
-  $('gBox').innerHTML=P.groups.map(x=>{const g=x.g;const list=[...new Set([...(SET.prod[g.k]||[])])];const ex=S.rows.filter(r=>r.grp===g.k);const d=x.tgt-x.cur;
+    if(keep){const f=cur>0?Math.min(1,tgt/cur):0;for(const r of ex)items.push({name:r.name,acct:r.acct,cur:krw(r),pro:krw(r)*f,act:f>=0.9999?'유지':f<=0?'매도':'축소'});room=Math.max(0,tgt-cur*f)}
+    else{for(const r of ex)items.push({name:r.name,acct:r.acct,cur:krw(r),pro:0,act:'매도'});room=tgt}
+    if(room>0.5&&picks.length){const each=room/picks.length;for(const p of picks)items.push({name:p,cur:0,pro:each,act:'신규'});room=0}
+    out.push({g,cur,tgt,items,unalloc:room>0.5?room:0})}
+  return{groups:out,sum}}
+function render4(){const P=plan();
+  $('gBox').innerHTML=P.groups.map(x=>{const g=x.g;const list=SET.prod[g.k]||[];const ex=S.rows.filter(r=>r.grp===g.k);const d=x.tgt-x.cur;
   return`<div class="gcard" style="--c:${g.c}"><h3><span>${g.k} <small>목표 ${S.target[g.k]}% · ${eok(x.tgt)}원</small></span><small>현재 ${eok(x.cur)}원 → <b style="color:${d>0?'#CB6015':d<0?'#0086B8':'inherit'}">${d>0?'+':''}${eok(d)}원</b></small></h3>
   ${ex.length?`<div class="row" style="margin-top:8px"><button type="button" class="pk" data-keep="${g.k}" aria-pressed="${S.keep[g.k]}" style="min-height:40px"><span class="bx"></span><span>기존 보유 ${ex.length}종목 유지 <em>${S.keep[g.k]?(x.cur>x.tgt?'목표 초과분은 비율대로 축소':'그대로 유지, 부족분만 신규 편입'):'전량 매도 후 아래 상품으로 재편'}</em></span></button></div>`:''}
-  <div class="plist">${list.map(p=>{const k=g.k+'|'+p;const it=x.items.find(i=>i.name===p&&i.pro>0.5);return`<button type="button" class="pk" data-k="${esc(k)}" aria-pressed="${!!S.picks[k]}"><span class="bx"></span><span>${esc(p)}<em>${it?(it.act==='신규'?'신규 ':'')+eok(it.pro)+'원':'선택 시 균등 배분'}</em></span></button>`}).join('')}</div>
+  <div class="plist">${list.map(p=>{const k=g.k+'|'+p;const it=x.items.find(i=>i.name===p&&i.act==='신규');return`<button type="button" class="pk" data-k="${esc(k)}" aria-pressed="${!!S.picks[k]}"><span class="bx"></span><span>${esc(p)}<em>${it?'신규 '+eok(it.pro)+'원':'선택 시 균등 배분'}</em></span></button>`}).join('')}</div>
   ${x.unalloc?`<div class="alert" style="margin:10px 0 0">배분할 금액 ${eok(x.unalloc)}원이 남았습니다. 상품을 1개 이상 선택하세요.</div>`:''}</div>`}).join('');
-  $('opBox').innerHTML=SET.ops.map((o,i)=>`<button type="button" class="pk" data-o="${i}" aria-pressed="${!!S.ops[i]}"><span class="bx"></span><span>${esc(o)}</span></button>`).join('');
-  $('tMemo').value=S.memo;
-}
+  $('opBox').innerHTML=SET.ops.map((o,i)=>`<button type="button" class="pk" data-o="${i}" aria-pressed="${!!S.ops[i]}"><span class="bx"></span><span>${esc(o)}</span></button>`).join('');$('tMemo').value=S.memo}
 $('gBox').onclick=e=>{const b=e.target.closest('.pk');if(!b)return;if(b.dataset.keep){S.keep[b.dataset.keep]=!S.keep[b.dataset.keep]}else{const k=b.dataset.k;S.picks[k]=!S.picks[k]}render4()};
 $('opBox').onclick=e=>{const b=e.target.closest('.pk');if(!b)return;const i=b.dataset.o;S.ops[i]=!S.ops[i];b.setAttribute('aria-pressed',!!S.ops[i])};
 $('tMemo').oninput=e=>{S.memo=e.target.value};
 
-/* ---------- conclusion ---------- */
-function concl(){
-  const {t,sum}=totals();const cur={},df={};G.forEach(g=>{cur[g.k]=sum?t[g.k]/sum*100:0;df[g.k]=S.target[g.k]-cur[g.k]});
+function concl(){const {t,sum}=totals();const cur={},df={};G.forEach(g=>{cur[g.k]=sum?t[g.k]/sum*100:0;df[g.k]=S.target[g.k]-cur[g.k]});
   const curTxt=G.map(g=>`${g.k} ${pct(cur[g.k])}%`).join(' · ');const tgTxt=G.map(g=>`${g.k} ${S.target[g.k]}%`).join(' · ');
   const big=G.slice().sort((a,b)=>Math.abs(df[b.k])-Math.abs(df[a.k]))[0];const need=G.some(g=>Math.abs(df[g.k])>=5);
-  const over=G.filter(g=>df[g.k]<=-5),under=G.filter(g=>df[g.k]>=5);const ag=`${S.client.age} ${S.client.risk}`;
-  if(!need)return{head:'현재 구조 유지, 정기 점검을 권합니다',body:`현재 ${curTxt}로 ${ag} 기준 비중과의 차이가 5%p 이내입니다. 큰 조정 없이 분기마다 비중을 점검합니다.`,cur,df};
+  const over=G.filter(g=>df[g.k]<=-5),under=G.filter(g=>df[g.k]>=5);
+  if(!need)return{head:'현재 구조 유지, 정기 점검을 권합니다',body:`현재 ${curTxt}로 ${S.client.age} ${S.client.risk} 기준 비중과의 차이가 5%p 이내입니다. 큰 조정 없이 분기마다 비중을 점검합니다.`,cur,df};
   const ov=over.map(g=>`${g.k}이 기준보다 ${pct(-df[g.k])}%p 많`).join('고 '),un=under.map(g=>`${g.k}이 ${pct(df[g.k])}%p 부족`).join('하고 ');
   const why=ov&&un?`${ov}고 ${un}합니다`:ov?`${ov}습니다`:`${un}합니다`;
-  return{head:`${big.k} ${pct(cur[big.k])}% → ${S.target[big.k]}%, 리밸런싱이 필요합니다`,body:`현재 ${curTxt}로 구성되어 있어, ${why}. ${S.client.age} 연령과 ${S.client.risk} 성향을 고려해 ${tgTxt}로 리밸런싱을 제안합니다.`,cur,df};
-}
-function donut(vals,size){const k=2,c=document.createElement('canvas');c.width=c.height=size*k;const x=c.getContext('2d');x.scale(k,k);const R=size/2,w=R*.36,rr=R-w/2-2;x.lineWidth=w;x.strokeStyle='#ECEFF4';x.beginPath();x.arc(R,R,rr,0,Math.PI*2);x.stroke();
-  const tot=G.reduce((s,g)=>s+vals[g.k],0)||1;let a=-Math.PI/2;const labels=[];
-  for(const g of G){const v=vals[g.k]/tot;if(v<=0.0005)continue;const b=a+v*Math.PI*2;const gap=v>.999?0:.012;x.strokeStyle=g.c;x.beginPath();x.arc(R,R,rr,a+gap,b-gap);x.stroke();if(v>=.04){const m=(a+b)/2;labels.push([R+rr*Math.cos(m),R+rr*Math.sin(m),pct(v*100)+'%',g.t])}a=b}
-  x.font='700 14px "Noto Sans KR","Apple SD Gothic Neo",sans-serif';x.textAlign='center';x.textBaseline='middle';for(const[l,t,s2,col]of labels){x.fillStyle=col;x.fillText(s2,l,t)}
+  return{head:`${big.k} ${pct(cur[big.k])}% → ${S.target[big.k]}%, 리밸런싱이 필요합니다`,body:`현재 ${curTxt}로 구성되어 있어, ${why}. ${S.client.age} 연령과 ${S.client.risk} 성향을 고려해 ${tgTxt}로 리밸런싱을 제안합니다.`,cur,df}}
+function donut(vals,size,groups){groups=groups||G;const k=2,c=document.createElement('canvas');c.width=c.height=size*k;const x=c.getContext('2d');x.scale(k,k);const R=size/2,w=R*.36,rr=R-w/2-2;x.lineWidth=w;x.strokeStyle='#ECEFF4';x.beginPath();x.arc(R,R,rr,0,Math.PI*2);x.stroke();
+  const tot=groups.reduce((s,g)=>s+(vals[g.k]||0),0)||1;let a=-Math.PI/2;const labels=[];
+  for(const g of groups){const v=(vals[g.k]||0)/tot;if(v<=0.0005)continue;const b=a+v*Math.PI*2;const gap=v>.999?0:.012;x.strokeStyle=g.c;x.beginPath();x.arc(R,R,rr,a+gap,b-gap);x.stroke();if(v>=.045){const m=(a+b)/2;labels.push([R+rr*Math.cos(m),R+rr*Math.sin(m),pct(v*100)+'%',g.t])}a=b}
+  x.font='700 13px "Noto Sans KR","Apple SD Gothic Neo",sans-serif';x.textAlign='center';x.textBaseline='middle';for(const[l,t,s2,col]of labels){x.fillStyle=col;x.fillText(s2,l,t)}
   return`<img alt="" width="${size}" height="${size}" style="display:block;margin:0 auto" src="${c.toDataURL('image/png')}">`}
 
-/* ---------- step 5 ---------- */
+const plC=v=>v>0.5?'up1':v<-0.5?'dw1':'';
+const sgn=v=>Math.abs(v)<0.5?'0':(v>0?'+':'')+won(v);
+const rateTxt=(b,e)=>b>0?(e-b>=0?'+':'')+p2((e-b)/b*100)+'%':'-';
 function render5(){
+  const doc=$('doc');doc.innerHTML='';doc.style.transform='none';
   const C=concl(),P=plan(),sum=P.sum;const nm=S.client.name||'고객';
-  const meta=`기준일 ${today()}<br>${esc(SET.br||'')} ${esc(SET.pb||'담당 PB')}`;
-  const head=`<div class="ptop"></div><div class="ph"><div class="brand">MIRAE ASSET<i>|</i>${esc(SET.br||'WM')}</div><div class="meta">포트폴리오 진단 및 리밸런싱 제안<br>${meta}</div></div>`;
-  const foot=n=>`<div class="ft"><span class="pn">${n} / 3</span>${esc(SET.dis)}</div>`;
-  const tgts={};G.forEach(g=>tgts[g.k]=S.target[g.k]);
-  const chg=G.map(g=>{const d=C.df[g.k],amt=sum*d/100;const cl=d>=0.05?'up1':d<=-0.05?'dw1':'';return`<tr><td><span style="color:${g.c};font-weight:900">■</span> ${g.k}</td><td class="num">${pct(C.cur[g.k])}%</td><td class="num">${S.target[g.k]}%</td><td class="num ${cl}">${Math.abs(d)<0.05?'유지':(d>0?'+':'')+pct(d)+'%p'}</td><td class="num ${cl}">${Math.abs(amt)<1?'-':(amt>0?'+':'')+won(amt)}</td></tr>`}).join('');
-  const p1=`<div class="pg">${head}<div class="pb"><h1 class="tt">${esc(nm)} 님 자산 리밸런싱 제안</h1><div class="st">${esc(S.client.age)} · 투자성향 ${esc(S.client.risk)} · 총 평가금액 ${won(sum)}원 (${eok(sum)}원)</div>
-  <div class="concl"><div class="h">진단 결론</div><div class="big">${esc(C.head)}</div><p>${esc(C.body)}</p></div>
-  <div class="dn"><div><div class="cap">현재</div>${donut(C.cur,230)}</div><div class="ar">→</div><div><div class="cap">제안</div>${donut(tgts,230)}</div></div>
-  <div class="lg">${G.map(g=>`<span style="--c:${g.c}">${g.k}</span>`).join('')}</div>
-  <div class="sec">위험 그룹별 조정 내역</div>
-  <table><thead><tr><th>위험 그룹</th><th class="num">현재</th><th class="num">제안</th><th class="num">변경</th><th class="num">조정 금액(원)</th></tr></thead><tbody>${chg}<tr class="gsum"><td>합계</td><td class="num">100%</td><td class="num">100%</td><td class="num">-</td><td class="num">${won(sum)}</td></tr></tbody></table>
-  </div>${foot(1)}</div>`;
-  const hold=G.map(g=>{const rs=S.rows.filter(r=>r.grp===g.k).sort((a,b)=>b.amt-a.amt);const gs=rs.reduce((s,r)=>s+r.amt,0);return`<tr class="gsum"><td><span style="color:${g.c}">■</span> ${g.k}</td><td class="num">${won(gs)}</td><td class="num">${sum?pct(gs/sum*100):0}%</td></tr>`+rs.map(r=>`<tr><td style="padding-left:24px">${esc(r.name)}</td><td class="num">${won(r.amt)}</td><td class="num">${sum?pct(r.amt/sum*100):0}%</td></tr>`).join('')}).join('');
-  const nRows=S.rows.length;const fs=nRows>24?'font-size:11.5px':'';
-  const grpRule=`<table style="margin-top:4px"><thead><tr><th>위험 그룹</th><th>분류 기준</th></tr></thead><tbody><tr><td>공격형</td><td>주식·주식형 ETF·레버리지 등 (금융투자상품 위험등급 1~2등급 수준)</td></tr><tr><td>중립형</td><td>자산배분·TDF·배당·인컴·리츠 등 (3등급 수준)</td></tr><tr><td>안정형</td><td>채권형 펀드·ETF 등 (4~5등급 수준)</td></tr><tr><td>초안정형</td><td>MMF·RP·발행어음·예금 등 (6등급 수준)</td></tr></tbody></table>`;
-  const p2=`<div class="pg">${head}<div class="pb"><div class="sec" style="margin-top:0">현재 보유 현황</div><table style="${fs}"><thead><tr><th>위험 그룹 · 종목</th><th class="num">평가금액(원)</th><th class="num">비중</th></tr></thead><tbody>${hold}<tr class="gsum"><td>합계</td><td class="num">${won(sum)}</td><td class="num">100%</td></tr></tbody></table>${nRows<=18?'<div class="sec">위험 그룹 분류 기준</div>'+grpRule:''}</div>${foot(2)}</div>`;
-  const ex=P.groups.map(x=>{const its=x.items.filter(i=>i.cur>0.5||i.pro>0.5);if(!its.length)return'';return`<tr class="gsum"><td colspan="2"><span style="color:${x.g.c}">■</span> ${x.g.k} (목표 ${S.target[x.g.k]}%)</td><td class="num">${won(x.cur)}</td><td class="num">${won(x.tgt-x.unalloc)}</td><td class="num">${won(x.tgt-x.unalloc-x.cur)}</td></tr>`+its.map(i=>{const d=i.pro-i.cur;return`<tr><td style="padding-left:24px">${esc(i.name)}</td><td>${i.act}</td><td class="num">${i.cur?won(i.cur):'-'}</td><td class="num">${i.pro>0.5?won(i.pro):'-'}</td><td class="num ${d>0.5?'up1':d<-0.5?'dw1':''}">${Math.abs(d)<1?'-':(d>0?'+':'')+won(d)}</td></tr>`}).join('')}).join('');
-  const un=P.groups.filter(x=>x.unalloc);const ops=SET.ops.filter((o,i)=>S.ops[i]);if(S.memo.trim())ops.push(S.memo.trim());
-  const p3=`<div class="pg">${head}<div class="pb"><div class="sec" style="margin-top:0">실행 제안</div><table style="${P.groups.reduce((s,x)=>s+x.items.length,0)>22?'font-size:11.5px':''}"><thead><tr><th>위험 그룹 · 종목</th><th>구분</th><th class="num">현재(원)</th><th class="num">제안(원)</th><th class="num">변동(원)</th></tr></thead><tbody>${ex}</tbody></table>
-  ${un.length?`<p style="font-size:12.5px;color:#CB6015;margin:8px 0 0">상품 미선택으로 배분되지 않은 금액: ${un.map(x=>x.g.k+' '+won(x.unalloc)+'원').join(', ')}</p>`:''}
-  ${ops.length?`<div class="sec">담당 PB 의견</div><ul class="op">${ops.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>`:''}
-  <div class="sign"><div><b>${esc(SET.pb||'담당 PB')}</b><br>${esc(SET.br||'')}</div><div style="text-align:right">${SET.tel?'연락처 '+esc(SET.tel)+'<br>':''}${SET.mail?esc(SET.mail):''}</div></div>
-  </div>${foot(3)}</div>`;
-  $('doc').innerHTML=p1+p2+p3;fit();renderHist();
-}
+  const tBuy=S.rows.reduce((s,r)=>s+kBuy(r),0);
+  const head=`<div class="ptop"></div><div class="ph"><div class="brand">MIRAE ASSET<i>|</i>${esc(SET.br||'WM')}</div><div class="meta">${esc(nm)} 님 포트폴리오 진단 및 리밸런싱 제안<br>기준일 ${today()} · ${esc(SET.pb||'담당 PB')}</div></div>`;
+  let pb;
+  const newPage=()=>{const pg=document.createElement('div');pg.className='pg';pg.innerHTML=head+`<div class="pb"></div><div class="ft"><span class="pn"></span>${esc(SET.dis)}</div>`;doc.appendChild(pg);pb=pg.querySelector('.pb')};
+  const over=()=>pb.scrollHeight>pb.clientHeight+1;
+  const addHtml=h=>{const d=document.createElement('div');d.innerHTML=h;pb.appendChild(d);if(over()&&pb.children.length>1){d.remove();newPage();pb.appendChild(d)}};
+  const addTable=(title,headHtml,rows)=>{const mk=t=>{const w=document.createElement('div');w.innerHTML=(t?`<div class="sec">${t}</div>`:'')+`<table><thead>${headHtml}</thead><tbody></tbody></table>`;pb.appendChild(w);return w.querySelector('tbody')};
+    let tb=mk(title);if(over()&&pb.children.length>1){pb.lastChild.remove();newPage();tb=mk(title)}
+    rows.forEach((r,i)=>{tb.insertAdjacentHTML('beforeend',r);if(over()){tb.lastElementChild.remove();const carry=[];let ttl=title?title+' (계속)':'';if(tb.children.length<=3&&pb.children.length>1){[...tb.children].forEach(x=>carry.push(x.outerHTML));tb.closest('div').remove();newPage();tb=mk(title);carry.forEach(h=>tb.insertAdjacentHTML('beforeend',h));tb.insertAdjacentHTML('beforeend',r);return}if(rows.length-i<=2&&tb.children.length>4){for(let k=0;k<2;k++)carry.unshift(tb.lastElementChild.outerHTML),tb.lastElementChild.remove()}if(!tb.children.length)tb.closest('div').remove();newPage();tb=mk(ttl);carry.forEach(h=>tb.insertAdjacentHTML('beforeend',h));tb.insertAdjacentHTML('beforeend',r)}})};
+  const thAmt=`<th class="r">매입금액(원)</th><th class="r">평가금액(원)</th><th class="r">평가손익(원)</th><th class="r">수익률</th>`;
+  const totRow=(lead)=>`<tr class="tot"><td>합계</td>${lead}<td class="r">${won(tBuy)}</td><td class="r">${won(sum)}</td><td class="r">${sgn(sum-tBuy)}</td><td class="r">${rateTxt(tBuy,sum)}</td><td class="r">100%</td></tr>`;
+  const sh=v=>sum?pct(v/sum*100)+'%':'0%';
+  // 1 결론
+  newPage();
+  const tg={};G.forEach(g=>tg[g.k]=S.target[g.k]);
+  addHtml(`<h1 class="tt">${esc(nm)} 님 자산 리밸런싱 제안</h1><div class="st">${esc(S.client.age)} · 투자성향 ${esc(S.client.risk)} · ${Object.keys(S.accts).length}개 계좌 · ${S.rows.length}개 종목</div>
+   <div class="kp"><div><span>총 평가금액</span><b>${eok(sum)}원</b></div><div><span>총 매입금액</span><b>${eok(tBuy)}원</b></div><div><span>평가손익</span><b class="${plC(sum-tBuy)}">${sum-tBuy>=0?'+':''}${eok(sum-tBuy)}원</b></div><div><span>수익률</span><b class="${plC(sum-tBuy)}">${rateTxt(tBuy,sum)}</b></div></div>
+   <div class="concl"><div class="h">진단 결론</div><div class="big">${esc(C.head)}</div><p>${esc(C.body)}</p></div>
+   <div class="dn"><div><div class="cap">현재 위험도 비중</div>${donut(C.cur,210)}</div><div class="ar">→</div><div><div class="cap">제안 위험도 비중</div>${donut(tg,210)}</div></div>
+   <div class="lg">${G.map(g=>`<span style="--c:${g.c}">${g.k}</span>`).join('')}</div>`);
+  addTable('위험 그룹별 조정 내역','<tr><th>위험 그룹</th><th class="r">현재</th><th class="r">제안</th><th class="r">변경</th><th class="r">조정 금액(원)</th></tr>',
+    G.map(g=>{const d=C.df[g.k],a=sum*d/100;return`<tr><td><span style="color:${g.c};font-weight:900">■</span> ${g.k}</td><td class="r">${pct(C.cur[g.k])}%</td><td class="r">${S.target[g.k]}%</td><td class="r ${plC(d*100)}">${Math.abs(d)<0.05?'유지':(d>0?'+':'')+pct(d)+'%p'}</td><td class="r ${plC(a)}">${Math.abs(a)<1?'-':sgn(a)}</td></tr>`}).concat([`<tr class="tot"><td>합계</td><td class="r">100%</td><td class="r">100%</td><td class="r">-</td><td class="r">${won(sum)}</td></tr>`]));
+  // 2 계좌별
+  newPage();
+  const accs=Object.keys(S.accts);const accV=accs.map(a=>{const rs=S.rows.filter(r=>(r.acct||'')===a);return{a,rs,b:rs.reduce((s,r)=>s+kBuy(r),0),e:rs.reduce((s,r)=>s+krw(r),0)}});
+  addHtml(`<div class="ttl">계좌별 현황</div>`);
+  addTable('','<tr><th>계좌</th><th class="r">종목 수</th>'+thAmt+'<th class="r">비중</th></tr>',accV.map(x=>`<tr><td><b>${esc(accLabel(x.a))}</b></td><td class="r">${x.rs.length}</td><td class="r">${won(x.b)}</td><td class="r">${won(x.e)}</td><td class="r ${plC(x.e-x.b)}">${sgn(x.e-x.b)}</td><td class="r ${plC(x.e-x.b)}">${rateTxt(x.b,x.e)}</td><td class="r">${sh(x.e)}</td></tr>`).concat([totRow(`<td class="r">${S.rows.length}</td>`)]));
+  for(const x of accV){addTable(esc(accLabel(x.a)),'<tr><th>종목·상품명</th><th>자산유형</th>'+thAmt+'</tr>',x.rs.slice().sort((a,b)=>krw(b)-krw(a)).map(r=>{const hb=isFinite(r.buy);const b=kBuy(r),e=krw(r);return`<tr><td>${esc(r.name)}${r.ccy==='USD'?' <span style="color:#6b7580;font-size:11px">($'+usd(r.eval)+')</span>':''}</td><td>${r.asset}</td><td class="r">${hb?won(b):'-'}</td><td class="r">${won(e)}</td><td class="r ${hb?plC(e-b):''}">${hb?sgn(e-b):'-'}</td><td class="r ${hb?plC(e-b):''}">${hb?rateTxt(b,e):'-'}</td></tr>`}).concat([`<tr class="gs"><td>소계</td><td></td><td class="r">${won(x.b)}</td><td class="r">${won(x.e)}</td><td class="r ${plC(x.e-x.b)}">${sgn(x.e-x.b)}</td><td class="r ${plC(x.e-x.b)}">${rateTxt(x.b,x.e)}</td></tr>`]))}
+  if(S.rows.some(r=>r.ccy==='USD'))addHtml(`<p class="note">USD 표시 종목은 1달러 = ${S.fx?S.fx.toLocaleString('ko-KR'):'-'}원으로 환산했습니다.</p>`);
+  // 3 자산유형별
+  newPage();
+  const av={},ab={},an={};AG.forEach(g=>{av[g.k]=0;ab[g.k]=0;an[g.k]=0});for(const r of S.rows){const g=AG.find(x=>x.of.includes(r.asset))||AG[6];av[g.k]+=krw(r);ab[g.k]+=kBuy(r);an[g.k]++}
+  const uAG=AG.filter(g=>an[g.k]);
+  const bars=(arr,vals)=>arr.map(g=>`<div style="display:grid;grid-template-columns:6.5em 1fr 4.5em;gap:8px;align-items:center;font-size:13px;margin:6px 0"><span><span style="color:${g.c};font-weight:900">■</span> ${g.k}</span><div class="barc"><i style="width:${sum?vals[g.k]/sum*100:0}%;background:${g.c}"></i></div><b style="text-align:right">${sh(vals[g.k])}</b></div>`).join('');
+  addHtml(`<div class="ttl">자산유형별 현황</div><div class="two"><div>${donut(av,210,uAG)}</div><div>${bars(uAG,av)}<p class="note" style="margin-top:8px">주식·ETF 합계 ${sh(av['주식']+av['ETF'])} · 펀드 ${sh(av['펀드'])} · 채권 ${sh(av['채권'])} · 파생상품 ${sh(av['파생상품'])} · 현금성 ${sh(av['현금성'])}</p></div></div>`);
+  addTable('','<tr><th>자산유형</th><th class="r">종목 수</th>'+thAmt+'<th class="r">비중</th></tr>',uAG.map(g=>`<tr><td><span style="color:${g.c};font-weight:900">■</span> ${g.k}</td><td class="r">${an[g.k]}</td><td class="r">${won(ab[g.k])}</td><td class="r">${won(av[g.k])}</td><td class="r ${plC(av[g.k]-ab[g.k])}">${sgn(av[g.k]-ab[g.k])}</td><td class="r ${plC(av[g.k]-ab[g.k])}">${rateTxt(ab[g.k],av[g.k])}</td><td class="r">${sh(av[g.k])}</td></tr>`).concat([totRow(`<td class="r">${S.rows.length}</td>`)]));
+  const aRows=[];for(const g of uAG){const rs=S.rows.filter(r=>g.of.includes(r.asset)).sort((a,b)=>krw(b)-krw(a));aRows.push(`<tr class="gs"><td colspan="3"><span style="color:${g.c}">■</span> ${g.k}</td><td class="r">${won(av[g.k])}</td><td class="r">${sh(av[g.k])}</td></tr>`);for(const r of rs)aRows.push(`<tr><td style="padding-left:20px">${esc(r.name)}</td><td>${esc(accLabel(r.acct||''))}</td><td>${r.grp}</td><td class="r">${won(krw(r))}</td><td class="r">${sh(krw(r))}</td></tr>`)}
+  addTable('자산유형별 보유 종목','<tr><th>종목·상품명</th><th>계좌</th><th>위험 그룹</th><th class="r">평가금액(원)</th><th class="r">비중</th></tr>',aRows);
+  // 4 위험도별
+  newPage();
+  const rv={},rb={};G.forEach(g=>{rv[g.k]=0;rb[g.k]=0});for(const r of S.rows){rv[r.grp]+=krw(r);rb[r.grp]+=kBuy(r)}
+  addHtml(`<div class="ttl">위험도별 비중</div><div class="two"><div>${donut(rv,210)}</div><div>${bars(G,rv)}<p class="note" style="margin-top:8px">제안 목표: ${G.map(g=>g.k+' '+S.target[g.k]+'%').join(' · ')}</p></div></div>`);
+  addTable('','<tr><th>위험 그룹</th>'+thAmt+'<th class="r">비중</th><th class="r">목표</th></tr>',G.map(g=>`<tr><td><span style="color:${g.c};font-weight:900">■</span> ${g.k}</td><td class="r">${won(rb[g.k])}</td><td class="r">${won(rv[g.k])}</td><td class="r ${plC(rv[g.k]-rb[g.k])}">${sgn(rv[g.k]-rb[g.k])}</td><td class="r ${plC(rv[g.k]-rb[g.k])}">${rateTxt(rb[g.k],rv[g.k])}</td><td class="r">${sh(rv[g.k])}</td><td class="r">${S.target[g.k]}%</td></tr>`).concat([`<tr class="tot"><td>합계</td><td class="r">${won(tBuy)}</td><td class="r">${won(sum)}</td><td class="r">${sgn(sum-tBuy)}</td><td class="r">${rateTxt(tBuy,sum)}</td><td class="r">100%</td><td class="r">100%</td></tr>`]));
+  const rRows=[];for(const g of G){const rs=S.rows.filter(r=>r.grp===g.k).sort((a,b)=>krw(b)-krw(a));if(!rs.length)continue;rRows.push(`<tr class="gs"><td colspan="3"><span style="color:${g.c}">■</span> ${g.k}</td><td class="r">${won(rv[g.k])}</td><td class="r">${sh(rv[g.k])}</td></tr>`);for(const r of rs)rRows.push(`<tr><td style="padding-left:20px">${esc(r.name)}</td><td>${r.asset}</td><td>${esc(accLabel(r.acct||''))}</td><td class="r">${won(krw(r))}</td><td class="r">${sh(krw(r))}</td></tr>`)}
+  addTable('위험 그룹별 보유 종목','<tr><th>종목·상품명</th><th>자산유형</th><th>계좌</th><th class="r">평가금액(원)</th><th class="r">비중</th></tr>',rRows);
+  addHtml(`<p class="note">위험 그룹 기준: 공격형 = 주식·주식형 펀드·ETF·파생상품 등 (금융투자상품 위험등급 1~2등급 수준) / 중립형 = 혼합·재간접·자산배분·해외채권 등 (3등급 수준) / 안정형 = 채권형 (4~5등급 수준) / 초안정형 = CMA·RP·MMF·국고채·외화예수금 등 (6등급 수준)</p>`);
+  // 5 실행
+  newPage();
+  const ex=[];for(const x of P.groups){const its=x.items.filter(i=>i.cur>0.5||i.pro>0.5);if(!its.length)continue;ex.push(`<tr class="gs"><td colspan="2"><span style="color:${x.g.c}">■</span> ${x.g.k} (목표 ${S.target[x.g.k]}%)</td><td class="r">${won(x.cur)}</td><td class="r">${won(x.tgt-x.unalloc)}</td><td class="r ${plC(x.tgt-x.unalloc-x.cur)}">${sgn(x.tgt-x.unalloc-x.cur)}</td></tr>`);const keepIt=its.filter(i=>i.act==='유지');if(keepIt.length){const kv=keepIt.reduce((s,i)=>s+i.cur,0);ex.push(`<tr><td style="padding-left:20px">기존 보유 ${keepIt.length}종목 (${esc(keepIt.slice(0,3).map(i=>i.name).join(', '))}${keepIt.length>3?' 등':''})</td><td>유지</td><td class="r">${won(kv)}</td><td class="r">${won(kv)}</td><td class="r">-</td></tr>`)}for(const i of its.filter(i=>i.act!=='유지')){const d=i.pro-i.cur;ex.push(`<tr><td style="padding-left:20px">${esc(i.name)}</td><td>${i.act}</td><td class="r">${i.cur?won(i.cur):'-'}</td><td class="r">${i.pro>0.5?won(i.pro):'-'}</td><td class="r ${plC(d)}">${Math.abs(d)<1?'-':sgn(d)}</td></tr>`)}}
+  addHtml(`<div class="ttl">실행 제안</div>`);
+  addTable('','<tr><th>위험 그룹 · 종목</th><th>구분</th><th class="r">현재(원)</th><th class="r">제안(원)</th><th class="r">변동(원)</th></tr>',ex);
+  const un=P.groups.filter(x=>x.unalloc);if(un.length)addHtml(`<p class="note" style="color:#CB6015">상품 미선택으로 배분되지 않은 금액: ${un.map(x=>x.g.k+' '+won(x.unalloc)+'원').join(', ')}</p>`);
+  const ops=SET.ops.filter((o,i)=>S.ops[i]);if(S.memo.trim())ops.push(S.memo.trim());
+  if(ops.length)addHtml(`<div class="sec">담당 PB 의견</div><ul class="op">${ops.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>`);
+  addHtml(`<div class="sign"><div><b>${esc(SET.pb||'담당 PB')}</b><br>${esc(SET.br||'')}</div><div style="text-align:right">${SET.tel?'연락처 '+esc(SET.tel)+'<br>':''}${SET.mail?esc(SET.mail):''}</div></div>`);
+  const pages=doc.querySelectorAll('.pg');pages.forEach((p,i)=>p.querySelector('.pn').textContent=`${i+1} / ${pages.length}`);
+  fit();renderHist()}
 const fit=()=>{const w=$('docwrap').clientWidth||794;const k=Math.min(1,w/794);$('doc').style.transform=`scale(${k})`;$('docwrap').style.height=($('doc').scrollHeight*k)+'px'};
 const ro=new ResizeObserver(()=>{if(S.step===5)fit()});ro.observe($('docwrap'));
 const fname=()=>`${S.client.name||'고객'}_리밸런싱제안_${today().replace(/\./g,'')}.pdf`;
-async function pdfBlob(){await loadLib(LIB.pdf,'html2pdf');await document.fonts?.ready;const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px';const host=document.createElement('div');host.className='pdfmode';host.style.width='794px';host.innerHTML=$('doc').innerHTML;box.appendChild(host);document.body.appendChild(box);
-  host.querySelectorAll('td,th,.brand,.lg span,.cap,.meta,.st').forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())n.nodeValue=n.nodeValue.replace(/ /g,'\u00a0')});
+async function pdfBlob(){await loadLib(LIB.pdf,'html2pdf');await document.fonts?.ready;const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px';const host=document.createElement('div');host.style.width='794px';host.innerHTML=$('doc').innerHTML;box.appendChild(host);document.body.appendChild(box);
+  host.querySelectorAll('td,th,.brand,.lg span,.cap,.meta,.st,.ttl,.sec').forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())n.nodeValue=n.nodeValue.replace(/ /g,' ')});
   const pages=[...host.querySelectorAll('.pg')];pages.forEach(p=>{p.style.margin='0';p.style.boxShadow='none';p.style.height='1120px'});
   const opt={margin:0,filename:fname(),image:{type:'jpeg',quality:0.9},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'px',format:[794,1123],orientation:'portrait',hotfixes:['px_scaling']},pagebreak:{mode:[]}};
   try{let w=html2pdf().set(opt).from(pages[0]).toPdf();for(const p of pages.slice(1)){w=w.get('pdf').then(pdf=>{pdf.addPage()}).from(p).toContainer().toCanvas().toPdf()}return await w.outputPdf('blob')}finally{box.remove()}}
@@ -529,29 +665,25 @@ document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=e=>withBusy(e.curren
   else{try{await navigator.clipboard.writeText(summary())}catch(x){}toast('PDF를 저장하고 요약을 복사했습니다. 카카오톡에서 파일을 첨부하세요')}}));
 $('oCopy').onclick=async()=>{try{await navigator.clipboard.writeText(summary());toast('요약을 복사했습니다')}catch(e){toast('이 기기에서는 복사가 막혀 있습니다. 공유 버튼을 이용하세요')}};
 
-/* ---------- navigation ---------- */
-const NAMES=['자료 올리기','확인·수정','고객·목표','상품·의견','최종 제안서'];
+const NAMES=['자료 올리기','확인·계좌','고객·목표','상품·의견','최종 제안서'];
 function paintSteps(){$('steps').innerHTML=NAMES.map((n,i)=>`<button type="button" data-s="${i+1}" class="${S.step===i+1?'on':''}${i+1<S.step?' done':''}" ${i+1>S.max?'disabled':''}><b>${i+1}</b>${n}</button>`).join('')}
 $('steps').onclick=e=>{const b=e.target.closest('button[data-s]');if(b&&!b.disabled)go(+b.dataset.s)};
-function check(n){if(n>=2&&!S.rows.length)return'종목이 없습니다';if(n>=3){if(S.rows.some(r=>!(r.amt>0)||!r.name))return'이름 또는 금액이 비어 있는 줄이 있습니다';}if(n>=4){if(G.reduce((a,g)=>a+S.target[g.k],0)!==100)return'목표 비중 합계를 100%로 맞춰 주세요'}return''}
+function check(n){if(n>=2&&!S.rows.length)return'종목이 없습니다';if(n>=3){if(S.rows.some(r=>!(r.eval>=0)||!r.name))return'이름 또는 평가금액이 비어 있는 줄이 있습니다';if(S.rows.some(r=>r.ccy==='USD')&&!S.fx)return'USD 환율을 입력해 주세요';if(Object.values(S.accts).some(o=>o.type==='기타'&&!o.custom))return'기타 계좌 유형명을 입력해 주세요'}if(n>=4){if(G.reduce((a,g)=>a+S.target[g.k],0)!==100)return'목표 비중 합계를 100%로 맞춰 주세요'}return''}
 function go(n,force){
   if(n>S.step&&!force){const er=check(n);if(er)return toast(er)}
   if(n===2&&!S.rows.length&&!force)return toast('먼저 자료를 올려 주세요');
-  S.step=n;S.max=Math.max(S.max,n);
-  for(let i=1;i<=5;i++)$('s'+i).hidden=i!==n;
+  S.step=n;S.max=Math.max(S.max,n);for(let i=1;i<=5;i++)$('s'+i).hidden=i!==n;
   if(n===2)render2();if(n===3)render3();if(n===4)render4();if(n===5)render5();
   paintSteps();$('bPrev').disabled=n===1;$('bNext').hidden=n===5;
-  $('hint').textContent=['자료를 올리면 다음 단계로 넘어갑니다','오렌지 줄 확인 후 다음','고객명 입력 후 다음','상품 선택 후 제안서 보기',''][n-1];
-  $('bNext').textContent=n===4?'제안서 보기':'다음';window.scrollTo(0,0);
-}
+  $('hint').textContent=['자료를 올리면 다음 단계로 넘어갑니다','오렌지 줄·계좌 유형 확인 후 다음','고객명 입력 후 다음','상품 선택 후 제안서 보기',''][n-1];
+  $('bNext').textContent=n===4?'제안서 보기':'다음';window.scrollTo(0,0)}
 $('bPrev').onclick=()=>go(Math.max(1,S.step-1));
 $('bNext').onclick=()=>{if(S.step===1&&!S.rows.length)return toast('먼저 자료를 올려 주세요');go(S.step+1)};
-$('bNew').onclick=()=>{if(S.rows.length&&!window.__confirmNew){window.__confirmNew=true;toast('한 번 더 누르면 현재 고객 자료를 지웁니다');setTimeout(()=>window.__confirmNew=false,3000);return}window.__confirmNew=false;S=fresh();undo=[];$('thumbs').innerHTML='';$('ocrBox').hidden=true;$('zoom').hidden=true;go(1,true);toast('새 고객으로 시작합니다')};
+$('bNew').onclick=()=>{if(S.rows.length&&!window.__cn){window.__cn=true;toast('한 번 더 누르면 현재 고객 자료를 지웁니다');setTimeout(()=>window.__cn=false,3000);return}window.__cn=false;S=fresh();undo=[];$('thumbs').innerHTML='';$('ocrBox').hidden=true;$('zoom').hidden=true;go(1,true);toast('새 고객으로 시작합니다')};
 
-/* ---------- settings ---------- */
 function openSet(){$('sPb').value=SET.pb;$('sBr').value=SET.br;$('sTel').value=SET.tel;$('sMail').value=SET.mail;
   $('sAges').innerHTML=SET.ages.map((a,i)=>`<div class="row" style="margin-bottom:6px"><b style="width:6em">${esc(a[0])}</b>${[1,2,3,4].map(j=>`<input type="number" min="0" max="100" step="5" style="width:4.8em" id="ag${i}_${j}" value="${a[j]}" aria-label="${esc(a[0])} ${G[j-1].k}">`).join('')}</div>`).join('');
-  $('sProd').innerHTML=G.map(g=>`<div><label class="small" for="pr_${g.k}" style="color:${g.c==='#F0B26B'?'#b36d1b':g.c};font-weight:700">${g.k}</label><textarea id="pr_${g.k}" rows="5">${esc((SET.prod[g.k]||[]).join('\n'))}</textarea></div>`).join('');
+  $('sProd').innerHTML=G.map(g=>`<div><label class="small" for="pr_${g.k}" style="font-weight:700">${g.k}</label><textarea id="pr_${g.k}" rows="5">${esc((SET.prod[g.k]||[]).join('\n'))}</textarea></div>`).join('');
   $('sOps').value=SET.ops.join('\n');$('sDis').value=SET.dis;$('dlg').classList.add('on');$('sPb').focus()}
 $('bSet').onclick=openSet;$('dClose').onclick=()=>$('dlg').classList.remove('on');
 $('dlg').addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').classList.remove('on')});
