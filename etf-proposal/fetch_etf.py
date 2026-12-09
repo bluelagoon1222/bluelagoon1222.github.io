@@ -469,8 +469,10 @@ def make_market(etfs, today):
     for r in rows:
         v = "%.1f" % abs(r["r1m"])
         allowed |= {v, v.rstrip("0").rstrip(".")}
+        allowed |= set(re.findall(r"\d+(?:\.\d+)?", r["label"] + " " + r["n"]))  # S&P500, 나스닥100, 국고채10년 등 이름 속 숫자
+    allowed |= {"1"}  # '1개월' 
     prompt = MKT_PROMPT + "\n\n[최근 1개월 자산별 수익률]\n" + table + "\n\n[최근 한 달 사내 시황 메모]\n" + ("\n".join(memo)[:12000] or "(없음)")
-    for attempt in range(2):
+    for attempt in range(3):
         txt, how = gemini(prompt)
         if txt is None:
             log("market AI stopped:", how)
@@ -483,7 +485,7 @@ def make_market(etfs, today):
         ok = True
         for k in ("review", "outlook"):
             t = re.sub(r"\s+", " ", str(obj.get(k) or "")).strip()
-            nums = re.findall(r"\d+(?:\.\d+)?", t)
+            nums = re.findall(r"\d+(?:\.\d+)?", re.sub(r"(?<![\d.])(1[0-2]|[1-9])월", "", t))  # 'N월' 표현은 허용
             bad = [n for n in nums if n not in allowed]
             if len(t) < 60 or bad or BAN_RE.search(t):
                 log("market draft rejected", k, bad[:5], len(t))
