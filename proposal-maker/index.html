@@ -72,34 +72,50 @@ input[type=text],input[type=number],input:not([type]),select{border:1px solid #b
 .acc input{max-width:12em;min-height:38px}
 @media(max-width:700px){.acc{grid-template-columns:minmax(0,1fr)}}
 .ht{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.hr{display:grid;grid-template-columns:8.2em minmax(12em,1fr) 8.6em 8.6em 5.4em 5.6em auto 30px;gap:6px;align-items:center;padding:6px 8px;border-top:1px solid var(--line)}
-.hr.h{background:var(--soft);font-size:13px;color:var(--sub);font-weight:700;border-top:0}
-.hr.flag{background:var(--warn)}
-.hr.flag input{border-color:var(--or)}
-.hr.sel{box-shadow:inset 4px 0 0 var(--navy)}
-.hr .ac{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
-.hr .ac select{font-size:12.5px;min-height:34px;padding:2px 2px;border-color:transparent;background:transparent;color:var(--sub)}.hr .ac select:hover,.hr .ac select:focus{border-color:#b8c4d2;background:#fff}
-.hr input.n{text-align:right;font-variant-numeric:tabular-nums;font-size:15px;min-height:36px}
-.hr input.nm{min-height:36px;font-size:15px}
-.hr select.as{font-size:14px;min-height:36px;padding:2px 4px}
+.ht2{width:100%;border-collapse:collapse;table-layout:fixed}
+.ht2 col.c1{width:136px}.ht2 col.c3{width:128px}.ht2 col.c5{width:92px}.ht2 col.c6{width:96px}.ht2 col.c7{width:214px}.ht2 col.c8{width:40px}
+.ht2 th{background:var(--soft);font-size:13px;color:var(--sub);font-weight:700;text-align:left;padding:9px 6px;white-space:nowrap}
+.ht2 th.r{text-align:right}
+.ht2 td{padding:6px;border-top:1px solid var(--line);vertical-align:middle}
+.ht2 tr.flag td{background:var(--warn)}
+.ht2 tr.flag input{border-color:var(--or)}
+.ht2 tr.sel td:first-child{box-shadow:inset 4px 0 0 var(--navy)}
+.ht2 input,.ht2 select{min-height:38px;font-size:15px;padding:4px 6px}
+.ht2 input.n{text-align:right;font-variant-numeric:tabular-nums}
+.ht2 .aty{font-weight:700;color:var(--navy)}
+.ht2 .cu{margin-top:4px}
+.ht2 .acs{margin-top:4px;font-size:12px;min-height:30px;border-color:var(--or)}
+.ano{font-size:11.5px;color:var(--sub);margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .rt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
 .rt.p{color:#CB6015}.rt.m{color:#0086B8}
 .why{font-size:12px;color:#CB6015;margin-top:2px}
-.cur{display:inline-block;font-size:11px;font-weight:700;border:1px solid #b8c4d2;border-radius:4px;padding:0 4px;margin-left:4px;background:#fff;color:var(--sub);min-height:22px}
+.cur{display:inline-block;font-size:11px;font-weight:700;border:1px solid #b8c4d2;border-radius:4px;padding:0 4px;background:#fff;color:var(--sub);min-height:22px}
 .cur.usd{background:#00468C;color:#fff;border-color:#00468C}
-.lab{display:none;font-size:12px;color:var(--sub)}
+.lab{display:none;font-size:12px;color:var(--sub);margin-bottom:2px}
 .seg{display:flex;border:1px solid #b8c4d2;border-radius:6px;overflow:hidden}
-.seg button{border:0;background:#fff;padding:0 7px;min-height:36px;font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+.seg button{flex:1;border:0;background:#fff;padding:0 4px;min-height:38px;font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
 .seg button+button{border-left:1px solid #d5dbe3}
-.del{border:0;background:none;color:var(--gr);font-size:20px;width:36px;min-height:36px}
-@media(max-width:980px){
- .hr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;row-gap:6px}
- .hr.h{display:none}
- .hr .nmc{grid-column:1/3;grid-row:1}.hr .del{grid-column:3;grid-row:1}
- .hr .ac{grid-column:1;grid-row:2}.hr .asc{grid-column:2/4;grid-row:2}
- .hr .bc{grid-column:1;grid-row:3}.hr .ec{grid-column:2/4;grid-row:3}
- .hr .rt{grid-column:1;grid-row:4;text-align:left}.hr .seg{grid-column:2/4;grid-row:4}
- .lab{display:block}.seg button{flex:1}
+.del{border:0;background:none;color:var(--gr);font-size:20px;width:36px;min-height:38px}
+.accl{margin-top:10px;border-top:1px solid var(--line)}
+.acc{display:grid;grid-template-columns:12em 9em 11em minmax(0,1fr);gap:6px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.acc .no{font-weight:700;font-variant-numeric:tabular-nums}
+.acc select{min-height:38px;font-weight:700;color:var(--navy)}
+.acc .tyw input{margin-top:4px}
+@media(max-width:1099px){
+ .ht2,.ht2 tbody{display:block}.ht2 thead,.ht2 colgroup{display:none}
+ .ht2 tr{display:grid;gap:6px 8px;padding:10px;border-top:1px solid var(--line);grid-template-columns:minmax(0,1fr) minmax(0,1fr) 84px 104px minmax(190px,1.3fr) 36px;grid-template-areas:"ac nm nm nm nm dl" "bu ev rt as rk rk"}
+ .ht2 tr:first-child{border-top:0}
+ .ht2 tr.flag{background:var(--warn)}
+ .ht2 td{display:block;padding:0;border:0;background:transparent!important;min-width:0}
+ .ht2 tr.sel{box-shadow:inset 4px 0 0 var(--navy)}.ht2 tr.sel td:first-child{box-shadow:none}
+ .tac{grid-area:ac}.tnm{grid-area:nm}.tbu{grid-area:bu}.tev{grid-area:ev}.trt{grid-area:rt;align-self:end;padding-bottom:9px!important}.tas{grid-area:as}.trk{grid-area:rk}.tdl{grid-area:dl;text-align:right}
+ .ht2 .lab{display:block}
+}
+@media(max-width:699px){
+ .ht2 tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;grid-template-areas:"nm nm dl" "ac as as" "bu ev ev" "rt rk rk"}
+ .trt{text-align:left}
+ .acc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 .edit{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .zoom{position:sticky;top:0;z-index:4;background:#f4f6f9;padding-bottom:6px}
@@ -364,9 +380,9 @@ const KNOWN=['삼성전자','SK하이닉스','LG에너지솔루션','삼성바�
  '애플(USD)','엔비디아(USD)','마이크로소프트(USD)','알파벳 A(USD)','테슬라(USD)','아마존닷컴(USD)','메타 플랫폼스(USD)','브로드컴(USD)','미국달러(USD)','CMA RP_개인','MMF','RP','발행어음'];
 const norm=x=>String(x).toUpperCase().replace(/[\s·.\-()_]/g,'');
 const lev=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
-function fixName(name){const a=norm(name);if(a.length<2)return null;const dict=[...new Set([...KNOWN,...Object.values(SET.prod).flat()])];let best=null,bs=0;for(const d of dict){const b=norm(d);if(b===a)return null;if(Math.abs(b.length-a.length)>3)continue;const sc=1-lev(a,b)/Math.max(a.length,b.length);if(sc>bs){bs=sc;best=d}}return bs>=0.62?best:null}
+function fixName(name){const a=norm(name);if(a.length<2)return null;const dict=[...new Set([...KNOWN,...Object.values(SET.prod).flat()])];let best=null,bs=0;for(const d of dict){const b=norm(d);if(b===a)return null;if(Math.abs(b.length-a.length)>2)continue;const sc=1-lev(a,b)/Math.max(a.length,b.length);if(sc>bs){bs=sc;best=d}}return bs>=0.72?best:null}
 const USDRE=/\((0?[0-9OoUu]?[0-9A-Za-z]?[045S5][0O0D]|USD|U5D|USO|US0)\)/;
-const cleanName=s=>{let t=String(s).replace(new RegExp(USDRE.source,'g'),'(USD)').replace(/\s*[\-~—]?\d{1,3}(,\d{3})+\S*$/,'').replace(/\s+\d{1,3}\/\d{1,3}$/,'');for(let i=0;i<3;i++){const m=t.match(/^(\S{1,2})\s+(?=\S)/);if(m&&!/^[가-힣]{1,2}$/.test(m[1])&&!/^[A-Z]{1,2}$/.test(m[1])||m&&/^(IB|II|ll|Il|lI|Ee|EE)$/.test(m[1]))t=t.slice(m[0].length);else break}return t.replace(/\(USD\)\s+\S+$/,'(USD)').replace(/[ㄱ-ㅎㅏ-ㅣ^]+$/,'')}
+const cleanName=s=>{let t=String(s).replace(new RegExp(USDRE.source,'g'),'(USD)').replace(/\s*[\-~—]?\d{1,3}(,\d{3})+\S*$/,'').replace(/\s+\d{1,3}\/\d{1,3}$/,'');for(let i=0;i<3;i++){const m=t.match(/^(\S{1,2})\s+(?=\S)/);if(m&&!/^[가-힣]{1,2}$/.test(m[1])&&!/^[A-Z]{1,2}$/.test(m[1])||m&&/^(IB|II|ll|Il|lI|Ee|EE)$/.test(m[1]))t=t.slice(m[0].length);else break}return t.replace(/\(USD\)\s+\S+$/,'(USD)').replace(/\s+[^\s가-힣A-Za-z0-9()]{1,2}$/,'').replace(/[ㄱ-ㅎㅏ-ㅣ^]+$/,'')}
 const cleanName0=s=>String(s).replace(/미래메셋/g,'미래에셋').replace(/^[\s|\]\[=_:;'"“”,.~ㅣ!、i]+/,'').replace(/[\s|\]\[=_:;'"“”,~ㅣ!、]+$/,'').replace(/\s{2,}/g,' ').trim();
 
 const amt=t=>{if(t==null)return NaN;let s=String(t).trim();if(/억/.test(s)){const a=s.split('억');return(parseFloat(a[0].replace(/[^\d.]/g,''))||0)*1e8+(a[1]&&/만/.test(a[1])?(parseFloat(a[1].replace(/[^\d.]/g,''))||0)*1e4:0)}const m=/만/.test(s)?1e4:1;const neg=/^[\-−–~(]/.test(s);s=s.replace(/[oO]/g,'0').replace(/[lI|]/g,'1');const d=s.replace(/[^\d]/g,'');if(!d)return NaN;return(neg?-1:1)*parseInt(d,10)*m};
@@ -382,11 +398,13 @@ function keyOf(h){h=String(h).replace(/\s/g,'').replace(/메입/g,'매입').repl
 
 function mkRow(r,how){
   let name=cleanName0(cleanName(r.name||''));let why='',fx=null;
+  const tm2=name.match(/\s+([\-~]?\d{1,3}(?:[,.，]\s?\d{3})+)\S{0,2}$/);if(tm2){if(!isFinite(r.buy))r.buy=amt(tm2[1]);name=name.slice(0,tm2.index).trim()}
   if(how==='ocr'){fx=fixName(name);if(fx){why=`이름 자동 보정 (인식: ${name})`;name=fx}}
   const ccy=/\(USD\)|^USD|미국달러/.test(name)?'USD':'KRW';
   const g1=r.g1||'',g2=r.g2||'';const asset=r.asset||assetOf(name,g1,g2);
   const row={id:nid++,acct:r.acct||'',name,buy:r.buy,eval:r.eval,plO:r.pl,rateO:r.rate,ccy,g1,g2,asset,grp:r.grp||riskOf(asset,name,g2),src:r.src||null,conf:r.conf??100,why,how,acctGuess:!!r.acctGuess};
-  if(row.acctGuess)row.why=(row.why?row.why+' · ':'')+'계좌번호 미인식 → 윗줄 계좌로 지정';
+  if(r.acctFix){row.acctGuess=true;row.why=(row.why?row.why+' · ':'')+'계좌번호 자동 보정 — 확인'}
+  else if(row.acctGuess)row.why=(row.why?row.why+' · ':'')+'계좌번호 미인식 → 윗줄 계좌로 지정';
   verify(row,!!fx);return row}
 function verify(r,forced){
   let v=null;
@@ -394,7 +412,7 @@ function verify(r,forced){
     if(r.plO!=null&&isFinite(r.plO))v=Math.abs(Math.abs(pl)-Math.abs(r.plO))<=1.01;
     else if(r.rateO!=null&&isFinite(r.rateO)&&r.buy>0)v=Math.abs(Math.abs(pl/r.buy*100)-Math.abs(r.rateO))<=0.02}
   r.chk=v;
-  const odd=r.how==='ocr'&&(r.name.replace(/\s/g,'').length<3||/[ㄱ-ㅎㅏ-ㅣ^|\\{}]/.test(r.name)||/^[^가-힣A-Za-z0-9]/.test(r.name)||(/\)/.test(r.name)&&!/\(/.test(r.name)));
+  const odd=r.how==='ocr'&&(r.name.replace(/\s/g,'').length<2||r.name.replace(/\(USD\)/,'').replace(/[^가-힣A-Za-z]/g,'').length<2||/\d{1,3}(,\d{3}){2,}/.test(r.name)||/[ㄱ-ㅎㅏ-ㅣ^|\\{}?『』「」]/.test(r.name)||/^[^가-힣A-Za-z0-9]/.test(r.name)||(/\)/.test(r.name)&&!/\(/.test(r.name)));
   if(odd&&!/이름 확인/.test(r.why||''))r.why=(r.why?r.why+' · ':'')+'이름 확인 필요';
   const bad=!(r.eval>0)||!r.name||r.name.length<2||odd;
   r.flag=forced||r.acctGuess||bad||(r.how==='ocr'&&v!==true)||(v===false);
@@ -436,12 +454,19 @@ function parseOcr(lines,img,sc){
   const out=[];let total=null,gap=0;
   for(const l of L.slice(hi+1)){
     const words=l.w.filter(w=>w.t&&w.t.trim());if(!words.length)continue;
-    const full=words.map(w=>w.t).join(' ');
-    const am=full.match(/(\d{3})\s?-\s?(\d{8,9})/);
+    // account: leading digit/dash tokens before the first word with letters
+    const srt=words.slice().sort((a,b)=>a.x0-b.x0);const lead=new Set();let ls='';
+    for(const w of srt){const t0=w.t.replace(/[|\]\[{}]/g,'');if(!t0){lead.add(w);continue}if((w.x0+w.x1)/2>textEnd-30)break;
+      const t1=t0.replace(/(?<=\d)[Oo]|[Oo](?=\d)/g,'0');if(t1.length<=2&&!/[가-힣\d]/.test(t1)){lead.add(w);continue}if(/[가-힣]/.test(t1)||/[A-Za-z]{2,}/.test(t1))break;
+      if(/\d/.test(t1)||/^[\-–—~_=.:]+$/.test(t1)){lead.add(w);ls+=t1}else break}
+    ls=ls.replace(/[–—~_=]/g,'-').replace(/[^\d-]/g,'');
+    let acct='',acctRaw='';const ms=[...ls.matchAll(/(\d{3})-+(\d{8,9})(?!\d)/g)];
+    if(ms.length){const m=ms[ms.length-1];acct=m[1]+'-'+m[2]}else{const D=ls.replace(/\D/g,'');if(D.length>=11)acctRaw=D}
+    if(!acct&&!acctRaw){const full=words.map(w=>w.t).join(' ').replace(/[–—~_=]/g,'-');const m=full.match(/(\d{3})\s?-\s?(\d{8,9})(?!\d)/);if(m){acct=m[1]+'-'+m[2];words.forEach(w=>{if(w.t.includes(m[2])||w.t.includes(m[1]+'-'))lead.add(w)})}}
     const nums={},texts=[],tail=[];
     for(const w of words){
       const t=w.t.replace(/[|\]\[{}=!:;'"“”、]/g,'');if(!t)continue;
-      if(am&&(w.t.includes(am[2])||w.t.includes(am[1]+'-')))continue;
+      if(lead.has(w))continue;
       const cx=(w.x0+w.x1)/2;
       if(cx>tailStart){tail.push(w);continue}
       const dg=(t.match(/\d/g)||[]).length;const numy=isNum(t)||(dg>=3&&dg/t.length>=0.6);
@@ -449,18 +474,30 @@ function parseOcr(lines,img,sc){
       if(acctR&&cx<acctR.r&&/^\d{1,3}\.?$/.test(t))continue;
       texts.push(w)}
     let name='',prev=null;for(const w of texts){const hh=/[가-힣]$/.test(prev?prev.t:'')&&/^[가-힣]/.test(w.t);if(prev&&w.x0-prev.x1>(hh?Math.max(10,w.h*.62):Math.max(6,w.h*.3)))name+=' ';name+=w.t;prev=w}
-    name=name.replace(/^\s*[^가-힣A-Za-z(]*\s*/,'');
+    name=name.replace(/\d{3}\s*[-–—~]\s*\d{6,}/g,' ').replace(/^\s*[\d+\-~=.,:;]+(?=[가-힣])/,'').replace(/^\s*[^가-힣A-Za-z(]*\s*/,'').replace(/\s{2,}/g,' ').trim();
+    const tm=name.match(/\s([\-~]?\d{1,3}(?:[,.]\d{3})+)\s*\S?$/);if(tm){if(nums.buy==null)nums.buy=tm[1];else if(nums.eval==null)nums.eval=tm[1];name=name.slice(0,tm.index).trim()}
     const tk={};const TR=R.slice(li+1);for(const w of tail){let best=null,bd=1e9;const cx=(w.x0+w.x1)/2;for(const c of TR){const d=Math.abs(cx-c.x);if(d<bd){bd=d;best=c.k}}if(best)tk[best]=(tk[best]||'')+w.t}
     const fixG=x=>String(x||'').replace(/편드/g,'펀드').replace(/혜외/g,'해외').replace(/메/g,'에').replace(/[_、,.|]/g,'').replace(/\d{4}\/\d.*$/,'').trim();
     const g1=fixG(tk.g1),g2=fixG(tk.g2);
     const isU=USDRE.test(name)||/미국달러/.test(name);const f=isU?amtUsd:amt;
-    const row={acct:am?am[1]+'-'+am[2]:'',name,buy:nums.buy!=null?f(nums.buy):NaN,eval:nums.eval!=null?f(nums.eval):NaN,pl:nums.pl!=null?f(nums.pl):null,rate:nums.rate!=null?rateNum(nums.rate):null,g1,g2,conf:l.conf,src:{img,bbox:l.b}};
+    const row={acct,acctRaw,name,buy:nums.buy!=null?f(nums.buy):NaN,eval:nums.eval!=null?f(nums.eval):NaN,pl:nums.pl!=null?f(nums.pl):null,rate:nums.rate!=null?rateNum(nums.rate):null,g1,g2,conf:l.conf,src:{img,bbox:l.b}};
     if(/총평가|합계|총자산/.test(name)){if(row.eval>0)total=row.eval;continue}
     const hasNum=isFinite(row.eval)||isFinite(row.buy);
     if(!hasNum||!name.replace(/[^가-힣A-Za-z]/g,'').length){if(out.length)gap++;if(gap>=3)break;continue}
-    if(!row.acct&&out.length&&gap>=2)break;
+    if(!row.acct&&!row.acctRaw&&out.length&&gap>=2)break;
     if(!isFinite(row.eval)&&isFinite(row.buy))row.eval=row.buy;
     gap=0;out.push(row)}
+  // resolve account numbers: suffix match, then snap single outliers between identical neighbours
+  const cnt={};out.forEach(r=>{if(r.acct)cnt[r.acct]=(cnt[r.acct]||0)+1});
+  const good=Object.keys(cnt).filter(a=>cnt[a]>=2);const dig=a=>a.replace(/\D/g,'');
+  out.forEach(r=>{if(r.acct||!r.acctRaw)return;const hit=good.find(a=>r.acctRaw.endsWith(dig(a)));const hit2=hit||Object.keys(cnt).find(a=>r.acctRaw.endsWith(dig(a)));
+    if(hit2){r.acct=hit2;if(!hit)r.acctFix=true}else{const D=r.acctRaw.length>12?r.acctRaw.slice(-12):r.acctRaw;r.acct=D.slice(0,3)+'-'+D.slice(3);r.acctFix=true}});
+  const lcs=(a,b)=>{let best=0;for(let i=0;i<a.length;i++)for(let j=0;j<b.length;j++){let k=0;while(a[i+k]&&a[i+k]===b[j+k])k++;if(k>best)best=k}return best};
+  const known=()=>Object.keys(cnt).filter(a=>cnt[a]>=2);
+  out.forEach((r,i)=>{if(!r.acct)return;const d=dig(r.acct);const p=out[i-1],n=out[i+1];
+    if(cnt[r.acct]===1&&p&&n&&p.acct&&p.acct===n.acct&&p.acct!==r.acct&&lev(d,dig(p.acct))<=6){r.acct=p.acct;r.acctFix=true;return}
+    if(cnt[r.acct]===1||r.acctFix){let best=null,bl=0;for(const g of known()){if(g===r.acct)continue;const L=lcs(d,dig(g));if(L>bl){bl=L;best=g}}
+      if(best&&bl>=7&&(r.acctFix||d.length!==dig(best).length)){r.acct=best;r.acctFix=true}}});
   return{rows:out,total}}
 
 $('bSample').onclick=()=>{S=fresh();undo=[];const A='000-00000001',B='000-00000002',C='000-00000003';
@@ -503,31 +540,35 @@ function render2(){
   if(nf)h+=`<div class="alert">확인이 필요한 줄 <b>${nf}개</b> (오렌지색). 금액을 고치면 다시 대조합니다. 확인을 마쳤으면 <button class="btn sm" id="bOkAll" type="button">모두 확인 완료로 표시</button></div>`;
   $('chk').innerHTML=h;
   const accs=Object.keys(S.accts);
-  $('accBox').innerHTML=`<h3 class="sh">계좌 유형 지정</h3><p class="small" style="margin:0 0 8px">제안서에는 계좌번호 대신 아래에서 고른 유형명이 표시됩니다. 같은 유형이 여러 개면 ①②로 구분합니다.</p>
-   <div class="row" style="margin-bottom:6px"><span class="small" style="font-weight:700">제안서 표시</span><div class="chips" id="accShow">${[['type','유형명만'],['tail','유형명+끝 4자리'],['full','계좌번호 그대로']].map(o=>`<button type="button" class="chip${S.accShow===o[0]?' on':''}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div></div>`+
-   accs.map(a=>{const rs=S.rows.filter(r=>(r.acct||'')===a);const v=rs.reduce((s,r)=>s+krw(r),0);const o=S.accts[a];return`<div class="acc" data-a="${esc(a)}"><div class="no">${esc(a||'계좌번호 없음')}<small>${rs.length}종목 · ${eok(v)}원 → 표시: <b style="color:var(--navy)">${esc(accLabel(a))}</b></small></div><div class="row"><div class="chips">${ACT.map(k=>`<button type="button" class="chip${o.type===k?' on':''}" data-t="${k}">${k==='기타'?'기타(직접입력)':k}</button>`).join('')}</div>${o.type==='기타'?`<input type="text" class="cu" value="${esc(o.custom)}" placeholder="유형명 입력" aria-label="기타 유형명">`:''}</div></div>`}).join('');
-  const accOpts=a=>accs.map(k=>`<option value="${esc(k)}"${k===a?' selected':''}>${esc(k||'없음')}</option>`).join('');
-  $('rows').innerHTML=`<div class="hr h"><span>계좌</span><span>종목·상품명</span><span style="text-align:right">매입금액</span><span style="text-align:right">평가금액</span><span style="text-align:right">수익률</span><span>자산유형</span><span>위험 그룹</span><span></span></div>`+
-   (S.rows.map((r,i)=>{const pl=isFinite(r.buy)&&r.buy>0&&isFinite(r.eval)?(r.eval-r.buy)/r.buy*100:null;const u=r.ccy==='USD';const fmt=v=>isFinite(v)?(u?usd(v):won(v)):'';
-    return`<div class="hr${r.flag?' flag':''}${S.sel===i?' sel':''}" data-i="${i}">
-    <div class="ac"><select class="acs" aria-label="계좌">${accOpts(r.acct||'')}</select></div>
-    <div class="nmc"><input class="nm" type="text" value="${esc(r.name)}" aria-label="종목명" id="nm${r.id}">${r.why&&r.flag?`<div class="why">${esc(r.why)}</div>`:''}</div>
-    <div class="bc"><span class="lab">매입금액${u?' (USD)':''}</span><input class="n bu" inputmode="decimal" value="${fmt(r.buy)}" aria-label="매입금액" id="bu${r.id}"></div>
-    <div class="ec"><span class="lab">평가금액${u?' (USD)':''}</span><input class="n ev" inputmode="decimal" value="${fmt(r.eval)}" aria-label="평가금액" id="ev${r.id}"></div>
-    <div class="rt ${pl>0?'p':pl<0?'m':''}">${pl==null?'-':(pl>0?'+':'')+p2(pl)+'%'}${r.chk===true?' <span title="매입·평가·손익 대조 일치" style="color:#043B72">✓</span>':''}${u?'<br><button type="button" class="cur usd" data-cur="1" title="원화로 바꾸기">USD</button>':''}</div>
-    <div class="asc"><select class="as" aria-label="자산유형">${AS.map(k=>`<option${r.asset===k?' selected':''}>${k}</option>`).join('')}</select></div>
-    <div class="seg" role="group" aria-label="위험 그룹">${G.map(g=>`<button type="button" data-g="${g.k}" class="${r.grp===g.k?'on':''}" style="${r.grp===g.k?'background:'+g.c+';color:'+g.t:''}">${g.k.replace('형','')}</button>`).join('')}</div>
-    <button class="del" type="button" aria-label="삭제">×</button></div>`}).join('')||'<div class="small" style="padding:14px">종목이 없습니다. 행 추가로 직접 입력하거나 자료를 올려 주세요.</div>')}
+  const tySel=(a,cls)=>{const o=S.accts[a]||{type:'종합',custom:''};return`<select class="${cls}" data-a="${esc(a)}" aria-label="계좌 유형">${ACT.map(k=>`<option value="${k}"${o.type===k?' selected':''}>${k==='기타'?'기타(직접입력)':k}</option>`).join('')}</select>${o.type==='기타'?`<input type="text" class="cu" data-a="${esc(a)}" value="${esc(o.custom)}" placeholder="유형명 입력" aria-label="기타 유형명">`:''}`};
+  $('accBox').innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div style="flex:1 1 22em"><h3 class="sh">계좌 유형</h3><p class="small" style="margin:0">아래 표의 <b>계좌 유형</b> 칸에서 CMA·종합·랩 등을 고르면 같은 계좌의 종목에 함께 적용됩니다. 제안서에는 계좌번호 대신 유형명이 나갑니다.</p></div>
+   <div><span class="small" style="font-weight:700;display:block;margin-bottom:4px">제안서 표시</span><div class="chips" id="accShow">${[['type','유형명만'],['tail','유형명+끝 4자리'],['full','계좌번호 그대로']].map(o=>`<button type="button" class="chip${S.accShow===o[0]?' on':''}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div></div></div>
+   <div class="accl">${accs.map(a=>{const rs=S.rows.filter(r=>(r.acct||'')===a);const v=rs.reduce((s,r)=>s+krw(r),0);return`<div class="acc"><span class="no">${esc(a||'계좌번호 없음')}</span><span class="small">${rs.length}종목 · ${eok(v)}원</span><span class="tyw">${tySel(a,'aty')}</span><span class="small">제안서 표시: <b style="color:var(--navy)">${esc(accLabel(a))}</b></span></div>`}).join('')}</div>`;
+  const accOpts=a=>accs.map(k=>`<option value="${esc(k)}"${k===a?' selected':''}>${esc(k||'계좌번호 없음')}</option>`).join('');
+  $('rows').innerHTML=S.rows.length?`<table class="ht2"><colgroup><col class="c1"><col><col class="c3"><col class="c3"><col class="c5"><col class="c6"><col class="c7"><col class="c8"></colgroup>
+   <thead><tr><th>계좌 유형</th><th>종목·상품명</th><th class="r">매입금액</th><th class="r">평가금액</th><th class="r">수익률</th><th>자산유형</th><th>위험 그룹</th><th><span class="sr">삭제</span></th></tr></thead><tbody>`+
+   S.rows.map((r,i)=>{const pl=isFinite(r.buy)&&r.buy>0&&isFinite(r.eval)?(r.eval-r.buy)/r.buy*100:null;const u=r.ccy==='USD';const fmt=v=>isFinite(v)?(u?usd(v):won(v)):'';const a=r.acct||'';
+    return`<tr class="${r.flag?'flag':''}${S.sel===i?' sel':''}" data-i="${i}">
+    <td class="tac"><span class="lab">계좌 유형</span>${tySel(a,'aty')}${r.acctGuess?`<select class="acs" aria-label="계좌번호">${accOpts(a)}</select>`:`<div class="ano">${esc(a||'계좌번호 없음')}</div>`}</td>
+    <td class="tnm"><span class="lab">종목·상품명</span><input class="nm" type="text" value="${esc(r.name)}" aria-label="종목명" id="nm${r.id}">${r.why&&r.flag?`<div class="why">${esc(r.why)}</div>`:''}</td>
+    <td class="tbu"><span class="lab">매입금액${u?' (USD)':''}</span><input class="n bu" inputmode="decimal" value="${fmt(r.buy)}" aria-label="매입금액" id="bu${r.id}"></td>
+    <td class="tev"><span class="lab">평가금액${u?' (USD)':''}</span><input class="n ev" inputmode="decimal" value="${fmt(r.eval)}" aria-label="평가금액" id="ev${r.id}"></td>
+    <td class="trt rt ${pl>0?'p':pl<0?'m':''}"><span class="lab">수익률</span>${pl==null?'-':(pl>0?'+':'')+p2(pl)+'%'}${r.chk===true?' <span title="매입·평가·손익 대조 일치" style="color:#043B72">✓</span>':''}${u?' <button type="button" class="cur usd" data-cur="1" title="원화로 바꾸기">USD</button>':''}</td>
+    <td class="tas"><span class="lab">자산유형</span><select class="as" aria-label="자산유형">${AS.map(k=>`<option${r.asset===k?' selected':''}>${k}</option>`).join('')}</select></td>
+    <td class="trk"><span class="lab">위험 그룹</span><div class="seg" role="group" aria-label="위험 그룹">${G.map(g=>`<button type="button" data-g="${g.k}" class="${r.grp===g.k?'on':''}" style="${r.grp===g.k?'background:'+g.c+';color:'+g.t:''}">${g.k.replace('형','')}</button>`).join('')}</div></td>
+    <td class="tdl"><button class="del" type="button" aria-label="삭제">×</button></td></tr>`}).join('')+'</tbody></table>':'<div class="small" style="padding:14px">종목이 없습니다. 행 추가로 직접 입력하거나 자료를 올려 주세요.</div>'}
 $('sumBox').addEventListener('change',e=>{if(e.target.id==='iFx'){const v=parseFloat(e.target.value.replace(/[^\d.]/g,''));S.fx=v>0?v:null;S.fxNote=v>0?'직접 입력':'';render2()}});
-$('chk').addEventListener('click',e=>{if(e.target.id==='bOkAll'){snap();S.rows.forEach(r=>{if(r.eval>0&&r.name)r.flag=false});render2()}});
-$('accBox').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.closest('#accShow')){S.accShow=b.dataset.v;render2();return}const a=b.closest('.acc').dataset.a;S.accts[a].type=b.dataset.t;render2();if(b.dataset.t==='기타')$('accBox').querySelector(`.acc[data-a="${CSS.escape(a)}"] .cu`)?.focus()});
-$('accBox').addEventListener('change',e=>{if(!e.target.classList.contains('cu'))return;const a=e.target.closest('.acc').dataset.a;S.accts[a].custom=e.target.value.trim();render2()});
-$('rows').addEventListener('focusin',e=>{const row=e.target.closest('.hr[data-i]');if(!row)return;const i=+row.dataset.i;if(S.sel!==i){S.sel=i;$('rows').querySelectorAll('.hr').forEach(x=>x.classList.toggle('sel',+x.dataset.i===i));showZoom(i)}});
-$('rows').addEventListener('change',e=>{const row=e.target.closest('.hr[data-i]');if(!row)return;const r=S.rows[+row.dataset.i];snap();const c=e.target.classList;const f=r.ccy==='USD'?amtUsd:amt;
-  if(c.contains('nm')){r.name=e.target.value.trim();if(/\(USD\)/i.test(r.name)&&r.ccy!=='USD'){r.ccy='USD';getFx()}}else if(c.contains('bu')){r.buy=f(e.target.value);r.why=''}else if(c.contains('ev')){r.eval=f(e.target.value);r.why=''}else if(c.contains('as')){r.asset=e.target.value;r.grp=riskOf(r.asset,r.name,r.g2)}else if(c.contains('acs')){r.acct=e.target.value;r.acctGuess=false;r.why=String(r.why||'').replace(/( · )?계좌번호 미인식[^·]*/,'')}
+$('chk').addEventListener('click',e=>{if(e.target.id==='bOkAll'){snap();S.rows.forEach(r=>{if(r.eval>0&&r.name){r.flag=false;r.acctGuess=false}});render2()}});
+const setType=(a,v)=>{snap();S.accts[a].type=v;const n=S.rows.filter(r=>(r.acct||'')===a).length;render2();if(n>1)toast(`같은 계좌 ${n}종목에 '${v}' 유형을 함께 적용했습니다`);if(v==='기타')document.querySelector(`.cu[data-a="${CSS.escape(a)}"]`)?.focus()};
+const typeChange=e=>{const t=e.target;if(t.classList.contains('aty')){setType(t.dataset.a,t.value);return true}if(t.classList.contains('cu')){S.accts[t.dataset.a].custom=t.value.trim();render2();return true}return false};
+$('accBox').addEventListener('click',e=>{const b=e.target.closest('#accShow .chip');if(!b)return;S.accShow=b.dataset.v;render2()});
+$('accBox').addEventListener('change',typeChange);
+$('rows').addEventListener('focusin',e=>{const row=e.target.closest('tr[data-i]');if(!row)return;const i=+row.dataset.i;if(S.sel!==i){S.sel=i;$('rows').querySelectorAll('tr[data-i]').forEach(x=>x.classList.toggle('sel',+x.dataset.i===i));showZoom(i)}});
+$('rows').addEventListener('change',e=>{if(typeChange(e))return;const row=e.target.closest('tr[data-i]');if(!row)return;const r=S.rows[+row.dataset.i];snap();const c=e.target.classList;const f=r.ccy==='USD'?amtUsd:amt;
+  if(c.contains('nm')){r.name=e.target.value.trim();if(/\(USD\)/i.test(r.name)&&r.ccy!=='USD'){r.ccy='USD';getFx()}}else if(c.contains('bu')){r.buy=f(e.target.value);r.why=''}else if(c.contains('ev')){r.eval=f(e.target.value);r.why=''}else if(c.contains('as')){r.asset=e.target.value;r.grp=riskOf(r.asset,r.name,r.g2)}else if(c.contains('acs')){r.acct=e.target.value;r.acctGuess=false;r.why=String(r.why||'').replace(/( · )?계좌번호[^·]*/,'');syncAccts()}
   if(c.contains('bu')||c.contains('ev')||c.contains('nm')||c.contains('acs')){verify(r,false);if(r.chk!==false&&r.eval>0&&r.name.length>=2&&!r.acctGuess)r.flag=false}
   render2()});
-$('rows').addEventListener('click',e=>{const row=e.target.closest('.hr[data-i]');if(!row)return;const i=+row.dataset.i;const b=e.target.closest('button');if(!b)return;snap();const r=S.rows[i];
+$('rows').addEventListener('click',e=>{const row=e.target.closest('tr[data-i]');if(!row)return;const i=+row.dataset.i;const b=e.target.closest('button');if(!b)return;snap();const r=S.rows[i];
   if(b.classList.contains('del')){S.rows.splice(i,1);S.sel=-1;$('zoom').hidden=true;syncAccts()}else if(b.dataset.g){r.grp=b.dataset.g}else if(b.dataset.cur){r.ccy=r.ccy==='USD'?'KRW':'USD';if(r.ccy==='USD')getFx()}render2()});
 function showZoom(i){const r=S.rows[i];const z=$('zoom');if(!r||!r.src||!S.imgs[r.src.img]){z.hidden=true;return}z.hidden=false;const img=S.imgs[r.src.img],b=r.src.bbox;const pad=Math.max(16,(b.y1-b.y0)*1.4);const y0=Math.max(0,b.y0-pad),y1=Math.min(img.naturalHeight,b.y1+pad);const c=$('zc');const w=img.naturalWidth,h=y1-y0;c.width=Math.min(1400,w);c.height=Math.round(c.width*h/w);const x=c.getContext('2d');x.drawImage(img,0,y0,w,h,0,0,c.width,c.height);const k=c.width/w;x.strokeStyle='#F58220';x.lineWidth=3;x.strokeRect(b.x0*k-3,(b.y0-y0)*k-3,(b.x1-b.x0)*k+6,(b.y1-b.y0)*k+6);$('zt').textContent=`사진 ${r.src.img+1} 원본 · 인식값과 대조하세요${r.why?' · '+r.why:''}`}
 
