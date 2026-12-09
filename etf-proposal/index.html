@@ -795,7 +795,7 @@ function nameLeak(p){
 async function api(method,body,q){
   const url=SHARE_API+(q?'?'+new URLSearchParams(q):'');
   const r=method==='GET'?await fetch(url):await fetch(SHARE_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
-  const j=await r.json();if(j.error)throw new Error(j.error);return j;
+  const j=await r.json();if(j.error){if(/비밀번호/.test(j.error))localStorage.removeItem(LSPW);throw new Error(j.error)}return j;
 }
 function localList(){try{return JSON.parse(localStorage.getItem(LSL)||'[]')}catch(e){return[]}}
 $('oSave').onclick=e=>withBusy(e.currentTarget,async()=>{
