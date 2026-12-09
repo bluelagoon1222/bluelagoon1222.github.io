@@ -99,6 +99,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
 .pg .hd .br{font-weight:900;letter-spacing:.06em;font-size:18px}.pg .hd .br i{font-style:normal;color:var(--or);margin:0 8px}
 .pg .hd .tt{font-size:15px;color:#cfe0f2;font-weight:600}
 .pg .ft{position:absolute;left:0;right:0;bottom:0;height:46px;border-top:4px solid var(--or);display:flex;align-items:center;justify-content:space-between;padding:0 36px;font-size:13px;color:#6b7682;background:#fff}
+.pg .bd>.fit{height:100%}
 .pg .bd{position:absolute;left:36px;right:36px;top:92px;bottom:70px;overflow:hidden}
 .pg.p .bd{left:48px;right:48px;top:88px}
 .pg .ttl{font-size:30px;font-weight:900;color:var(--navy);letter-spacing:-.03em;margin:0 0 6px}
@@ -109,7 +110,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
 .pg.cv .band{position:absolute;left:0;right:0;height:10px;background:var(--or)}
 .pg.cv .br{position:absolute;left:56px;top:56px;font-weight:900;letter-spacing:.08em;font-size:22px}.pg.cv .br i{font-style:normal;color:var(--or);margin:0 10px}
 .pg.cv .kick{color:var(--or);font-weight:800;font-size:22px;letter-spacing:.02em}
-.pg.cv h1{margin:14px 0 0;font-size:54px;line-height:1.22;font-weight:900;letter-spacing:-.03em}
+.pg.cv h1{word-break:keep-all;margin:14px 0 0;font-size:54px;line-height:1.22;font-weight:900;letter-spacing:-.03em}
 .pg.cv .who{border-top:1px solid rgba(255,255,255,.3);padding-top:22px;font-size:20px;line-height:1.7;color:#dce8f5}
 .pg.cv .who b{color:#fff;font-size:26px}
 .pg.cv .deco{position:absolute;opacity:.12}
@@ -122,10 +123,39 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
 .pt th{background:var(--navy);color:#fff;font-weight:700;padding:9px 10px;text-align:left;font-size:14px}
 .pt td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:middle}
 .pt td.r,.pt th.r{text-align:right}
+.pt .dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:0}
+.pt table.cmp td{padding:4px 10px}.pg.p .pt table.cmp{font-size:15px}.pg.p .pt table.cmp th{padding:6px 10px}.pg.m .pt table.cmp td{padding:6px 10px}.pg.m .pt table.cmp{font-size:17px}
 .pt .tot td{font-weight:900;background:var(--soft)}
 .rbar{display:flex;height:34px;border-radius:8px;overflow:hidden;font-size:14px;font-weight:800;color:#fff}
 .rbar div{display:flex;align-items:center;justify-content:center;white-space:nowrap}
 /* etf card */
+.chip.c100{border-color:var(--safe);color:var(--safe);font-weight:800}.chip.c100.on{background:var(--safe);color:#fff}
+.pg .pgno{font-size:18px;color:#8a95a1;font-weight:700}
+.lt{display:flex;flex-direction:column;margin-top:8px}
+.pg.p .lt{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto);column-gap:28px}
+.lr{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 2px}
+.lr .ic{flex:0 0 auto;background:var(--soft);border-radius:10px;padding:3px;line-height:0}
+.lr .mn{flex:1;min-width:0}
+.lr .l1{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.lr .l1 b{font-size:17px;color:var(--navy);letter-spacing:-.02em}
+.lr .no{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:800;align-items:center;justify-content:center}
+.lr .cd{font-size:12px;color:#8a95a1}
+.lr .lcm{margin-top:4px;font-size:13.5px;line-height:1.45;color:#33404d;border-left:3px solid var(--or);padding-left:8px;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lr .nums{flex:0 0 auto;text-align:right;width:118px}
+.lr .w{font-size:21px;font-weight:900;color:var(--or)}
+.lr .rt{font-size:12px;color:#6b7682;line-height:1.5}
+.pg.p .lr .l1 b{font-size:15.5px}.pg.p .lr .lcm{font-size:12.5px}.pg.p .lr .nums{width:96px}.pg.p .lr .w{font-size:18px}
+.dts{display:grid;gap:9px;margin-top:8px}
+.pg.p .dts{grid-template-columns:1fr 1fr;gap:10px 22px}
+.dt{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}
+.dt .dh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dt .dh b{font-size:17px;color:var(--navy)}.dt .dh .cd{font-size:12px;color:#8a95a1}
+.dt .dp{margin-top:6px;font-size:14px;line-height:1.55;background:#FFF5EC;border-radius:8px;padding:7px 10px;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dt .lab{display:inline-block;background:var(--or);color:#fff;font-weight:900;font-size:11px;border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+.dt .dhold{margin-top:7px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;align-items:center}
+.dt .lab2{font-weight:800;color:var(--navy);font-size:12.5px}
+.dt .hd5 i{font-style:normal;color:#8a95a1;margin-right:3px;font-size:11.5px}.dt .hd5 b{color:var(--navy)}
+.dt .dic{flex:0 0 auto;background:var(--soft);border-radius:8px;padding:2px;line-height:0}
+.pg.p .dt{padding:8px 12px}.pg.p .dt .dh b{font-size:15.5px}.pg.p .dt .dhold{font-size:12px;margin-top:5px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.pg.p .dt .dhold>span{margin-right:9px}.pg.p .dt .dic{display:none}.pg.p .dt .dp{font-size:12.5px;margin-top:5px;padding:5px 9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ec{display:flex;flex-direction:column;gap:14px;height:100%}
 .ec .h{display:flex;gap:16px;align-items:center}
 .ec .h .t{flex:1}
@@ -373,14 +403,16 @@ $('typeBtns').onclick=e=>{
 /* ====================================================================== step 2 */
 const SORTS=[['r1y','1년 수익률'],['r6m','6개월'],['r3m','3개월'],['r1m','1개월'],['vol','거래량'],['amt','거래대금'],['aum','순자산']];
 const SKEY={r1y:e=>e.r&&e.r['1Y'],r6m:e=>e.r&&e.r['6M'],r3m:e=>e.r&&e.r['3M'],r1m:e=>e.r&&e.r['1M'],vol:e=>e.vol,amt:e=>e.amt,aum:e=>e.aum};
-const CLS=['전체','국내주식','해외주식','채권','금리형','채권혼합','TDF','커버드콜','리츠','원자재','기타'];
+const SAFE100='퇴직연금 100%';
+const CLS=['전체',SAFE100,'국내주식','해외주식','채권','금리형','채권혼합','TDF','커버드콜','리츠','원자재','기타'];
 function mgrs(){const c={};for(const e of D.etfs)if(eligible(e)&&e.m)c[e.m]=(c[e.m]||0)+(e.aum||0);return Object.keys(c).sort((a,b)=>c[b]-c[a])}
 const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
 function filtered(){
   const q=norm(V.q);
   let a=D.etfs.filter(eligible);
   if(V.fav)a=a.filter(e=>FAV.has(e.c));
-  if(V.cls!=='전체')a=a.filter(e=>(e.cls||'기타')===V.cls||(V.cls==='기타'&&!CLS.includes(e.cls)));
+  if(V.cls===SAFE100)a=a.filter(e=>e.dc==='safe');
+  else if(V.cls!=='전체')a=a.filter(e=>(e.cls||'기타')===V.cls||(V.cls==='기타'&&!CLS.includes(e.cls)));
   if(V.mgr!=='전체')a=a.filter(e=>e.m===V.mgr);
   if(q)a=a.filter(e=>e.c.startsWith(q)||norm(e.n).includes(q)||norm(e.idx).includes(q));
   const k=SKEY[V.sort];
@@ -391,7 +423,7 @@ function r2s(){
     ?'DC·IRP에서 매수할 수 있는 ETF만 보입니다. <span class="badge b-risk">70% 한도</span> = 위험자산, <span class="badge b-safe">100% 가능</span> = 안전자산'
     :'연금저축에서 매수할 수 있는 ETF만 보입니다.';
   $('cSort').innerHTML=SORTS.map(([k,n])=>`<button type="button" class="chip${V.sort===k?' on':''}" data-k="${k}">${n}</button>`).join('');
-  $('cCls').innerHTML=CLS.map(c=>`<button type="button" class="chip${V.cls===c?' on':''}" data-c="${c}">${c}</button>`).join('')+`<button type="button" class="chip${V.fav?' on':''}" data-fav="1">★ 즐겨찾기</button>`;
+  $('cCls').innerHTML=CLS.map(c=>`<button type="button" class="chip${V.cls===c?' on':''}${c===SAFE100?' c100':''}" data-c="${c}">${c===SAFE100?'✔ 퇴직연금 100% 편입':c}</button>`).join('')+`<button type="button" class="chip${V.fav?' on':''}" data-fav="1">★ 즐겨찾기</button>`;
   const ms=mgrs();
   $('cMgr').innerHTML=['전체',...ms].map(m=>`<button type="button" class="chip${V.mgr===m?' on':''}" data-m="${esc(m)}">${esc(m)}</button>`).join('');
   $('q').value=V.q;
@@ -537,7 +569,7 @@ let pvT;const schedPv=()=>{clearTimeout(pvT);pvT=setTimeout(buildPreview,300)};
 const L=()=>S.layout==='p'?'p':'m';
 const typeLabel=()=>S.type==='dc'?'퇴직연금 DC · IRP':'연금저축';
 function frame(body,extra){
-  return `<div class="pg ${L()} ${extra||''}"><div class="hd"><div class="br">MIRAE ASSET<i>|</i>WM</div><div class="tt">${esc(S.title||'ETF 포트폴리오 제안')}</div></div><div class="bd">${body}</div><div class="ft"><span>미래에셋증권 · ${esc(typeLabel())} ETF 제안 · 기준일 ${esc((D.meta&&D.meta.asof)||today())}</span><span class="pn"></span></div></div>`;
+  return `<div class="pg ${L()} ${extra||''}"><div class="hd"><div class="br">MIRAE ASSET<i>|</i>WM</div><div class="tt">${esc(S.title||'ETF 포트폴리오 제안')}</div></div><div class="bd"><div class="fit">${body}</div></div><div class="ft"><span>미래에셋증권 · ${esc(typeLabel())} ETF 제안 · 기준일 ${esc((D.meta&&D.meta.asof)||today())}</span><span class="pn"></span></div></div>`;
 }
 function pages(){
   const out=[],m=L()==='m',its=S.items.filter(i=>MAP[i.c]);
@@ -554,19 +586,29 @@ function pages(){
     out.push(frame(`<div class="mk"><div class="ttl"><small>MARKET VIEW</small>시장 점검</div><div class="mkbox"><p style="margin:0;font-weight:700">${esc(paras[0])}</p></div><div style="margin-top:22px">${paras.slice(1).map(p=>`<p>${esc(p)}</p>`).join('')}</div></div>`));
   }
   // 3 portfolio summary
-  const rows=its.map((it,k)=>{const e=MAP[it.c];return `<tr><td>${k+1}</td><td><b>${esc(e.n)}</b><div style="font-size:12px;color:#6b7682">${e.c} · ${esc(e.m||'')}</div></td><td>${esc(e.cls||'')}${S.type==='dc'?'<br>'+badge(e,false):''}</td>${withW?`<td class="r"><b style="font-size:18px">${f1(num(it.w))}%</b></td>`:''}</tr>`}).join('');
+  const big=its.length>8;
+  const rows=its.map((it,k)=>{const e=MAP[it.c];return `<tr><td>${withW?`<span class="dot" style="background:${PAL[k%PAL.length]}"></span>`:''}${k+1}</td><td><b>${esc(e.n)}</b>${big?'':`<div style="font-size:12px;color:#6b7682">${e.c} · ${esc(e.m||'')}</div>`}</td><td>${big?'':esc(e.cls||'')+' '}${S.type==='dc'?badge(e,false):(big?esc(e.cls||''):'')}</td>${withW?`<td class="r"><b>${f1(num(it.w))}%</b></td>`:''}</tr>`}).join('');
   let bar='';
-  if(S.type==='dc'&&withW){bar=`<div style="margin:18px 0 6px;font-weight:800;color:var(--navy)">위험자산 · 안전자산 비중 (DC·IRP 위험자산 한도 70%)</div><div class="rbar">${st.risk>0?`<div style="width:${st.risk}%;background:var(--risk)">위험자산 ${f1(st.risk)}%</div>`:''}${st.safe>0?`<div style="width:${st.safe}%;background:var(--safe)">안전자산 ${f1(st.safe)}%</div>`:''}</div>`}
-  const donut=withW?donutSvg(its):'';
+  if(S.type==='dc'&&withW){bar=`<div style="margin:16px 0 6px;font-weight:800;color:var(--navy)">위험자산 · 안전자산 비중 (DC·IRP 위험자산 한도 70%)</div><div class="rbar">${st.risk>0?`<div style="width:${st.risk}%;background:var(--risk)">위험자산 ${f1(st.risk)}%</div>`:''}${st.safe>0?`<div style="width:${st.safe}%;background:var(--safe)">안전자산 ${f1(st.safe)}%</div>`:''}</div>`}
+  const donut=withW?donutSvg(its,m?(big?270:340):300):'';
+  const tbl=`<table class="${big?'cmp':''}"><tr><th>#</th><th>ETF</th><th>구분</th>${withW?'<th class="r">비중</th>':''}</tr>${rows}${withW?`<tr class="tot"><td></td><td>합계</td><td></td><td class="r">${f1(st.tot)}%</td></tr>`:''}</table>${!S.useW?'<p class="note">비중 미기재 제안입니다.</p>':''}`;
   out.push(frame(`<div class="pt"><div class="ttl"><small>PORTFOLIO</small>제안 포트폴리오</div>
-    <div style="display:${m?'block':'grid'};grid-template-columns:1fr 300px;gap:30px;align-items:start">
-    <div><table><tr><th>#</th><th>ETF</th><th>구분</th>${withW?'<th class="r">비중</th>':''}</tr>${rows}${withW?`<tr class="tot"><td></td><td>합계</td><td></td><td class="r">${f1(st.tot)}%</td></tr>`:''}</table>${!S.useW?'<p class="note">비중 미기재 제안입니다.</p>':''}${bar}</div>
-    ${donut?`<div style="${m?'margin:26px auto 0;width:300px':''}">${donut}</div>`:''}</div>
-    <p class="note" style="margin-top:14px">${S.type==='dc'?'위험자산·안전자산 구분과 매수 가능 여부는 퇴직연금 규정 기준 자동 판별 결과이며, 최종 매수 가능 여부는 매수 화면을 기준으로 합니다. ':''}구분: 운용사·자산 성격 기준 분류</p></div>`));
-  // 4.. etf cards
-  const cards=its.map((it,k)=>card(it,k));
-  if(m)cards.forEach(c=>out.push(frame(c)));
-  else for(let i=0;i<cards.length;i+=2)out.push(frame(`<div class="ecs">${cards[i]}${cards[i+1]||'<div></div>'}</div>`));
+    ${m?`${donut?`<div class="dn m">${donut}</div>`:''}${bar}<div style="margin-top:14px">${tbl}</div>`
+      :`<div style="display:grid;grid-template-columns:${donut?'340px 1fr':'1fr'};gap:36px;align-items:start;margin-top:6px">${donut?`<div class="dn">${donut}${bar}</div>`:''}<div>${tbl}${donut?'':bar}</div></div>`}
+    <p class="note" style="margin-top:12px">${S.type==='dc'?'위험자산·안전자산 구분과 매수 가능 여부는 퇴직연금 규정 기준 자동 판별 결과이며, 최종 매수 가능 여부는 매수 화면을 기준으로 합니다. ':''}구분: 운용사·자산 성격 기준 분류</p></div>`));
+  // 4.. ETF 한눈에 보기 (최대 10개/페이지, 넘치면 고르게 나눔)
+  const per=Math.ceil(its.length/Math.ceil(its.length/10||1))||1;
+  for(let i=0;i<its.length;i+=per){
+    const part=its.slice(i,i+per),tot=Math.ceil(its.length/per),no=i/per+1;
+    out.push(frame(`<div class="ttl"><small>ETF LIST</small>선정 ETF 한눈에 보기${tot>1?` <span class="pgno">(${no}/${tot})</span>`:''}</div>${listTable(part,i)}`,`lst n${Math.min(part.length,10)}`));
+  }
+  // 5.. 보유종목·상세 코멘트 (페이지당 6개)
+  const det=its.map((it,k)=>detail(it,k));
+  const dmax=L()==='m'?5:6,dper=Math.ceil(det.length/Math.ceil(det.length/dmax||1))||1;
+  for(let i=0;i<det.length;i+=dper){
+    const tot=Math.ceil(det.length/dper),no=i/dper+1;
+    out.push(frame(`<div class="ttl"><small>HOLDINGS & POINT</small>ETF별 보유종목과 투자 포인트${tot>1?` <span class="pgno">(${no}/${tot})</span>`:''}</div><div class="dts">${det.slice(i,i+dper).join('')}</div>${i+dper>=det.length?holdNote(its):''}`,'dtp'));
+  }
   // last
   const cl=S.close.split(/\n+/).map(s=>s.trim()).filter(Boolean);
   out.push(frame(`<div class="close" style="position:relative;height:100%"><div class="ttl"><small>CLOSING</small>맺음말</div>${cl.map(p=>`<p>${esc(p)}</p>`).join('')}
@@ -577,6 +619,25 @@ function pages(){
 function disclaimer(){
   const m=D.meta||{};
   return `본 자료는 고객의 이해를 돕기 위한 참고자료이며 투자 권유나 수익 보장을 의미하지 않습니다. 집합투자증권(ETF)은 예금자보호법에 따라 보호되지 않으며 운용 결과에 따라 원금 손실이 발생할 수 있습니다. 과거 수익률이 미래 수익률을 보장하지 않습니다. 수익률·순자산·보유종목은 ${esc(m.asof||'-')} 기준 공개 데이터(${esc(m.sources||'네이버 금융')})를 정리한 것이며, ETF 특징 문장 일부는 AI가 작성한 초안을 담당자가 검토한 것입니다. 투자 전 투자설명서와 집합투자규약을 반드시 확인하시기 바랍니다.`;
+}
+function firstSent(t){const m=String(t||'').match(/^(.+?[.!?。])(\s|$)/);return (m?m[1]:String(t||'')).trim()}
+function listTable(part,off){
+  const m=L()==='m',withW=S.useW&&!wstat().err;
+  return `<div class="lt">${part.map((it,j)=>{const e=MAP[it.c],r=e.r||{},cm=(it.cm??autoCm(e)).trim();
+    return `<div class="lr"><div class="ic">${ART.svg(ART.pick(e),m?46:38)}</div><div class="mn"><div class="l1"><span class="no">${off+j+1}</span><b>${esc(e.n)}</b><span class="cd">${e.c}</span>${badge(e,false)}<span class="badge b-cls">${esc(e.cls||'')}</span></div>${cm?`<div class="lcm">${esc(firstSent(cm))}</div>`:''}</div>
+    <div class="nums">${withW?`<div class="w">${f1(num(it.w))}%</div>`:''}<div class="rt">1년 <b class="${cls(r['1Y'])}">${pct(r['1Y'])}</b><br>3개월 <b class="${cls(r['3M'])}">${pct(r['3M'])}</b></div></div></div>`}).join('')}</div>`;
+}
+function detail(it,k){
+  const e=MAP[it.c],cm=(it.cm??autoCm(e)).trim();
+  const tops=(e.top||[]).slice(0,5);const hasW=tops.some(x=>x[1]!=null);
+  const hold=tops.length?tops.map((x,i)=>`<span class="hd5"><i>${i+1}</i>${esc(x[0])}${x[1]!=null?` <b>${f1(x[1])}%</b>`:''}</span>`).join(''):'<span class="small">보유종목 정보 없음</span>';
+  return `<div class="dt"><div class="dh"><span class="dic">${ART.svg(ART.pick(e),34)}</span><b>${k+1}. ${esc(e.n)}</b><span class="cd">${e.c} · ${esc(e.m||'')} · 총보수 ${e.fee!=null?f2(e.fee)+'%':'-'}</span></div>
+    ${cm?`<div class="dp"><span class="lab">POINT</span>${esc(cm)}</div>`:''}
+    <div class="dhold"><span class="lab2">${hasW?'보유 상위':(e.top_est?'보유 상위 (추정 순서)':'주요 보유종목 (비중 미공시)')}</span>${hold}</div></div>`;
+}
+function holdNote(its){
+  const ov=its.some(it=>{const t=(MAP[it.c].top||[]);return t.length&&!t.some(x=>x[1]!=null)});
+  return `<p class="note" style="margin-top:8px">수익률·보유종목 기준일 ${esc((D.meta&&D.meta.asof)||'-')}.${ov?' 해외 ETF는 종목별 비중이 공시되지 않아 비중 없이 표시합니다. 추정 순서 = 보유주식수×주가로 추정한 평가금액 순, 비중 미공시 = 순서가 비중 순이 아님.':''}</p>`;
 }
 function card(it,k){
   const e=MAP[it.c],t=ART.pick(e),r=e.r||{};const m=L()==='m';
@@ -591,8 +652,8 @@ function card(it,k){
     <div class="meta2">기초지수 ${esc(e.idx||'-')}<br>총보수 연 ${e.fee!=null?f2(e.fee)+'%':'-'} · 순자산 ${aumTxt(e.aum)}${e.dy?` · 분배수익률(최근 1년) ${f2(e.dy)}%`:''} · 수익률 기준 ${esc(e.rd||(D.meta&&D.meta.asof)||'-')}</div>
     <div class="tp"><div class="lab">보유종목 상위 ${tops.length||5}</div><table>${topRows}</table>${topNote}</div></div>`;
 }
-const PAL=['#043B72','#F58220','#2C6E91','#7E9FC3','#C0504D','#2E8B57','#6A4FB3','#B8860B','#1F9AA6','#84888B'];
-function donutSvg(its){
+const PAL=['#043B72','#F58220','#2C6E91','#7E9FC3','#C0504D','#2E8B57','#6A4FB3','#B8860B','#1F9AA6','#84888B','#E0A458','#5B8C5A','#A2536B','#3D5A80','#9C7A3C','#4F6D7A'];
+function donutSvg(its,size){size=size||300;
   const vals=its.map(i=>num(i.w)||0),tot=vals.reduce((a,b)=>a+b,0);if(!tot)return'';
   let a0=-Math.PI/2,seg='';const R=110,r=64,cx=150,cy=130;
   vals.forEach((v,i)=>{if(!v)return;const a1=a0+v/tot*Math.PI*2;const big=a1-a0>Math.PI?1:0;
@@ -600,11 +661,17 @@ function donutSvg(its){
     if(v>=tot-1e-9)seg+=`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${PAL[i%PAL.length]}" stroke-width="${R-r}"/>`;
     else seg+=`<path d="M${p(a0,R)}A${R} ${R} 0 ${big} 1 ${p(a1,R)}L${p(a1,r)}A${r} ${r} 0 ${big} 0 ${p(a0,r)}Z" fill="${PAL[i%PAL.length]}"/>`;a0=a1});
   const leg=its.map((it,i)=>`<div style="display:flex;gap:6px;align-items:center;font-size:12.5px;margin:3px 0"><span style="width:10px;height:10px;border-radius:2px;background:${PAL[i%PAL.length]};flex:0 0 auto"></span><span style="flex:1">${esc(MAP[it.c].n)}</span><b>${f1(num(it.w))}%</b></div>`).join('');
-  return `<svg width="300" height="260" viewBox="0 0 300 260">${seg}<text x="150" y="126" text-anchor="middle" font-size="15" fill="#5b6670" font-weight="700">ETF ${its.length}개</text><text x="150" y="150" text-anchor="middle" font-size="22" fill="#043B72" font-weight="900">100%</text></svg>${leg}`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${size*2}" height="${Math.round(size*2*260/300)}" viewBox="0 0 300 260">${seg}<text x="150" y="126" text-anchor="middle" font-size="15" fill="#5b6670" font-weight="700" font-family="Pretendard,Malgun Gothic,sans-serif">ETF ${its.length}개</text><text x="150" y="150" text-anchor="middle" font-size="22" fill="#043B72" font-weight="900" font-family="Pretendard,Malgun Gothic,sans-serif">100%</text></svg>`;
+  // html2canvas는 인라인 SVG를 변형(transform) 아래에서 놓칠 때가 있어 이미지로 넣는다
+  return `<img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}" style="display:block;margin:0 auto;width:${size}px;height:${Math.round(size*260/300)}px">`;
+}
+function fitPages(root){
+  root.querySelectorAll('.pg .bd>.fit').forEach(f=>{f.style.transform='';f.style.width='';const bd=f.parentElement,h=bd.clientHeight,c=f.scrollHeight;
+    if(c>h+1){const k=Math.max(.7,h/c);f.style.transformOrigin='top left';f.style.transform=`scale(${k})`;f.style.width=`${100/k}%`}});
 }
 function buildPreview(){
   const ps=pages();const pv=$('pv');
-  pv.innerHTML=ps.join('');
+  pv.innerHTML=ps.join('');fitPages(pv);
   const all=pv.querySelectorAll('.pg');all.forEach((p,i)=>{const n=p.querySelector('.pn');if(n)n.textContent=`${i+1} / ${all.length}`});
   const w=L()==='m'?720:1280,h=L()==='m'?1280:720,avail=pv.clientWidth-24,s=Math.min(1,avail/w);
   all.forEach(p=>{p.style.transform=`scale(${s})`;p.style.marginBottom=`${12-(h*(1-s))}px`});
@@ -619,7 +686,7 @@ async function pdfBlob(){
   await loadLib();if(document.fonts)await document.fonts.ready;
   const W=L()==='m'?720:1280,H=L()==='m'?1280:720;
   const box=document.createElement('div');box.style.cssText=`position:fixed;left:0;top:0;width:${W}px;z-index:-9999;pointer-events:none`;
-  box.innerHTML=pages().join('');document.body.appendChild(box);
+  box.innerHTML=pages().join('');document.body.appendChild(box);fitPages(box);
   const pgs=[...box.querySelectorAll('.pg')];pgs.forEach((p,i)=>{const n=p.querySelector('.pn');if(n)n.textContent=`${i+1} / ${pgs.length}`});
   const h2c={scale:2,useCORS:true,backgroundColor:'#ffffff',width:W,height:H,windowWidth:W,windowHeight:H,scrollX:0,scrollY:0,x:0,y:0};
   const pw=W*0.75,ph=H*0.75,ori=W>H?'landscape':'portrait';
