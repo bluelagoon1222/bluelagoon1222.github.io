@@ -589,6 +589,13 @@ document.addEventListener("click", e => {
 /* --- 화면 전환 (#/저장소이름) --- */
 $("fr").addEventListener("load", () => { $("loading").hidden = true; });
 
+/* Load the framed site WITHOUT adding a browser-history entry: setting iframe.src pushes one,
+   so Android's back button first emptied the frame (blank screen) instead of returning home. */
+function loadFrame(u){
+  const fr = $("fr");
+  try { fr.contentWindow.location.replace(u); }
+  catch(e){ fr.src = u; }
+}
 function route(){
   restorePanelMini();
   const repo = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
@@ -606,7 +613,7 @@ function route(){
     document.body.style.overflow = "";
     document.title = isGuide ? "사용 가이드 · SJ Market Desk" : HOME_TITLE;
     if (isGuide) window.scrollTo(0, 0);
-    if ($("fr").getAttribute("src")) $("fr").removeAttribute("src");
+    if ($("fr").dataset.url){ loadFrame("about:blank"); $("fr").dataset.url = ""; }
     return;
   }
   const url = BASE + site.repo + "/";
@@ -615,7 +622,7 @@ function route(){
   const fresh = url + "?t=" + Math.floor(Date.now() / 60000);
   $("home").hidden = true; $("app").hidden = false;
   document.body.style.overflow = "hidden";
-  if (($("fr").getAttribute("src") || "").split("?")[0] !== url){ $("loading").hidden = false; $("fr").setAttribute("src", fresh); }
+  if ($("fr").dataset.url !== url){ $("loading").hidden = false; loadFrame(fresh); $("fr").dataset.url = url; }
   document.querySelectorAll("#side a[data-repo]").forEach(a => a.classList.toggle("on", a.dataset.repo === site.repo));
   $("newtab").href = url;
   $("mtitle").textContent = site.icon + " " + site.name;
