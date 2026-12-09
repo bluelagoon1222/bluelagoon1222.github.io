@@ -194,13 +194,21 @@ input[type=text],input[type=number],input:not([type]),select{border:1px solid #b
 @media(max-width:600px){.g2{grid-template-columns:minmax(0,1fr)}}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#1b2430;color:#fff;padding:10px 16px;border-radius:6px;font-size:14px;z-index:60;display:none;max-width:90vw}
 [hidden]{display:none!important}
+@media(max-width:600px){header.top h1{font-size:16px;white-space:nowrap}header.top .row{gap:4px;flex-wrap:nowrap}.hbtn{padding:0 8px;font-size:13px;min-height:36px;white-space:nowrap}}
+.svl{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
+.svl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.svl b{font-size:16px}.svl .small{display:block}
+.svl .row{justify-content:flex-end}
+.pinin{font-size:24px!important;letter-spacing:.4em;text-align:center;max-width:12em;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.svl li{grid-template-columns:minmax(0,1fr)}.svl .row{justify-content:flex-start}}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <h1>고객 제안서 <i>메이커</i></h1>
-  <div class="row"><button class="hbtn" id="bNew" type="button">새 고객</button><button class="hbtn" id="bSet" type="button">설정</button></div>
+  <div class="row"><button class="hbtn" id="bNew" type="button">새 고객</button><button class="hbtn" id="bSaves" type="button">저장함</button><button class="hbtn" id="bSet" type="button">설정</button></div>
 </div>
 <nav class="steps" id="steps" aria-label="단계"></nav>
 </header>
@@ -246,7 +254,7 @@ input[type=text],input[type=number],input:not([type]),select{border:1px solid #b
     <div class="ht" id="rows"></div>
   </div>
   <div class="row" style="margin-top:10px"><button class="btn sm" id="bAdd" type="button">+ 행 추가</button><button class="btn sm" id="bUndo" type="button">되돌리기</button><button class="btn sm" id="bMore" type="button">자료 더 올리기</button></div>
-  <p class="small" style="margin-top:10px">자산유형·위험 그룹 기본값: CMA·RP·외화 → 초안정 / 국고채 → 초안정 / 기타 채권 → 안정 / 해외채권 → 중립 / 주식형 펀드 → 공격 / 혼합·재간접 펀드 → 중립 / 주식·주식형 ETF → 공격. 고객 상황에 맞게 바꾸세요.</p>
+  <p class="small" style="margin-top:10px">자산유형·위험 그룹 기본값: 예수금·CMA 잔고·RP·MMF·외화 → 현금(초안정) / 국고채 → 초안정 / 기타 채권 → 안정 / 해외채권 → 중립 / 주식형 펀드 → 공격 / 혼합·재간접 펀드 → 중립 / 주식·주식형 ETF → 공격. 고객 상황에 맞게 바꾸세요.</p>
 </section>
 
 <section id="s3" hidden>
@@ -283,6 +291,7 @@ input[type=text],input[type=number],input:not([type]),select{border:1px solid #b
     <button class="btn" data-ch="카카오톡" type="button">카카오톡</button>
     <button class="btn" data-ch="문자" type="button">문자</button>
     <button class="btn" id="oCopy" type="button">요약 복사</button>
+    <button class="btn" id="oSave" type="button" style="border-color:var(--or);color:#b35a0c">제안서 저장</button>
   </div>
   <div class="docwrap" id="docwrap"><div id="doc"></div></div>
   <div class="hist" id="hist"></div>
@@ -315,21 +324,26 @@ input[type=text],input[type=number],input:not([type]),select{border:1px solid #b
   <textarea id="sDis" rows="4"></textarea>
   <div class="row" style="justify-content:space-between;margin-top:16px"><button class="btn sm" id="sReset" type="button">기본값으로 초기화</button><button class="btn main" id="sSave" type="button">저장</button></div>
 </div></div>
+<div class="dlg" id="sv" role="dialog" aria-modal="true" aria-labelledby="svT"><div class="box" style="max-width:600px">
+  <div class="row" style="justify-content:space-between"><h3 id="svT">저장된 제안서</h3><button class="btn sm" id="svClose" type="button">닫기</button></div>
+  <div id="svBody"></div>
+</div></div>
+<input type="file" id="fImp" accept=".json,application/json" hidden>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 {
 const LIB={ocr:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',pdf:'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'};
 const G=[{k:'공격형',c:'#F58220',t:'#fff'},{k:'중립형',c:'#F0B26B',t:'#1b2430'},{k:'안정형',c:'#7E9FC3',t:'#1b2430'},{k:'초안정형',c:'#043B72',t:'#fff'}];
-const AS=['주식','ETF','펀드','채권','파생상품','현금성','기타'];
-const AG=[{k:'주식',of:['주식'],c:'#F58220',t:'#fff'},{k:'ETF',of:['ETF'],c:'#F0B26B',t:'#1b2430'},{k:'펀드',of:['펀드'],c:'#7E9FC3',t:'#1b2430'},{k:'채권',of:['채권'],c:'#043B72',t:'#fff'},{k:'파생상품',of:['파생상품'],c:'#48535B',t:'#fff'},{k:'현금성',of:['현금성'],c:'#C2AC97',t:'#1b2430'},{k:'기타',of:['기타'],c:'#A0A6A8',t:'#1b2430'}];
+const AS=['주식','ETF','펀드','채권','파생상품','현금','기타'];
+const AG=[{k:'주식',of:['주식'],c:'#F58220',t:'#fff'},{k:'ETF',of:['ETF'],c:'#F0B26B',t:'#1b2430'},{k:'펀드',of:['펀드'],c:'#7E9FC3',t:'#1b2430'},{k:'채권',of:['채권'],c:'#043B72',t:'#fff'},{k:'파생상품',of:['파생상품'],c:'#48535B',t:'#fff'},{k:'현금',of:['현금'],c:'#C2AC97',t:'#1b2430'},{k:'기타',of:['기타'],c:'#A0A6A8',t:'#1b2430'}];
 const ACT=['CMA','종합','랩','ISA','연금계좌','IRP','DC','기타'];
 const RISKS=['안정형','안정추구형','위험중립형','적극투자형','공격투자형'];
 const RISK_SHIFT={'안정형':-10,'안정추구형':-5,'위험중립형':0,'적극투자형':5,'공격투자형':10};
 const DEF={pb:'',br:'',tel:'',mail:'',
   ages:[['40대 이하',60,20,15,5],['50대',50,20,20,10],['60대',40,20,20,20],['70대 이상',25,20,30,25]],
   prod:{'공격형':['TIGER 200','TIGER 미국S&P500','TIGER 미국나스닥100','TIGER 반도체TOP10'],'중립형':['TIGER 미국배당다우존스','TIGER 미국배당다우존스타겟커버드콜2호','미래에셋전략배분TDF2030','TIGER 리츠부동산인프라'],'안정형':['TIGER 국고채3년','TIGER 미국채10년선물','TIGER 종합채권(AA-이상)액티브','TIGER 단기채권액티브'],'초안정형':['MMF','RP','발행어음','TIGER CD금리투자KIS(합성)']},
-  ops:['공격형 비중을 단계적으로 줄여 변동성을 낮춥니다.','현금성 자산은 연말까지 분할매수로 투입합니다.','3개월에 걸쳐 나누어 실행해 매수 시점 위험을 줄입니다.','배당·인컴 자산으로 정기적인 현금흐름을 확보합니다.','해외자산은 환율 수준을 보며 나누어 편입합니다.','은퇴 시점을 고려해 안정형 비중을 유지합니다.','분기 1회 비중을 점검하고 재조정합니다.'],
+  ops:['공격형 비중을 단계적으로 줄여 변동성을 낮춥니다.','현금(예수금·CMA)은 연말까지 분할매수로 투입합니다.','3개월에 걸쳐 나누어 실행해 매수 시점 위험을 줄입니다.','배당·인컴 자산으로 정기적인 현금흐름을 확보합니다.','해외자산은 환율 수준을 보며 나누어 편입합니다.','은퇴 시점을 고려해 안정형 비중을 유지합니다.','분기 1회 비중을 점검하고 재조정합니다.'],
   dis:'본 자료는 고객의 투자 판단을 돕기 위한 참고자료이며, 최종 투자 결정과 그 결과에 대한 책임은 투자자 본인에게 있습니다. 금융투자상품은 예금자보호법에 따라 보호되지 않으며 운용 결과에 따라 원금 손실이 발생할 수 있습니다. 투자 전 상품설명서와 약관을 반드시 확인하시기 바랍니다.'};
 const LS='pbProposalSettings.v1',LSH='pbProposalHistory.v1';
 let SET;try{SET=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){SET=JSON.parse(JSON.stringify(DEF))}
@@ -359,7 +373,7 @@ function clsName(n){const s=String(n).toUpperCase().replace(/\s/g,'');
 function assetOf(name,g1,g2){const g=(g1+' '+g2).replace(/편드/g,'펀드').replace(/혜외/g,'해외');const n=String(name);
   if(/ETF/.test(g)||ETFB.test(n.trim()))return'ETF';
   if(/ELS|DLS|ELB|DLB|파생|ELW|워런트/.test(g+n))return'파생상품';
-  if(/CMA|RP|MMF|외화|발행어음|예수금/.test(g)||/^CMA|RP_|MMF|발행어음|예수금|^미국달러|^달러|^USD|^엔화|^유로/.test(n))return'현금성';
+  if(/CMA|RP|MMF|외화|발행어음|예수금|예탁금|현금/.test(g)||/CMA|RP_|^RP|MMF|발행어음|예수금|예탁금|현금|^미국달러|^달러|^USD|^엔화|^유로|^원화/.test(n))return'현금';
   if(/펀드/.test(g))return'펀드';
   if(/채권|국채|국고|회사채/.test(g))return'채권';
   if(/주식|코스피|코스닥|해외주식|KOSPI|KOSDAQ/.test(g))return'주식';
@@ -367,7 +381,7 @@ function assetOf(name,g1,g2){const g=(g1+' '+g2).replace(/편드/g,'펀드').rep
   if(/채권|국고|국채|회사채|\d{2}\/\d{2}\/\d{2}/.test(n))return'채권';
   return'주식'}
 function riskOf(asset,name,g2){const t=(name+' '+g2).replace(/편드/g,'펀드');
-  if(asset==='현금성')return'초안정형';
+  if(asset==='현금')return'초안정형';
   if(asset==='파생상품')return'공격형';
   if(asset==='채권')return/국채|국고|통안/.test(t)?'초안정형':/해외|USD|BRAZIL|브라질/i.test(t)?'중립형':'안정형';
   if(asset==='ETF')return clsName(name);
@@ -375,7 +389,7 @@ function riskOf(asset,name,g2){const t=(name+' '+g2).replace(/편드/g,'펀드')
   if(asset==='기타')return'중립형';
   return'공격형'}
 
-const KNOWN=['삼성전자','SK하이닉스','LG에너지솔루션','삼성바이오로직스','현대차','기아','셀트리온','KB금융','신한지주','하나금융지주','NAVER','카카오','POSCO홀딩스','한화에어로스페이스','삼성물산','현대모비스','LG화학','삼성SDI','삼성생명','HD현대중공업','두산에너빌리티','한국전력','KT&G','SK텔레콤','LG전자','SK이노베이션','삼성전기','한미반도체','에코프로비엠','알테오젠','미래에셋증권','고려아연',
+const KNOWN=['예수금','CMA','삼성전자','SK하이닉스','LG에너지솔루션','삼성바이오로직스','현대차','기아','셀트리온','KB금융','신한지주','하나금융지주','NAVER','카카오','POSCO홀딩스','한화에어로스페이스','삼성물산','현대모비스','LG화학','삼성SDI','삼성생명','HD현대중공업','두산에너빌리티','한국전력','KT&G','SK텔레콤','LG전자','SK이노베이션','삼성전기','한미반도체','에코프로비엠','알테오젠','미래에셋증권','고려아연',
  'TIGER 반도체TOP10','TIGER 200','TIGER 미국S&P500','TIGER 미국나스닥100','TIGER 미국배당다우존스','TIGER 국고채3년','TIGER 미국채10년선물','TIGER 단기채권액티브','TIGER 머니마켓액티브','TIGER CD금리투자KIS(합성)','KODEX 200','KODEX 레버리지','KODEX 코스닥150','KODEX 미국S&P500','KODEX 국고채3년','KODEX 국고채10년',
  '애플(USD)','엔비디아(USD)','마이크로소프트(USD)','알파벳 A(USD)','테슬라(USD)','아마존닷컴(USD)','메타 플랫폼스(USD)','브로드컴(USD)','미국달러(USD)','CMA RP_개인','MMF','RP','발행어음'];
 const norm=x=>String(x).toUpperCase().replace(/[\s·.\-()_]/g,'');
@@ -405,6 +419,7 @@ function mkRow(r,how){
   const row={id:nid++,acct:r.acct||'',name,buy:r.buy,eval:r.eval,plO:r.pl,rateO:r.rate,ccy,g1,g2,asset,grp:r.grp||riskOf(asset,name,g2),src:r.src||null,conf:r.conf??100,why,how,acctGuess:!!r.acctGuess};
   if(r.acctFix){row.acctGuess=true;row.why=(row.why?row.why+' · ':'')+'계좌번호 자동 보정 — 확인'}
   else if(row.acctGuess)row.why=(row.why?row.why+' · ':'')+'계좌번호 미인식 → 윗줄 계좌로 지정';
+  if(asset==='현금'){if(!isFinite(row.eval)&&isFinite(row.buy))row.eval=row.buy;if(!isFinite(row.buy)&&isFinite(row.eval)){row.buy=row.eval;row.cashNoBuy=true}}
   verify(row,!!fx);return row}
 function verify(r,forced){
   let v=null;
@@ -415,12 +430,13 @@ function verify(r,forced){
   const odd=r.how==='ocr'&&(r.name.replace(/\s/g,'').length<2||r.name.replace(/\(USD\)/,'').replace(/[^가-힣A-Za-z]/g,'').length<2||/\d{1,3}(,\d{3}){2,}/.test(r.name)||/[ㄱ-ㅎㅏ-ㅣ^|\\{}?『』「」]/.test(r.name)||/^[^가-힣A-Za-z0-9]/.test(r.name)||(/\)/.test(r.name)&&!/\(/.test(r.name)));
   if(odd&&!/이름 확인/.test(r.why||''))r.why=(r.why?r.why+' · ':'')+'이름 확인 필요';
   const bad=!(r.eval>0)||!r.name||r.name.length<2||odd;
+  if(r.asset==='현금'&&v===null&&r.eval>0)v=true;
   r.flag=forced||r.acctGuess||bad||(r.how==='ocr'&&v!==true)||(v===false);
   if(v===false&&!/불일치/.test(r.why))r.why=(r.why?r.why+' · ':'')+'매입·평가·손익 불일치 — 금액 확인';
-  if(r.how==='ocr'&&v===null&&!r.why)r.why='손익 대조 불가 — 금액 확인';
+  if(r.how==='ocr'&&r.chk===null&&!r.why)r.why='손익 대조 불가 — 금액 확인';
   return r}
 function addRows(list,how){snap();let last='';for(const r of list){if(!r.acct&&last&&how==='ocr'){r.acct=last;r.acctGuess=true}if(r.acct)last=r.acct;const row=mkRow(r,how);if(S.rows.some(x=>x.acct===row.acct&&x.name===row.name&&x.eval===row.eval))continue;S.rows.push(row)}syncAccts();if(S.rows.some(r=>r.ccy==='USD'))getFx()}
-function syncAccts(){const seen={};for(const r of S.rows){const a=r.acct||'';if(seen[a])continue;seen[a]=1;if(!S.accts[a]){const rs=S.rows.filter(x=>(x.acct||'')===a);const cash=rs.every(x=>x.asset==='현금성');const pens=rs.some(x=>/연금|IRP|DC/.test(x.g1+x.g2));S.accts[a]={type:pens?'연금계좌':cash?'CMA':'종합',custom:''}}}for(const k of Object.keys(S.accts))if(!seen[k])delete S.accts[k]}
+function syncAccts(){const seen={};for(const r of S.rows){const a=r.acct||'';if(seen[a])continue;seen[a]=1;if(!S.accts[a]){const rs=S.rows.filter(x=>(x.acct||'')===a);const cash=rs.every(x=>x.asset==='현금');const pens=rs.some(x=>/연금|IRP|DC/.test(x.g1+x.g2));S.accts[a]={type:pens?'연금계좌':cash?'CMA':'종합',custom:''}}}for(const k of Object.keys(S.accts))if(!seen[k])delete S.accts[k]}
 async function getFx(){if(S.fx)return;try{const r=await fetch('https://open.er-api.com/v6/latest/USD');const j=await r.json();if(j&&j.rates&&j.rates.KRW&&!S.fx){S.fx=Math.round(j.rates.KRW*100)/100;S.fxNote='자동 조회 '+String(j.time_last_update_utc||'').slice(5,16)+' · 수정 가능';if(S.step===2)render2()}}catch(e){S.fxNote='자동 조회 실패 — 직접 입력';if(S.step===2)render2()}}
 const krw=(r,f)=>{const v=f??r.eval;return isFinite(v)?v*(r.ccy==='USD'?(S.fx||0):1):0};
 const kBuy=r=>krw(r,r.buy);
@@ -675,7 +691,7 @@ function render5(){
   const av={},ab={},an={};AG.forEach(g=>{av[g.k]=0;ab[g.k]=0;an[g.k]=0});for(const r of S.rows){const g=AG.find(x=>x.of.includes(r.asset))||AG[6];av[g.k]+=krw(r);ab[g.k]+=kBuy(r);an[g.k]++}
   const uAG=AG.filter(g=>an[g.k]);
   const bars=(arr,vals)=>arr.map(g=>`<div style="display:grid;grid-template-columns:6.5em 1fr 4.5em;gap:8px;align-items:center;font-size:13px;margin:6px 0"><span><span style="color:${g.c};font-weight:900">■</span> ${g.k}</span><div class="barc"><i style="width:${sum?vals[g.k]/sum*100:0}%;background:${g.c}"></i></div><b style="text-align:right">${sh(vals[g.k])}</b></div>`).join('');
-  addHtml(`<div class="ttl">자산유형별 현황</div><div class="two"><div>${donut(av,210,uAG)}</div><div>${bars(uAG,av)}<p class="note" style="margin-top:8px">주식·ETF 합계 ${sh(av['주식']+av['ETF'])} · 펀드 ${sh(av['펀드'])} · 채권 ${sh(av['채권'])} · 파생상품 ${sh(av['파생상품'])} · 현금성 ${sh(av['현금성'])}</p></div></div>`);
+  addHtml(`<div class="ttl">자산유형별 현황</div><div class="two"><div>${donut(av,210,uAG)}</div><div>${bars(uAG,av)}<p class="note" style="margin-top:8px">주식·ETF 합계 ${sh(av['주식']+av['ETF'])} · 펀드 ${sh(av['펀드'])} · 채권 ${sh(av['채권'])} · 파생상품 ${sh(av['파생상품'])} · 현금(예수금·CMA) ${sh(av['현금'])}</p></div></div>`);
   addTable('','<tr><th>자산유형</th><th class="r">종목 수</th>'+thAmt+'<th class="r">비중</th></tr>',uAG.map(g=>`<tr><td><span style="color:${g.c};font-weight:900">■</span> ${g.k}</td><td class="r">${an[g.k]}</td><td class="r">${won(ab[g.k])}</td><td class="r">${won(av[g.k])}</td><td class="r ${plC(av[g.k]-ab[g.k])}">${sgn(av[g.k]-ab[g.k])}</td><td class="r ${plC(av[g.k]-ab[g.k])}">${rateTxt(ab[g.k],av[g.k])}</td><td class="r">${sh(av[g.k])}</td></tr>`).concat([totRow(`<td class="r">${S.rows.length}</td>`)]));
   const aRows=[];for(const g of uAG){const rs=S.rows.filter(r=>g.of.includes(r.asset)).sort((a,b)=>krw(b)-krw(a));aRows.push(`<tr class="gs"><td colspan="3"><span style="color:${g.c}">■</span> ${g.k}</td><td class="r">${won(av[g.k])}</td><td class="r">${sh(av[g.k])}</td></tr>`);for(const r of rs)aRows.push(`<tr><td style="padding-left:20px">${esc(r.name)}</td><td>${esc(accLabel(r.acct||''))}</td><td>${r.grp}</td><td class="r">${won(krw(r))}</td><td class="r">${sh(krw(r))}</td></tr>`)}
   addTable('자산유형별 보유 종목','<tr><th>종목·상품명</th><th>계좌</th><th>위험 그룹</th><th class="r">평가금액(원)</th><th class="r">비중</th></tr>',aRows);
@@ -746,6 +762,58 @@ $('dlg').addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').classList.r
 $('sSave').onclick=()=>{const ages=SET.ages.map((a,i)=>[a[0],...[1,2,3,4].map(j=>Math.max(0,+$('ag'+i+'_'+j).value||0))]);const bad=ages.find(a=>a[1]+a[2]+a[3]+a[4]!==100);if(bad)return toast(bad[0]+' 기준 비중 합계가 100%가 아닙니다');
   SET.pb=$('sPb').value.trim();SET.br=$('sBr').value.trim();SET.tel=$('sTel').value.trim();SET.mail=$('sMail').value.trim();SET.ages=ages;G.forEach(g=>SET.prod[g.k]=$('pr_'+g.k).value.split('\n').map(x=>x.trim()).filter(Boolean));SET.ops=$('sOps').value.split('\n').map(x=>x.trim()).filter(Boolean);SET.dis=$('sDis').value.trim();saveSet();$('dlg').classList.remove('on');toast('설정을 저장했습니다');go(S.step,true)};
 $('sReset').onclick=()=>{SET=JSON.parse(JSON.stringify(DEF));saveSet();openSet();toast('기본값으로 되돌렸습니다')};
+
+/* ---------- saved proposals: encrypted in this browser, PIN locked ---------- */
+const LSV='pbProposalSaves.v1',LSP='pbProposalPin.v1';
+let pinKey=null,pinAt=0;
+const te=new TextEncoder(),tdc=new TextDecoder();
+const b64=u=>{const a=new Uint8Array(u);let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
+const ub64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function derive(pin,salt){const base=await crypto.subtle.importKey('raw',te.encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encO(key,obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify(obj)));return{iv:b64(iv),ct:b64(ct)}}
+async function decO(key,o){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(o.iv)},key,ub64(o.ct));return JSON.parse(tdc.decode(pt))}
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){toast('이 기기에 저장 공간이 없어 저장하지 못했습니다');return false}};
+const unlocked=()=>pinKey&&Date.now()-pinAt<20*60*1000;
+async function readSaves(){const raw=lsGet(LSV);if(!raw)return[];return decO(pinKey,JSON.parse(raw))}
+async function writeSaves(a){return lsSet(LSV,JSON.stringify(await encO(pinKey,a)))}
+const svOpen=(t,h)=>{$('svT').textContent=t;$('svBody').innerHTML=h;$('sv').classList.add('on');const f=$('svBody').querySelector('input');if(f)f.focus()};
+const svClose=()=>$('sv').classList.remove('on');
+$('svClose').onclick=svClose;$('sv').addEventListener('keydown',e=>{if(e.key==='Escape')svClose()});
+const okPin=p=>/^\d{4,6}$/.test(p);
+let pinNext=null;
+function requirePin(next){
+  if(!window.crypto||!crypto.subtle)return toast('이 브라우저에서는 암호화 저장을 쓸 수 없습니다');
+  if(unlocked()){pinAt=Date.now();return next()}
+  pinNext=next;
+  if(!lsGet(LSP)){svOpen('PIN 설정',`<p class="small">저장된 제안서는 이 기기 안에만 암호화되어 저장됩니다. 목록을 열 때 쓸 숫자 PIN(4~6자리)을 정하세요. <b>PIN을 잊으면 저장분을 되살릴 수 없습니다.</b></p>
+    <label class="small" for="pin1">PIN</label><input id="pin1" class="pinin" type="password" inputmode="numeric" autocomplete="off" maxlength="6">
+    <label class="small" for="pin2" style="display:block;margin-top:8px">PIN 확인</label><input id="pin2" class="pinin" type="password" inputmode="numeric" autocomplete="off" maxlength="6">
+    <div class="row" style="margin-top:14px"><button class="btn main" id="pinSet" type="button">PIN 설정</button></div>`);return}
+  svOpen('PIN 입력',`<p class="small">저장된 제안서를 열려면 PIN을 입력하세요.</p><input id="pin1" class="pinin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="PIN">
+    <div class="row" style="margin-top:14px;justify-content:space-between"><button class="btn main" id="pinGo" type="button">확인</button><button class="btn sm" id="pinReset" type="button">PIN을 잊었어요</button></div>`)}
+$('svBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('pinin')){const b=$('pinGo')||$('pinSet')||$('impGo');if(b)b.click()}});
+$('svBody').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='pinSet'){const p1=$('pin1').value,p2=$('pin2').value;if(!okPin(p1))return toast('숫자 4~6자리로 정해 주세요');if(p1!==p2)return toast('PIN이 서로 다릅니다');const salt=crypto.getRandomValues(new Uint8Array(16));pinKey=await derive(p1,salt);pinAt=Date.now();lsSet(LSP,JSON.stringify({salt:b64(salt),check:await encO(pinKey,'ok')}));svClose();toast('PIN을 설정했습니다');const n=pinNext;pinNext=null;if(n)n();return}
+  if(b.id==='pinGo'){const p=$('pin1').value;if(!okPin(p))return toast('숫자 4~6자리를 입력하세요');try{const P=JSON.parse(lsGet(LSP));const k=await derive(p,ub64(P.salt));await decO(k,P.check);pinKey=k;pinAt=Date.now();svClose();const n=pinNext;pinNext=null;if(n)n()}catch(x){toast('PIN이 맞지 않습니다');$('pin1').value='';$('pin1').focus()}return}
+  if(b.id==='pinReset'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='한 번 더 누르면 저장분 전부 삭제';return}try{localStorage.removeItem(LSV);localStorage.removeItem(LSP)}catch(x){}pinKey=null;toast('저장분을 지우고 PIN을 초기화했습니다');requirePin(pinNext||showSaves);return}
+  if(b.id==='svLock'){pinKey=null;svClose();toast('저장함을 잠갔습니다');return}
+  if(b.id==='svImp'){$('fImp').click();return}
+  if(b.id==='impGo'){const p=$('pin1').value;try{const F=impFile;const k=await derive(p,ub64(F.salt));const item=await decO(k,F.data);const a=await readSaves();item.id='s'+Date.now();a.unshift(item);await writeSaves(a);impFile=null;toast('가져왔습니다');showSaves()}catch(x){toast('PIN이 맞지 않거나 파일이 손상되었습니다')}return}
+  const li=b.closest('li[data-id]');if(!li)return;const a=await readSaves();const it=a.find(x=>x.id===li.dataset.id);if(!it)return;
+  if(b.dataset.act==='load'){restoreState(it);svClose();toast(`${it.name||'고객'} 님 제안서를 불러왔습니다`)}
+  else if(b.dataset.act==='del'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='삭제 확인';return}await writeSaves(a.filter(x=>x.id!==it.id));showSaves();toast('삭제했습니다')}
+  else if(b.dataset.act==='exp'){const P=JSON.parse(lsGet(LSP));const file={type:'pb-proposal',v:1,salt:P.salt,data:await encO(pinKey,it)};const blob=new Blob([JSON.stringify(file)],{type:'application/json'});const u=document.createElement('a');u.href=URL.createObjectURL(blob);u.download=`${(it.name||'고객').replace(/[^\p{L}\p{N} _-]/gu,'')}_제안서_${it.date.replace(/\D/g,'').slice(0,8)}.json`;document.body.appendChild(u);u.click();u.remove();toast('파일로 내보냈습니다. 가져올 때 이 기기의 PIN이 필요합니다')}});
+let impFile=null;
+$('fImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const F=JSON.parse(await f.text());if(F.type!=='pb-proposal')throw 0;impFile=F;svOpen('파일 가져오기',`<p class="small">이 파일을 내보낸 기기의 PIN을 입력하세요.</p><input id="pin1" class="pinin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="내보낸 기기의 PIN"><div class="row" style="margin-top:14px"><button class="btn main" id="impGo" type="button">가져오기</button></div>`)}catch(x){toast('제안서 저장 파일이 아닙니다')}};
+function snapState(){const tot=S.rows.reduce((s,r)=>s+krw(r),0);return{v:1,name:S.client.name||'',date:(()=>{const d=new Date();return`${today()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`})(),total:tot,n:S.rows.length,
+  st:{rows:S.rows.map(r=>({...r,src:null,buy:isFinite(r.buy)?r.buy:null,eval:isFinite(r.eval)?r.eval:null})),accts:S.accts,accShow:S.accShow,client:S.client,target:S.target,picks:S.picks,keep:S.keep,ops:S.ops,memo:S.memo,fx:S.fx,fxNote:S.fxNote,ocrTotal:S.ocrTotal}}}
+function restoreState(it){const st=it.st;S=fresh();Object.assign(S,JSON.parse(JSON.stringify(st)));S.rows=S.rows.map(r=>({...r,buy:r.buy==null?NaN:r.buy,eval:r.eval==null?NaN:r.eval}));S.saveId=it.id;undo=[];nid=Math.max(0,...S.rows.map(r=>r.id||0))+1;$('thumbs').innerHTML='';$('ocrBox').hidden=true;$('zoom').hidden=true;S.max=5;go(5,true)}
+async function showSaves(){let a=[];try{a=await readSaves()}catch(x){toast('저장분을 열지 못했습니다');return}
+  svOpen('저장된 제안서',`<div class="row" style="justify-content:space-between"><span class="small">${a.length}건 · 이 기기에만 암호화 저장</span><div class="row"><button class="btn sm" id="svImp" type="button">파일 가져오기</button><button class="btn sm" id="svLock" type="button">잠그기</button></div></div>`+
+   (a.length?`<ul class="svl">${a.map(x=>`<li data-id="${esc(x.id)}"><div><b>${esc(x.name||'이름 없음')} 님</b><span class="small">${esc(x.date)} 저장 · ${x.n}종목 · ${eok(x.total||0)}원</span></div><div class="row"><button class="btn sm main" data-act="load" type="button">불러오기</button><button class="btn sm" data-act="exp" type="button">파일로</button><button class="btn sm" data-act="del" type="button">삭제</button></div></li>`).join('')}</ul>`:'<p class="small" style="margin-top:14px">아직 저장된 제안서가 없습니다. 5단계 최종 제안서에서 <b>제안서 저장</b>을 누르세요.</p>'))}
+$('bSaves').onclick=()=>requirePin(showSaves);
+$('oSave').onclick=()=>{if(!S.rows.length)return toast('저장할 내용이 없습니다');requirePin(async()=>{const a=await readSaves();const it=snapState();const i=S.saveId?a.findIndex(x=>x.id===S.saveId):-1;if(i>=0){it.id=S.saveId;a[i]=it}else{it.id='s'+Date.now();S.saveId=it.id;a.unshift(it)}if(await writeSaves(a))toast(i>=0?'저장한 제안서를 새 내용으로 덮어썼습니다':`${it.name||'고객'} 님 제안서를 저장했습니다`)})};
 
 go(1,true);
 if(!SET.pb)setTimeout(()=>toast('설정에서 담당 PB 정보를 먼저 입력해 두면 제안서에 표시됩니다'),800);
