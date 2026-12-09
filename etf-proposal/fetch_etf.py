@@ -429,6 +429,74 @@ def basic_comment(e):
     return (m.group(1) if m else s[:160]).strip()
 
 
+# ------------------------------------------------------------------ monthly market draft
+
+BENCH = [("국내 주식", "069500"), ("코스닥", "229200"), ("미국 주식(S&P500)", "360750"), ("미국 기술주(나스닥100)", "133690"),
+         ("국내 채권(국고채10년)", "148070"), ("미국 채권(10년 국채)", "305080"), ("금", "411060"), ("달러(원/달러)", "261240")]
+BRIEF_URL = "https://raw.githubusercontent.com/bluelagoon1222/Market-Brief-Korea/main/data/posts.json"
+MKT_PROMPT = """당신은 증권사 PB의 연금 고객 제안서에 들어갈 '월간 시장 점검'을 쓰는 애널리스트입니다.
+아래 [최근 1개월 자산별 수익률]과 [최근 한 달 사내 시황 메모]만 근거로, 한국어 존댓말로 두 단락을 쓰세요.
+- review: 지난 한 달 시장 흐름 리뷰 3~4문장. 무엇이 오르고 내렸는지와 그 이유.
+- outlook: 다음 달 시장 전망과 연금 포트폴리오 대응 방향 3~4문장. 단정하지 말고 '~할 수 있습니다' 같은 표현.
+규칙: 숫자는 표에 있는 수익률만 표에 적힌 그대로(예: +5.4%) 쓸 수 있습니다. 지수 레벨·금리 수준·목표치·날짜 등 다른 숫자는 절대 쓰지 마세요.
+특정 종목 매수 권유, 수익 보장 표현 금지. JSON {"review": "...", "outlook": "..."} 만 출력."""
+
+
+def make_market(etfs, today):
+    rows = []
+    for label, code in BENCH:
+        e = etfs.get(code)
+        if e and (e.get("r") or {}).get("1M") is not None:
+            rows.append({"label": label, "c": code, "n": e["n"], "r1m": e["r"]["1M"]})
+    res = {"rows": rows, "d": today.isoformat(), "review": None, "outlook": None}
+    if not rows:
+        return res
+    memo = []
+    try:
+        js = requests.get(BRIEF_URL, timeout=30).json()
+        cut = (dt.datetime.now(KST) - dt.timedelta(days=35)).strftime("%Y-%m-%d")
+        posts = [x for x in js.get("posts", []) if x.get("ch") in ("globalmktinsight", "miraebond", "eqmirae") and (x.get("time") or "") >= cut]
+        posts.sort(key=lambda x: x.get("time") or "", reverse=True)  # 최신 메모 우선(글자 수 제한)
+        step = max(1, len(posts) // 60)
+        for x in posts[::step]:
+            t = re.sub(r"\s+", " ", (x.get("draft") if x.get("draft") not in (None, "None") else None) or x.get("text") or "")[:220]
+            memo.append("- %s %s: %s" % ((x.get("time") or "")[:10], x.get("title") or "", t))
+        res["memo_n"] = len(posts)
+    except Exception as ex:  # noqa
+        log("brief fetch failed", str(ex)[:120])
+    table = "\n".join("- %s (%s): %+.1f%%" % (r["label"], r["n"], r["r1m"]) for r in rows)
+    allowed = set()
+    for r in rows:
+        v = "%.1f" % abs(r["r1m"])
+        allowed |= {v, v.rstrip("0").rstrip(".")}
+    prompt = MKT_PROMPT + "\n\n[최근 1개월 자산별 수익률]\n" + table + "\n\n[최근 한 달 사내 시황 메모]\n" + ("\n".join(memo)[:12000] or "(없음)")
+    for attempt in range(2):
+        txt, how = gemini(prompt)
+        if txt is None:
+            log("market AI stopped:", how)
+            break
+        try:
+            obj = json.loads(txt)
+        except Exception:  # noqa
+            m = re.search(r"\{.*\}", txt, flags=re.S)
+            obj = json.loads(m.group(0)) if m else {}
+        ok = True
+        for k in ("review", "outlook"):
+            t = re.sub(r"\s+", " ", str(obj.get(k) or "")).strip()
+            nums = re.findall(r"\d+(?:\.\d+)?", t)
+            bad = [n for n in nums if n not in allowed]
+            if len(t) < 60 or bad or BAN_RE.search(t):
+                log("market draft rejected", k, bad[:5], len(t))
+                ok = False
+            res[k] = t
+        if ok:
+            res["model"] = how
+            log("market draft ok", how)
+            return res
+        res["review"] = res["outlook"] = None
+    return res
+
+
 # ------------------------------------------------------------------ main
 
 def main():
@@ -552,6 +620,10 @@ def main():
             "units": {"aum": "억원", "amt": "백만원", "vol": "주", "r": "%", "fee": "%/년"}}
     save(os.path.join(a.out, "etf.json"), {"meta": meta, "etfs": out})
     save(os.path.join(a.out, "comments.json"), comments)
+    try:
+        save(os.path.join(a.out, "market.json"), make_market({e["c"]: e for e in out}, today))
+    except Exception as ex:  # noqa
+        log("market draft failed", ex)
     save(os.path.join(a.out, "tickers.json"), tickers)
     save(os.path.join(a.out, "status.json"), meta)
     with open(os.path.join(a.out, "log.txt"), "w", encoding="utf-8") as f:

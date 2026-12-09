@@ -99,6 +99,17 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
 .pg .hd .br{font-weight:900;letter-spacing:.06em;font-size:18px}.pg .hd .br i{font-style:normal;color:var(--or);margin:0 8px}
 .pg .hd .tt{font-size:15px;color:#cfe0f2;font-weight:600}
 .pg .ft{position:absolute;left:0;right:0;bottom:0;height:46px;border-top:4px solid var(--or);display:flex;align-items:center;justify-content:space-between;padding:0 36px;font-size:13px;color:#6b7682;background:#fff}
+.mk .mt{background:var(--soft);border-radius:14px;padding:12px 16px;margin:10px 0 14px}
+.mk .mth{font-weight:900;color:var(--navy);font-size:16px;margin-bottom:6px}.mk .mth span{font-weight:600;color:#6b7682;font-size:12.5px}
+.mk .mtr{display:grid;grid-template-columns:200px 1fr 70px;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid #e2e8ef}
+.mk .mtr:last-child{border-bottom:0}.mk .mtr b{text-align:right;font-size:16px}
+.mk .ml{font-weight:800;font-size:14.5px}.mk .ml small{display:block;font-weight:500;font-size:11.5px;color:#8a95a1}
+.mk .mb{position:relative;height:14px}.mk .mb::before{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid #b9c3cd}
+.mk .mb i{position:absolute;top:0;height:14px;border-radius:3px}.mk .mb i.up{left:50%;background:#E0453A}.mk .mb i.dn{right:50%;background:#2F6FDB}
+.mk .ms{margin-top:12px}.mk .msl{display:inline-block;background:var(--navy);color:#fff;font-weight:800;font-size:14px;border-radius:999px;padding:3px 14px;margin-bottom:6px}
+.mk .ms p{margin:6px 0;font-size:16.5px;line-height:1.7;word-break:keep-all}
+.pg.m .mk .ms p{font-size:19px}.pg.p .mk .ms p{font-size:15.5px;line-height:1.65}.pg.p .mk .mtr{grid-template-columns:170px 1fr 64px}
+.ocr{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfcfe}.ocr .or{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14.5px}.ocr .or.off{color:#9aa4ae}
 .pg .bd>.fit{height:100%}
 .pg .bd{position:absolute;left:36px;right:36px;top:92px;bottom:70px;overflow:hidden}
 .pg.p .bd{left:48px;right:48px;top:88px}
@@ -227,7 +238,9 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
   <h2>2. ETF 고르기</h2>
   <p class="lead" id="s2lead"></p>
   <div class="card">
-    <input type="search" id="q" placeholder="종목명 또는 종목코드 검색 (예: 반도체, 360750)" autocomplete="off">
+    <div class="row" style="gap:8px;flex-wrap:nowrap"><input type="search" id="q" placeholder="종목명 또는 종목코드 검색 (예: 반도체, 360750)" autocomplete="off" style="flex:1"><button type="button" class="btn sm" id="bPhoto" style="white-space:nowrap">📷 사진으로 담기</button></div>
+    <input type="file" id="fPhoto" accept="image/*" hidden>
+    <div id="ocrBox" hidden></div>
     <div style="margin-top:10px"><span class="lb">정렬</span><div class="chips" id="cSort"></div></div>
     <div style="margin-top:10px"><span class="lb">자산 구분</span><div class="chips" id="cCls"></div></div>
     <div style="margin-top:10px"><span class="lb">운용사</span><div class="chips" id="cMgr"></div></div>
@@ -258,10 +271,15 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
     <input type="text" id="iTitle" maxlength="40">
   </div>
   <div class="card">
-    <div class="row" style="justify-content:space-between"><label class="lb" for="iMarket" style="margin:0">시황 안내</label><button class="btn sm" type="button" id="bBrief">최신 시황 불러오기</button></div>
-    <div id="briefList" hidden></div>
-    <textarea id="iMarket" style="margin-top:8px;min-height:160px"></textarea>
-    <p class="small">줄을 바꾸면 문단이 나뉩니다. 첫 문단이 강조 박스로 나옵니다.</p>
+    <div class="row" style="justify-content:space-between"><b>월간 시장 점검</b><button class="btn sm pri" type="button" id="bBrief">AI 월간 시황 초안 불러오기</button></div>
+    <p class="small" id="mktInfo" style="margin:6px 0 0">AI 초안은 최근 1개월 자산별 수익률과 사내 시황 메모를 바탕으로 매 평일 저녁 새로 만들어집니다. 반드시 읽고 고쳐서 쓰세요.</p>
+    <label class="row" style="margin-top:10px;gap:6px;font-size:14px"><input type="checkbox" id="iMt"> 최근 1개월 자산별 수익률 표 넣기 (수집 데이터 자동)</label>
+    <div id="mtPrev" class="small" style="margin-top:6px"></div>
+    <label class="lb" for="iMarket" style="margin-top:12px">지난달 시장 리뷰</label>
+    <textarea id="iMarket" style="min-height:120px"></textarea>
+    <label class="lb" for="iOutlook" style="margin-top:10px">다음 달 전망·대응</label>
+    <textarea id="iOutlook" style="min-height:120px"></textarea>
+    <p class="small">줄을 바꾸면 문단이 나뉩니다. 리뷰·전망·표가 모두 비어 있으면 시황 페이지는 빠집니다.</p>
   </div>
   <div class="card"><span class="lb">ETF별 특징 코멘트</span><div id="cmList"></div></div>
   <div class="card">
@@ -305,7 +323,8 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
 'use strict';
 /* ====================================================================== settings */
 const DATA_URL='https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/etf-proposal-data/etf.json';
-const BRIEF_URL='https://raw.githubusercontent.com/bluelagoon1222/Market-Brief-Korea/main/data/posts.json';
+const MKT_URL='https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/etf-proposal-data/market.json';
+const BENCH=[['국내 주식','069500'],['코스닥','229200'],['미국 주식(S&P500)','360750'],['미국 기술주(나스닥100)','133690'],['국내 채권(국고채10년)','148070'],['미국 채권(10년 국채)','305080'],['금','411060'],['달러(원/달러)','261240']];
 const SHARE_API='https://script.google.com/macros/s/AKfycbxjrepTZyFLunmkhBiMKYMxPsIueFvF-y9qiqc1UC0r827oRuYiQ0BDqpuLfsZ_jwif/exec';            // 구글 Apps Script 웹 앱 주소 (공용 목록). 비어 있으면 이 기기에만 저장
 const LIMIT=70;
 const LS='etfp-v1',LSF='etfp-fav',LSP='etfp-pb',LSL='etfp-local',LSPW='etfp-pw';
@@ -324,7 +343,7 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}.${String(d.getMon
 
 /* ====================================================================== state */
 const DEF_CLOSE='오늘 제안드린 포트폴리오는 장기 연금 운용을 기준으로 구성했습니다. 시장 상황과 고객님의 목표에 맞춰 정기적으로 점검하고, 필요할 때 비중 조정을 함께 상의드리겠습니다.\n궁금하신 점은 언제든 편하게 연락 주십시오.';
-const blank=()=>({type:null,title:'',market:'',close:DEF_CLOSE,items:[],useW:true,layout:'m',step:1,max:1,id:null});
+const blank=()=>({type:null,title:'',market:'',outlook:'',mt:true,close:DEF_CLOSE,items:[],useW:true,layout:'m',step:1,max:1,id:null});
 let S=blank();
 try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&o.items)S=Object.assign(blank(),o)}catch(e){}
 const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
@@ -455,6 +474,43 @@ $('list').onclick=e=>{
   persist();renderList();render();
 };
 
+/* ====================================================================== photo -> ETF (Gemini via Apps Script) */
+$('bPhoto').onclick=()=>{
+  if(!SHARE_API){toast('공용 목록(Apps Script) 연결 후 쓸 수 있습니다',4000);return}
+  if(!confirm('[고객정보 주의]\n사진은 글자 인식을 위해 구글 AI(Gemini)로 전송됩니다.\n\n고객명·계좌번호·평가금액 등 고객 정보가 보이면 잘라내거나 가린 뒤 올려 주세요.\nETF 이름이나 종목코드만 보이면 충분합니다.\n\n(사진은 저장되지 않고 인식 후 바로 버려집니다.)\n\n계속할까요?'))return;
+  $('fPhoto').value='';$('fPhoto').click();
+};
+function shrink(file,max){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.85).split(',')[1])};im.onerror=()=>no(new Error('사진을 읽지 못했습니다'));im.src=u})}
+function matchEtf(x){
+  const code=String(x.code||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+  if(code&&MAP[code])return MAP[code];
+  const n=norm(x.name).toUpperCase();if(n.length<3)return null;
+  let best=null;
+  for(const e of D.etfs){const en=norm(e.n).toUpperCase();if(en===n)return e;if(!best&&(en.includes(n)||n.includes(en))&&Math.min(en.length,n.length)>=5)best=e}
+  return best;
+}
+$('fPhoto').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const box=$('ocrBox');box.hidden=false;box.innerHTML='<p class="small" style="margin-top:10px">사진을 읽는 중입니다… (5~20초)</p>';
+  let pw=localStorage.getItem(LSPW);if(!pw){pw=prompt('팀 비밀번호를 입력하세요 (처음 한 번만)');if(!pw){box.hidden=true;return}}
+  let res;
+  try{const img=await shrink(f,1800);res=await api('POST',{action:'ocr',pw,image:img,mime:'image/jpeg'});localStorage.setItem(LSPW,pw)}
+  catch(x){box.innerHTML=`<p class="small" style="margin-top:10px;color:var(--risk)">사진 인식 실패: ${esc(x.message||x)}</p>`;return}
+  const seen=new Set(),ok=[],bad=[],miss=[];
+  for(const x of res.items||[]){const m=matchEtf(x);
+    if(!m){if(x.name||x.code)miss.push(x);continue}
+    if(seen.has(m.c))continue;seen.add(m.c);
+    (eligible(m)?ok:bad).push(m)}
+  const inS=c=>S.items.some(i=>i.c===c);
+  box.innerHTML=`<div class="ocr"><b>사진에서 찾은 ETF ${ok.length+bad.length}개</b> <span class="small">체크한 것만 담습니다</span>
+    ${ok.map(m=>`<label class="or"><input type="checkbox" value="${m.c}" ${inS(m.c)?'disabled':'checked'}> ${esc(m.n)} <span class="small">${m.c}</span> ${badge(m,false)}${inS(m.c)?' <span class="small">(이미 담김)</span>':''}</label>`).join('')}
+    ${bad.map(m=>`<label class="or off"><input type="checkbox" disabled> ${esc(m.n)} <span class="small">${m.c} · ${S.type==='dc'?'퇴직연금':'이 계좌'}에서 매수 불가라 제외</span></label>`).join('')}
+    ${miss.length?`<p class="small" style="margin:6px 0 0">찾지 못한 항목(레버리지·인버스이거나 이름이 흐림): ${miss.map(x=>esc(x.name||x.code)).join(', ')}</p>`:''}
+    <div class="row" style="margin-top:8px;gap:8px"><button type="button" class="btn sm pri" id="bOcrAdd">체크한 ETF 담기</button><button type="button" class="btn sm" id="bOcrX">닫기</button></div></div>`;
+  $('bOcrX').onclick=()=>{box.hidden=true};
+  $('bOcrAdd').onclick=()=>{const cs=[...box.querySelectorAll('input:checked')].map(i=>i.value);cs.forEach(c=>{if(!inS(c))S.items.push({c,w:null,cm:null})});persist();renderList();render();box.hidden=true;toast(`${cs.length}개 담았습니다 (총 ${S.items.length}개)`,3500)};
+};
+
 /* ====================================================================== step 3: weights + 70% rule */
 function wstat(){
   const its=S.items.filter(i=>MAP[i.c]);
@@ -526,7 +582,7 @@ $('selList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d
 /* ====================================================================== step 4 */
 const autoCm=e=>e.ai||e.sum||'';
 function r4(){
-  $('iTitle').value=S.title;$('iMarket').value=S.market;$('iClose').value=S.close;
+  $('iTitle').value=S.title;$('iMarket').value=S.market;$('iOutlook').value=S.outlook||'';$('iMt').checked=S.mt!==false;mtPrev();$('iClose').value=S.close;
   $('cmList').innerHTML=S.items.map((it,k)=>{const e=MAP[it.c];if(!e)return'';const t=ART.pick(e);
     return `<div class="cm"><div class="h">${ART.svg(t,44)}<div><b>${esc(e.n)}</b><div class="small">${esc(t[1])} 그림 · ${e.ai?'AI 코멘트':'운용사 설명 기반'}</div></div></div>
     <textarea data-cm="${k}" aria-label="${esc(e.n)} 코멘트">${esc(it.cm??autoCm(e))}</textarea>
@@ -535,6 +591,8 @@ function r4(){
 }
 $('iTitle').oninput=e=>{S.title=e.target.value;persist()};
 $('iMarket').oninput=e=>{S.market=e.target.value;persist()};
+$('iOutlook').oninput=e=>{S.outlook=e.target.value;persist()};
+$('iMt').onchange=e=>{S.mt=e.target.checked;persist();mtPrev()};
 $('iClose').oninput=e=>{S.close=e.target.value;persist()};
 $('cmList').addEventListener('input',e=>{const k=e.target.dataset.cm;if(k!=null){S.items[+k].cm=e.target.value;persist()}});
 $('cmList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -543,17 +601,15 @@ $('cmList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=
   else if(d.dn4){const k=+d.dn4;[S.items[k+1],S.items[k]]=[S.items[k],S.items[k+1]]}
   else if(d.del4){S.items.splice(+d.del4,1)}
   persist();r4();render()};
-let BRIEF=null;
-$('bBrief').onclick=async()=>{
-  const box=$('briefList');if(!box.hidden){box.hidden=true;return}
-  box.hidden=false;box.innerHTML='<p class="small">불러오는 중…</p>';
-  try{
-    if(!BRIEF){const r=await fetch(BRIEF_URL+'?t='+Math.floor(Date.now()/300000));BRIEF=await r.json()}
-    const ps=(BRIEF.posts||[]).filter(p=>p.draft&&p.draft!=='None'&&['globalmktinsight','miraebond','eqmirae'].includes(p.ch)).slice(0,8);
-    box.innerHTML=ps.length?ps.map((p,i)=>`<div class="sv"><div><b>${esc(p.title)}</b><div class="small">${esc((p.time||'').replace('T',' ').slice(0,16))} · ${esc((BRIEF.channels[p.ch]||{}).name||'')}</div><div style="font-size:14px;margin-top:4px">${esc(p.draft)}</div></div><button type="button" class="btn sm" data-bi="${i}">넣기</button></div>`).join(''):'<p class="small">불러올 시황 문장이 없습니다.</p>';
-    box.onclick=e=>{const b=e.target.closest('[data-bi]');if(!b)return;const p=ps[+b.dataset.bi];S.market=(S.market.trim()?S.market.trim()+'\n':'')+p.draft;$('iMarket').value=S.market;persist();toast('시황 문장을 넣었습니다. 필요하면 고치세요')};
-  }catch(e){box.innerHTML='<p class="small">시황을 불러오지 못했습니다. 직접 입력해 주세요.</p>'}
-};
+function benchRows(){return BENCH.map(([l,c])=>{const e=MAP[c];return e&&e.r&&e.r['1M']!=null?{l,c,n:e.n,v:e.r['1M'],rd:e.rd}:null}).filter(Boolean)}
+function mtPrev(){const rs=benchRows();$('mtPrev').innerHTML=S.mt!==false&&rs.length?rs.map(r=>`${esc(r.l)} <b class="${cls(r.v)}">${pct(r.v)}</b>`).join(' · ')+` <span>(기준일 ${esc(rs[0].rd||'')})</span>`:''}
+$('bBrief').onclick=e=>withBusy(e.currentTarget,async()=>{
+  let m;try{const r=await fetch(MKT_URL+'?t='+Math.floor(Date.now()/600000),{cache:'no-store'});m=await r.json()}catch(x){toast('AI 시황 초안을 불러오지 못했습니다. 직접 입력해 주세요',4000);return}
+  if(!m.review&&!m.outlook){toast('오늘은 AI 초안이 없습니다(생성 실패). 직접 입력해 주세요',4000);return}
+  if((S.market.trim()||(S.outlook||'').trim())&&!confirm('지금 적힌 리뷰·전망을 AI 초안으로 바꿀까요?'))return;
+  S.market=m.review||'';S.outlook=m.outlook||'';$('iMarket').value=S.market;$('iOutlook').value=S.outlook;persist();
+  $('mktInfo').textContent=`AI 초안(${m.d} 생성)을 넣었습니다. 사실과 표현을 꼭 확인하고 고쳐서 쓰세요.`;toast('AI 초안을 넣었습니다. 읽고 고쳐 주세요',3500);
+});
 
 /* ====================================================================== step 5: build pages */
 function r5(){
@@ -581,9 +637,13 @@ function pages(){
     <div class="who" style="position:absolute;left:56px;right:56px;bottom:${m?'110px':'70px'}">${OUT.client?`<b>${esc(OUT.client)} 고객님</b><br>`:''}${esc(today())}${OUT.pb?` · 담당 ${esc(OUT.pb)}`:''}${OUT.br?`<br>${esc(OUT.br)}`:''}</div>
     <div class="band" style="bottom:0"></div></div>`);
   // 2 market
-  const paras=S.market.split(/\n+/).map(s=>s.trim()).filter(Boolean);
-  if(paras.length){
-    out.push(frame(`<div class="mk"><div class="ttl"><small>MARKET VIEW</small>시장 점검</div><div class="mkbox"><p style="margin:0;font-weight:700">${esc(paras[0])}</p></div><div style="margin-top:22px">${paras.slice(1).map(p=>`<p>${esc(p)}</p>`).join('')}</div></div>`));
+  const paras=S.market.split(/\n+/).map(s=>s.trim()).filter(Boolean),outs=(S.outlook||'').split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  const brs=S.mt!==false?benchRows():[];
+  if(paras.length||outs.length||brs.length){
+    const mx=Math.max(...brs.map(r=>Math.abs(r.v)),1);
+    const tb=brs.length?`<div class="mt"><div class="mth">최근 1개월 자산별 수익률 <span>(대표 ETF 기준 · ${esc(brs[0].rd||'')})</span></div>${brs.map(r=>`<div class="mtr"><div class="ml">${esc(r.l)}<small>${esc(r.n)}</small></div><div class="mb"><i class="${r.v>=0?'up':'dn'}" style="width:${Math.abs(r.v)/mx*50}%"></i></div><b class="${cls(r.v)}">${pct(r.v)}</b></div>`).join('')}</div>`:'';
+    const sec=(lab,ps)=>ps.length?`<div class="ms"><div class="msl">${lab}</div>${ps.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`:'';
+    out.push(frame(`<div class="mk"><div class="ttl"><small>MARKET VIEW</small>월간 시장 점검</div>${m?`${tb}${sec('지난달 리뷰',paras)}${sec('다음 달 전망',outs)}`:`<div style="display:grid;grid-template-columns:${tb?'470px 1fr':'1fr'};gap:30px;align-items:start">${tb?`<div>${tb}</div>`:''}<div>${sec('지난달 리뷰',paras)}${sec('다음 달 전망',outs)}</div></div>`}</div>`));
   }
   // 3 portfolio summary
   const big=its.length>8;
@@ -723,7 +783,7 @@ document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=e=>outCheck()&&withB
 /* ====================================================================== shared save (고객명·PB명 제외) */
 function payload(){
   // 저장 데이터에는 고객명·담당 PB·지점 칸이 아예 없다
-  return {v:1,type:S.type,title:S.title,market:S.market,close:S.close,useW:S.useW,layout:S.layout,items:S.items.map(i=>({c:i.c,w:i.w,cm:i.cm}))};
+  return {v:1,type:S.type,title:S.title,market:S.market,outlook:S.outlook||'',mt:S.mt!==false,close:S.close,useW:S.useW,layout:S.layout,items:S.items.map(i=>({c:i.c,w:i.w,cm:i.cm}))};
 }
 function nameLeak(p){
   const names=[OUT.client,OUT.pb].map(s=>(s||'').replace(/\s*(PB|고객님|님)$/,'').trim()).filter(s=>s.length>=2);
@@ -752,7 +812,7 @@ async function renderSaved(){
   box.innerHTML=rows.length?rows.map(r=>`<div class="sv"><div><b>${esc(r.title||'(제목 없음)')}</b><div class="small">${r.type==='dc'?'DC·IRP':'연금저축'} · ETF ${r.n}개 · ${esc(r.t||'')}</div></div><div class="row"><button type="button" class="btn sm pri" data-load="${esc(r.id)}">불러오기</button><button type="button" class="btn sm" data-rm="${esc(r.id)}">삭제</button></div></div>`).join(''):'<p class="small">저장된 제안서가 없습니다.</p>';
   box.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.load){let p;if(SHARE_API){try{p=(await api('GET',null,{action:'get',id:b.dataset.load})).data}catch(x){toast('불러오지 못했습니다');return}}else p=(localList().find(x=>x.id===b.dataset.load)||{}).data;
-      if(!p)return;S=Object.assign(blank(),{type:p.type,title:p.title,market:p.market,close:p.close,useW:p.useW,layout:p.layout||'m',items:p.items||[],id:b.dataset.load,step:3,max:5});
+      if(!p)return;S=Object.assign(blank(),{type:p.type,title:p.title,market:p.market,outlook:p.outlook||'',mt:p.mt!==false,close:p.close,useW:p.useW,layout:p.layout||'m',items:p.items||[],id:b.dataset.load,step:3,max:5});
       const gone=S.items.filter(i=>!MAP[i.c]||!eligible(MAP[i.c]));if(gone.length){S.items=S.items.filter(i=>!gone.includes(i));toast(`${gone.length}개 ETF는 현재 목록에 없어 뺐습니다`,4000)}
       persist();render();toast('불러왔습니다. 고칠 부분을 수정하세요');}
     if(b.dataset.rm){if(!confirm('이 제안서를 목록에서 삭제할까요?'))return;
