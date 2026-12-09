@@ -373,7 +373,7 @@ $('typeBtns').onclick=e=>{
 /* ====================================================================== step 2 */
 const SORTS=[['r1y','1년 수익률'],['r6m','6개월'],['r3m','3개월'],['r1m','1개월'],['vol','거래량'],['amt','거래대금'],['aum','순자산']];
 const SKEY={r1y:e=>e.r&&e.r['1Y'],r6m:e=>e.r&&e.r['6M'],r3m:e=>e.r&&e.r['3M'],r1m:e=>e.r&&e.r['1M'],vol:e=>e.vol,amt:e=>e.amt,aum:e=>e.aum};
-const CLS=['전체','국내주식','해외주식','채권','채권혼합','TDF','커버드콜','리츠','원자재','기타'];
+const CLS=['전체','국내주식','해외주식','채권','금리형','채권혼합','TDF','커버드콜','리츠','원자재','기타'];
 function mgrs(){const c={};for(const e of D.etfs)if(eligible(e)&&e.m)c[e.m]=(c[e.m]||0)+(e.aum||0);return Object.keys(c).sort((a,b)=>c[b]-c[a])}
 const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
 function filtered(){
@@ -444,7 +444,7 @@ function adviceText(st){
   let left=ex;const cuts=[];
   for(const i of risks){if(left<=0)break;const c=Math.min(num(i.w),left);cuts.push([i,c]);left=r2(left-c)}
   const cutTxt=cuts.map(([i,c])=>`<b>${esc(MAP[i.c].n)}</b> ${f1(num(i.w))}% → ${f1(num(i.w)-c)}%`).join(', ');
-  const add=safes.length?` 줄인 ${f1(ex)}%p는 <b>${esc(MAP[safes[0].c].n)}</b> 등 안전자산 ETF로 옮기세요.`:` 그리고 채권·채권혼합·TDF 같은 <b>100% 가능(안전자산)</b> ETF를 담아 ${f1(ex)}%p를 채우세요.`;
+  const add=safes.length?` 줄인 ${f1(ex)}%p는 <b>${esc(MAP[safes[0].c].n)}</b> 등 안전자산 ETF로 옮기세요.`:` 그리고 채권·금리형·채권혼합·TDF 같은 <b>100% 가능(안전자산)</b> ETF를 담아 ${f1(ex)}%p를 채우세요.`;
   return {html:`줄이는 방법: ${cutTxt}.${add}`,cuts,safes};
 }
 function autoFix(){

@@ -45,7 +45,6 @@ DEADLINE = 38 * 60
 LOG = []
 
 LEV_INV_RE = re.compile(r"레버리지|인버스|곱버스|\b[23]X\b|\(2X\)|2X|울트라", re.I)
-FUT_RE = re.compile(r"선물|합성")
 CASH_RE = re.compile(r"현금|예금|설정현금|원화|예치금|외화|^달러$|\bCASH\b|\bMMF\b|콜론|\bRP\b|레포", re.I)
 DERIV_RE = re.compile(r"선물|옵션|스왑|선물환|FUTURE|OPTION|SWAP|\d{4}년\s?\d{1,2}월물|^F\s?\d{6}|^[CP]\s?\d{6}", re.I)
 BAN_RE = re.compile(r"추천|유망|보장|확실|반드시|무조건|대박|강력|매수하|매수를")
@@ -124,46 +123,54 @@ def asset_mix(nv):
     return m
 
 
+RATE_RE = re.compile(r"CD금리|CD1년|KOFR|SOFR|머니마켓|단기자금|전단채")
+BOND_RE = re.compile(r"채권|국채|국고채|회사채|금융채|특수채|은행채|통안|물가채|국공채|단기채")
+EQ_IN_BOND_TAB = re.compile(r"S&P|나스닥|주식|배당|200|리츠")
+
+
 def classify(name, tab, nv, mix):
-    """-> (asset class label, dc, dc_reason, ps). dc: safe | risk | no | unk ; ps: ok | no"""
-    deriv, eq = mix.get("DERIVATIVES"), mix.get("EQUITY")
-    idx = (nv or {}).get("etfBaseIndex") or ""
-    # asset class (filter chips on the page)
-    if "TDF" in name or "TRF" in name:
+    """-> (asset class label, dc, dc_reason, ps). dc: safe | risk | no | unk ; ps: ok | no
+    퇴직연금 규정: 레버리지·인버스만 투자 불가(수집 단계에서 이미 전부 제외). 지수추종 선물·합성 ETF는 위험자산으로 편입 가능.
+    안전자산 = 채권형(투자적격) · 채권혼합형 · 적격 TDF · CD금리/KOFR/SOFR/머니마켓 등 금리형(합성 포함) · 국채선물.
+    애매하면 위험자산(70% 한도)으로 보수적으로 둔다. 예외는 overrides.json 으로 보정."""
+    up = name.upper()
+    if "TDF" in up or "TRF" in up:
         cls = "TDF"
-    elif "채권혼합" in name or ("혼합" in name and ("채권" in name or "국채" in name)):
+    elif "혼합" in name and BOND_RE.search(name):
         cls = "채권혼합"
-    elif tab == 6:
-        cls = "채권"
+    elif RATE_RE.search(up):
+        cls = "금리형"
     elif "리츠" in name or "부동산" in name:
         cls = "리츠"
+    elif BOND_RE.search(name) or (tab == 6 and not EQ_IN_BOND_TAB.search(up)):
+        cls = "채권"
     elif "커버드콜" in name or "프리미엄" in name or "타겟위클리" in name:
         cls = "커버드콜"
     elif tab == 5 or "금현물" in name or "골드" in name:
         cls = "원자재"
     else:
         cls = TAB_NAME.get(tab, "기타")
+        if cls == "국내파생":
+            cls = "커버드콜" if "커버드콜" in name else "국내주식"
+        elif cls == "채권":  # 채권 탭이지만 이름상 주식형(예: S&P500 엔화노출)
+            cls = "해외주식" if re.search(r"미국|글로벌|S&P|나스닥", up) else "기타"
 
     ps = "ok"
-    if FUT_RE.search(name):
-        return cls, "no", "선물·합성형(파생상품 위험평가액 40% 초과)", ps
-    if tab == 3:
-        return cls, "no", "국내 파생형", ps
-    if deriv is not None and deriv > 40:
-        return cls, "no", "파생상품 비중 %.0f%%(40%% 초과)" % deriv, ps
-    if not nv:
-        return cls, "unk", "상세 데이터 없음", ps
     if cls == "TDF":
-        return cls, "safe", "적격 TDF(안전자산)", ps
+        if "적격" in name:
+            return cls, "safe", "적격 TDF(안전자산)", ps
+        return cls, "risk", "'적격' 표시 없는 TDF/TRF(보수적으로 위험자산)", ps
     if cls == "채권혼합":
-        if eq is not None and eq > 50.5:
-            return cls, "risk", "주식 비중 %.0f%%" % eq, ps
         return cls, "safe", "채권혼합형(안전자산)", ps
+    if cls == "금리형":
+        return cls, "safe", "CD금리·KOFR·SOFR·머니마켓 등 금리형(안전자산)", ps
     if cls == "채권":
-        if "커버드콜" in name or "프리미엄" in name or (eq is not None and eq > 40):
-            return cls, "risk", "채권형이나 옵션·주식 편입(보수적으로 위험자산)", ps
+        if "하이일드" in name:
+            return cls, "risk", "하이일드(투기등급) 채권(위험자산)", ps
+        if "커버드콜" in name or "프리미엄" in name or "타겟" in name:
+            return cls, "risk", "채권형이나 옵션 전략 포함(보수적으로 위험자산)", ps
         return cls, "safe", "채권형(안전자산)", ps
-    return cls, "risk", "위험자산", ps
+    return cls, "risk", "위험자산(70% 한도)", ps
 
 
 # ------------------------------------------------------------------ holdings
@@ -236,6 +243,27 @@ def yahoo_spark(h, symbols):
     return out
 
 
+def yahoo_chart(h, symbols, budget=150):
+    """Per-symbol fallback when spark is refused."""
+    out = {}
+    for sym in symbols[:budget]:
+        if left() < 360:
+            break
+        try:
+            js = h.get("https://query1.finance.yahoo.com/v8/finance/chart/%s" % sym, YH,
+                       params={"range": "5d", "interval": "1d"}, tries=1, sleep=0.15)
+            meta = ((js.get("chart") or {}).get("result") or [{}])[0].get("meta") or {}
+            px, cur = meta.get("regularMarketPrice") or meta.get("previousClose"), (meta.get("currency") or "USD")
+            if cur in ("GBp", "GBX") and px:
+                px, cur = px / 100.0, "GBP"
+            if px:
+                out[sym] = (float(px), cur.upper())
+        except Exception:  # noqa
+            pass
+    log("yahoo chart fallback:", len(out), "/", min(len(symbols), budget))
+    return out
+
+
 def order_overseas(h, etfs, tickers, budget):
     """For ETFs whose top holdings carry no weight, order them by estimated value = shares x price (KRW)."""
     need = [e for e in etfs.values() if e.get("_top") and not any(r["w"] for r in e["_top"])]
@@ -268,8 +296,12 @@ def order_overseas(h, etfs, tickers, budget):
             names[k] = sym
             syms.add(sym)
     px = yahoo_spark(h, sorted(syms))
+    if len(px) < len(syms) * 0.5:
+        px.update(yahoo_chart(h, sorted(syms - set(px))))
     curs = sorted({c for _, c in px.values() if c != "KRW"})
     fx = yahoo_spark(h, ["%sKRW=X" % c for c in curs]) if curs else {}
+    if curs and len(fx) < len(curs):
+        fx.update(yahoo_chart(h, ["%sKRW=X" % c for c in curs if "%sKRW=X" % c not in fx]))
     rate = {"KRW": 1.0}
     for c in curs:
         v = fx.get("%sKRW=X" % c)
@@ -310,22 +342,30 @@ def gemini(prompt):
         return None, "nokey"
     models = [os.environ.get("GEMINI_MODEL")] if os.environ.get("GEMINI_MODEL") else \
         ["gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-flash-latest"]
+    last = "nomodel"
     for m in models:
-        try:
-            r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s" % (m, key),
-                              json={"contents": [{"parts": [{"text": prompt}]}],
-                                    "generationConfig": {"responseMimeType": "application/json", "temperature": 0.3}},
-                              timeout=90)
-            j = r.json()
-            if "candidates" in j:
-                return j["candidates"][0]["content"]["parts"][0]["text"], m
-            log("gemini", m, r.status_code, str(j)[:160])
-            if r.status_code != 404:
-                return None, "err%s" % r.status_code
-        except Exception as e:  # noqa
-            log("gemini fail", m, str(e)[:120])
-            return None, "exc"
-    return None, "nomodel"
+        for attempt in range(3):
+            try:
+                r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s" % (m, key),
+                                  json={"contents": [{"parts": [{"text": prompt}]}],
+                                        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.3}},
+                                  timeout=90)
+                j = r.json()
+                if "candidates" in j:
+                    return j["candidates"][0]["content"]["parts"][0]["text"], m
+                log("gemini", m, r.status_code, str(j)[:160])
+                last = "err%s" % r.status_code
+                if r.status_code in (400, 401, 403):
+                    return None, last          # key problem: no point trying other models
+                if r.status_code in (429, 500, 503) and attempt < 2:
+                    time.sleep(8 * (attempt + 1))
+                    continue
+                break                          # 404 / repeated 5xx -> next model
+            except Exception as e:  # noqa
+                log("gemini fail", m, str(e)[:120])
+                last = "exc"
+                break
+    return None, last
 
 
 def valid_comment(text, e):
