@@ -192,7 +192,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
 .ec .meta2{font-size:13.5px;color:#4b5762;line-height:1.6}
 .pg.p .ecs{display:grid;grid-template-columns:1fr 1fr;gap:36px;height:100%}
 .pg.p .ec .h .n{font-size:22px}.pg.p .ec .hl p{font-size:15.5px;line-height:1.6}.pg.p .ec .kv b{font-size:16px}.pg.p .ec .tp{font-size:13.5px}.pg.p .ec{gap:10px}.pg.p .ec .tp td{padding:4px}
-.close p{font-size:16.5px;line-height:1.7;word-break:keep-all;margin:0 0 7px}
+.close p{font-size:20px;line-height:1.8;word-break:keep-all;margin:0 0 14px}
 .sign{margin-top:26px;border-top:2px solid var(--navy);padding-top:16px;font-size:18px;display:flex;justify-content:space-between;align-items:flex-end}
 .sign b{font-size:24px;color:var(--navy)}
 .disc{position:absolute;left:0;right:0;bottom:0;font-size:12px;color:#6b7682;line-height:1.55;border-top:1px solid var(--line);padding-top:10px}
@@ -212,7 +212,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
 .pg.m .ec .tp{font-size:20px}.pg.m .ec .tp .lab{font-size:20px}.pg.m .ec .tp td{padding:10px 4px}.pg.m .ec .tp td.r{width:110px}
 .pg.m .ec .tp .bar{height:10px}
 .pg.m .note{font-size:15px}
-.pg.m .close p{font-size:20px;line-height:1.75;margin-bottom:12px}
+.pg.m .close p{font-size:25px}
 .pg.m .disc{font-size:14px}
 </style>
 </head>
@@ -290,9 +290,11 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
     <textarea id="iMarket" style="min-height:120px"></textarea>
     <label class="lb" for="iOutlook" style="margin-top:10px">다음 달 전망·대응</label>
     <textarea id="iOutlook" style="min-height:120px"></textarea>
-    <label class="lb" for="iCmt" style="margin-top:10px">시황 코멘트 (하우스뷰 등, 월간 시장 점검 아래에 들어감)</label>
-    <textarea id="iCmt" style="min-height:140px" placeholder="예) 월간 펀드 판매 자료의 '글로벌 시황'을 붙여넣으세요. 한 번 넣으면 이 기기에 기억됩니다."></textarea>
-    <p class="small">줄을 바꾸면 문단이 나뉩니다. 시황 코멘트는 이 기기에만 기억되고 공용 목록에는 저장되지 않습니다(사내 자료 보호). 리뷰·전망·코멘트·표가 모두 비어 있으면 시황 페이지는 빠집니다.</p>
+    <span class="lb" style="margin-top:12px">시황 코멘트 (월간 시장 점검 아래에 들어감)</span>
+    <div class="chips" id="cCmt"><button type="button" class="chip" data-cm="def">기본값</button><button type="button" class="chip" data-cm="own">직접 입력</button><button type="button" class="chip" data-cm="off">넣지 않음</button></div>
+    <div id="cmtDef" class="small" style="margin-top:8px;white-space:pre-line;background:#fff7ef;border-radius:8px;padding:8px 10px"></div>
+    <textarea id="iCmt" style="min-height:140px;margin-top:8px" placeholder="직접 쓴 시황 코멘트. 이 기기에 기억됩니다."></textarea>
+    <p class="small">줄을 바꾸면 문단이 나뉩니다. 리뷰·전망·코멘트·표가 모두 비어 있으면 시황 페이지는 빠집니다.</p>
   </div>
   <div class="card"><span class="lb">ETF별 특징 코멘트</span><div id="cmList"></div></div>
   <div class="card">
@@ -355,18 +357,11 @@ function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');cl
 const today=()=>{const d=new Date();return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`};
 
 /* ====================================================================== state */
-const DEF_CLOSE=['오늘 제안드린 포트폴리오는 최근 국내외 시장 흐름과 금리·환율 여건을 두루 살펴, 고객님의 연금 자산이 긴 시간 안정적으로 성장해 갈 수 있도록 정성껏 구성하였습니다.',
- '편입한 ETF는 현재의 시장 환경에서 각자의 역할을 충실히 해낼 것으로 판단되는 자산을 중심으로 신중하게 선정하였습니다.',
- '다만 시장은 언제든 예상과 다른 방향으로 움직일 수 있으며, 지나온 성과가 앞으로의 수익을 약속하지는 않습니다.',
- '최종적인 투자 판단은 고객님께서 내려 주셔야 하며, 그 결과 또한 고객님께 귀속된다는 점을 정중히 말씀드립니다.',
- '고객님의 투자 성향과 자금 계획, 은퇴 시점을 함께 헤아리시어 각 ETF의 비중을 알맞게 조절하시기를 권해 드립니다.',
- '한 번에 매수하시기보다 시기를 나누어 분할 매수하시면, 시장의 등락에 따른 부담을 한결 덜어 내실 수 있습니다.',
- '연금은 긴 호흡으로 가꾸어 가는 자산인 만큼, 단기적인 등락보다는 꾸준한 점검과 균형 있는 관리가 무엇보다 소중합니다.',
- '저희는 정기적으로 포트폴리오를 함께 살펴보며, 시장의 변화에 맞춘 조정 방안을 성심껏 안내해 드리겠습니다.',
- '궁금하신 점이나 상의하고 싶으신 내용이 있으시면 언제든 편안하게 연락 주십시오.',
- '고객님의 든든한 노후 준비 여정에 늘 곁에서 함께하겠습니다. 감사합니다.'].join('\n');
-const OLD_CLOSE='오늘 제안드린 포트폴리오는 장기 연금 운용을 기준으로 구성했습니다.';
-const blank=()=>({type:null,title:'',market:'',outlook:'',cmt:localStorage.getItem('etfp-cmt')||'',mt:true,close:DEF_CLOSE,items:[],useW:true,layout:'m',step:1,max:1,id:null});
+const DEF_CLOSE='오늘 제안드린 포트폴리오는 장기 연금 운용을 기준으로 구성했습니다. 시장 상황과 고객님의 목표에 맞춰 정기적으로 점검하고, 필요할 때 비중 조정을 함께 상의드리겠습니다.\n궁금하신 점은 언제든 편하게 연락 주십시오.';
+const OLD_CLOSE='오늘 제안드린 포트폴리오는 최근 국내외 시장 흐름과 금리·환율 여건을 두루 살펴';
+const DEF_CMT_LABEL='2026년 12월 회사 월간 시황';
+const DEF_CMT="- 미국은 불확실한 시장 환경 속에서도 기업이익의 성장세가 유지되는 가운데, 엔비디아 젠슨 황 CEO의 복귀로 엔비디아의 경영 불확실성이 완화되었으나 AI투자에 대한 우려가 완전히 해소된 것은 아니라는 판단임. 고금리 장기화에 따른 자금조달 부담과 AI 투자수익성에 대한 우려는 여전히 남아 있음. 따라서 자체 이익 창출력을 가진 미국 대형기업 및 기술주 외 헬스케어, 필수소비재 등 다양한 업종으로 분산하여 시장 변동성에 대응할 필요가 있음.\n- 한국은 반도체 중심의 이익 개선은 긍정적이나, 높은 업종 집중도와 글로벌 AI 투자심리 변화에 따른 외국인 수급 변동성에 유의할 필요가 있음. 반도체 업황과 기업이익 전망을 지속적으로 점검하는 한편, 변동성 관리가 필요한 시점으로 판단됨.\n- 유럽은 상대적으로 낮은 AI 산업 의존도에 힘입어 최근 시장 조정 국면에서 상대적으로 양호한 흐름을 보였으나 경기 둔화와 재정 부담으로 중장기 상승 여력은 제한적일 것으로 보고 있음. 중국은 미국 첨단산업 규제 강화와 내수 회복 지연, 제한적인 정책 부양 여력으로 선별적 접근이 필요함. 일본은 금융, 산업재 등 비 AI업종의 이익 성장이 시장 하방을 지지할 수 있으나, 통화정책 정상화와 확장 재정에 따른 장기금리 상승 부담이 존재함.\n- 채권은 미국과 한국의 통화정책 및 경기 여건을 구분하여 접근할 필요가 있음. 미국은 인플레이션과 통화긴축 우려가 지속되고 있어, 당분간 단기채 중심의 투자전략이 유효할 것으로 판단됨. 반면 한국은 반도체 수출 호조에도 불구하고, 내수 회복이 제한적인 가운데 금리 안정 가능성을 고려하여 듀레이션을 시장 중립 수준까지 확대하는 전략을 검토할 필요가 있음.";
+const blank=()=>({type:null,title:'',market:'',outlook:'',cmt:localStorage.getItem('etfp-cmt')||'',cmtMode:'def',mt:true,close:DEF_CLOSE,items:[],useW:true,layout:'m',step:1,max:1,id:null});
 let S=blank();
 try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&o.items)S=Object.assign(blank(),o);if((S.close||'').startsWith(OLD_CLOSE))S.close=DEF_CLOSE}catch(e){}
 const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
@@ -611,7 +606,7 @@ $('selList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d
 /* ====================================================================== step 4 */
 const autoCm=e=>e.ai||e.sum||'';
 function r4(){
-  $('iTitle').value=S.title;$('iMarket').value=S.market;$('iOutlook').value=S.outlook||'';if(!(S.cmt||'').trim()&&localStorage.getItem(LSC))S.cmt=localStorage.getItem(LSC);$('iCmt').value=S.cmt||'';$('iMt').checked=S.mt!==false;mtPrev();$('iClose').value=S.close;
+  $('iTitle').value=S.title;$('iMarket').value=S.market;$('iOutlook').value=S.outlook||'';if(!(S.cmt||'').trim()&&localStorage.getItem(LSC))S.cmt=localStorage.getItem(LSC);$('iCmt').value=S.cmt||'';cmtUI();$('iMt').checked=S.mt!==false;mtPrev();$('iClose').value=S.close;
   $('cmList').innerHTML=S.items.map((it,k)=>{const e=MAP[it.c];if(!e)return'';const t=ART.pick(e);
     return `<div class="cm"><div class="h">${ART.svg(t,44)}<div><b>${esc(e.n)}</b><div class="small">${esc(t[1])} 그림 · ${e.ai?'AI 코멘트':'운용사 설명 기반'}</div></div></div>
     <textarea data-cm="${k}" aria-label="${esc(e.n)} 코멘트">${esc(it.cm??autoCm(e))}</textarea>
@@ -622,6 +617,8 @@ $('iTitle').oninput=e=>{S.title=e.target.value;persist()};
 $('iMarket').oninput=e=>{S.market=e.target.value;persist()};
 $('iOutlook').oninput=e=>{S.outlook=e.target.value;persist()};
 $('iCmt').oninput=e=>{S.cmt=e.target.value;localStorage.setItem(LSC,S.cmt);persist()};
+function cmtUI(){const md=S.cmtMode||'def';document.querySelectorAll('#cCmt .chip').forEach(b=>{b.classList.toggle('on',b.dataset.cm===md);if(b.dataset.cm==='def')b.textContent='기본값: '+DEF_CMT_LABEL});$('cmtDef').hidden=md!=='def';$('cmtDef').textContent=DEF_CMT;$('iCmt').hidden=md!=='own'}
+$('cCmt').onclick=e=>{const b=e.target.closest('[data-cm]');if(!b)return;S.cmtMode=b.dataset.cm;persist();cmtUI()};
 $('iMt').onchange=e=>{S.mt=e.target.checked;persist();mtPrev()};
 $('iClose').oninput=e=>{S.close=e.target.value;persist()};
 $('cmList').addEventListener('input',e=>{const k=e.target.dataset.cm;if(k!=null){S.items[+k].cm=e.target.value;persist()}});
@@ -668,7 +665,7 @@ function pages(){
     <div class="who" style="position:absolute;left:56px;right:56px;bottom:${m?'110px':'70px'}">${OUT.client?`<b>${esc(OUT.client)} 고객님</b><br>`:''}${esc(today())}${pbFull()?` · 담당 ${esc(pbFull())}`:''}${OUT.br?`<br>${esc(OUT.br)}`:''}</div>
     <div class="band" style="bottom:0"></div></div>`);
   // 2 market
-  const paras=S.market.split(/\n+/).map(s=>s.trim()).filter(Boolean),outs=(S.outlook||'').split(/\n+/).map(s=>s.trim()).filter(Boolean),cms=(S.cmt||'').split(/\n+/).map(s=>s.trim().replace(/^[-–·•]\s*/,'')).filter(Boolean);
+  const paras=S.market.split(/\n+/).map(s=>s.trim()).filter(Boolean),outs=(S.outlook||'').split(/\n+/).map(s=>s.trim()).filter(Boolean),cms=((S.cmtMode||'def')==='def'?DEF_CMT:(S.cmtMode==='own'?(S.cmt||''):'')).split(/\n+/).map(s=>s.trim().replace(/^[-–·•]\s*/,'')).filter(Boolean);
   const brs=S.mt!==false?benchRows():[];
   if(paras.length||outs.length||cms.length||brs.length){
     const mx=Math.max(...brs.map(r=>Math.abs(r.v)),1);
@@ -816,7 +813,7 @@ document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=e=>outCheck()&&withB
 /* ====================================================================== shared save (고객명·PB명 제외) */
 function payload(){
   // 저장 데이터에는 고객명·담당 PB·지점 칸이 아예 없다
-  return {v:1,type:S.type,title:S.title,market:S.market,outlook:S.outlook||'',mt:S.mt!==false,close:S.close,useW:S.useW,layout:S.layout,items:S.items.map(i=>({c:i.c,w:i.w,cm:i.cm}))};
+  return {v:1,type:S.type,title:S.title,market:S.market,outlook:S.outlook||'',mt:S.mt!==false,cmtMode:S.cmtMode||'def',close:S.close,useW:S.useW,layout:S.layout,items:S.items.map(i=>({c:i.c,w:i.w,cm:i.cm}))};
 }
 function nameLeak(p){
   const names=[OUT.client,OUT.pb].map(s=>(s||'').replace(/\s*(PB|고객님|님)$/,'').trim()).filter(s=>s.length>=2);
@@ -845,7 +842,7 @@ async function renderSaved(){
   box.innerHTML=rows.length?rows.map(r=>`<div class="sv"><div><b>${esc(r.title||'(제목 없음)')}</b><div class="small">${r.type==='dc'?'DC·IRP':'연금저축'} · ETF ${r.n}개 · ${esc(r.t||'')}</div></div><div class="row"><button type="button" class="btn sm pri" data-load="${esc(r.id)}">불러오기</button><button type="button" class="btn sm" data-rm="${esc(r.id)}">삭제</button></div></div>`).join(''):'<p class="small">저장된 제안서가 없습니다.</p>';
   box.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.load){let p;if(SHARE_API){try{p=(await api('GET',null,{action:'get',id:b.dataset.load})).data}catch(x){toast('불러오지 못했습니다');return}}else p=(localList().find(x=>x.id===b.dataset.load)||{}).data;
-      if(!p)return;S=Object.assign(blank(),{type:p.type,title:p.title,market:p.market,outlook:p.outlook||'',mt:p.mt!==false,close:p.close,useW:p.useW,layout:p.layout||'m',items:p.items||[],id:b.dataset.load,step:3,max:5});
+      if(!p)return;S=Object.assign(blank(),{type:p.type,title:p.title,market:p.market,outlook:p.outlook||'',mt:p.mt!==false,cmtMode:p.cmtMode||'def',close:p.close,useW:p.useW,layout:p.layout||'m',items:p.items||[],id:b.dataset.load,step:3,max:5});
       const gone=S.items.filter(i=>!MAP[i.c]||!eligible(MAP[i.c]));if(gone.length){S.items=S.items.filter(i=>!gone.includes(i));toast(`${gone.length}개 ETF는 현재 목록에 없어 뺐습니다`,4000)}
       persist();render();toast('불러왔습니다. 고칠 부분을 수정하세요');}
     if(b.dataset.rm){if(!confirm('이 제안서를 목록에서 삭제할까요?'))return;
