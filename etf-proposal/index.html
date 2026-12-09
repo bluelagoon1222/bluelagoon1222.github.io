@@ -109,9 +109,10 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
 .mk .ml{font-weight:800;font-size:14.5px}.mk .ml small{display:block;font-weight:500;font-size:11.5px;color:#8a95a1}
 .mk .mb{position:relative;height:14px}.mk .mb::before{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid #b9c3cd}
 .mk .mb i{position:absolute;top:0;height:14px;border-radius:3px}.mk .mb i.up{left:50%;background:#E0453A}.mk .mb i.dn{right:50%;background:#2F6FDB}
-.mk .ms{margin-top:12px}.mk .msl{display:inline-block;background:var(--navy);color:#fff;font-weight:800;font-size:14px;border-radius:999px;padding:3px 14px;margin-bottom:6px}
+.mk .ms{margin-top:12px}.mk .ms.cmt{background:#FFF7EF;border-left:4px solid var(--or);border-radius:10px;padding:10px 14px}.mk .ms.cmt .msl{background:var(--or)}.mk .ms.cmt.big{padding:16px 22px;margin-top:18px}.mk .ms.cmt.big p{font-size:19px;line-height:1.8;margin:10px 0}.pg.p .mk .ms.cmt.big p{font-size:16px;line-height:1.75;margin:8px 0}.mk .ms.cmt p{font-size:15px;line-height:1.6;margin:5px 0}.pg.p .mk .ms.cmt p{font-size:13.5px;line-height:1.55}.mk .msl{display:inline-block;background:var(--navy);color:#fff;font-weight:800;font-size:14px;border-radius:999px;padding:3px 14px;margin-bottom:6px}
 .mk .ms p{margin:6px 0;font-size:16.5px;line-height:1.7;word-break:keep-all}
 .pg.m .mk .ms p{font-size:19px}.pg.p .mk .ms p{font-size:15.5px;line-height:1.65}.pg.p .mk .mtr{grid-template-columns:170px 1fr 64px}
+.flash{animation:fl 1.5s}@keyframes fl{0%,60%{box-shadow:0 0 0 4px var(--or);border-radius:12px}100%{box-shadow:none}}
 .ocr{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfcfe}.ocr .or{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:.92rem}.ocr .or.off{color:#9aa4ae}
 .pg .bd>.fit{height:100%}
 .pg .bd{position:absolute;left:36px;right:36px;top:92px;bottom:70px;overflow:hidden}
@@ -191,7 +192,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
 .ec .meta2{font-size:13.5px;color:#4b5762;line-height:1.6}
 .pg.p .ecs{display:grid;grid-template-columns:1fr 1fr;gap:36px;height:100%}
 .pg.p .ec .h .n{font-size:22px}.pg.p .ec .hl p{font-size:15.5px;line-height:1.6}.pg.p .ec .kv b{font-size:16px}.pg.p .ec .tp{font-size:13.5px}.pg.p .ec{gap:10px}.pg.p .ec .tp td{padding:4px}
-.close p{font-size:20px;line-height:1.8;word-break:keep-all;margin:0 0 14px}
+.close p{font-size:16.5px;line-height:1.7;word-break:keep-all;margin:0 0 7px}
 .sign{margin-top:26px;border-top:2px solid var(--navy);padding-top:16px;font-size:18px;display:flex;justify-content:space-between;align-items:flex-end}
 .sign b{font-size:24px;color:var(--navy)}
 .disc{position:absolute;left:0;right:0;bottom:0;font-size:12px;color:#6b7682;line-height:1.55;border-top:1px solid var(--line);padding-top:10px}
@@ -211,7 +212,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
 .pg.m .ec .tp{font-size:20px}.pg.m .ec .tp .lab{font-size:20px}.pg.m .ec .tp td{padding:10px 4px}.pg.m .ec .tp td.r{width:110px}
 .pg.m .ec .tp .bar{height:10px}
 .pg.m .note{font-size:15px}
-.pg.m .close p{font-size:25px}
+.pg.m .close p{font-size:20px;line-height:1.75;margin-bottom:12px}
 .pg.m .disc{font-size:14px}
 </style>
 </head>
@@ -222,8 +223,15 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
 <main class="wrap">
 <!-- 1 -->
 <section id="s1">
-  <h2>1. 계좌 유형 선택</h2>
-  <p class="lead">유형에 따라 매수할 수 있는 ETF만 목록에 나타납니다. 레버리지·인버스는 모든 유형에서 빠져 있습니다.</p>
+  <h2>1. 시작하기</h2>
+  <p class="lead">① ETF를 담을 방법을 고르고 ② 계좌 유형을 선택하세요. 레버리지·인버스는 모든 유형에서 빠져 있습니다.</p>
+  <span class="lb">① 담는 방법</span>
+  <div class="big2" id="howBtns">
+    <button type="button" class="tbtn" id="bPhoto1"><b>📷 사진으로 담기</b><span>잔고·관심종목 화면 사진에서 ETF를 읽어 한 번에 담기</span></button>
+    <button type="button" class="tbtn" id="bPick1"><b>✋ 직접 골라 담기</b><span>목록에서 수익률·거래량 순으로 보고 고르거나 검색</span></button>
+  </div>
+  <div id="ocrBox1" hidden></div>
+  <span class="lb" id="typeLb" style="margin-top:16px">② 계좌 유형</span>
   <div class="big2" id="typeBtns">
     <button type="button" class="tbtn" data-t="dc"><b>DC · IRP</b><span>위험자산 70% 한도 자동 체크 · 퇴직연금 매수 불가 ETF 자동 제외</span></button>
     <button type="button" class="tbtn" data-t="ps"><b>연금저축</b><span>위험자산 한도 없음 · 레버리지·인버스 제외</span></button>
@@ -282,7 +290,9 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
     <textarea id="iMarket" style="min-height:120px"></textarea>
     <label class="lb" for="iOutlook" style="margin-top:10px">다음 달 전망·대응</label>
     <textarea id="iOutlook" style="min-height:120px"></textarea>
-    <p class="small">줄을 바꾸면 문단이 나뉩니다. 리뷰·전망·표가 모두 비어 있으면 시황 페이지는 빠집니다.</p>
+    <label class="lb" for="iCmt" style="margin-top:10px">시황 코멘트 (하우스뷰 등, 월간 시장 점검 아래에 들어감)</label>
+    <textarea id="iCmt" style="min-height:140px" placeholder="예) 월간 펀드 판매 자료의 '글로벌 시황'을 붙여넣으세요. 한 번 넣으면 이 기기에 기억됩니다."></textarea>
+    <p class="small">줄을 바꾸면 문단이 나뉩니다. 시황 코멘트는 이 기기에만 기억되고 공용 목록에는 저장되지 않습니다(사내 자료 보호). 리뷰·전망·코멘트·표가 모두 비어 있으면 시황 페이지는 빠집니다.</p>
   </div>
   <div class="card"><span class="lb">ETF별 특징 코멘트</span><div id="cmList"></div></div>
   <div class="card">
@@ -300,7 +310,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
     <div class="chips" id="cLayout"><button type="button" class="chip" data-l="m">모바일 세로 (9:16)</button><button type="button" class="chip" data-l="p">PC 가로 (16:9)</button></div>
     <div class="big2" style="margin-top:12px">
       <div><label class="lb" for="iClient">고객명</label><input type="text" id="iClient" placeholder="예) 홍길동" autocomplete="off"></div>
-      <div><label class="lb" for="iPb">담당 PB</label><input type="text" id="iPb" placeholder="예) 김미래 PB" autocomplete="off"></div>
+      <div><label class="lb" for="iPb">담당자 이름 · 직책</label><div class="row" style="flex-wrap:nowrap;gap:6px"><input type="text" id="iPb" placeholder="예) 김미래" autocomplete="off" style="flex:1"><select id="iRank" style="width:auto;flex:0 0 auto"><option>매니저</option><option>수석매니저</option><option>팀장</option><option>이사</option><option>PB이사</option><option>지점장</option></select></div></div>
     </div>
     <div style="margin-top:10px"><label class="lb" for="iBr">지점·연락처 (선택, 이 기기에만 기억)</label><input type="text" id="iBr" placeholder="예) 강남WM센터 02-000-0000" autocomplete="off"></div>
   </div>
@@ -330,7 +340,7 @@ const MKT_URL='https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.g
 const BENCH=[['국내 주식','069500'],['코스닥','229200'],['미국 주식(S&P500)','360750'],['미국 기술주(나스닥100)','133690'],['국내 채권(국고채10년)','148070'],['미국 채권(10년 국채)','305080'],['금','411060'],['달러(원/달러)','261240']];
 const SHARE_API='https://script.google.com/macros/s/AKfycbw3kNQbagr30adCf3lKElmqpx94yVL9UGFTqInKHxmzt3LVkeauw0FzUsIT1j1MMTac/exec';            // 구글 Apps Script 웹 앱 주소 (공용 목록). 비어 있으면 이 기기에만 저장
 const LIMIT=70;
-const LS='etfp-v1',LSF='etfp-fav',LSP='etfp-pb',LSL='etfp-local',LSPW='etfp-pw';
+const LSC='etfp-cmt',LS='etfp-v1',LSF='etfp-fav',LSP='etfp-pb',LSL='etfp-local',LSPW='etfp-pw';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f1=v=>v==null||isNaN(v)?'-':(Math.round(v*10)/10).toFixed(1);
@@ -345,15 +355,27 @@ function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');cl
 const today=()=>{const d=new Date();return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`};
 
 /* ====================================================================== state */
-const DEF_CLOSE='오늘 제안드린 포트폴리오는 장기 연금 운용을 기준으로 구성했습니다. 시장 상황과 고객님의 목표에 맞춰 정기적으로 점검하고, 필요할 때 비중 조정을 함께 상의드리겠습니다.\n궁금하신 점은 언제든 편하게 연락 주십시오.';
-const blank=()=>({type:null,title:'',market:'',outlook:'',mt:true,close:DEF_CLOSE,items:[],useW:true,layout:'m',step:1,max:1,id:null});
+const DEF_CLOSE=['오늘 제안드린 포트폴리오는 최근 국내외 시장 흐름과 금리·환율 여건을 두루 살펴, 고객님의 연금 자산이 긴 시간 안정적으로 성장해 갈 수 있도록 정성껏 구성하였습니다.',
+ '편입한 ETF는 현재의 시장 환경에서 각자의 역할을 충실히 해낼 것으로 판단되는 자산을 중심으로 신중하게 선정하였습니다.',
+ '다만 시장은 언제든 예상과 다른 방향으로 움직일 수 있으며, 지나온 성과가 앞으로의 수익을 약속하지는 않습니다.',
+ '최종적인 투자 판단은 고객님께서 내려 주셔야 하며, 그 결과 또한 고객님께 귀속된다는 점을 정중히 말씀드립니다.',
+ '고객님의 투자 성향과 자금 계획, 은퇴 시점을 함께 헤아리시어 각 ETF의 비중을 알맞게 조절하시기를 권해 드립니다.',
+ '한 번에 매수하시기보다 시기를 나누어 분할 매수하시면, 시장의 등락에 따른 부담을 한결 덜어 내실 수 있습니다.',
+ '연금은 긴 호흡으로 가꾸어 가는 자산인 만큼, 단기적인 등락보다는 꾸준한 점검과 균형 있는 관리가 무엇보다 소중합니다.',
+ '저희는 정기적으로 포트폴리오를 함께 살펴보며, 시장의 변화에 맞춘 조정 방안을 성심껏 안내해 드리겠습니다.',
+ '궁금하신 점이나 상의하고 싶으신 내용이 있으시면 언제든 편안하게 연락 주십시오.',
+ '고객님의 든든한 노후 준비 여정에 늘 곁에서 함께하겠습니다. 감사합니다.'].join('\n');
+const OLD_CLOSE='오늘 제안드린 포트폴리오는 장기 연금 운용을 기준으로 구성했습니다.';
+const blank=()=>({type:null,title:'',market:'',outlook:'',cmt:localStorage.getItem('etfp-cmt')||'',mt:true,close:DEF_CLOSE,items:[],useW:true,layout:'m',step:1,max:1,id:null});
 let S=blank();
-try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&o.items)S=Object.assign(blank(),o)}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&o.items)S=Object.assign(blank(),o);if((S.close||'').startsWith(OLD_CLOSE))S.close=DEF_CLOSE}catch(e){}
 const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 let D=null,MAP={},FAV=new Set(JSON.parse(localStorage.getItem(LSF)||'[]'));
 const V={sort:'r1y',cls:'전체',mgr:'전체',q:'',n:40,fav:false};
 const PB=JSON.parse(localStorage.getItem(LSP)||'{}');
-const OUT={client:'',pb:PB.pb||'',br:PB.br||''};
+const OUT={client:'',pb:(PB.pb||'').replace(/\s*PB$/,''),rank:PB.rank||'매니저',br:PB.br||''};
+const pbFull=()=>OUT.pb.trim()?`${OUT.pb.trim()} ${OUT.rank}`:'';
+const savePB=()=>localStorage.setItem(LSP,JSON.stringify({pb:OUT.pb,rank:OUT.rank,br:OUT.br}));
 
 /* ====================================================================== data */
 async function loadData(){
@@ -412,11 +434,12 @@ function r1(){
   $('curInfo').textContent=S.items.length?`작성 중: ${S.title||'(제목 없음)'} · ETF ${S.items.length}개`:'';
   renderSaved();
 }
+$('bPick1').onclick=()=>{$('typeLb').scrollIntoView({behavior:'smooth',block:'center'});$('typeBtns').classList.add('flash');setTimeout(()=>$('typeBtns').classList.remove('flash'),1600);toast('계좌 유형을 고르면 ETF 목록이 열립니다',3000)};
 $('typeBtns').onclick=e=>{
   const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
-  if(S.type&&S.type!==t&&S.items.length){
+  if(S.type!==t&&S.items.length){
     const bad=S.items.filter(it=>{const x=MAP[it.c];return x&&!(t==='dc'?(x.dc==='safe'||x.dc==='risk'):x.ps!=='no')});
-    if(bad.length){S.items=S.items.filter(it=>!bad.includes(it));toast(`${bad.length}개 ETF는 이 유형에서 매수할 수 없어 뺐습니다`,4000)}
+    if(bad.length){S.items=S.items.filter(it=>!bad.includes(it));toast(`${t==='dc'?'퇴직연금':'연금저축'}에서 매수할 수 없는 ${bad.length}개를 뺐습니다: ${bad.map(it=>MAP[it.c].n).slice(0,3).join(', ')}${bad.length>3?' 외':''}`,5000)}
   }
   S.type=t;if(!S.title)S.title=t==='dc'?'퇴직연금(DC·IRP) ETF 포트폴리오 제안':'연금저축 ETF 포트폴리오 제안';
   persist();go(2);
@@ -478,11 +501,14 @@ $('list').onclick=e=>{
 };
 
 /* ====================================================================== photo -> ETF (Gemini via Apps Script) */
-$('bPhoto').onclick=()=>{
+let OCRBOX='ocrBox';
+const photoStart=boxId=>{OCRBOX=boxId;
   if(!SHARE_API){toast('공용 목록(Apps Script) 연결 후 쓸 수 있습니다',4000);return}
   if(!confirm('[고객정보 주의]\n사진은 글자 인식을 위해 구글 AI(Gemini)로 전송됩니다.\n\n고객명·계좌번호·평가금액 등 고객 정보가 보이면 잘라내거나 가린 뒤 올려 주세요.\nETF 이름이나 종목코드만 보이면 충분합니다.\n\n(사진은 저장되지 않고 인식 후 바로 버려집니다.)\n\n계속할까요?'))return;
   $('fPhoto').value='';$('fPhoto').click();
 };
+$('bPhoto').onclick=()=>photoStart('ocrBox');
+$('bPhoto1').onclick=()=>photoStart('ocrBox1');
 function shrink(file,max){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.85).split(',')[1])};im.onerror=()=>no(new Error('사진을 읽지 못했습니다'));im.src=u})}
 function matchEtf(x){
   const code=String(x.code||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
@@ -494,7 +520,7 @@ function matchEtf(x){
 }
 $('fPhoto').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
-  const box=$('ocrBox');box.hidden=false;box.innerHTML='<p class="small" style="margin-top:10px">사진을 읽는 중입니다… (5~20초)</p>';
+  const box=$(OCRBOX);box.hidden=false;box.innerHTML='<p class="small" style="margin-top:10px">사진을 읽는 중입니다… (5~20초)</p>';
   let pw=localStorage.getItem(LSPW);if(!pw){pw=prompt('팀 비밀번호를 입력하세요 (처음 한 번만)');if(!pw){box.hidden=true;return}}
   let res;
   try{const img=await shrink(f,1800);res=await api('POST',{action:'ocr',pw,image:img,mime:'image/jpeg'});localStorage.setItem(LSPW,pw)}
@@ -507,11 +533,11 @@ $('fPhoto').onchange=async e=>{
   const inS=c=>S.items.some(i=>i.c===c);
   box.innerHTML=`<div class="ocr"><b>사진에서 찾은 ETF ${ok.length+bad.length}개</b> <span class="small">체크한 것만 담습니다</span>
     ${ok.map(m=>`<label class="or"><input type="checkbox" value="${m.c}" ${inS(m.c)?'disabled':'checked'}> ${esc(m.n)} <span class="small">${m.c}</span> ${badge(m,false)}${inS(m.c)?' <span class="small">(이미 담김)</span>':''}</label>`).join('')}
-    ${bad.map(m=>`<label class="or off"><input type="checkbox" disabled> ${esc(m.n)} <span class="small">${m.c} · ${S.type==='dc'?'퇴직연금':'이 계좌'}에서 매수 불가라 제외</span></label>`).join('')}
+    ${bad.map(m=>`<label class="or off"><input type="checkbox" disabled> ${esc(m.n)} <span class="small">${m.c} · ${S.type==='dc'?'퇴직연금':'연금저축'}에서 매수 불가라 제외</span></label>`).join('')}
     ${miss.length?`<p class="small" style="margin:6px 0 0">찾지 못한 항목(레버리지·인버스이거나 이름이 흐림): ${miss.map(x=>esc(x.name||x.code)).join(', ')}</p>`:''}
     <div class="row" style="margin-top:8px;gap:8px"><button type="button" class="btn sm pri" id="bOcrAdd">체크한 ETF 담기</button><button type="button" class="btn sm" id="bOcrX">닫기</button></div></div>`;
   $('bOcrX').onclick=()=>{box.hidden=true};
-  $('bOcrAdd').onclick=()=>{const cs=[...box.querySelectorAll('input:checked')].map(i=>i.value);cs.forEach(c=>{if(!inS(c))S.items.push({c,w:null,cm:null})});persist();renderList();render();box.hidden=true;toast(`${cs.length}개 담았습니다 (총 ${S.items.length}개)`,3500)};
+  $('bOcrAdd').onclick=()=>{const cs=[...box.querySelectorAll('input:checked')].map(i=>i.value);cs.forEach(c=>{if(!inS(c))S.items.push({c,w:null,cm:null})});persist();box.hidden=true;if(S.type){renderList();render();toast(`${cs.length}개 담았습니다 (총 ${S.items.length}개)`,3500)}else{render();$('typeLb').scrollIntoView({behavior:'smooth',block:'center'});toast(`${cs.length}개 담았습니다. 이제 ② 계좌 유형을 고르세요 (매수 불가 ETF는 자동으로 빠집니다)`,5000)}};
 };
 
 /* ====================================================================== step 3: weights + 70% rule */
@@ -585,7 +611,7 @@ $('selList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d
 /* ====================================================================== step 4 */
 const autoCm=e=>e.ai||e.sum||'';
 function r4(){
-  $('iTitle').value=S.title;$('iMarket').value=S.market;$('iOutlook').value=S.outlook||'';$('iMt').checked=S.mt!==false;mtPrev();$('iClose').value=S.close;
+  $('iTitle').value=S.title;$('iMarket').value=S.market;$('iOutlook').value=S.outlook||'';if(!(S.cmt||'').trim()&&localStorage.getItem(LSC))S.cmt=localStorage.getItem(LSC);$('iCmt').value=S.cmt||'';$('iMt').checked=S.mt!==false;mtPrev();$('iClose').value=S.close;
   $('cmList').innerHTML=S.items.map((it,k)=>{const e=MAP[it.c];if(!e)return'';const t=ART.pick(e);
     return `<div class="cm"><div class="h">${ART.svg(t,44)}<div><b>${esc(e.n)}</b><div class="small">${esc(t[1])} 그림 · ${e.ai?'AI 코멘트':'운용사 설명 기반'}</div></div></div>
     <textarea data-cm="${k}" aria-label="${esc(e.n)} 코멘트">${esc(it.cm??autoCm(e))}</textarea>
@@ -595,6 +621,7 @@ function r4(){
 $('iTitle').oninput=e=>{S.title=e.target.value;persist()};
 $('iMarket').oninput=e=>{S.market=e.target.value;persist()};
 $('iOutlook').oninput=e=>{S.outlook=e.target.value;persist()};
+$('iCmt').oninput=e=>{S.cmt=e.target.value;localStorage.setItem(LSC,S.cmt);persist()};
 $('iMt').onchange=e=>{S.mt=e.target.checked;persist();mtPrev()};
 $('iClose').oninput=e=>{S.close=e.target.value;persist()};
 $('cmList').addEventListener('input',e=>{const k=e.target.dataset.cm;if(k!=null){S.items[+k].cm=e.target.value;persist()}});
@@ -617,13 +644,14 @@ $('bBrief').onclick=e=>withBusy(e.currentTarget,async()=>{
 /* ====================================================================== step 5: build pages */
 function r5(){
   document.querySelectorAll('#cLayout .chip').forEach(b=>b.classList.toggle('on',b.dataset.l===S.layout));
-  $('iClient').value=OUT.client;$('iPb').value=OUT.pb;$('iBr').value=OUT.br;
+  $('iClient').value=OUT.client;$('iPb').value=OUT.pb;$('iRank').value=OUT.rank;$('iBr').value=OUT.br;
   buildPreview();
 }
 $('cLayout').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;S.layout=b.dataset.l;persist();r5()};
 $('iClient').oninput=e=>{OUT.client=e.target.value;schedPv()};
-$('iPb').oninput=e=>{OUT.pb=e.target.value;localStorage.setItem(LSP,JSON.stringify({pb:OUT.pb,br:OUT.br}));schedPv()};
-$('iBr').oninput=e=>{OUT.br=e.target.value;localStorage.setItem(LSP,JSON.stringify({pb:OUT.pb,br:OUT.br}));schedPv()};
+$('iPb').oninput=e=>{OUT.pb=e.target.value;savePB();schedPv()};
+$('iRank').onchange=e=>{OUT.rank=e.target.value;savePB();schedPv()};
+$('iBr').oninput=e=>{OUT.br=e.target.value;savePB();schedPv()};
 let pvT;const schedPv=()=>{clearTimeout(pvT);pvT=setTimeout(buildPreview,300)};
 const L=()=>S.layout==='p'?'p':'m';
 const typeLabel=()=>S.type==='dc'?'퇴직연금 DC · IRP':'연금저축';
@@ -637,16 +665,18 @@ function pages(){
   const deco=its.slice(0,3).map((it,i)=>`<div class="deco" style="${m?`right:${40+i*150}px;top:${300+i*70}px`:`right:${60+i*170}px;top:${120+i*60}px`}">${ART.svg(ART.pick(MAP[it.c]),m?180:150)}</div>`).join('');
   out.push(`<div class="pg ${L()} cv"><div class="band" style="top:0"></div>${deco}<div class="br">MIRAE ASSET<i>|</i>WM</div>
     <div style="position:absolute;left:56px;right:56px;${m?'top:520px':'top:200px'}"><div class="kick">${esc(typeLabel())} ETF PORTFOLIO</div><h1>${esc(S.title||'ETF 포트폴리오 제안').replace(/\n/g,'<br>')}</h1></div>
-    <div class="who" style="position:absolute;left:56px;right:56px;bottom:${m?'110px':'70px'}">${OUT.client?`<b>${esc(OUT.client)} 고객님</b><br>`:''}${esc(today())}${OUT.pb?` · 담당 ${esc(OUT.pb)}`:''}${OUT.br?`<br>${esc(OUT.br)}`:''}</div>
+    <div class="who" style="position:absolute;left:56px;right:56px;bottom:${m?'110px':'70px'}">${OUT.client?`<b>${esc(OUT.client)} 고객님</b><br>`:''}${esc(today())}${pbFull()?` · 담당 ${esc(pbFull())}`:''}${OUT.br?`<br>${esc(OUT.br)}`:''}</div>
     <div class="band" style="bottom:0"></div></div>`);
   // 2 market
-  const paras=S.market.split(/\n+/).map(s=>s.trim()).filter(Boolean),outs=(S.outlook||'').split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  const paras=S.market.split(/\n+/).map(s=>s.trim()).filter(Boolean),outs=(S.outlook||'').split(/\n+/).map(s=>s.trim()).filter(Boolean),cms=(S.cmt||'').split(/\n+/).map(s=>s.trim().replace(/^[-–·•]\s*/,'')).filter(Boolean);
   const brs=S.mt!==false?benchRows():[];
-  if(paras.length||outs.length||brs.length){
+  if(paras.length||outs.length||cms.length||brs.length){
     const mx=Math.max(...brs.map(r=>Math.abs(r.v)),1);
+    const len=a=>a.join('').length,top=len(paras)+len(outs)+(brs.length?(m?260:0):0),split=cms.length&&(paras.length||outs.length||brs.length)&&top+len(cms)>(m?900:420);
     const tb=brs.length?`<div class="mt"><div class="mth">최근 1개월 자산별 수익률 <span>(대표 ETF 기준 · ${esc(brs[0].rd||'')})</span></div>${brs.map(r=>`<div class="mtr"><div class="ml">${esc(r.l)}<small>${esc(r.n)}</small></div><div class="mb"><i class="${r.v>=0?'up':'dn'}" style="width:${Math.abs(r.v)/mx*50}%"></i></div><b class="${cls(r.v)}">${pct(r.v)}</b></div>`).join('')}</div>`:'';
-    const sec=(lab,ps)=>ps.length?`<div class="ms"><div class="msl">${lab}</div>${ps.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`:'';
-    out.push(frame(`<div class="mk"><div class="ttl"><small>MARKET VIEW</small>월간 시장 점검</div>${m?`${tb}${sec('지난달 리뷰',paras)}${sec('다음 달 전망',outs)}`:`<div style="display:grid;grid-template-columns:${tb?'470px 1fr':'1fr'};gap:30px;align-items:start">${tb?`<div>${tb}</div>`:''}<div>${sec('지난달 리뷰',paras)}${sec('다음 달 전망',outs)}</div></div>`}</div>`));
+    const sec=(lab,ps,c)=>ps.length?`<div class="ms ${c||''}"><div class="msl">${lab}</div>${ps.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`:'';
+    out.push(frame(`<div class="mk"><div class="ttl"><small>MARKET VIEW</small>월간 시장 점검</div>${m?`${tb}${sec('지난달 리뷰',paras)}${sec('다음 달 전망',outs)}${split?'':sec('시황 코멘트',cms,'cmt')}`:`<div style="display:grid;grid-template-columns:${tb?'470px 1fr':'1fr'};gap:30px;align-items:start">${tb?`<div>${tb}</div>`:''}<div>${sec('지난달 리뷰',paras)}${sec('다음 달 전망',outs)}</div></div>${split?'':sec('시황 코멘트',cms,'cmt')}`}</div>`));
+    if(split)out.push(frame(`<div class="mk"><div class="ttl"><small>MARKET VIEW</small>월간 시장 점검 <span class="pgno">(2/2)</span></div>${sec('시황 코멘트',cms,'cmt big')}</div>`));
   }
   // 3 portfolio summary
   const big=its.length>8;
@@ -675,7 +705,7 @@ function pages(){
   // last
   const cl=S.close.split(/\n+/).map(s=>s.trim()).filter(Boolean);
   out.push(frame(`<div class="close" style="position:relative;height:100%"><div class="ttl"><small>CLOSING</small>맺음말</div>${cl.map(p=>`<p>${esc(p)}</p>`).join('')}
-    <div class="sign"><div>${OUT.pb?`<b>${esc(OUT.pb)}</b>`:'<b>담당 PB</b>'}${OUT.br?`<br><span style="font-size:16px;color:#4b5762">${esc(OUT.br)}</span>`:''}</div><div style="font-size:14px;color:#6b7682">${esc(today())}</div></div>
+    <div class="sign"><div>${pbFull()?`<b>${esc(pbFull())}</b>`:'<b>담당자</b>'}${OUT.br?`<br><span style="font-size:16px;color:#4b5762">${esc(OUT.br)}</span>`:''}</div><div style="font-size:14px;color:#6b7682">${esc(today())}</div></div>
     <div class="disc">${disclaimer()}</div></div>`));
   return out;
 }
@@ -768,7 +798,7 @@ async function pdfBlob(){
 function dl(blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 function summary(){
   const its=S.items.filter(i=>MAP[i.c]);
-  return `[${S.title||'ETF 포트폴리오 제안'}]\n${OUT.client?OUT.client+' 고객님, ':''}${typeLabel()} ETF 제안서를 보내드립니다.\n`+its.map(i=>`· ${MAP[i.c].n}${S.useW&&num(i.w)!=null?' '+f1(num(i.w))+'%':''}`).join('\n')+(OUT.pb?`\n담당: ${OUT.pb}`:'');
+  return `[${S.title||'ETF 포트폴리오 제안'}]\n${OUT.client?OUT.client+' 고객님, ':''}${typeLabel()} ETF 제안서를 보내드립니다.\n`+its.map(i=>`· ${MAP[i.c].n}${S.useW&&num(i.w)!=null?' '+f1(num(i.w))+'%':''}`).join('\n')+(pbFull()?`\n담당: ${pbFull()}`:'');
 }
 let busy=false;
 async function withBusy(btn,fn){if(busy)return;busy=true;const t=btn.textContent;btn.textContent='만드는 중…';btn.disabled=true;try{await fn()}catch(e){if(e&&e.name!=='AbortError')toast('실패: '+(e.message||e),4000)}finally{busy=false;btn.textContent=t;btn.disabled=false}}
