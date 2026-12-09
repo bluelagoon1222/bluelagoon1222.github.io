@@ -456,7 +456,7 @@ def main():
             mix = asset_mix(nv)
             rp = {x.get("periodTypeCode"): num(x.get("value")) for x in nv.get("returnPerformanceList") or []}
             perf_date = perf_date or (nv.get("returnPerformanceReferenceDate") or "").replace(".", "-")
-            e.update({"m": re.sub(r"자산운용|투자신탁운용|운용$", "", nv.get("issuerName") or "").strip(),
+            e.update({"m": re.sub(r"\(ETF\)|자산운용|투자신탁운용|투신운용|운용$", "", nv.get("issuerName") or "").strip(),
                       "mf": nv.get("issuerName") or "",
                       "idx": re.sub(r"\((?:PR|TR|NTR|Price Return|Total Return)[^)]*\)", "", nv.get("etfBaseIndex") or "").strip(),
                       "fee": num(nv.get("totalFee")), "lst": nv.get("listedDate") or "",
