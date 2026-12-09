@@ -47,7 +47,7 @@ h2{font-size:1.3125rem;margin:4px 0 6px;color:var(--navy);letter-spacing:-.02em}
 #tour{position:fixed;inset:0;z-index:70}
 #tour .blk{position:fixed;inset:0;background:transparent}
 #tour .hole{position:fixed;border-radius:12px;box-shadow:0 0 0 3px var(--or),0 0 0 9999px rgba(10,20,35,.62);pointer-events:none;transition:all .25s ease}
-#tour .tip{position:fixed;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:16px 16px 12px;width:min(360px,calc(100vw - 24px));transition:top .25s ease,left .25s ease}
+#tour .tip{position:fixed;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:16px 16px 12px;width:min(360px,calc(100vw - 24px))}
 #tour .tip .k{font-size:.75rem;font-weight:800;color:var(--or);letter-spacing:.02em}
 #tour .tip h3{margin:2px 0 6px;font-size:1.0625rem;color:var(--navy)}
 #tour .tip p{margin:0;font-size:.9rem;line-height:1.6;color:var(--ink)}
@@ -296,7 +296,7 @@ body.wpo #wp{visibility:visible;transition:transform .28s ease,visibility 0s}
   <h2>2. ETF 고르기</h2>
   <p class="lead" id="s2lead"></p>
   <div class="card">
-    <div class="row" style="gap:8px;flex-wrap:nowrap"><input type="search" id="q" placeholder="종목명 또는 종목코드 검색 (예: 반도체, 360750)" autocomplete="off" style="flex:1"><button type="button" class="btn sm" id="bPhoto" style="white-space:nowrap">📷 사진으로 담기</button></div>
+    <div class="row" id="qRow" style="gap:8px;flex-wrap:nowrap"><input type="search" id="q" placeholder="종목명 또는 종목코드 검색 (예: 반도체, 360750)" autocomplete="off" style="flex:1"><button type="button" class="btn sm" id="bPhoto" style="white-space:nowrap">📷 사진으로 담기</button></div>
     <input type="file" id="fPhoto" accept="image/*" hidden>
     <div id="ocrBox" hidden></div>
     <div style="margin-top:10px"><span class="lb">정렬</span><div class="chips" id="cSort"></div></div>
@@ -313,7 +313,7 @@ body.wpo #wp{visibility:visible;transition:transform .28s ease,visibility 0s}
   <h2>3. 비중과 순서</h2>
   <p class="lead">비중을 % 로 입력하세요. 비중 없이 만들 수도 있습니다. ▲▼로 순서를 바꾸고, 수정 버튼으로 코멘트를 고칠 수 있습니다.</p>
   <div class="card">
-    <div class="row"><button type="button" class="chip" id="wOn">비중 입력</button><button type="button" class="chip" id="wOff">비중 없이 작성</button><button type="button" class="btn sm" id="bEqual">균등 배분</button></div>
+    <div class="row" id="wRow"><button type="button" class="chip" id="wOn">비중 입력</button><button type="button" class="chip" id="wOff">비중 없이 작성</button><button type="button" class="btn sm" id="bEqual">균등 배분</button></div>
     <div id="riskBox"></div>
   </div>
   <div id="selList"></div>
@@ -331,7 +331,7 @@ body.wpo #wp{visibility:visible;transition:transform .28s ease,visibility 0s}
   <div class="card">
     <div class="row" style="justify-content:space-between"><b>월간 시장 점검</b><button class="btn sm pri" type="button" id="bBrief">AI 월간 시황 초안 불러오기</button></div>
     <p class="small" id="mktInfo" style="margin:6px 0 0">AI 초안은 최근 1개월 자산별 수익률과 사내 시황 메모를 바탕으로 매 평일 저녁 새로 만들어집니다. 반드시 읽고 고쳐서 쓰세요.</p>
-    <label class="row" style="margin-top:10px;gap:6px;font-size:14px"><input type="checkbox" id="iMt"> 최근 1개월 자산별 수익률 표 넣기 (수집 데이터 자동)</label>
+    <label class="row" id="mtLabel" style="margin-top:10px;gap:6px;font-size:14px"><input type="checkbox" id="iMt"> 최근 1개월 자산별 수익률 표 넣기 (수집 데이터 자동)</label>
     <div id="mtPrev" class="small" style="margin-top:6px"></div>
     <label class="lb" for="iMarket" style="margin-top:12px">지난달 시장 리뷰</label>
     <textarea id="iMarket" style="min-height:120px"></textarea>
@@ -357,14 +357,14 @@ body.wpo #wp{visibility:visible;transition:transform .28s ease,visibility 0s}
   <div class="card">
     <span class="lb">출력 형태</span>
     <div class="chips" id="cLayout"><button type="button" class="chip" data-l="m">모바일 세로 (9:16)</button><button type="button" class="chip" data-l="p">PC 가로 (16:9)</button></div>
-    <div class="big2" style="margin-top:12px">
+    <div class="big2" id="whoBox" style="margin-top:12px">
       <div><label class="lb" for="iClient">고객명</label><input type="text" id="iClient" placeholder="예) 홍길동" autocomplete="off"></div>
       <div><label class="lb" for="iPb">담당자 이름 · 직책</label><div class="row" style="flex-wrap:nowrap;gap:6px"><input type="text" id="iPb" placeholder="예) 김미래" autocomplete="off" style="flex:1"><select id="iRank" style="width:auto;flex:0 0 auto"><option>매니저</option><option>수석매니저</option><option>팀장</option><option>이사</option><option>PB이사</option><option>지점장</option></select></div></div>
     </div>
     <div style="margin-top:10px"><label class="lb" for="iBr">지점·연락처 (선택, 이 기기에만 기억)</label><input type="text" id="iBr" placeholder="예) 강남WM센터 02-000-0000" autocomplete="off"></div>
   </div>
   <div class="card">
-    <div class="row">
+    <div class="row" id="outRow">
       <button class="btn pri" type="button" id="oPdf">PDF 저장</button>
       <button class="btn" type="button" data-ch="이메일">이메일</button>
       <button class="btn" type="button" data-ch="카카오톡">카카오톡</button>
@@ -470,6 +470,7 @@ function render(){
   $('hint').textContent=err||['유형을 고르면 다음으로 넘어갈 수 있습니다','담은 ETF '+S.items.length+'개','',"내용 확인 후 다음",''][S.step-1];
   if(S.step===1)r1();if(S.step===2)r2s();if(S.step===3)r3();if(S.step===4)r4();if(S.step===5)r5();
   livePanel();
+  if(window.__tourReady&&S.step!==window.__lastStep){window.__lastStep=S.step;tourAuto()}
 }
 
 /* ====================================================================== step 1 */
@@ -931,52 +932,88 @@ $('bNew').onclick=()=>{
 if(!S.type)S.step=1;
 render();loadData();
 
-/* ====================================================================== guided tour */
-const LST='etfp-tour';
-const TOUR=[
+/* ====================================================================== guided tour (단계별) */
+const LST='etfp-tour2';
+const TOURS={
+ 1:[
  {sel:'#howBtns',k:'시작',h:'① ETF 담는 방법 고르기',p:'두 가지 방법이 있습니다.',ul:['📷 사진으로 담기: 잔고·관심종목 화면 사진을 올리면 ETF를 읽어 한 번에 담습니다. 고객명·계좌번호는 가리고 올려 주세요.','✋ 직접 골라 담기: 목록에서 수익률·거래량 순으로 보거나 검색해서 담습니다.']},
  {sel:'#typeBtns',k:'계좌',h:'② 계좌 유형 선택',p:'유형을 고르면 그 계좌에서 살 수 없는 ETF가 자동으로 빠집니다.',ul:['DC(확정기여형)·IRP(개인형 퇴직연금): 위험자산 70% 한도를 자동으로 계산합니다.','연금저축: 위험자산 한도가 없습니다.','레버리지·인버스는 모든 유형에서 제외됩니다.']},
- {sel:'#steps',k:'흐름',h:'5단계로 완성됩니다',p:'위 단계 표시를 눌러 지나온 단계로 돌아갈 수 있습니다.',ul:['2 ETF 고르기: 분류 칩(퇴직연금 100% 편입 등)·정렬·검색','3 비중·순서: 입력하는 동안 합계와 70% 한도를 실시간 표시, 넘으면 [자동 조정]','4 내용 편집: 월간 시황·종목 코멘트 AI(인공지능) 초안 불러오기·수정','5 최종 제안서: PDF 저장, 카카오톡·문자·메일 공유']},
+ {sel:'#steps',k:'흐름',h:'5단계로 완성됩니다',p:'위 단계 표시를 눌러 지나온 단계로 돌아갈 수 있습니다. 각 단계에 처음 들어가면 그 단계의 사용법이 나옵니다.',ul:['2 ETF 고르기','3 비중·순서','4 내용 편집','5 최종 제안서 (PDF·카카오톡·문자·메일)']},
  {sel:'#bNew',k:'초기화',h:'처음부터 다시',p:'담은 ETF, 사진 인식 결과, 계좌 유형, 비중, 편집 내용을 모두 지우고 첫 화면으로 돌아갑니다. 담당자 이름·직책은 남습니다.'},
  {sel:'#savedCard',k:'불러오기',h:'저장된 제안서 불러오기',p:'팀 공용 목록에 저장한 제안서를 불러와 고칠 수 있습니다. 고객명과 PB(담당자) 이름은 저장되지 않습니다.'},
- {sel:'#bNext',k:'진행',h:'다음 단계로',p:'각 단계를 마치면 [다음 →]을 누르세요. 필요한 항목이 빠졌으면 옆에 안내 문구가 나옵니다.'},
- {sel:'#bTour',k:'다시 보기',h:'사용법은 언제든 다시',p:'이 [? 사용법] 버튼을 누르면 이 안내를 처음부터 다시 볼 수 있습니다.'}
-];
-let TI=-1;
+ {sel:'#bNext',k:'진행',h:'다음 단계로',p:'각 단계를 마치면 [다음 →]을 누르세요. 빠진 항목이 있으면 옆에 안내 문구가 나옵니다.'},
+ {sel:'#bTour',k:'다시 보기',h:'사용법은 언제든 다시',p:'이 [? 사용법] 버튼을 누르면 지금 보고 있는 단계의 안내를 처음부터 다시 볼 수 있습니다.'}],
+ 2:[
+ {sel:'#qRow',k:'검색',h:'검색 · 사진으로 담기',p:'종목명 일부(예: 반도체)나 종목코드(예: 360750)로 찾습니다. 오른쪽 [📷 사진으로 담기]로 사진 속 ETF를 한 번에 담을 수도 있습니다.'},
+ {sel:'#cSort',k:'정렬',h:'정렬 기준',p:'수익률·거래량·순자산 등으로 목록 순서를 바꿉니다. 수익률은 매 평일 저녁 수집한 데이터입니다.'},
+ {sel:'#cCls',k:'자산 구분',h:'자산 구분 칩',p:'국내주식·해외주식·채권 등으로 걸러 봅니다.',ul:['✔ 퇴직연금 100% 편입: DC·IRP에서 70% 한도 없이 담을 수 있는 안전자산만 보여 줍니다.','금리형: CD(양도성예금증서)금리·KOFR(한국무위험지표금리)·SOFR(미국 담보부 익일물 금리) 등 단기금리 ETF']},
+ {sel:'#cMgr',k:'운용사',h:'운용사로 걸러 보기',p:'특정 운용사의 ETF만 보고 싶을 때 누릅니다.'},
+ {sel:'#list .it',k:'담기',h:'ETF 담기',p:'[담기]를 누르면 제안서에 들어가고 [담김 ✓]로 바뀝니다. 다시 누르면 빠집니다.',ul:['★ 즐겨찾기: 자주 쓰는 ETF를 표시해 둡니다 (이 기기에 기억).','70% 한도 / 100% 투자 가능 배지: 퇴직연금에서 위험자산인지 안전자산인지 표시합니다.']},
+ {sel:'#bNext',k:'진행',h:'다 담았으면 다음',p:'ETF를 하나 이상 담으면 3단계(비중·순서)로 넘어갈 수 있습니다.'}],
+ 3:[
+ {sel:'#wRow',k:'비중',h:'비중 입력 방식',p:'비중을 넣을지 고릅니다.',ul:['비중 입력: ETF마다 %를 입력합니다.','비중 없이 작성: 제안서에 \'비중 미기재\'로 표시되고 70% 계산은 하지 않습니다.','균등 배분: 담은 ETF 수로 100%를 똑같이 나눠 채웁니다.']},
+ {sel:'#riskBox',k:'한도',h:'70% 한도 확인',p:'DC·IRP는 위험자산 비중을 막대로 보여 줍니다. 70%를 넘으면 다음 단계가 잠기고, 줄일 비중 안내와 [자동 조정] 버튼이 나옵니다.'},
+ {sel:'#selList .sel',k:'ETF별',h:'ETF별 입력칸',p:'숫자만 입력하면 됩니다 (% 기호 자동).',ul:['▲▼: 제안서에 나오는 순서를 바꿉니다.','수정: 4단계의 해당 ETF 코멘트로 바로 이동합니다.','제거: 이 ETF를 뺍니다.']},
+ {sel:'#wp',k:'합계',h:'실시간 합계',p:'입력하는 동안 합계, 100%까지 남은 비중, DC·IRP 위험자산 비중이 바로 바뀝니다.'},
+ {sel:'#bAddMore',k:'추가',h:'ETF 더 담기',p:'2단계 목록으로 돌아가 ETF를 더 담습니다. 이미 입력한 비중은 그대로 남습니다.'},
+ {sel:'#bNext',k:'진행',h:'다음 단계로',p:'합계가 100%이고 (DC·IRP는) 위험자산이 70% 이하이면 넘어갈 수 있습니다.'}],
+ 4:[
+ {sel:'#iTitle',k:'제목',h:'제안서 제목',p:'표지와 모든 페이지 상단에 들어갑니다.'},
+ {sel:'#bBrief',k:'AI 시황',h:'AI 월간 시황 초안',p:'최근 1개월 자산별 수익률과 사내 시황 메모로 만든 지난달 리뷰·다음 달 전망 초안을 불러옵니다. 반드시 읽고 고쳐서 쓰세요.'},
+ {sel:'#mtLabel',k:'수익률 표',h:'자산별 수익률 표',p:'체크하면 대표 ETF 8종의 최근 1개월 수익률 표가 시황 페이지에 들어갑니다. 숫자는 수집 데이터 그대로입니다.'},
+ {sel:'#cCmt',k:'코멘트',h:'시황 코멘트',p:'월간 시장 점검 아래에 들어가는 문단입니다.',ul:['기본값: 회사가 매월 주는 월간 시황 문구','직접 입력: 직접 쓴 문구 (이 기기에 기억)','넣지 않음: 코멘트 없이 출력']},
+ {sel:'#cmList',k:'ETF 코멘트',h:'ETF별 특징 코멘트',p:'AI(인공지능)나 운용사 설명으로 자동으로 채워진 문장입니다. 고객에게 맞게 고쳐 쓰세요.'},
+ {sel:'#iClose',k:'맺음말',h:'마무리 멘트',p:'마지막 페이지에 들어가는 문장입니다. 끝에 담당자 이름과 직책이 붙습니다.'}],
+ 5:[
+ {sel:'#cLayout',k:'형태',h:'출력 형태',p:'모바일 세로(9:16)는 카카오톡·문자로 보내 휴대폰에서 볼 때, PC 가로(16:9)는 화면으로 설명하거나 인쇄할 때 좋습니다.'},
+ {sel:'#whoBox',k:'이름',h:'고객명 · 담당자',p:'고객명은 이번 출력에만 쓰이고 어디에도 저장되지 않습니다. 담당자 이름·직책·지점은 이 기기에만 기억됩니다.'},
+ {sel:'#outRow',k:'보내기',h:'PDF 저장 · 공유',p:'',ul:['PDF 저장: 제안서를 PDF 파일로 내려받습니다.','이메일·카카오톡·문자: 휴대폰은 PDF가 첨부된 채로 앱을 고릅니다. PC는 PDF 저장 후 안내 문구가 복사됩니다.','공용 목록에 저장: 팀원이 불러 쓸 수 있게 저장합니다 (고객명·PB명 제외).']},
+ {sel:'#pv',k:'미리보기',h:'미리보기',p:'아래에 실제 PDF와 같은 모양의 페이지가 나옵니다. 고칠 곳이 있으면 위 단계 표시를 눌러 돌아가세요.'}]
+};
+let TI=-1,TS=1;
+const tourCfg=()=>{try{return JSON.parse(localStorage.getItem(LST)||'{}')}catch(e){return{}}};
+const tourSet=o=>localStorage.setItem(LST,JSON.stringify(Object.assign(tourCfg(),o)));
+const tourVis=el=>{if(!el)return false;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none'||!el.getClientRects().length)return false;if(el.closest('[hidden]'))return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0};
 function tourOpen(){
-  if(S.step!==1){S.step=1;persist();render()}
-  let t=$('tour');if(!t){t=document.createElement('div');t.id='tour';t.innerHTML='<div class="blk"></div><div class="hole"></div><div class="tip" role="dialog" aria-modal="true" aria-live="polite"></div>';document.body.appendChild(t);
-    t.querySelector('.blk').onclick=()=>tourGo(TI+1)}
-  t.hidden=false;tourGo(0);
+  TS=S.step;let t=$('tour');if(!t){t=document.createElement('div');t.id='tour';t.innerHTML='<div class="blk"></div><div class="hole"></div><div class="tip" role="dialog" aria-modal="true" aria-live="polite"></div>';document.body.appendChild(t);
+    t.querySelector('.blk').onclick=()=>tourGo(TI+1,1)}
+  t.hidden=false;tourGo(0,1);
 }
-function tourClose(never){
+function tourMark(){const c=tourCfg(),seen=new Set(c.seen||[]);seen.add(TS);tourSet({seen:[...seen]})}
+function tourClose(mode){
   const t=$('tour');if(t)t.hidden=true;TI=-1;
-  if(never)localStorage.setItem(LST,'off');
-  if(never==='done'||never===true)toast('언제든 위쪽 [? 사용법]으로 다시 볼 수 있습니다',3500);
+  if(mode==='never'){tourSet({off:true});toast('자동 안내를 껐습니다. 위쪽 [? 사용법]으로 언제든 다시 볼 수 있습니다',4000)}
+  else if(mode==='done'){tourMark();toast('언제든 위쪽 [? 사용법]으로 다시 볼 수 있습니다',3000)}
 }
-function tourGo(i){
-  if(i>=TOUR.length){localStorage.setItem(LST,'off');tourClose('done');return}
-  if(i<0)return;TI=i;const st=TOUR[i],el=document.querySelector(st.sel);
-  if(!el||!el.offsetParent&&getComputedStyle(el).position!=='fixed'){return tourGo(i+1)}
+function tourGo(i,dir){
+  const L=TOURS[TS]||[];
+  if(i>=L.length){tourClose('done');return}
+  if(i<0)return;
+  const st=L[i],el=document.querySelector(st.sel);
+  if(!tourVis(el))return tourGo(i+(dir||1),dir);
+  TI=i;const vis=L.filter(x=>tourVis(document.querySelector(x.sel))),n=vis.indexOf(st),last=!L.slice(i+1).some(x=>tourVis(document.querySelector(x.sel)));
   const tip=$('tour').querySelector('.tip');
-  tip.innerHTML=`<div class="k">${i+1} / ${TOUR.length} · ${st.k}</div><h3>${st.h}</h3><p>${st.p}</p>${st.ul?'<ul>'+st.ul.map(x=>`<li>${x}</li>`).join('')+'</ul>':''}
-    <div class="dots">${TOUR.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+  tip.innerHTML=`<div class="k">${TS}단계 사용법 · ${n+1} / ${vis.length} · ${st.k}</div><h3>${st.h}</h3>${st.p?`<p>${st.p}</p>`:''}${st.ul?'<ul>'+st.ul.map(x=>`<li>${x}</li>`).join('')+'</ul>':''}
+    <div class="dots">${vis.map((_,k)=>`<i class="${k===n?'on':''}"></i>`).join('')}</div>
     <div class="bt"><button type="button" class="lk" data-tz="never">다시 보지 않기</button><span class="sp"></span>
-    <button type="button" class="btn sm" data-tz="skip">건너뛰기</button>${i>0?'<button type="button" class="btn sm" data-tz="prev">이전</button>':''}
-    <button type="button" class="btn sm pri" data-tz="next">${i===TOUR.length-1?'완료':'다음 →'}</button></div>`;
+    <button type="button" class="btn sm" data-tz="skip">건너뛰기</button>${n>0?'<button type="button" class="btn sm" data-tz="prev">이전</button>':''}
+    <button type="button" class="btn sm pri" data-tz="next">${last?'완료':'다음 →'}</button></div>`;
   tip.onclick=e=>{const b=e.target.closest('[data-tz]');if(!b)return;const z=b.dataset.tz;
-    if(z==='next')tourGo(TI+1);else if(z==='prev')tourGo(TI-1);else if(z==='skip')tourClose(false);else tourClose(true)};
+    if(z==='next')tourGo(TI+1,1);else if(z==='prev')tourGo(TI-1,-1);else if(z==='skip')tourClose('skip');else tourClose('never')};
   const fixed=getComputedStyle(el).position==='fixed'||el.closest('header,.foot');
-  if(!fixed){const r=el.getBoundingClientRect(),th=tip.offsetHeight,need=r.height+th+30,vh=innerHeight;
+  if(!fixed){const r=el.getBoundingClientRect(),th=tip.offsetHeight,need=Math.min(r.height,innerHeight*.45)+th+30,vh=innerHeight;
     const want=need<=vh-16?Math.max(12,(vh-need)/2):12;window.scrollTo({top:Math.max(0,scrollY+r.top-want),behavior:'smooth'})}
-  else window.scrollTo({top:0,behavior:'smooth'});
-  tourPlace();setTimeout(tourPlace,380);
-  setTimeout(()=>{const n=tip.querySelector('[data-tz=next]');if(n)n.focus({preventScroll:true})},400);
+  else if(el.closest('header'))window.scrollTo({top:0,behavior:'smooth'});
+  tourPlace();setTimeout(tourPlace,380);setTimeout(tourPlace,800);
+  setTimeout(()=>{const nb=tip.querySelector('[data-tz=next]');if(nb)nb.focus({preventScroll:true})},400);
 }
 function tourPlace(){
   if(TI<0)return;const t=$('tour');if(!t||t.hidden)return;
-  const el=document.querySelector(TOUR[TI].sel);if(!el)return;
-  const r=el.getBoundingClientRect(),pad=6,vw=innerWidth,vh=innerHeight;
+  const el=document.querySelector((TOURS[TS]||[])[TI].sel);if(!el)return;
+  const R=el.getBoundingClientRect(),pad=6,vw=innerWidth,vh=innerHeight;
+  const r={left:R.left,right:R.right,width:R.width,top:Math.max(R.top,-pad),bottom:Math.min(R.bottom,vh+pad)};
+  if(R.height>vh*.45&&getComputedStyle(el).position!=='fixed')r.bottom=Math.min(r.bottom,r.top+vh*.45);
+  r.height=r.bottom-r.top;
   const hole=t.querySelector('.hole'),tip=t.querySelector('.tip');
   hole.style.left=(r.left-pad)+'px';hole.style.top=(r.top-pad)+'px';hole.style.width=(r.width+pad*2)+'px';hole.style.height=(r.height+pad*2)+'px';
   const tw=tip.offsetWidth,th=tip.offsetHeight,g=14;
@@ -984,13 +1021,21 @@ function tourPlace(){
   if(r.bottom+pad+g+th<=vh-8)top=r.bottom+pad+g;
   else if(r.top-pad-g-th>=8)top=r.top-pad-g-th;
   else top=Math.max(8,vh-th-8);
-  let left=r.left+r.width/2-tw/2;left=Math.max(12,Math.min(vw-tw-12,left));
+  let left=r.left+r.width/2-tw/2;
+  if(vw>=900&&r.width<vw*.4&&getComputedStyle(el).position==='fixed'&&el.id==='wp'){left=r.left-tw-g;top=Math.max(8,Math.min(vh-th-8,r.top+40))}
+  left=Math.max(12,Math.min(vw-tw-12,left));
   tip.style.top=top+'px';tip.style.left=left+'px';
 }
-addEventListener('resize',tourPlace);addEventListener('scroll',tourPlace,{passive:true});
-addEventListener('keydown',e=>{if(TI<0)return;if(e.key==='Escape')tourClose(false);else if(e.key==='ArrowRight')tourGo(TI+1);else if(e.key==='ArrowLeft')tourGo(TI-1)});
+addEventListener('resize',tourPlace);addEventListener('scroll',tourPlace,{passive:true});addEventListener('scrollend',tourPlace);
+addEventListener('keydown',e=>{if(TI<0)return;if(e.key==='Escape')tourClose('skip');else if(e.key==='ArrowRight')tourGo(TI+1,1);else if(e.key==='ArrowLeft')tourGo(TI-1,-1)});
 $('bTour').onclick=tourOpen;
-if(!localStorage.getItem(LST)&&S.step===1&&!new URLSearchParams(location.search).has('notour'))setTimeout(tourOpen,700);
+let tourT=0;
+function tourAuto(){
+  clearTimeout(tourT);if(TI>=0||new URLSearchParams(location.search).has('notour'))return;
+  const c=tourCfg();if(c.off||(c.seen||[]).includes(S.step))return;
+  const step=S.step;tourT=setTimeout(()=>{if(S.step===step&&TI<0)tourOpen()},S.step===1?700:600);
+}
+window.__tourReady=true;window.__lastStep=S.step;tourAuto();
 </script>
 </body>
 </html>
