@@ -243,7 +243,7 @@ def yahoo_spark(h, symbols):
     return out
 
 
-def yahoo_chart(h, symbols, budget=150):
+def yahoo_chart(h, symbols, budget=1500):
     """Per-symbol fallback when spark is refused."""
     out = {}
     for sym in symbols[:budget]:
