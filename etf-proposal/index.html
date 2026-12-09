@@ -39,6 +39,9 @@ h2{font-size:1.3125rem;margin:4px 0 6px;color:var(--navy);letter-spacing:-.02em}
 .btn.pri{background:var(--or);border-color:var(--or);color:#fff}
 .btn.nav{background:var(--navy);border-color:var(--navy);color:#fff}
 .btn.sm{min-height:34px;padding:0 10px;font-size:0.8125rem}
+.h2r{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.btn.rst{border:2px solid var(--bad);color:var(--bad);background:#fff;font-weight:900;min-height:42px;padding:0 16px}
+.btn.rst:hover{background:#FDECEA}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -253,7 +256,7 @@ body.wpo #wp{visibility:visible;transition:transform .28s ease,visibility 0s}
 <main class="wrap">
 <!-- 1 -->
 <section id="s1">
-  <h2>1. 시작하기</h2>
+  <div class="h2r"><h2>1. 시작하기</h2><button class="btn rst" type="button" id="bNew"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:4px"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg>초기화</button></div>
   <p class="lead">① ETF를 담을 방법을 고르고 ② 계좌 유형을 선택하세요. 레버리지·인버스는 모든 유형에서 빠져 있습니다.</p>
   <span class="lb">① 담는 방법</span>
   <div class="big2" id="howBtns">
@@ -266,7 +269,7 @@ body.wpo #wp{visibility:visible;transition:transform .28s ease,visibility 0s}
     <button type="button" class="tbtn" data-t="dc"><b>DC · IRP</b><span>위험자산 70% 한도 자동 체크 · 퇴직연금 매수 불가 ETF 자동 제외</span></button>
     <button type="button" class="tbtn" data-t="ps"><b>연금저축</b><span>위험자산 한도 없음 · 레버리지·인버스 제외</span></button>
   </div>
-  <div class="row" style="margin-top:12px"><button class="btn sm" type="button" id="bNew">처음부터 새로 만들기</button><span class="small" id="curInfo"></span></div>
+  <div class="row" style="margin-top:12px"><span class="small" id="curInfo"></span></div>
   <div class="card" style="margin-top:14px">
     <div class="row" style="justify-content:space-between"><b>저장된 제안서 불러오기</b><button class="btn sm" type="button" id="bReload">목록 새로고침</button></div>
     <p class="small" id="shareInfo" style="margin:6px 0"></p>
@@ -903,7 +906,12 @@ async function renderSaved(){
   };
 }
 $('bReload').onclick=renderSaved;
-$('bNew').onclick=()=>{if(S.items.length&&!confirm('작성 중인 내용을 지우고 새로 시작할까요?'))return;S=blank();persist();render();toast('새 제안서를 시작합니다')};
+$('bNew').onclick=()=>{
+  if(!confirm('처음 상태로 초기화할까요?\n\n담은 ETF(사진으로 불러온 것 포함), 계좌 유형, 비중, 제목·시황·코멘트 편집 내용, 고객명이 모두 지워집니다.\n(담당자 이름·직책·지점, 팀 비밀번호, 즐겨찾기는 이 기기에 그대로 남습니다.)'))return;
+  S=blank();OUT.client='';persist();
+  ['ocrBox','ocrBox1'].forEach(id=>{const b=$(id);b.innerHTML='';b.hidden=true});
+  ['q','iClient','fPhoto'].forEach(id=>{const x=$(id);if(x)x.value=''});
+  render();window.scrollTo(0,0);toast('처음 상태로 초기화했습니다')};
 
 /* ====================================================================== start */
 if(!S.type)S.step=1;
