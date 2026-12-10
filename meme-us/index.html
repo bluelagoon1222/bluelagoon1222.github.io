@@ -143,7 +143,7 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
     <p>미국 정규 거래소에 상장된 $5 이하 meme·코인 관련 종목의 기간별 수익률, 차트, 최신 뉴스를 한 화면에 모아 봅니다</p>
     <div class="meta2" id="asof"><span>불러오는 중…</span></div>
   </div>
-</div></header>
+</div><span class="today-visits" aria-label="오늘 방문자 수" hidden></span></header>
 <div class="bar"><div class="cw">
   <input id="search" type="search" placeholder="티커 · 종목명 검색" autocomplete="off">
   <div class="seg" id="pf"><button data-v="all" aria-pressed="true">전체</button><button data-v="lt1">$1 미만</button><button data-v="1to5">$1~5</button></div>
@@ -404,5 +404,6 @@ detail:{label:'종목 상세',steps:[
 </script>
 <script src="/tour/tour.js?v=2" defer></script>
 <!-- /sj-tour -->
+<!-- today visits --><script src="/visits.js?v=1" defer></script>
 </body>
 </html>
