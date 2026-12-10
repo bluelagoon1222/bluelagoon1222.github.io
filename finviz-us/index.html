@@ -263,7 +263,7 @@ header{flex-wrap:nowrap;align-items:stretch;gap:12px;padding:10px 14px}
 </style>
 
 </head><body>
-<header>
+<header><span class="today-visits" aria-label="오늘 방문자 수" hidden></span>
   <div class="brand"><b>미국주식 종가 · AFTER MARKET · 데이마켓 가격 <i>CHECK</i></b></div>
 
   <div class="seg idx" id="idx" role="group" aria-label="지수">
@@ -689,5 +689,6 @@ pages:{main:{label:'미국 히트맵',steps:[
 </script>
 <script src="/tour/tour.js?v=2" defer></script>
 <!-- /sj-tour -->
+<!-- today visits --><script src="/visits.js?v=1" defer></script>
 </body>
 </html>
