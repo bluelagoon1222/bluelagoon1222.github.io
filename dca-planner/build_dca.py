@@ -21,11 +21,17 @@ Output (directory given as argv[1]):
 """
 import datetime as dt
 import json
+import os
 import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+# Shared helpers live at the repo root; the script's own folder is on
+# sys.path, the repo root is not, so add it (see common.py).
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common import KST, UA_STR as UA, log, retry_call  # noqa: E402
 
 import requests
 
@@ -33,9 +39,6 @@ OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "out")
 CACHE = Path(sys.argv[2]) if len(sys.argv) > 2 else None
 (OUT / "p").mkdir(parents=True, exist_ok=True)
 
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
-KST = dt.timezone(dt.timedelta(hours=9))
 NOW = dt.datetime.now(KST)
 TODAY = NOW.date()
 DIST_FROM = "20150101"
@@ -55,10 +58,6 @@ US_ETFS = [
 ]
 NAVER_TAB = {1: "국내 시장지수", 2: "국내 업종·테마", 3: "레버리지·인버스",
              4: "해외 주식", 5: "원자재", 6: "채권", 7: "기타"}
-
-
-def log(*a):
-    print(*a, flush=True)
 
 
 def ymd(s):
@@ -90,25 +89,28 @@ def naver_list():
 def naver_daily(code):
     u = ("https://fchart.stock.naver.com/sise.nhn?symbol=%s&timeframe=day"
          "&count=%d&requestType=0" % (code, NAVER_COUNT))
-    for attempt in range(4):
+
+    def fetch(attempt):
+        r = requests.get(u, headers={"User-Agent": UA}, timeout=30)
+        if r.status_code == 200:
+            return r.text
+        raise RuntimeError(f"Naver fchart HTTP {r.status_code}")
+
+    try:
+        text = retry_call(fetch, attempts=4, sleep=1, sleep_step=2)
+    except Exception:
+        return None
+    rows = re.findall(r'<item data="([^"]+)"', text)
+    out = []
+    for row in rows:
+        f = row.split("|")
         try:
-            r = requests.get(u, headers={"User-Agent": UA}, timeout=30)
-            if r.status_code == 200:
-                rows = re.findall(r'<item data="([^"]+)"', r.text)
-                out = []
-                for row in rows:
-                    f = row.split("|")
-                    try:
-                        c = float(f[4])
-                    except (ValueError, IndexError):
-                        continue
-                    if c > 0:
-                        out.append((ymd(f[0]), c))
-                return out
-        except requests.RequestException:
-            pass
-        time.sleep(1 + attempt * 2)
-    return None
+            c = float(f[4])
+        except (ValueError, IndexError):
+            continue
+        if c > 0:
+            out.append((ymd(f[0]), c))
+    return out
 
 
 # ------------------------------------------------------------------ SEIBro
@@ -134,15 +136,16 @@ def seibro_rows(fr, to):
                 % (action, start, end, fr, to)).encode("utf-8")
 
     def post(action, start, end):
-        for attempt in range(5):
-            try:
-                r = s.post(api, data=body(action, start, end), headers=hdr, timeout=60)
-                if r.status_code == 200:
-                    return r.content.decode("utf-8", "replace")
-            except requests.RequestException:
-                pass
-            time.sleep(2 + attempt * 3)
-        raise RuntimeError(f"SEIBro request failed ({action} {start})")
+        def fetch(attempt):
+            r = s.post(api, data=body(action, start, end), headers=hdr, timeout=60)
+            if r.status_code == 200:
+                return r.content.decode("utf-8", "replace")
+            raise RuntimeError(f"SEIBro HTTP {r.status_code}")
+
+        try:
+            return retry_call(fetch, attempts=5, sleep=2, sleep_step=3)
+        except Exception:
+            raise RuntimeError(f"SEIBro request failed ({action} {start})")
 
     m = re.search(r'LIST_CNT value="(\d+)"', post("exerInfoDtramtPayStatPlistCnt", 1, 30))
     total = int(m.group(1)) if m else 0
@@ -220,31 +223,32 @@ def yahoo(sym):
     u = ("https://query1.finance.yahoo.com/v8/finance/chart/%s?period1=1262304000"
          "&period2=%d&interval=1d&events=div%%2Csplit&includeAdjustedClose=true"
          % (sym, int(time.time()) + 86400))
-    for attempt in range(4):
-        try:
-            r = requests.get(u, headers={"User-Agent": UA}, timeout=40)
-            if r.status_code == 200:
-                res = r.json()["chart"]["result"][0]
-                ts = res["timestamp"]
-                q = res["indicators"]["quote"][0]["close"]
-                adj = (res["indicators"].get("adjclose") or [{}])[0].get("adjclose")
-                off = (res.get("meta") or {}).get("gmtoffset", 0)
-                rows = {}
-                for i, t in enumerate(ts):
-                    if q[i] is None or q[i] <= 0:
-                        continue
-                    d = dt.datetime.utcfromtimestamp(t + off).date()
-                    rows[d] = (q[i], adj[i] if adj else None)
-                divs = []
-                for v in ((res.get("events") or {}).get("dividends") or {}).values():
-                    d = dt.datetime.utcfromtimestamp(v["date"] + off).date()
-                    divs.append((d, float(v["amount"])))
-                dates = sorted(rows)
-                return dates, [rows[d][0] for d in dates], [rows[d][1] for d in dates], sorted(divs)
-        except (requests.RequestException, KeyError, TypeError, ValueError):
-            pass
-        time.sleep(2 + attempt * 3)
-    return None
+    def fetch(attempt):
+        r = requests.get(u, headers={"User-Agent": UA}, timeout=40)
+        if r.status_code != 200:
+            raise RuntimeError(f"Yahoo chart HTTP {r.status_code}")
+        res = r.json()["chart"]["result"][0]
+        ts = res["timestamp"]
+        q = res["indicators"]["quote"][0]["close"]
+        adj = (res["indicators"].get("adjclose") or [{}])[0].get("adjclose")
+        off = (res.get("meta") or {}).get("gmtoffset", 0)
+        rows = {}
+        for i, t in enumerate(ts):
+            if q[i] is None or q[i] <= 0:
+                continue
+            d = dt.datetime.utcfromtimestamp(t + off).date()
+            rows[d] = (q[i], adj[i] if adj else None)
+        divs = []
+        for v in ((res.get("events") or {}).get("dividends") or {}).values():
+            d = dt.datetime.utcfromtimestamp(v["date"] + off).date()
+            divs.append((d, float(v["amount"])))
+        dates = sorted(rows)
+        return dates, [rows[d][0] for d in dates], [rows[d][1] for d in dates], sorted(divs)
+
+    try:
+        return retry_call(fetch, attempts=4, sleep=2, sleep_step=3)
+    except Exception:
+        return None
 
 
 # ------------------------------------------------------------------ helpers
