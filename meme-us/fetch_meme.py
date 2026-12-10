@@ -16,16 +16,17 @@ import os
 import re
 import sys
 import time
-from zoneinfo import ZoneInfo
+
+# Shared helpers live at the repo root; the script's own folder is on
+# sys.path, the repo root is not, so add it (see common.py).
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common import ET, KST, UA, YahooBase, load_json, log, norm_company_name as _norm  # noqa: E402
+from common import dump_json as dump  # noqa: E402  (same signature as the old local dump())
+from common import sec_iwm_holdings, sec_submissions_301, sec_tickers_by_ticker  # noqa: E402
 
 import requests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KST = ZoneInfo("Asia/Seoul")
-ET = ZoneInfo("America/New_York")
-UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                    "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
-SEC_UA = {"User-Agent": "SJMarketDeskBot/1.0 admin@example.com", "Accept-Encoding": "gzip, deflate"}
 
 PRICE_CAP = 5.0
 MIN_DOLLAR_VOL = 300_000
@@ -41,45 +42,9 @@ PERIODS = [("1D", None), ("1W", (0, 7)), ("1M", (1, 0)), ("3M", (3, 0)), ("6M", 
            ("1Y", (12, 0)), ("2Y", (24, 0)), ("3Y", (36, 0)), ("5Y", (60, 0))]
 
 
-def log(*a):
-    print(*a, flush=True)
-
-
-def load_json(path, default):
-    try:
-        with open(path, encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return default
-
-
-def dump(path, obj, pretty=False):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        if pretty:
-            json.dump(obj, f, ensure_ascii=False, indent=1, default=str)
-        else:
-            json.dump(obj, f, ensure_ascii=False, separators=(",", ":"), default=str)
-
-
 # ------------------------------------------------------------------ yahoo
-class Yahoo:
-    def __init__(self):
-        from curl_cffi import requests as creq
-        self.s = creq.Session(impersonate="chrome")
-        self.crumb = None
-
-    def _crumb(self):
-        if self.crumb:
-            return self.crumb
-        try:
-            self.s.get("https://fc.yahoo.com", timeout=20)
-        except Exception:
-            pass
-        r = self.s.get("https://query1.finance.yahoo.com/v1/test/getcrumb", timeout=20)
-        self.crumb = r.text.strip()
-        log("yahoo: crumb ok" if self.crumb and "<" not in self.crumb else "yahoo: crumb FAILED")
-        return self.crumb
+class Yahoo(YahooBase):
+    """Yahoo quote/chart/news via the shared curl_cffi session + crumb (common.YahooBase)."""
 
     def quote(self, symbols):
         fields = ("longName,shortName,marketCap,regularMarketPrice,regularMarketTime,regularMarketVolume,regularMarketPreviousClose,regularMarketChangePercent,"
@@ -172,56 +137,15 @@ def apewisdom():
 
 
 # ------------------------------------------------------------------ SEC
-def _norm(n):
-    n = re.sub(r"[^A-Z0-9 ]", " ", str(n).upper())
-    drop = {"INC", "CORP", "CORPORATION", "CO", "LTD", "PLC", "HOLDINGS", "HOLDING", "GROUP", "COMPANY",
-            "CLASS", "CL", "A", "B", "C", "THE", "LP", "LLC", "SA", "NV", "COM", "SHS", "REIT", "TRUST",
-            "INCORPORATED", "LIMITED", "ORD", "NEW", "DE"}
-    return " ".join(w for w in n.split() if w not in drop)
-
-
+# EDGAR lookups live in common.py; these wrappers keep the old names (and
+# the r2k cache behaviour in load_r2k below) so the rest of the file is untouched.
 def sec_tickers():
-    try:
-        j = requests.get("https://www.sec.gov/files/company_tickers.json", headers=SEC_UA, timeout=60).json()
-        return {v["ticker"].upper(): (int(v["cik_str"]), v["title"]) for v in j.values()}
-    except Exception as e:
-        log(f"sec tickers: {e!r}")
-        return {}
+    return sec_tickers_by_ticker()
 
 
 def iwm_holdings():
     """Russell 2000 proxy: IWM holdings from its latest SEC N-PORT filing."""
-    import xml.etree.ElementTree as ET_
-    mf = requests.get("https://www.sec.gov/files/company_tickers_mf.json", headers=SEC_UA, timeout=60).json()
-    f = mf["fields"]
-    row = next(r for r in mf["data"] if r[f.index("symbol")] == "IWM")
-    cik, series = row[f.index("cik")], row[f.index("seriesId")]
-    atom = requests.get("https://www.sec.gov/cgi-bin/browse-edgar",
-                        params={"action": "getcompany", "CIK": series, "type": "NPORT-P", "dateb": "",
-                                "owner": "include", "count": "10", "output": "atom"},
-                        headers=SEC_UA, timeout=60).text
-    accs = re.findall(r"accession-n(?:o|umber)>([0-9-]+)<", atom)
-    if not accs:
-        raise ValueError("no NPORT-P filings")
-    acc = accs[0]
-    url = f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}/primary_doc.xml"
-    root = ET_.fromstring(requests.get(url, headers=SEC_UA, timeout=120).content)
-    ns = root.tag.split("}")[0].strip("{") if root.tag.startswith("{") else ""
-    pre = "{%s}" % ns if ns else ""
-    period = root.find(f".//{pre}repPdDate")
-    tickers, names = set(), set()
-    for h in root.iter(pre + "invstOrSec"):
-        for el in h.iter():
-            if el.tag.endswith("ticker") and el.get("value"):
-                tickers.add(el.get("value").upper())
-        nm = h.find(pre + "name")
-        if nm is not None and nm.text:
-            names.add(_norm(nm.text))
-    log(f"sec: IWM N-PORT {acc} period {period.text if period is not None else '?'}: "
-        f"{len(tickers)} tickers, {len(names)} names")
-    return {"period": period.text if period is not None else None, "accession": acc, "url": url,
-            "tickers": sorted(tickers), "names": sorted(names),
-            "fetched": dt.datetime.now(KST).strftime("%Y-%m-%d")}
+    return sec_iwm_holdings()
 
 
 def load_r2k(cache_path):
@@ -243,20 +167,8 @@ def load_r2k(cache_path):
 
 def sec_301(cik):
     """Latest 8-K with Item 3.01 (notice of delisting / failure to satisfy a listing rule) in 365 days."""
-    try:
-        j = requests.get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json", headers=SEC_UA, timeout=30).json()
-        r = j["filings"]["recent"]
-        cutoff = (dt.date.today() - dt.timedelta(days=365)).isoformat()
-        for form, date, items, acc, doc in zip(r["form"], r["filingDate"], r.get("items", [""] * len(r["form"])),
-                                              r["accessionNumber"], r["primaryDocument"]):
-            if date < cutoff:
-                break
-            if form.startswith("8-K") and "3.01" in (items or ""):
-                return {"date": date,
-                        "url": f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}/{doc}"}
-    except Exception as e:
-        log(f"sec submissions {cik}: {e!r}")
-    return None
+    cutoff = (dt.date.today() - dt.timedelta(days=365)).isoformat()
+    return sec_submissions_301(cik, cutoff)
 
 
 # ------------------------------------------------------------------ translation (optional)
