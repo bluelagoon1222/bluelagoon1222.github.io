@@ -1,0 +1,38 @@
+name: Publish data branch
+description: >
+  Shared orphan-branch force-push shared by the data-pipeline
+  workflows. Takes a directory of freshly built files, commits them
+  as a single commit on the given orphan branch and force-pushes it,
+  so the main branch gets no extra commits and the repo does not grow.
+  Replaces the git init / config / add / commit / push block that was
+  copy-pasted into every workflow in .github/workflows/.
+
+inputs:
+  branch:
+    description: Orphan data branch to force-push (e.g. us-map-data)
+    required: true
+  bot-name:
+    description: git user.name for the commit (e.g. meme-us-bot)
+    required: true
+  message-prefix:
+    description: Commit message before the appended "YYYY-MM-DD HH:MM KST" timestamp
+    required: true
+  directory:
+    description: Directory holding the files to publish (relative to the repo root)
+    default: "."
+  token:
+    description: github.token of the calling workflow (for the authenticated push URL)
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        cd "${{ inputs.directory }}"
+        git init -q -b "${{ inputs.branch }}"
+        git config user.name "${{ inputs.bot-name }}"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add -A
+        git commit -q -m "${{ inputs.message-prefix }} $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
+        git push -f "https://x-access-token:${{ inputs.token }}@github.com/${{ github.repository }}.git" "${{ inputs.branch }}"
