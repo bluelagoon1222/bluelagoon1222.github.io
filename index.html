@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SJ Market Desk — 투자 도구 모음</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230B2D5B'/><text x='50' y='68' font-size='50' font-weight='800' font-family='Arial' fill='%23F37321' text-anchor='middle'>SJ</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
+/* Pretendard served from local files (etf-proposal/fonts, same files/weights as etf-proposal). No Google Fonts. */
+@font-face{font-family:"Pretendard";font-weight:400;font-display:swap;src:url(/etf-proposal/fonts/Pretendard-Regular.subset.woff2) format("woff2")}
+@font-face{font-family:"Pretendard";font-weight:600 700;font-display:swap;src:url(/etf-proposal/fonts/Pretendard-SemiBold.subset.woff2) format("woff2")}
+@font-face{font-family:"Pretendard";font-weight:800 900;font-display:swap;src:url(/etf-proposal/fonts/Pretendard-ExtraBold.subset.woff2) format("woff2")}
 :root{
   --orange:#F37321; --navy:#0B2D5B; --ink:#1B2230; --sub:#5B6475;
   --line:#E3E6EB; --bg:#FFFFFF; --band:#F4F6F9; --hover:#FFF4EC;
@@ -29,7 +30,7 @@
 html,body{height:100%}
 body{
   margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Nanum Gothic","나눔고딕","Dotum","돋움","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased;
 }
 [hidden]{display:none!important}
@@ -224,6 +225,7 @@ details.gc[open] summary{border-bottom:1px solid var(--line)}
 .qrm-btns .pri{background:#F37321;border-color:#F37321;color:#fff}
 .qrm-btns [hidden]{display:none}
 .qrm-msg{min-height:1.2em;margin:6px 0 0;font-size:13.5px;color:#C25A12;font-weight:700;text-align:center}
+.qrm-warn{margin-top:14px;padding:12px;border:1px solid #FDBA74;background:#FFF7ED;border-radius:10px;font-size:14px;line-height:1.6;text-align:left}
 .qrm-sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .qrm-sec h3{margin:0 0 6px;font-size:16.5px;font-weight:800;color:var(--navy)}
 .qrm-sec ol{margin:0;padding-left:22px;font-size:15px;line-height:1.6;word-break:keep-all}
@@ -244,9 +246,9 @@ details.gc[open] summary{border-bottom:1px solid var(--line)}
 }
 @media (prefers-reduced-motion:reduce){.qrm,.qrm-card{transition:none}}
 </style>
-<link rel="manifest" href="/manifest.json?v=3">
+<link rel="manifest" href="/manifest.json?v=5"><!-- HUB_VERSION=5: keep ?v= in sync with VERSION in sw.js -->
 <meta name="theme-color" content="#0B2D5B">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon-v3.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon-v3.png?v=5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SJ Desk">
@@ -316,35 +318,7 @@ details.gc[open] summary{border-bottom:1px solid var(--line)}
     </div>
     <p class="qrm-msg" id="qrMsg" role="status"></p>
 
-    <div class="qrm-sec me" id="qrThisPhone">
-      <h3 id="qrMeTitle">이 기기에 설치하기</h3>
-      <ol id="qrMeSteps"></ol>
-    </div>
-
-    <div class="qrm-sec">
-      <h3>카톡에서 열렸을 때 먼저 할 일</h3>
-      <ol>
-        <li>카톡 안 화면에서는 설치가 되지 않습니다.</li>
-        <li>오른쪽 위 <span class="key">⋮</span> 또는 <span class="key">···</span> → <b>다른 브라우저로 열기</b>(아이폰은 <b>Safari로 열기</b>)를 누릅니다.</li>
-      </ol>
-    </div>
-
-    <div class="qrm-sec">
-      <h3>회사 태블릿에서 설치할 때</h3>
-      <ol>
-        <li>회사 태블릿은 보안 정책 때문에 QR로 설치가 안 될 수 있습니다.</li>
-        <li>그럴 때는 QR 대신 크롬에서 <b>bluelagoon1222.github.io</b>를 직접 열어 설치해 주세요.</li>
-      </ol>
-    </div>
-
-    <div class="qrm-sec">
-      <h3>폰별 설치 순서</h3>
-      <ol>
-        <li><b>아이폰</b>: <b>사파리</b>로 열기 → 공유 버튼 <span class="key">□↑</span> → <span class="key">홈 화면에 추가</span> → <span class="key">추가</span></li>
-        <li><b>안드로이드</b>: <b>크롬</b>으로 열기 → 오른쪽 위 <span class="key">⋮</span> → <span class="key">앱 설치</span> 또는 <span class="key">홈 화면에 추가</span></li>
-        <li>홈 화면에 생긴 <b>SJ Desk</b> 아이콘으로 실행합니다.</li>
-      </ol>
-    </div>
+    <p class="qrm-warn">⚠️ 카톡 안에서 열렸다면 설치가 안 됩니다. 회사 태블릿은 보안 정책 때문에 QR로 설치가 안 될 수 있습니다. 자세한 방법은 <a href="/install.html">설치 안내 페이지</a>를 확인해 주세요.</p>
     <a class="more" href="/install.html" target="_blank" rel="noopener">설치 안내 페이지 따로 열기 ↗</a>
   </div>
 </div>
@@ -366,44 +340,45 @@ details.gc[open] summary{border-bottom:1px solid var(--line)}
 // ▼ 사이트 추가·삭제는 이 목록만 고치면 됩니다 (repo = 깃허브 저장소 이름, 대소문자 그대로 / icon = 왼쪽 메뉴 아이콘)
 const GROUPS = [
   { title:"매크로·시장 개관", note:"오늘 시장의 큰 그림 — 금리·환율·심리·일정", sites:[
-    { icon:"📨", name:"미래에셋 텔레그램 시황 CHECK", repo:"Market-Brief-Korea", tags:["#글로벌마켓브리핑","#마켓클로징","#카톡공유"], desc:"미래에셋증권 시황 텔레그램(김석환·김주연) 글을 실시간 모아보고, AI 관전포인트·투자 체크포인트를 붙여 카톡 공유", when:"06~24시 10분 간격" },
-    { icon:"🌐", name:"MACRO CHART CHECK", repo:"Fred-Macro-Desk", tags:["#금리차트","#환율차트","#지수차트","#금차트","#코인차트","#유가차트","#물가차트"], desc:"미·한·일·유럽 정책금리·국채금리와 환율·원자재·코인·신용·물가·주가지수를 시계열로 겹쳐 보기", when:"매일 07:00 · 평일 18:30" },
-    { icon:"🗺️", name:"한국 히트맵", repo:"Finviz-Korea", desc:"KOSPI·KOSDAQ·ETF 섹터별 등락을 한눈에 보는 FINVIZ형 히트맵", when:"장중 30분 간격" },
-    { icon:"🗽", name:"미국주식 AFTER, 데이마켓 가격 CHECK", repo:"finviz-us", tags:["#S&P500","#애프터마켓","#데이마켓"], desc:"S&P 500 FINVIZ형 히트맵. 버튼 하나로 전일 종가·애프터마켓·데이마켓(주간거래) 가격으로 전체 전환", when:"15분 간격" },
-    { icon:"🌡️", name:"공포·탐욕 CHECK", repo:"FearGreed-Korea", desc:"한국 공포·탐욕 지수, 미국 F&G, 한국 과열도 지수와 시장 폭", when:"매일" },
-    { icon:"🧭", name:"US Theme Thermometer", repo:"theme-thermometer-us", tags:["#공포탐욕","#빅테크","#밈주식","#코인","#원전","#배터리"], desc:"미국 빅테크·데이터센터·밈·적자기업·코인·원전·배터리ESS·중국ADR 8개 테마를 게이지 2개로. CNN 방식 공포·탐욕 + 백테스트로 검증한 매수·매도 타이밍(25↓ 매수, 90↑ 매도)", when:"화~토 07:20" },
-    { icon:"📅", name:"MARKET CALENDAR CHECK", repo:"Market-Calendar-Korea", desc:"한·미 실적발표, 지수변경, 휴장일, FOMC·금통위 일정 캘린더", when:"평일 07:40 · 17:50" }
+    { icon:"📨", name:"미래에셋 텔레그램 시황 CHECK", repo:"Market-Brief-Korea", tags:["#글로벌마켓브리핑","#마켓클로징","#카톡공유"], desc:"미래에셋증권 시황 텔레그램(김석환·김주연) 글을 실시간 모아보고, AI 관전포인트·투자 체크포인트를 붙여 카톡 공유", when:"06~24시 10분 간격", sit:["am","client"], use:"아침 브리핑·장중 시황을 고객에게 카톡으로 보낼 때", read:"1번 시황만, 2번 AI 초안 포함, 3번 직접 작성. 2번은 보내기 전 한 번 읽어볼 것", pair:["Fred-Macro-Desk","Finviz-Korea"] },
+    { icon:"🌐", name:"MACRO CHART CHECK", repo:"Fred-Macro-Desk", tags:["#금리차트","#환율차트","#지수차트","#금차트","#코인차트","#유가차트","#물가차트"], desc:"미·한·일·유럽 정책금리·국채금리와 환율·원자재·코인·신용·물가·주가지수를 시계열로 겹쳐 보기", when:"매일 07:00 · 평일 18:30", sit:["am"], use:"금리·환율이 크게 움직인 날, 지수와 겹쳐 원인 확인", read:"금리·환율선을 지수와 같은 차트에 겹쳐 방향이 같은지 반대인지 확인", pair:["FearGreed-Korea","Market-Calendar-Korea"] },
+    { icon:"🗺️", name:"한국 히트맵", repo:"Finviz-Korea", desc:"KOSPI·KOSDAQ·ETF 섹터별 등락을 한눈에 보는 FINVIZ형 히트맵", when:"장중 30분 간격", sit:["am","flow"], use:"장중에 오늘 어느 섹터가 강하고 약한지 한눈에 확인", read:"칸 크기는 시가총액, 색은 등락률. 같은 색이 뭉친 섹터가 오늘의 테마", pair:["Samo-Flow-Korea","Index-Rebalance-Korea"] },
+    { icon:"🗽", name:"미국주식 AFTER, 데이마켓 가격 CHECK", repo:"finviz-us", tags:["#S&P500","#애프터마켓","#데이마켓"], desc:"S&P 500 FINVIZ형 히트맵. 버튼 하나로 전일 종가·애프터마켓·데이마켓(주간거래) 가격으로 전체 전환", when:"15분 간격", sit:["am"], use:"한국 낮시간에 미국 종목이 전일 종가·애프터마켓·데이마켓에서 각각 얼마인지 한 화면에서 확인", read:"상단 버튼으로 가격 기준 전환. 회색 칸은 그 세션 시세 없음. 칸에 마우스를 올리면 세 가격을 함께 표시", pair:["Finviz-Korea","Reddit-Issue-Korea"] },
+    { icon:"🌡️", name:"공포·탐욕 CHECK", repo:"FearGreed-Korea", desc:"한국 공포·탐욕 지수, 미국 F&G, 한국 과열도 지수와 시장 폭", when:"매일", sit:["am"], use:"급등락 다음 날, 시장이 과열인지 공포인지 단계 확인", read:"지수가 극단(과열·공포)에 가까울수록 추격매수·투매를 경계하는 참고 신호", pair:["Credit-Loan-Korea","Fred-Macro-Desk"] },
+    { icon:"🧭", name:"US Theme Thermometer", repo:"theme-thermometer-us", tags:["#공포탐욕","#빅테크","#밈주식","#코인","#원전","#배터리"], desc:"미국 빅테크·데이터센터·밈·적자기업·코인·원전·배터리ESS·중국ADR 8개 테마를 게이지 2개로. CNN 방식 공포·탐욕 + 백테스트로 검증한 매수·매도 타이밍(25↓ 매수, 90↑ 매도)", when:"화~토 07:20", sit:["am","us"], use:"미국 성장·테마주를 지금 살 때인지, 차익을 볼 때인지 온도 확인", read:"25 이하(초록)면 저가매수, 75~90은 신규매수 중단, 90 이상(빨강)은 매도. 아래 지표표로 무엇이 점수를 끌고 있는지 확인", pair:["FearGreed-Korea","meme-us"] },
+    { icon:"📅", name:"MARKET CALENDAR CHECK", repo:"Market-Calendar-Korea", desc:"한·미 실적발표, 지수변경, 휴장일, FOMC·금통위 일정 캘린더", when:"평일 07:40 · 17:50", sit:["am","event"], use:"이번 주 실적발표·FOMC·휴장일 등 일정 미리 확인", read:"고객 보유 종목의 실적일과 금리 이벤트 날짜를 먼저 체크", pair:["Index-Rebalance-Korea","MIRAE-ELS-CHECK"] }
   ]},
   { title:"한국 수급·공시", note:"국내에서 누가 사고 누가 파는지", sites:[
-    { icon:"💼", name:"사모펀드 수급 CHECK", repo:"Samo-Flow-Korea", desc:"사모펀드 순매수·순매도 상위 종목과 종목별 일별 추이", when:"매일 (전일 기준)" },
-    { icon:"📉", name:"신용·대차 CHECK", repo:"Credit-Loan-Korea", tags:["#대차잔고","#공매도잔고","#숏커버링"], desc:"전 종목 대차·공매도 잔고 증가/감소 상위를 좌우로 비교. 상장주식 대비 비율과 1·5·20·60일 변화율", when:"평일 19:00 · 07:20" },
-    { icon:"🕵️", name:"내부자 매매 CHECK", repo:"Insider-Korea", desc:"임원·주요주주 장내매수·매도와 여러 명이 동시에 산 클러스터 매수", when:"매일" },
-    { icon:"♻️", name:"자사주 CHECK", repo:"Buyback-Korea", desc:"자사주 취득·소각·처분, 밸류업 공시와 공시 후 주가 반응", when:"평일 08:30 · 19:30" },
-    { icon:"⚖️", name:"지수 정기변경 CHECK", repo:"Index-Rebalance-Korea", desc:"KOSPI200·KOSDAQ150·반도체TOP10 편입·편출 예상 패시브 수급", when:"평일 08:20 · 18:40" }
+    { icon:"💼", name:"사모펀드 수급 CHECK", repo:"Samo-Flow-Korea", desc:"사모펀드 순매수·순매도 상위 종목과 종목별 일별 추이", when:"매일 (전일 기준)", sit:["flow"], use:"사모펀드가 연속으로 사는 종목을 찾을 때", read:"하루보다 며칠 연속 순매수가 이어지는지가 중요", pair:["Credit-Loan-Korea","Insider-Korea"] },
+    { icon:"📉", name:"신용·대차 CHECK", repo:"Credit-Loan-Korea", tags:["#대차잔고","#공매도잔고","#숏커버링"], desc:"전 종목 대차·공매도 잔고 증가/감소 상위를 좌우로 비교. 상장주식 대비 비율과 1·5·20·60일 변화율", when:"평일 19:00 · 07:20", sit:["flow"], use:"종목에 공매도·대차가 쌓이는지, 숏커버링이 나오는지 확인", read:"대차잔고 증가는 공매도 대기, 급감은 숏커버링 가능성. 1·5·20일 변화율을 함께 봄", pair:["Samo-Flow-Korea","FearGreed-Korea"] },
+    { icon:"🕵️", name:"내부자 매매 CHECK", repo:"Insider-Korea", desc:"임원·주요주주 장내매수·매도와 여러 명이 동시에 산 클러스터 매수", when:"매일", sit:["flow","event"], use:"임원·대주주가 자기 돈으로 사는 종목을 찾을 때", read:"여러 명이 비슷한 시기에 산 클러스터 매수가 단독 매수보다 의미가 큼", pair:["Buyback-Korea","Samo-Flow-Korea"] },
+    { icon:"♻️", name:"자사주 CHECK", repo:"Buyback-Korea", desc:"자사주 취득·소각·처분, 밸류업 공시와 공시 후 주가 반응", when:"평일 08:30 · 19:30", sit:["event"], use:"자사주 매입·소각·밸류업 공시가 나온 종목 확인", read:"취득보다 소각이 주주환원 효과가 큼. 공시 후 주가 반응을 같이 확인", pair:["Insider-Korea","Index-Rebalance-Korea"] },
+    { icon:"⚖️", name:"지수 정기변경 CHECK", repo:"Index-Rebalance-Korea", desc:"KOSPI200·KOSDAQ150·반도체TOP10 편입·편출 예상 패시브 수급", when:"평일 08:20 · 18:40", sit:["event","flow"], use:"6·12월 지수 정기변경 전후 편입·편출 예상 종목 확인", read:"예상 패시브 매수(매도) 금액을 하루 거래대금과 비교해 수급 충격 크기 판단", pair:["Market-Calendar-Korea","Finviz-Korea"] }
   ]},
   { title:"미국 수급·포지션", note:"구루·액티브 ETF·공매도·개인 관심이 어디로 가는지", sites:[
-    { icon:"🔍", name:"GURU 포트폴리오", repo:"Guru-Check-US", desc:"투자 구루 13F에 빅테크 CEO·미국 하원·대통령 등 주요 정치·경제인 매매 공시까지", when:"평일 06:30" },
-    { icon:"📈", name:"US ACTIVE ETF", repo:"US-Active-ETF", desc:"미국 대표 주식형 액티브 ETF 30개 순위·보유 포트폴리오·매일 매수/매도, AI ETF 비교", when:"평일 06:30 · 22:00" },
-    { icon:"🩳", name:"SHORT SQUEEZE US", repo:"Short-Squeeze-US", desc:"미국 공매도 잔고·커버 일수·가격 점화·Reddit 언급으로 숏스퀴즈 가능성 순위와 오늘의 신호", when:"화~토 08:30" },
-    { icon:"💬", name:"REDDIT ISSUE KOREA", repo:"Reddit-Issue-Korea", desc:"미국 Reddit 화제·급증 종목과 서학개미·한국 연관 종목의 최신 기사를 한국어 제목으로 모아보기", when:"매일 07:10 외 하루 3회" },
-    { icon:"🚀", name:"미국 meme 주식정보 check", repo:"meme-us", tags:["#밈주식","#코인주","#1달러미만","#역분할"], desc:"$5 이하 미국 meme·코인 관련주를 섹터별로 정렬. 현재가·시총·Russell 편입·1D~5Y 수익률, 종목별 차트·최신 뉴스 3건, $1 미만·결손 통지 경고와 미국 상장제도 부록", when:"화~토 07:10" }
+    { icon:"🔍", name:"GURU 포트폴리오", repo:"Guru-Check-US", desc:"투자 구루 13F에 빅테크 CEO·미국 하원·대통령 등 주요 정치·경제인 매매 공시까지", when:"평일 06:30", sit:["us"], use:"유명 투자자·정치인이 최근 사고 판 미국 종목 확인", read:"13F는 분기 말 기준이라 늦게 공개됨. 방향 참고용으로 사용", pair:["US-Active-ETF","Reddit-Issue-Korea"] },
+    { icon:"📈", name:"US ACTIVE ETF", repo:"US-Active-ETF", desc:"미국 대표 주식형 액티브 ETF 30개 순위·보유 포트폴리오·매일 매수/매도, AI ETF 비교", when:"평일 06:30 · 22:00", sit:["us","client"], use:"ARK 등 액티브 ETF 매니저가 매일 사고 파는 종목 확인", read:"여러 ETF가 같은 날 같은 종목을 담으면 강한 관심 신호", pair:["Guru-Check-US","ActiveETF-Check"] },
+    { icon:"🩳", name:"SHORT SQUEEZE US", repo:"Short-Squeeze-US", desc:"미국 공매도 잔고·커버 일수·가격 점화·Reddit 언급으로 숏스퀴즈 가능성 순위와 오늘의 신호", when:"화~토 08:30", sit:["us","flow"], use:"미국에서 숏스퀴즈(공매도 강제 청산 급등) 후보 찾기", read:"공매도 비율·커버 일수가 높고 가격이 오르기 시작한 종목이 상위", pair:["Reddit-Issue-Korea","Guru-Check-US"] },
+    { icon:"💬", name:"REDDIT ISSUE KOREA", repo:"Reddit-Issue-Korea", desc:"미국 Reddit 화제·급증 종목과 서학개미·한국 연관 종목의 최신 기사를 한국어 제목으로 모아보기", when:"매일 07:10 외 하루 3회", sit:["us"], use:"고객이 묻는 미국 화제 종목의 최신 이슈를 한국어로 확인", read:"언급이 갑자기 늘어난 종목은 기사 제목으로 이유를 먼저 확인", pair:["Short-Squeeze-US","US-Active-ETF"] },
+    { icon:"🚀", name:"미국 meme 주식정보 check", repo:"meme-us", tags:["#밈주식","#코인주","#1달러미만","#역분할"], desc:"$5 이하 미국 meme·코인 관련주를 섹터별로 정렬. 현재가·시총·Russell 편입·1D~5Y 수익률, 종목별 차트·최신 뉴스 3건, $1 미만·결손 통지 경고와 미국 상장제도 부록", when:"화~토 07:10", sit:["us"], use:"코인·meme 저가주가 어떤 뉴스에 얼마나 움직였는지, 상장폐지 위험은 없는지 확인", read:"섹터 카드로 좁히고 수익률 제목으로 정렬. 종목을 누르면 차트와 뉴스별 반영일 수익률. 빨간 배지는 $1 미만 장기화·결손 통지", pair:["Reddit-Issue-Korea","Short-Squeeze-US"] }
   ]},
   { title:"AI 테마", note:"AI 투자 사이클의 수요·공급 체크", sites:[
-    { icon:"🧱", name:"AI 백로그 레이더", repo:"AI-Backlog-Radar", desc:"AI 밸류체인 수주잔고(RPO)·일감 배수·하이퍼스케일러 설비투자 분기 추이", when:"평일 06:30" },
-    { icon:"🪙", name:"AI TOKEN CHECK", repo:"AI-Token-Check", desc:"글로벌 AI 토큰 사용량·단가·중국 점유율과 단가 급락·중국 신모델 경보, 한·일 AI 인프라주 연동", when:"매일 07:00" },
-    { icon:"🧠", name:"AI MODEL MAP", repo:"AI-Model-Map", desc:"미국·중국 AI 모델을 업체별·작업별로 비교. 성능·가성비·인기 순위와 Finviz형 지도", when:"매일 06:00" },
-    { icon:"💾", name:"MEMORY PRICE CHECK", repo:"Memory-Price-Desk", tags:["#DRAM현물가","#NAND현물가","#HBM가격"], desc:"DRAM·NAND 현물가·계약가 매일 기록과 시계열 차트, 현물÷계약 선행지표, HBM 가격 전망, 메모리 주가 겹쳐 보기", when:"평일 19:40 · 매일 07:00" }
+    { icon:"🧱", name:"AI 백로그 레이더", repo:"AI-Backlog-Radar", desc:"AI 밸류체인 수주잔고(RPO)·일감 배수·하이퍼스케일러 설비투자 분기 추이", when:"평일 06:30", sit:["ai"], use:"분기 실적 시즌에 AI 밸류체인 수주잔고 흐름 확인", read:"수주잔고(RPO, Remaining Performance Obligations)가 매출보다 빨리 늘면 수요 강함", pair:["AI-Token-Check","AI-Model-Map"] },
+    { icon:"🪙", name:"AI TOKEN CHECK", repo:"AI-Token-Check", desc:"글로벌 AI 토큰 사용량·단가·중국 점유율과 단가 급락·중국 신모델 경보, 한·일 AI 인프라주 연동", when:"매일 07:00", sit:["ai"], use:"AI 사용량이 실제로 늘고 있는지, 단가 급락 경보 확인", read:"토큰 사용량 증가는 데이터센터 수요, 단가 급락·중국 신모델은 경쟁 위험 신호", pair:["AI-Backlog-Radar","AI-Model-Map"] },
+    { icon:"🧠", name:"AI MODEL MAP", repo:"AI-Model-Map", desc:"미국·중국 AI 모델을 업체별·작업별로 비교. 성능·가성비·인기 순위와 Finviz형 지도", when:"매일 06:00", sit:["ai"], use:"미국·중국 AI 모델 경쟁 구도와 가성비 순위 확인", read:"성능 대비 가격이 싼 모델의 순위 상승은 단가 하락 압력", pair:["AI-Token-Check","AI-Backlog-Radar"] },
+    { icon:"💾", name:"MEMORY PRICE CHECK", repo:"Memory-Price-Desk", tags:["#DRAM현물가","#NAND현물가","#HBM가격"], desc:"DRAM·NAND 현물가·계약가 매일 기록과 시계열 차트, 현물÷계약 선행지표, HBM 가격 전망, 메모리 주가 겹쳐 보기", when:"평일 19:40 · 매일 07:00", sit:["ai","am"], use:"SK하이닉스·삼성전자 주가가 크게 움직인 날, 메모리 가격이 같이 움직였는지 확인", read:"현물÷계약 배수가 1 아래로 내려가면 계약가 인하 압력, 연속 하락 신호와 함께 볼 것", pair:["AI-Token-Check","AI-Backlog-Radar"] }
   ]},
   { title:"상품·고객 자산", note:"고객 보유 상품 점검", sites:[
-    { icon:"📊", name:"액티브 ETF CHECK", repo:"ActiveETF-Check", desc:"같은 섹터 액티브 ETF의 구성종목·비중 변화·성과 비교 (국내/해외)", when:"평일 08:50 외" },
-    { icon:"🎯", name:"MIRAE ELS/ELT CHECK", repo:"MIRAE-ELS-CHECK", desc:"공모 ELS·Premier ELT 회차를 입력하면 조기상환 가능일과 상환 조건 조회", when:"매일 배치" },
-    { icon:"💰", name:"ETF 분배금 플래너", repo:"ETF-Dividend-Korea", desc:"국내 ETF 분배율·수익률 Top 30, 비율 입력 시 12개월 월별 분배금·과표 추정", when:"평일 08:00" },
-    { icon:"🗂️", name:"연금 ETF 포트폴리오 제안서", repo:"etf-proposal", tags:["#DC·IRP","#연금저축","#위험자산70%","#PDF제안서"], desc:"DC·IRP·연금저축 계좌별 매수 가능 ETF만 골라 비중·70% 한도 자동 점검, 월간 시황·보유종목·AI 코멘트를 담은 PDF 제안서를 만들어 카톡·메일 공유. 사진으로 ETF 한 번에 담기, 팀 공용 저장", when:"평일 16:40" },
-    { icon:"🧮", name:"적립식 투자 플래너", repo:"dca-planner", tags:["#적립식","#백테스트","#미래계산서"], desc:"국내 ETF·미국 대표 ETF 10을 최대 5개 섞어 매월 적립 시 최근 3·5·10년 실제 결과(IRR·거치식 비교)와 미래 예상 금액, PDF·공유", when:"평일 07:40 · 16:50" }
+    { icon:"📊", name:"액티브 ETF CHECK", repo:"ActiveETF-Check", desc:"같은 섹터 액티브 ETF의 구성종목·비중 변화·성과 비교 (국내/해외)", when:"평일 08:50 외", sit:["client"], use:"고객에게 같은 섹터 액티브 ETF를 비교 제안할 때", read:"구성종목 비중 변화와 기간별 성과를 함께 비교", pair:["US-Active-ETF","ETF-Dividend-Korea"] },
+    { icon:"🎯", name:"MIRAE ELS/ELT CHECK", repo:"MIRAE-ELS-CHECK", desc:"공모 ELS·Premier ELT 회차를 입력하면 조기상환 가능일과 상환 조건 조회", when:"매일 배치", sit:["client","event"], use:"고객 보유 ELS·ELT의 조기상환 가능일과 조건 확인", read:"회차 입력 후 다음 평가일과 상환 기준 가격을 확인", pair:["Market-Calendar-Korea","Fred-Macro-Desk"] },
+    { icon:"💰", name:"ETF 분배금 플래너", repo:"ETF-Dividend-Korea", desc:"국내 ETF 분배율·수익률 Top 30, 비율 입력 시 12개월 월별 분배금·과표 추정", when:"평일 08:00", sit:["client"], use:"월 분배금(배당) 현금흐름이 필요한 고객 상담 시", read:"비율을 입력하면 12개월 월별 예상 분배금·과세표준을 추정", pair:["ActiveETF-Check","MIRAE-ELS-CHECK"] },
+    { icon:"🗂️", name:"연금 ETF 포트폴리오 제안서", repo:"etf-proposal", tags:["#DC·IRP","#연금저축","#위험자산70%","#PDF제안서"], desc:"DC·IRP·연금저축 계좌별 매수 가능 ETF만 골라 비중·70% 한도 자동 점검, 월간 시황·보유종목·AI 코멘트를 담은 PDF 제안서를 만들어 카톡·메일 공유. 사진으로 ETF 한 번에 담기, 팀 공용 저장", when:"평일 16:40", sit:["client"], use:"퇴직연금(DC·IRP)·연금저축 고객에게 ETF 포트폴리오 제안서를 PDF로 만들어 보낼 때", read:"① 사진 또는 직접 골라 담기 → ② 계좌 유형 → 비중 입력(DC·IRP는 위험자산 70% 초과 시 다음 단계 잠김) → 시황·코멘트 확인 → PDF·카톡 공유. 고객명·담당자는 출력 직전에만 입력되고 저장되지 않음", pair:["dca-planner","ETF-Dividend-Korea"] },
+    { icon:"🧮", name:"적립식 투자 플래너", repo:"dca-planner", tags:["#적립식","#백테스트","#미래계산서"], desc:"국내 ETF·미국 대표 ETF 10을 최대 5개 섞어 매월 적립 시 최근 3·5·10년 실제 결과(IRR·거치식 비교)와 미래 예상 금액, PDF·공유", when:"평일 07:40 · 16:50", sit:["client"], use:"적립식 상담 시 ‘최근 3·5·10년 매월 넣었다면 지금 얼마’와 ‘앞으로 N년 후 얼마’를 보여줄 때", read:"누적 수익률보다 연환산(IRR)으로 비교하고, 같은 돈을 한 번에 넣은 거치식 결과와 나란히 설명", pair:["ETF-Dividend-Korea","ActiveETF-Check"] },
+    { icon:"📝", name:"고객 제안서 메이커", repo:"proposal-maker", tags:["#리밸런싱","#PDF제안서"], desc:"잔고 사진·엑셀을 올리면 계좌별·자산유형별·위험도별 현황과 리밸런싱 제안서 PDF를 만드는 PB용 도구", when:"수시", sit:["client"], use:"고객 잔고 현황과 리밸런싱 제안서를 PDF로 만들어 보낼 때", read:"① 잔고 사진·엑셀 올리기 → ② 계좌·자산유형·위험도 확인 → ③ 제안서 PDF 저장·공유", pair:["etf-proposal","dca-planner"] },
+    { icon:"🎤", name:"대치WM Seminar Desk", repo:"seminar-desk", tags:["#세미나","#고객초청"], desc:"세미나 만들기·고객 신청·참석 체크인·자료·할 일을 한곳에서 관리", when:"수시", sit:["client"], use:"세미나를 만들고 고객 신청·참석·자료·할 일을 한곳에서 관리할 때", read:"세미나 만들기 → 고객 신청·확정 → 당일 체크인 → 자료·할 일 확인", pair:["etf-proposal","proposal-maker"] }
   ]}
 ];
 
-// ▼ 사용 가이드 데이터 (repo 기준). use = 언제 쓰나 한 줄, read = 보는 법, pair = 같이 볼 사이트(repo), sit = 상황 칩
 const SITUATIONS = [
   { key:"am",     label:"아침 시장 점검", note:"출근 직후 10분 — 밤사이 미국·금리·심리와 오늘 일정 확인" },
   { key:"flow",   label:"수급 확인",     note:"특정 종목·시장에 누가 사고 파는지, 공매도가 몰리는지 확인" },
@@ -412,34 +387,9 @@ const SITUATIONS = [
   { key:"ai",     label:"AI 테마",       note:"AI 수요(토큰)·공급(수주잔고)·모델 경쟁으로 사이클 점검" },
   { key:"client", label:"고객 상담",     note:"고객 보유 ELS·ETF 점검과 상품 비교 자료" }
 ];
-const GUIDE = {
-  "Market-Brief-Korea":    { sit:["am","client"], use:"아침 브리핑·장중 시황을 고객에게 카톡으로 보낼 때", read:"1번 시황만, 2번 AI 초안 포함, 3번 직접 작성. 2번은 보내기 전 한 번 읽어볼 것", pair:["Fred-Macro-Desk","Finviz-Korea"] },
-  "Fred-Macro-Desk":       { sit:["am"],         use:"금리·환율이 크게 움직인 날, 지수와 겹쳐 원인 확인", read:"금리·환율선을 지수와 같은 차트에 겹쳐 방향이 같은지 반대인지 확인", pair:["FearGreed-Korea","Market-Calendar-Korea"] },
-  "finviz-us":             { sit:["am"],        use:"한국 낮시간에 미국 종목이 전일 종가·애프터마켓·데이마켓에서 각각 얼마인지 한 화면에서 확인", read:"상단 버튼으로 가격 기준 전환. 회색 칸은 그 세션 시세 없음. 칸에 마우스를 올리면 세 가격을 함께 표시", pair:["Finviz-Korea","Reddit-Issue-Korea"] },
-  "Finviz-Korea":          { sit:["am","flow"],  use:"장중에 오늘 어느 섹터가 강하고 약한지 한눈에 확인", read:"칸 크기는 시가총액, 색은 등락률. 같은 색이 뭉친 섹터가 오늘의 테마", pair:["Samo-Flow-Korea","Index-Rebalance-Korea"] },
-  "theme-thermometer-us":  { sit:["am","us"],    use:"미국 성장·테마주를 지금 살 때인지, 차익을 볼 때인지 온도 확인", read:"25 이하(초록)면 저가매수, 75~90은 신규매수 중단, 90 이상(빨강)은 매도. 아래 지표표로 무엇이 점수를 끌고 있는지 확인", pair:["FearGreed-Korea","meme-us"] },
-  "FearGreed-Korea":       { sit:["am"],         use:"급등락 다음 날, 시장이 과열인지 공포인지 단계 확인", read:"지수가 극단(과열·공포)에 가까울수록 추격매수·투매를 경계하는 참고 신호", pair:["Credit-Loan-Korea","Fred-Macro-Desk"] },
-  "Market-Calendar-Korea": { sit:["am","event"], use:"이번 주 실적발표·FOMC·휴장일 등 일정 미리 확인", read:"고객 보유 종목의 실적일과 금리 이벤트 날짜를 먼저 체크", pair:["Index-Rebalance-Korea","MIRAE-ELS-CHECK"] },
-  "Samo-Flow-Korea":       { sit:["flow"],       use:"사모펀드가 연속으로 사는 종목을 찾을 때", read:"하루보다 며칠 연속 순매수가 이어지는지가 중요", pair:["Credit-Loan-Korea","Insider-Korea"] },
-  "Credit-Loan-Korea":     { sit:["flow"],       use:"종목에 공매도·대차가 쌓이는지, 숏커버링이 나오는지 확인", read:"대차잔고 증가는 공매도 대기, 급감은 숏커버링 가능성. 1·5·20일 변화율을 함께 봄", pair:["Samo-Flow-Korea","FearGreed-Korea"] },
-  "Insider-Korea":         { sit:["flow","event"], use:"임원·대주주가 자기 돈으로 사는 종목을 찾을 때", read:"여러 명이 비슷한 시기에 산 클러스터 매수가 단독 매수보다 의미가 큼", pair:["Buyback-Korea","Samo-Flow-Korea"] },
-  "Buyback-Korea":         { sit:["event"],      use:"자사주 매입·소각·밸류업 공시가 나온 종목 확인", read:"취득보다 소각이 주주환원 효과가 큼. 공시 후 주가 반응을 같이 확인", pair:["Insider-Korea","Index-Rebalance-Korea"] },
-  "Index-Rebalance-Korea": { sit:["event","flow"], use:"6·12월 지수 정기변경 전후 편입·편출 예상 종목 확인", read:"예상 패시브 매수(매도) 금액을 하루 거래대금과 비교해 수급 충격 크기 판단", pair:["Market-Calendar-Korea","Finviz-Korea"] },
-  "Guru-Check-US":         { sit:["us"],         use:"유명 투자자·정치인이 최근 사고 판 미국 종목 확인", read:"13F는 분기 말 기준이라 늦게 공개됨. 방향 참고용으로 사용", pair:["US-Active-ETF","Reddit-Issue-Korea"] },
-  "US-Active-ETF":         { sit:["us","client"], use:"ARK 등 액티브 ETF 매니저가 매일 사고 파는 종목 확인", read:"여러 ETF가 같은 날 같은 종목을 담으면 강한 관심 신호", pair:["Guru-Check-US","ActiveETF-Check"] },
-  "Short-Squeeze-US":      { sit:["us","flow"],  use:"미국에서 숏스퀴즈(공매도 강제 청산 급등) 후보 찾기", read:"공매도 비율·커버 일수가 높고 가격이 오르기 시작한 종목이 상위", pair:["Reddit-Issue-Korea","Guru-Check-US"] },
-  "meme-us":               { sit:["us"],         use:"코인·meme 저가주가 어떤 뉴스에 얼마나 움직였는지, 상장폐지 위험은 없는지 확인", read:"섹터 카드로 좁히고 수익률 제목으로 정렬. 종목을 누르면 차트와 뉴스별 반영일 수익률. 빨간 배지는 $1 미만 장기화·결손 통지", pair:["Reddit-Issue-Korea","Short-Squeeze-US"] },
-  "Reddit-Issue-Korea":    { sit:["us"],         use:"고객이 묻는 미국 화제 종목의 최신 이슈를 한국어로 확인", read:"언급이 갑자기 늘어난 종목은 기사 제목으로 이유를 먼저 확인", pair:["Short-Squeeze-US","US-Active-ETF"] },
-  "AI-Backlog-Radar":      { sit:["ai"],         use:"분기 실적 시즌에 AI 밸류체인 수주잔고 흐름 확인", read:"수주잔고(RPO, Remaining Performance Obligations)가 매출보다 빨리 늘면 수요 강함", pair:["AI-Token-Check","AI-Model-Map"] },
-  "AI-Token-Check":        { sit:["ai"],         use:"AI 사용량이 실제로 늘고 있는지, 단가 급락 경보 확인", read:"토큰 사용량 증가는 데이터센터 수요, 단가 급락·중국 신모델은 경쟁 위험 신호", pair:["AI-Backlog-Radar","AI-Model-Map"] },
-  "AI-Model-Map":          { sit:["ai"],         use:"미국·중국 AI 모델 경쟁 구도와 가성비 순위 확인", read:"성능 대비 가격이 싼 모델의 순위 상승은 단가 하락 압력", pair:["AI-Token-Check","AI-Backlog-Radar"] },
-  "Memory-Price-Desk":     { sit:["ai","am"],    use:"SK하이닉스·삼성전자 주가가 크게 움직인 날, 메모리 가격이 같이 움직였는지 확인", read:"현물÷계약 배수가 1 아래로 내려가면 계약가 인하 압력, 연속 하락 신호와 함께 볼 것", pair:["AI-Token-Check","AI-Backlog-Radar"] },
-  "ActiveETF-Check":       { sit:["client"],     use:"고객에게 같은 섹터 액티브 ETF를 비교 제안할 때", read:"구성종목 비중 변화와 기간별 성과를 함께 비교", pair:["US-Active-ETF","ETF-Dividend-Korea"] },
-  "MIRAE-ELS-CHECK":       { sit:["client","event"], use:"고객 보유 ELS·ELT의 조기상환 가능일과 조건 확인", read:"회차 입력 후 다음 평가일과 상환 기준 가격을 확인", pair:["Market-Calendar-Korea","Fred-Macro-Desk"] },
-  "ETF-Dividend-Korea":    { sit:["client"],     use:"월 분배금(배당) 현금흐름이 필요한 고객 상담 시", read:"비율을 입력하면 12개월 월별 예상 분배금·과세표준을 추정", pair:["ActiveETF-Check","MIRAE-ELS-CHECK"] },
-  "etf-proposal":          { sit:["client"],     use:"퇴직연금(DC·IRP)·연금저축 고객에게 ETF 포트폴리오 제안서를 PDF로 만들어 보낼 때", read:"① 사진 또는 직접 골라 담기 → ② 계좌 유형 → 비중 입력(DC·IRP는 위험자산 70% 초과 시 다음 단계 잠김) → 시황·코멘트 확인 → PDF·카톡 공유. 고객명·담당자는 출력 직전에만 입력되고 저장되지 않음", pair:["dca-planner","ETF-Dividend-Korea"] },
-  "dca-planner":           { sit:["client"],     use:"적립식 상담 시 ‘최근 3·5·10년 매월 넣었다면 지금 얼마’와 ‘앞으로 N년 후 얼마’를 보여줄 때", read:"누적 수익률보다 연환산(IRR)으로 비교하고, 같은 돈을 한 번에 넣은 거치식 결과와 나란히 설명", pair:["ETF-Dividend-Korea","ActiveETF-Check"] }
-};
+// ▼ 사용 가이드 데이터는 GROUPS 각 사이트에 한 번만 적습니다 (desc/use/read/pair/sit 단일 출처).
+// GUIDE는 그 목록에서 파생한 repo 기준 조회용 별칭입니다. 새 사이트 추가·설명은 GROUPS만 고치면 됩니다.
+const GUIDE = Object.fromEntries(GROUPS.flatMap(g => g.sites).map(s => [s.repo, s]));
 
 const BASE = "https://bluelagoon1222.github.io/";
 const HOME_TITLE = document.title;
@@ -633,14 +583,6 @@ route();
   let lastBtn = null, deferred = null;
   const say = t => { msg.textContent = t; if (t) setTimeout(() => { if (msg.textContent === t) msg.textContent = ""; }, 3500); };
 
-  /* this device's own steps */
-  const meT = document.getElementById("qrMeTitle"), meS = document.getElementById("qrMeSteps");
-  if (standalone){ meT.textContent = "✅ 이 기기에는 이미 앱으로 설치되어 있습니다"; meS.innerHTML = "<li>다른 분께는 위 QR을 보여 주거나 사진·링크로 보내 주세요.</li>"; }
-  else if (isKakao){ meT.textContent = "⚠️ 지금 카카오톡 안에서 열려 있습니다"; meS.innerHTML = `<li>오른쪽 위 <span class="key">${isIOS ? "···" : "⋮"}</span> → <b>${isIOS ? "Safari로 열기" : "다른 브라우저로 열기"}</b>를 누릅니다.</li><li>열린 ${isIOS ? "사파리" : "크롬"}에서 이 버튼을 다시 눌러 설치합니다.</li>`; }
-  else if (isIOS){ meT.textContent = "🍎 이 아이폰에 설치하기"; meS.innerHTML = `<li><b>사파리</b>에서 열려 있는지 확인합니다.</li><li>공유 버튼 <span class="key">□↑</span> → <span class="key">홈 화면에 추가</span> → <span class="key">추가</span></li>`; }
-  else if (isAndroid){ meT.textContent = "🤖 이 안드로이드 폰에 설치하기"; meS.innerHTML = `<li>위 <span class="key">이 폰에 바로 설치</span> 버튼이 보이면 누르면 끝입니다.</li><li>버튼이 없으면 크롬 오른쪽 위 <span class="key">⋮</span> → <span class="key">앱 설치</span> 또는 <span class="key">홈 화면에 추가</span></li>`; }
-  else { meT.textContent = "💻 PC에 설치하기 (선택)"; meS.innerHTML = `<li>크롬·엣지 주소창 오른쪽의 <span class="key">설치</span> 아이콘을 누르면 PC 앱으로도 설치됩니다.</li><li>휴대폰에는 위 QR을 카메라로 찍어 설치하세요.</li>`; }
-
   function open(btn){
     lastBtn = btn;
     m.hidden = false;
@@ -737,7 +679,7 @@ site:{label:'사이트 보기',steps:[
 {sel:'#fr',k:'사이트',h:'각 사이트 안내',p:'이 안내를 닫으면 사이트 자체 안내가 이어서 나옵니다. 각 사이트에도 [? 사용법] 버튼이 있어 그 화면 안내를 다시 볼 수 있습니다.'}
 ]}}};
 </script>
-<script src="/tour/tour.js?v=2" defer></script>
+<script src="/tour/tour.js?v=5" defer></script>
 <!-- /sj-tour -->
 </body>
 </html>
