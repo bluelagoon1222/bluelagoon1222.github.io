@@ -26,10 +26,12 @@ Every collector therefore bootstraps the import with::
     import common
 
 That works no matter which directory the script is launched from, and
-needs no PYTHONPATH change in the workflows. ``common.py`` itself only
-depends on the standard library plus ``requests`` (``curl_cffi`` is
-imported lazily, only when a Yahoo session is created), so it imports
-cleanly in every collector's environment.
+needs no PYTHONPATH change in the workflows. ``common.py`` itself depends
+only on the standard library at import time: both third-party packages are
+imported lazily (``curl_cffi`` when a Yahoo session is created, ``requests``
+on the first ``Http``/SEC call via ``_requests()``), so a pipeline that only
+walks the curl_cffi Yahoo path (theme-thermometer-us) imports cleanly even
+in an environment where ``requests`` is not installed.
 
 Behaviour is intentionally preserved: function names, return shapes,
 log lines and retry counts/sleeps match the originals. The one deliberate
@@ -47,7 +49,20 @@ import time
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 
-import requests
+try:  # used only by Http / the SEC helpers below; imported on first use
+    import requests
+except ModuleNotFoundError:  # e.g. theme-thermometer-us installs curl_cffi only
+    requests = None
+
+
+def _requests():
+    """Lazily import ``requests`` so pipelines that only touch the curl_cffi
+    Yahoo path can run in an environment without it installed."""
+    global requests
+    if requests is None:
+        import requests as _r
+        requests = _r
+    return requests
 
 # ------------------------------------------------------------------ time
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -168,7 +183,7 @@ class Http:
     def __init__(self, logger=None):
         self.calls = 0
         self.fails = {}
-        self.s = requests.Session()
+        self.s = _requests().Session()
         self._log = logger or log
 
     def get(self, url, headers, params=None, tries=3, as_json=True, timeout=20, sleep=0.35):
@@ -251,7 +266,7 @@ def norm_company_name(n):
 
 def sec_company_tickers(bot="SJMarketDeskBot/1.0"):
     """Raw ``company_tickers.json``: ``{idx: {cik_str, ticker, title}}``."""
-    return requests.get(SEC_TICKERS_URL, headers=sec_headers(bot), timeout=60).json()
+    return _requests().get(SEC_TICKERS_URL, headers=sec_headers(bot), timeout=60).json()
 
 
 def sec_tickers_by_ticker(bot="SJMarketDeskBot/1.0"):
@@ -275,7 +290,7 @@ def sec_tickers_by_name(bot="USMapBot/1.0"):
 
 def sec_mf_iwm_row(bot="SJMarketDeskBot/1.0"):
     """``(cik, series_id)`` for IWM from ``company_tickers_mf.json``."""
-    mf = requests.get(SEC_TICKERS_MF_URL, headers=sec_headers(bot), timeout=60).json()
+    mf = _requests().get(SEC_TICKERS_MF_URL, headers=sec_headers(bot), timeout=60).json()
     f = mf["fields"]
     row = next(r for r in mf["data"] if r[f.index("symbol")] == "IWM")
     return row[f.index("cik")], row[f.index("seriesId")]
@@ -290,7 +305,7 @@ def sec_latest_nport(cik, series, bot="SJMarketDeskBot/1.0"):
     no namespace). Raises ``ValueError`` when no NPORT-P filing is found,
     exactly like the two old copies.
     """
-    atom = requests.get(
+    atom = _requests().get(
         SEC_EDGAR_BROWSE,
         params={"action": "getcompany", "CIK": series, "type": "NPORT-P",
                 "dateb": "", "owner": "include", "count": "10", "output": "atom"},
@@ -300,7 +315,7 @@ def sec_latest_nport(cik, series, bot="SJMarketDeskBot/1.0"):
         raise ValueError("no NPORT-P filings: " + atom[:200])
     acc = accs[0]
     url = f"{SEC_ARCHIVES}/{cik}/{acc.replace('-', '')}/primary_doc.xml"
-    root = ET.fromstring(requests.get(url, headers=sec_headers(bot), timeout=120).content)
+    root = ET.fromstring(_requests().get(url, headers=sec_headers(bot), timeout=120).content)
     ns = root.tag.split("}")[0].strip("{") if root.tag.startswith("{") else ""
     period_el = root.find(f".//{{{ns}}}repPdDate") if ns else root.find(".//repPdDate")
     return {"accession": acc, "url": url, "root": root,
@@ -342,8 +357,8 @@ def sec_submissions_301(cik, cutoff, bot="SJMarketDeskBot/1.0"):
     ``None``. ``cik`` is an int.
     """
     try:
-        j = requests.get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json",
-                         headers=sec_headers(bot), timeout=30).json()
+        j = _requests().get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json",
+                            headers=sec_headers(bot), timeout=30).json()
         r = j["filings"]["recent"]
         for form, date, items, acc, doc in zip(
                 r["form"], r["filingDate"], r.get("items", [""] * len(r["form"])),
