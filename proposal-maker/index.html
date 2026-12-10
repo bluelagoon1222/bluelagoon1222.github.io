@@ -7,12 +7,11 @@
 <meta name="description" content="잔고 사진·엑셀을 올리고 버튼 클릭만으로 계좌별·자산유형별·위험도별 현황과 리밸런싱 제안서 PDF를 만드는 PB용 도구">
 <meta name="theme-color" content="#043B72">
 <meta name="robots" content="noindex"><meta http-equiv="Cache-Control" content="no-cache">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../etf-proposal/fonts/pretendard.css">
 <style>
 :root{--navy:#043B72;--or:#F58220;--or2:#F0B26B;--bl2:#7E9FC3;--gr:#84888B;--soft:#ECEFF4;--line:#dde2e8;--ink:#1b2430;--sub:#5b6670;--warn:#fff1e3}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:#f4f6f9;color:var(--ink);font:16px/1.55 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+html,body{margin:0;background:#f4f6f9;color:var(--ink);font:16px/1.55 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,label.up:focus-within{outline:3px solid var(--or);outline-offset:2px}
@@ -145,7 +144,7 @@ input[type=text],input[type=number],input:not([type]),select{border:1px solid #b
 .outbar{position:sticky;top:0;z-index:5;background:#f4f6f9;padding:10px 0;display:flex;flex-wrap:wrap;gap:8px}
 .docwrap{overflow:hidden;margin:0 auto}
 #doc{width:794px;transform-origin:0 0}
-.pg{width:794px;height:1123px;background:#fff;color:#1b2430;position:relative;overflow:hidden;box-shadow:0 2px 12px rgba(4,59,114,.12);margin-bottom:18px;font-family:"Noto Sans KR",sans-serif}
+.pg{width:794px;height:1123px;background:#fff;color:#1b2430;position:relative;overflow:hidden;box-shadow:0 2px 12px rgba(4,59,114,.12);margin-bottom:18px;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 .pg .ptop{height:10px;background:var(--navy)}
 .pg .ph{height:66px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 44px 10px;border-bottom:1px solid #e3e6ea}
 .pg .brand{font-weight:900;color:var(--navy);font-size:15px;letter-spacing:.02em}.pg .brand i{font-style:normal;color:var(--or);margin:0 6px}
@@ -763,7 +762,7 @@ function concl(){const {t,sum}=totals();const cur={},df={};G.forEach(g=>{cur[g.k
 function donut(vals,size,groups){groups=groups||G;const k=2,c=document.createElement('canvas');c.width=c.height=size*k;const x=c.getContext('2d');x.scale(k,k);const R=size/2,w=R*.36,rr=R-w/2-2;x.lineWidth=w;x.strokeStyle='#ECEFF4';x.beginPath();x.arc(R,R,rr,0,Math.PI*2);x.stroke();
   const tot=groups.reduce((s,g)=>s+(vals[g.k]||0),0)||1;let a=-Math.PI/2;const labels=[];
   for(const g of groups){const v=(vals[g.k]||0)/tot;if(v<=0.0005)continue;const b=a+v*Math.PI*2;const gap=v>.999?0:.012;x.strokeStyle=g.c;x.beginPath();x.arc(R,R,rr,a+gap,b-gap);x.stroke();if(v>=.045){const m=(a+b)/2;labels.push([R+rr*Math.cos(m),R+rr*Math.sin(m),pct(v*100)+'%',g.t])}a=b}
-  x.font='700 13px "Noto Sans KR","Apple SD Gothic Neo",sans-serif';x.textAlign='center';x.textBaseline='middle';for(const[l,t,s2,col]of labels){x.fillStyle=col;x.fillText(s2,l,t)}
+  x.font='700 13px "Pretendard","Apple SD Gothic Neo",sans-serif';x.textAlign='center';x.textBaseline='middle';for(const[l,t,s2,col]of labels){x.fillStyle=col;x.fillText(s2,l,t)}
   return`<img alt="" width="${size}" height="${size}" style="display:block;margin:0 auto" src="${c.toDataURL('image/png')}">`}
 
 const rRate=r=>{if(r.rateO!=null&&isFinite(r.rateO)){const d=isFinite(r.buy)&&isFinite(r.eval)?r.eval-r.buy:0;const sg=d>0?1:d<0?-1:(r.rateO<0?-1:1);return sg*Math.abs(r.rateO)}return isFinite(r.buy)&&r.buy>0&&isFinite(r.eval)?(r.eval-r.buy)/r.buy*100:null};
@@ -937,5 +936,40 @@ if(!SET.pb)setTimeout(()=>toast('설정에서 담당 PB 정보를 먼저 입력�
 window.__S=()=>S;
 }
 </script>
+<!-- sj-tour: 사용법 안내 (공용 /tour/tour.js, dca-planner와 같은 방식) -->
+<script>
+window.SJ_TOUR={key:'proposal-maker',btn:'header.top .wrap',
+page:function(){for(var i=1;i<=5;i++){var s=document.getElementById('s'+i);if(s&&!s.hidden)return 's'+i}return 's1'},
+pages:{
+s1:{label:'1단계 자료 올리기',steps:[
+{sel:'#steps',k:'단계',h:'5단계로 완성됩니다',p:'위 단계 표시를 눌러 지나온 단계로 돌아갈 수 있습니다. 각 단계에 처음 들어가면 그 단계의 사용법이 나옵니다.'},
+{sel:'.grid3',k:'올리기',h:'① 잔고 자료 올리기',p:'잔고 화면 사진, 엑셀·CSV 파일, 붙여넣기 중 편한 방법으로 올립니다. 자료는 이 기기 안에서만 처리됩니다.'},
+{sel:'#bSample',k:'견본',h:'② 견본 데이터로 체험',p:'실제 자료 없이 견본 데이터로 1~5단계를 끝까지 체험해 볼 수 있습니다.'},
+{sel:'#bPaste',k:'붙여넣기',h:'③ 붙여넣기',p:'엑셀에서 제목행까지 복사해 붙여넣은 뒤 [붙여넣은 내용 반영]을 누릅니다.'}
+]},
+s2:{label:'2단계 인식 결과 확인',steps:[
+{sel:'#sumBox',k:'요약',h:'① 합계 확인',p:'종목 수, 총 평가금액, 총 매입금액, 평가손익을 먼저 확인합니다.'},
+{sel:'#accBox',k:'계좌',h:'② 계좌 유형',p:'계좌별 유형을 고릅니다. 같은 계좌의 종목에는 함께 적용됩니다.'},
+{sel:'#rows',k:'종목',h:'③ 종목별 확인·수정',p:'오렌지색 줄만 확인하세요. 매입·평가·손익이 서로 맞으면 자동으로 확인 완료 처리됩니다. 줄을 누르면 원본 사진이 확대됩니다.'},
+{sel:'#bAdd',k:'행 추가',h:'④ 행 추가·되돌리기',p:'빠진 종목은 [＋ 행 추가]로 넣고, 잘못 고쳤으면 [되돌리기]를 누릅니다.'}
+]},
+s3:{label:'3단계 고객 정보·목표 비중',steps:[
+{sel:'#iName',k:'고객명',h:'① 고객명',p:'고객명을 입력합니다. 제안서에 표시됩니다.'},
+{sel:'#cAge',k:'연령대',h:'② 연령대 · 투자성향',p:'연령대와 투자성향을 버튼으로 고르면 목표 비중이 기준으로 자동 설정됩니다.'},
+{sel:'#tgBox',k:'목표 비중',h:'③ 목표 비중 조정',p:'그룹별 목표 비중을 ＋5/－5 버튼으로 조정합니다. 옅은 막대가 현재, 진한 막대가 목표 비중입니다.'}
+]},
+s4:{label:'4단계 실행 상품·의견',steps:[
+{sel:'#gBox',k:'상품',h:'① 실행 상품 선택',p:'그룹별로 편입할 상품을 누릅니다. 금액은 선택한 상품에 균등 배분됩니다.'},
+{sel:'#opBox',k:'의견',h:'② PB 의견',p:'PB 의견을 여러 개 선택할 수 있습니다. 상품 목록과 의견 문구는 설정에서 바꿀 수 있습니다.'},
+{sel:'#tMemo',k:'추가 의견',h:'③ 추가 의견',p:'필요할 때만 입력합니다. 제안서에 함께 들어갑니다.'}
+]},
+s5:{label:'5단계 최종 제안서',steps:[
+{sel:'.outbar',k:'저장·공유',h:'① PDF 저장 · 공유',p:'[PDF 저장]으로 제안서 PDF를 만들고, 이메일·카카오톡·문자로 보내거나 요약을 복사할 수 있습니다.'},
+{sel:'#docwrap',k:'제안서',h:'② 최종 제안서 미리보기',p:'고객에게 나갈 제안서 그대로를 확인합니다.'},
+{sel:'#oSave',k:'저장',h:'③ 제안서 저장',p:'[제안서 저장]을 누르면 이 기기에 암호화해 저장하고, 나중에 저장함에서 불러올 수 있습니다.'}
+]}}};
+</script>
+<script src="/tour/tour.js?v=5" defer></script>
+<!-- /sj-tour -->
 </body>
 </html>
