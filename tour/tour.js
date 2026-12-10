@@ -1,7 +1,7 @@
 /* SJ Market Desk 공용 사용법 투어 (etf-proposal 투어와 같은 방식)
    사용법: 페이지 끝에
      <script>window.SJ_TOUR={key:'사이트키', pages:{main:{label:'메인',steps:[{sel,k,h,p,ul}]}}, page:()=>'main', btn:'#어디'};</script>
-     <script src="/tour/tour.js?v=1" defer></script>
+     <script src="/tour/tour.js?v=5" defer></script>
    - 각 페이지(탭) 첫 진입 시 자동 안내, [다음]/[이전] 수동, 건너뛰기=이번만, 완료=그 페이지 다시 안 뜸,
      다시 보지 않기=이 사이트 자동 안내 끔, [? 사용법]=현재 페이지 안내 다시 보기, 주소에 ?notour 있으면 자동 안내 안 함 */
 (function(){
