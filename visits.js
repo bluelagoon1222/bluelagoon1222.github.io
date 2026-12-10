@@ -46,13 +46,14 @@
         var st = document.createElement('style');
         st.id = 'todayVisitsStyle';
         st.textContent =
-          '.today-visits{float:right;margin-left:auto;flex:none;' +
+          '.today-visits{position:fixed;top:8px;right:10px;z-index:9999;' +
           'font-family:Pretendard,"Noto Sans KR",sans-serif;' +
           'font-size:11px;line-height:1.5;font-weight:600;color:#334155;' +
-          'background:rgba(255,255,255,.85);border:1px solid rgba(15,23,42,.12);' +
+          'background:rgba(255,255,255,.92);border:1px solid rgba(15,23,42,.12);' +
           'border-radius:999px;padding:2px 8px;white-space:nowrap;' +
           'box-shadow:0 1px 3px rgba(15,23,42,.08);pointer-events:none}' +
           '.today-visits.today-visits-fixed{position:fixed;top:8px;right:10px;z-index:9999}';
+          '@media (max-width:700px){.today-visits{top:48px}}' +
         document.head.appendChild(st);
       } catch (e) { /* style is cosmetic only */ }
     }
