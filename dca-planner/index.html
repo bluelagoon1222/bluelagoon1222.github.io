@@ -4,16 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>적립식 투자 플래너</title>
+<meta name="description" content="국내 상장 ETF·미국 대표 ETF를 최대 5개 골라 매월 적립했을 때, 과거 3·5·10년 실제 결과와 미래 예상 금액을 계산하는 PB용 도구">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230B2D5B'/><rect x='18' y='58' width='14' height='22' fill='%23F37321'/><rect x='43' y='44' width='14' height='36' fill='%23F37321'/><rect x='68' y='26' width='14' height='54' fill='%23F37321'/></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../etf-proposal/fonts/pretendard.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <style>
 :root{
   --orange:#F37321; --orange-soft:#FDE6D5; --orange-ink:#A3460B; --navy:#0B2D5B; --navy-soft:#DCE5F2;
   --ink:#1B2230; --sub:#5B6475; --line:#E3E6EB; --band:#F4F6F9; --bg:#FFFFFF;
-  --font:"Nanum Gothic","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  --font:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.55;
@@ -1038,7 +1037,7 @@ futRes:{label:'예상 결과',steps:[
 {sel:'#resFut .sec',k:'연도별',h:'④ 연도별 예상 금액',p:'연차별 월 적립액, 누적 납입원금, 시나리오별 예상 금액표입니다.'}
 ]}}};
 </script>
-<script src="/tour/tour.js?v=2" defer></script>
+<script src="/tour/tour.js?v=5" defer></script>
 <!-- /sj-tour -->
 </body>
 </html>
