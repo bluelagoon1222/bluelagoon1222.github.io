@@ -838,8 +838,13 @@ function buildPreview(){
 window.addEventListener('resize',()=>{if(S.step===5)schedPv()});
 
 /* ====================================================================== PDF + share */
+/* html2pdf.js v0.10.1 (기존 로컬 번들과 동일 버전) — CDN에서 lazy 로딩한다.
+   로컬 lib/html2pdf.bundle.min.js는 더 이상 쓰지 않으므로 served 경로에서 삭제 대상이다.
+   proposal-maker도 같은 cdnjs 0.10.1 URL을 쓴다. */
+const H2P_CDN='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+const H2P_SRI='sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==';
 let h2p=null;
-function loadLib(){if(window.html2pdf)return Promise.resolve();if(h2p)return h2p;h2p=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/html2pdf.bundle.min.js';s.onload=ok;s.onerror=()=>{h2p=null;no(new Error('PDF 도구를 불러오지 못했습니다'))};document.head.appendChild(s)});return h2p}
+function loadLib(){if(window.html2pdf)return Promise.resolve();if(h2p)return h2p;h2p=new Promise((ok,no)=>{const s=document.createElement('script');s.src=H2P_CDN;s.integrity=H2P_SRI;s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{h2p=null;no(new Error('PDF 도구를 불러오지 못했습니다'))};document.head.appendChild(s)});return h2p}
 const fname=()=>`${OUT.client?OUT.client+'_':''}연금ETF제안_${today().replace(/\./g,'')}.pdf`;
 async function pdfBlob(){
   await loadLib();if(document.fonts)await document.fonts.ready;
