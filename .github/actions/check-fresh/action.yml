@@ -1,0 +1,74 @@
+name: Check published data freshness
+description: >
+  Skip-if-fresh gate shared by the meme-us, theme-thermometer-us and
+  etf-proposal workflows. Fetches one JSON file from the workflow's
+  orphan data branch (raw.githubusercontent.com, no checkout needed)
+  and reports outputs.skip=true when a scheduled run would only
+  re-publish data that already holds the latest close. A manual
+  (workflow_dispatch) run never skips.
+
+inputs:
+  data-branch:
+    description: Orphan branch holding the published data (e.g. meme-us-data)
+    required: true
+  file:
+    description: JSON file on that branch (e.g. data.json, status.json)
+    required: true
+  field:
+    description: Dot path of the as-of date inside the JSON (e.g. meta.priceDate, priceDate)
+    required: true
+  mode:
+    description: >
+      us-close = latest US close has passed (16:15 ET, weekends roll back
+      to Friday); kst-today = published date is today in KST
+    required: true
+  event-name:
+    description: github.event_name of the calling workflow
+    required: true
+
+outputs:
+  skip:
+    description: "'true' when the scheduled run may exit early"
+    value: ${{ steps.check.outputs.skip }}
+
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      run: |
+        python3 - <<'PY'
+        import json, os, urllib.request, datetime as dt
+        from zoneinfo import ZoneInfo
+
+        branch = "${{ inputs.data-branch }}"
+        filename = "${{ inputs.file }}"
+        field = "${{ inputs.field }}"
+        mode = "${{ inputs.mode }}"
+        event = "${{ inputs.event-name }}"
+
+        if mode == "us-close":
+            now = dt.datetime.now(ZoneInfo("America/New_York"))
+            d = now.date() if now.hour * 60 + now.minute >= 16 * 60 + 15 else now.date() - dt.timedelta(days=1)
+            while d.weekday() >= 5:
+                d -= dt.timedelta(days=1)
+            expected = d.isoformat()
+            is_current = lambda have: have is not None and have >= expected
+        else:  # kst-today
+            kst = dt.datetime.utcnow() + dt.timedelta(hours=9)
+            expected = kst.date().isoformat()
+            is_current = lambda have: have == expected
+
+        have = None
+        try:
+            url = "https://raw.githubusercontent.com/${{ github.repository }}/" + branch + "/" + filename
+            data = json.load(urllib.request.urlopen(url, timeout=30))
+            have = data
+            for part in field.split("."):
+                have = have.get(part) if isinstance(have, dict) else None
+        except Exception:
+            have = None
+        skip = event == "schedule" and is_current(have)
+        print(f"expected {expected}, data has {have}, skip={skip}")
+        open(os.environ["GITHUB_OUTPUT"], "a").write(f"skip={'true' if skip else 'false'}\n")
+        PY
