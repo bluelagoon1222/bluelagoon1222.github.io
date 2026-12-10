@@ -7,11 +7,12 @@
 <meta name="theme-color" content="#043B72">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Seminar Desk">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="/manifest.json">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
 <title>대치WM Seminar Desk</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../etf-proposal/fonts/pretendard.css">
+<meta name="description" content="세미나 행사 준비·고객명단·업무·자료실·문자 발송을 한곳에서 관리하는 대치WM PB용 도구">
 <style>
 :root{--navy:#043B72;--orange:#F58220;--bg:#F4F6F9;--card:#fff;--ink:#1B2430;--mut:#6B7685;--line:#E3E7ED;--red:#D93B30;--green:#1E8E5A;--r:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -105,8 +106,54 @@ body.loading:after{content:"";position:fixed;top:0;left:0;height:3px;width:40%;b
 </head>
 <body>
 <div id="app"></div>
-<script src="core.js?v=2"></script>
-<script src="config.js?v=2"></script>
-<script src="app.js?v=4"></script>
+<script src="core.js?v=5"></script>
+<script src="config.js?v=5"></script>
+<script src="app.js?v=5"></script>
+<!-- sj-tour: 사용법 안내 (공용 /tour/tour.js, dca-planner와 같은 방식) -->
+<script>
+window.SJ_TOUR={key:'seminar-desk',btn:'.top',btnDark:true,
+page:function(){var b=document.querySelector('nav.tabs button.on');if(b)return b.getAttribute('data-tab');return 'home'},
+pages:{
+home:{label:'세미나 목록',steps:[
+{sel:'#newEv',k:'새 세미나',h:'① 새 세미나 만들기',p:'새 세미나를 만듭니다. 날짜·장소·정원·프로그램을 입력합니다.'},
+{sel:'.evcard',k:'행사',h:'② 행사 열기',p:'진행 중인 세미나 카드를 누르면 현황·고객명단·업무·자료실·문자 탭이 있는 행사 화면으로 들어갑니다.'},
+{sel:'#addDem',k:'수요',h:'③ 다음 세미나 수요',p:'직원별 초대 가능 인원과 메모를 모아 다음 세미나 규모를 정합니다.'},
+{sel:'#settings',k:'설정',h:'④ 설정',p:'오른쪽 위 ⚙에서 현재 사용자를 바꾸고 직원 연락처를 관리합니다.'}
+]},
+dash:{label:'현황',steps:[
+{sel:'.kpis',k:'요약',h:'① 한눈에 보기',p:'참석 확정·총 인원·주차·업무 완료를 한눈에 봅니다.'},
+{sel:'.card.warn, .card.ok',k:'확인 필요',h:'② 확인 필요',p:'누락된 것이 있으면 여기에 몇 건인지와 내용이 나옵니다. 없으면 [누락 없음]이 뜹니다.'},
+{sel:'dl.info',k:'행사 정보',h:'③ 행사 정보',p:'일시·장소·프로그램·주차·사은품·준비 마감입니다. 오른쪽 위 ⋯ 행사 관리에서 수정합니다.'},
+{sel:'ul.log',k:'최근 변경',h:'④ 최근 변경',p:'누가 무엇을 바꿨는지 최근 기록이 남습니다.'},
+{sel:'nav.tabs',k:'탭',h:'⑤ 아래 탭',p:'고객명단·업무·자료실·문자 탭으로 오갑니다. 각 탭에 처음 들어가면 그 탭의 사용법이 나옵니다.'}
+]},
+guests:{label:'고객명단',steps:[
+{sel:'.chips',k:'필터',h:'① 필터',p:'전체·내 고객·신청·확정·불참·차량으로 명단을 좁힙니다.'},
+{sel:'.gcard',k:'자리',h:'② 자리별 고객',p:'정원만큼 자리가 나옵니다. 빈 자리에는 고객을 입력하고, 고객 카드에서 수정·교체·도착 체크를 합니다.'},
+{sel:'#addGuest',k:'자리 추가',h:'③ 자리 추가',p:'정원을 넘겨 초대하면 [＋ 자리 추가]로 자리를 늘립니다.'},
+{sel:'#blindCopy',k:'내보내기',h:'④ 명단 내보내기',p:'본사 발송용 블라인드 명단을 복사하거나 내부용 엑셀(CSV)로 내려받습니다.'}
+]},
+tasks:{label:'업무',steps:[
+{sel:'.progress',k:'진행률',h:'① 진행률',p:'완료한 업무 비율입니다.'},
+{sel:'.chips',k:'필터',h:'② 필터',p:'전체·내 업무·미완료로 봅니다.'},
+{sel:'.task',k:'업무',h:'③ 업무 체크',p:'왼쪽 네모를 눌러 완료 체크를 하고, 업무를 눌러 수정합니다. 기한이 지난 업무는 빨간 표시가 뜹니다.'},
+{sel:'#addTask',k:'추가',h:'④ 업무 추가',p:'분야·할 일·담당자·마감일을 넣어 업무를 추가합니다.'}
+]},
+files:{label:'자료실',steps:[
+{sel:'.upload',k:'올리기',h:'① 파일 올리기',p:'PPT·PDF·이미지를 올립니다. 25MB 이하만 가능합니다.'},
+{sel:'#addLink',k:'링크',h:'② 링크로 등록',p:'구글드라이브·사내 링크 등 주소만으로 자료를 등록합니다.'},
+{sel:'.file',k:'자료',h:'③ FINAL 지정',p:'당일 쓸 최종 자료에는 FINAL을 지정합니다. FINAL 자료는 목록에서 따로 표시됩니다.'}
+]},
+msg:{label:'문자',steps:[
+{sel:'.chips.wrap',k:'안내문',h:'① 안내문 고르기',p:'참석 확정·리마인드·당일 오시는 길·감사 인사 중 보낼 안내문을 고릅니다.'},
+{sel:'#mg',k:'받는 고객',h:'② 받는 고객',p:'받을 고객을 고릅니다. 이미 보낸 안내문에는 ✓ 표시가 붙습니다.'},
+{sel:'#pv',k:'미리보기',h:'③ 문자 미리보기',p:'{고객명} {행사명} 같은 칸이 자동으로 채워진 문자를 확인합니다. 채워지지 않은 칸이 있으면 빨간 안내가 뜹니다.'},
+{sel:'.sendbar',k:'보내기',h:'④ 보내기',p:'[문자 보내기]·[카톡·공유]·[복사] 중 편한 방법으로 보냅니다. 보내고 나면 해당 고객에 ✓ 표시가 남고 현황 탭에 집계됩니다.'},
+{sel:'#editTpl',k:'문구 수정',h:'⑤ 안내문 문구 수정',p:'이 행사의 안내문 문구를 바꿀 수 있습니다.'}
+]}}};
+</script>
+<script src="/tour/tour.js?v=5" defer></script>
+<!-- /sj-tour -->
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js', { scope: '/' }); }); }</script>
 </body>
 </html>
