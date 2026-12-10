@@ -1,16 +1,26 @@
 // SJ Market Desk service worker
-// Strategy: network-first (always fresh data when online),
-// fall back to the last saved copy when offline.
-const CACHE = 'sj-desk-v4';
+// Strategy: navigation requests are stale-while-revalidate (serve the cached page
+// immediately, refresh it in the background); other same-origin GETs stay
+// network-first and fall back to the last saved copy when offline.
+// Single version source: bump VERSION when any precached file changes. The cache
+// name and the ?v= query strings below all derive from this one value, so the
+// manifest v3 / icons v3 / SW cache v4 / tour.js v2 drift cannot recur.
+// NOTE: icon filenames keep their own "-v3" suffix; that is the file name, not the hub version.
+const VERSION = '5';
+const CACHE = 'sj-desk-v' + VERSION;
+const QS = '?v=' + VERSION;
 const MAX_ITEMS = 80;
 const PRECACHE = [
   '/',
   '/index.html',
   '/install.html',
   '/offline.html',
-  '/manifest.json',
-  '/icons/icon-192-v3.png',
-  '/icons/icon-512-v3.png'
+  '/manifest.json' + QS,
+  '/icons/icon-192-v3.png' + QS,
+  '/icons/icon-512-v3.png' + QS,
+  '/icons/icon-maskable-512-v3.png' + QS,
+  '/icons/qr-install.png' + QS,
+  '/tour/tour.js' + QS
 ];
 
 self.addEventListener('install', (e) => {
@@ -42,6 +52,25 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // leave CDN / API calls alone
 
+  if (req.mode === 'navigate') {
+    // Stale-while-revalidate: cached page first, network refresh in the background.
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const network = fetch(req, { cache: 'no-store' }).then((res) => {
+        if (res && res.ok) cache.put(req, res.clone()).then(() => trim(cache)).catch(() => {});
+        return res;
+      }).catch(() => null);
+      const hit = await cache.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      const res = await network;
+      if (res) return res;
+      const off = await cache.match('/offline.html');
+      if (off) return off;
+      return new Response('', { status: 504, statusText: 'Offline' });
+    })());
+    return;
+  }
+
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
@@ -51,12 +80,11 @@ self.addEventListener('fetch', (e) => {
       }
       return res;
     } catch (err) {
-      const hit = await cache.match(req, { ignoreSearch: req.mode === 'navigate' });
+      // Exact match first; then ignore the query string so a plain-URL request
+      // (e.g. offline.html's icon) can hit a ?v=-precached entry.
+      const hit = await cache.match(req)
+        || await cache.match(req, { ignoreSearch: true });
       if (hit) return hit;
-      if (req.mode === 'navigate') {
-        const off = await cache.match('/offline.html');
-        if (off) return off;
-      }
       return new Response('', { status: 504, statusText: 'Offline' });
     }
   })());
