@@ -20,14 +20,18 @@ import os
 import sys
 import time
 
+# Shared helpers live at the repo root; the script's own folder is on
+# sys.path, the repo root is not, so add it (see common.py).
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import common  # noqa: E402
+from common import KST, UA, YahooBase, log, norm_company_name as _norm  # noqa: E402
+from common import sec_latest_nport, sec_mf_iwm_row, sec_tickers_by_name  # noqa: E402
+
 import pandas as pd
 import requests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 UNIVERSE_CSV = os.path.join(HERE, "sp500.csv")
-UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                    "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
-KST = dt.timezone(dt.timedelta(hours=9))
 
 SECTOR_KO = {
     "Information Technology": "기술",
@@ -47,10 +51,6 @@ SECTOR_KO = {
     "Consumer Discretionary ": "경기소비재",
     "Basic Materials": "소재",
 }
-
-
-def log(*a):
-    print(*a, flush=True)
 
 
 # ---------------------------------------------------------------- universe
@@ -86,8 +86,7 @@ def _wiki(url, min_rows):
 
 
 def _ishares_iwm():
-    from curl_cffi import requests as creq
-    sess = creq.Session(impersonate="chrome")
+    sess = common.curl_cffi_session()
     page = "https://www.ishares.com/us/products/239710/ishares-russell-2000-etf"
     sess.get(page + "?switchLocale=y&siteEntryPassthrough=true", timeout=60)
     url = page + "/1467271812596.ajax?fileType=csv&fileName=IWM_holdings&dataType=fund"
@@ -106,8 +105,7 @@ def _ishares_iwm():
 
 def _vanguard_vtwo():
     """Vanguard Russell 2000 ETF (VTWO) holdings, paged JSON."""
-    from curl_cffi import requests as creq
-    sess = creq.Session(impersonate="chrome")
+    sess = common.curl_cffi_session()
     rows, start = [], 1
     while start < 4000:
         r = sess.get("https://investor.vanguard.com/investment-products/etfs/profile/api/VTWO/portfolio-holding/stock",
@@ -127,48 +125,21 @@ def _vanguard_vtwo():
     return pd.DataFrame(rows)
 
 
-SEC_UA = {"User-Agent": "USMapBot/1.0 admin@example.com", "Accept-Encoding": "gzip, deflate"}
-
-
-def _norm(n):
-    import re
-    n = re.sub(r"[^A-Z0-9 ]", " ", str(n).upper())
-    drop = {"INC", "CORP", "CORPORATION", "CO", "LTD", "PLC", "HOLDINGS", "HOLDING", "GROUP", "COMPANY",
-            "CLASS", "CL", "A", "B", "C", "THE", "LP", "LLC", "SA", "NV", "COM", "SHS", "REIT", "TRUST", "INCORPORATED"}
-    return " ".join(w for w in n.split() if w not in drop)
-
-
 def _sec_iwm():
-    """IWM holdings from its latest SEC N-PORT filing (quarterly, published with a lag)."""
-    import re
-    import xml.etree.ElementTree as ET
-    mf = requests.get("https://www.sec.gov/files/company_tickers_mf.json", headers=SEC_UA, timeout=60).json()
-    f = mf["fields"]
-    row = next(r for r in mf["data"] if r[f.index("symbol")] == "IWM")
-    cik, series = row[f.index("cik")], row[f.index("seriesId")]
+    """IWM holdings from its latest SEC N-PORT filing (quarterly, published with a lag).
+
+    EDGAR lookup (MF tickers, N-PORT atom feed + XML, company_tickers.json
+    name map) lives in common.py; only the DataFrame shaping stays here.
+    """
+    cik, series = sec_mf_iwm_row("USMapBot/1.0")
     log(f"sec: IWM cik={cik} series={series}")
-    atom = requests.get("https://www.sec.gov/cgi-bin/browse-edgar",
-                        params={"action": "getcompany", "CIK": series, "type": "NPORT-P",
-                                "dateb": "", "owner": "include", "count": "10", "output": "atom"},
-                        headers=SEC_UA, timeout=60).text
-    accs = re.findall(r"accession-n(?:o|umber)>([0-9-]+)<", atom)
-    if not accs:
-        raise ValueError("no NPORT-P filings: " + atom[:200])
-    acc = accs[0]
-    url = f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}/primary_doc.xml"
-    xml = requests.get(url, headers=SEC_UA, timeout=120).content
-    root = ET.fromstring(xml)
-    ns = {"n": root.tag.split("}")[0].strip("{")} if root.tag.startswith("{") else {}
-    q = (lambda p: "n:" + p) if ns else (lambda p: p)
-    period = root.find(".//" + q("repPdDate"), ns)
-    log(f"sec: IWM N-PORT {acc} period {period.text if period is not None else '?'}")
-    tick = requests.get("https://www.sec.gov/files/company_tickers.json", headers=SEC_UA, timeout=60).json()
-    by_name = {}
-    for v in tick.values():
-        by_name.setdefault(_norm(v["title"]), v["ticker"])
+    nport = sec_latest_nport(cik, series, "USMapBot/1.0")
+    root, pre = nport["root"], nport["prefix"]
+    log(f"sec: IWM N-PORT {nport['accession']} period {nport['period'] or '?'}")
+    by_name = sec_tickers_by_name("USMapBot/1.0")
     rows, miss = [], 0
-    for h in root.iter(("{%s}" % ns["n"] if ns else "") + "invstOrSec"):
-        g = lambda tag: (h.find(q(tag), ns).text if h.find(q(tag), ns) is not None else "")
+    for h in root.iter(pre + "invstOrSec"):
+        g = lambda tag: (h.find(pre + tag).text if h.find(pre + tag) is not None else "")
         if g("assetCat") not in ("EC", ""):
             continue
         tk = ""
@@ -266,23 +237,8 @@ QUOTE_FIELDS = ",".join([
 ])
 
 
-class Yahoo:
-    def __init__(self):
-        from curl_cffi import requests as creq  # installed with yfinance
-        self.s = creq.Session(impersonate="chrome")
-        self.crumb = None
-
-    def _crumb(self):
-        if self.crumb:
-            return self.crumb
-        try:
-            self.s.get("https://fc.yahoo.com", timeout=20)
-        except Exception:
-            pass
-        r = self.s.get("https://query1.finance.yahoo.com/v1/test/getcrumb", timeout=20)
-        self.crumb = r.text.strip()
-        log("yahoo: crumb ok" if self.crumb and "<" not in self.crumb else "yahoo: crumb FAILED")
-        return self.crumb
+class Yahoo(YahooBase):
+    """Yahoo quote/profile/chart via the shared curl_cffi session + crumb (common.YahooBase)."""
 
     def quote(self, symbols):
         out = {}
