@@ -208,7 +208,7 @@ input[type=text],input[type=number],input:not([type]),select{border:1px solid #b
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <h1>고객 제안서 <i>메이커</i> <small style="font-size:11px;font-weight:600;opacity:.6">v12.10c</small></h1>
+  <h1>고객 제안서 <i>메이커</i> <small style="font-size:11px;font-weight:600;opacity:.6">v12.10d</small></h1>
   <div class="row"><button class="hbtn" id="bNew" type="button">새 고객</button><button class="hbtn" id="bSaves" type="button">저장함</button><button class="hbtn" id="bSet" type="button">설정</button></div>
 </div>
 <nav class="steps" id="steps" aria-label="단계"></nav>
@@ -226,8 +226,8 @@ input[type=text],input[type=number],input:not([type]),select{border:1px solid #b
     </label>
     <label class="up" for="fXls">
       <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l8 8M16 8l-8 8"/></svg></span>
-      <h3>엑셀·CSV 파일</h3><p>잔고평가정보 다운로드 파일(.xlsx .xls .csv)</p>
-      <input type="file" id="fXls" accept=".xlsx,.xls,.csv">
+      <h3>엑셀·PDF 파일</h3><p>잔고평가정보 다운로드·PDF 저장 파일(.xlsx .xls .csv .pdf) — 숫자를 그대로 읽어 가장 정확합니다</p>
+      <input type="file" id="fXls" accept=".xlsx,.xls,.csv,.pdf,application/pdf">
     </label>
     <div class="up" style="cursor:default">
       <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6"/></svg></span>
@@ -544,7 +544,8 @@ $('bSample').onclick=()=>{S=fresh();undo=[];const A='000-00000001',B='000-000000
   addRows([[A,'삼성전자',150000000,200000000,'주식','코스피'],[A,'SK하이닉스',60000000,100000000,'주식','코스피'],[A,'KODEX 200',140000000,150000000,'주식','ETF'],[A,'TIGER 미국S&P500',120000000,150000000,'주식','ETF'],[C,'미래에셋전략배분TDF2030',95000000,100000000,'펀드','국내펀드(혼합자산)'],[C,'KODEX 국고채10년',118000000,120000000,'채권','국채'],[B,'CMA RP_개인',100000000,100200000,'CMA/RP','CMA'],[B,'미국달러(USD)',30000,30000,'외화','외화']].map(a=>({acct:a[0],name:a[1],buy:a[2],eval:a[3],pl:a[3]-a[2],g1:a[4],g2:a[5]})),'sample');
   S.client.name='홍길동';if(!S.fx){S.fx=1450;S.fxNote='견본 환율'}go(2,true);toast('견본 데이터를 불러왔습니다')};
 $('bPaste').onclick=()=>{const v=$('tPaste').value;if(!v.trim())return toast('붙여넣을 내용이 없습니다');const grid=v.split('\n').map(l=>l.split('\t'));let p=parseGrid(grid);if(!p||!p.rows.length){const rows=parseLoose(v);if(!rows.length)return toast('종목과 금액을 찾지 못했습니다. 엑셀에서 제목행까지 함께 복사해 주세요');p={rows,total:null}}if(p.total)S.ocrTotal=p.total;addRows(p.rows,'paste');$('tPaste').value='';go(2,true);toast(p.rows.length+'개 종목을 반영했습니다')};
-$('fXls').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await loadLib(LIB.xlsx,'XLSX');const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const rows=[];let total=null;
+$('fXls').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(/\.pdf$/i.test(f.name)||f.type==='application/pdf')return readPdf(f);try{await loadLib(LIB.xlsx,'XLSX');const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const rows=[];let total=null;
+  {const pages=wb.SheetNames.map(sn=>sheetLines(XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:''})));if(pages.some(ls=>ls.some(l=>/계좌별\s*평가|상품별\s*평가/.test(l.cells.map(c=>c.t).join(' ')))||ls.some(l=>l.cells.some(c=>/계좌번호/.test(c.t))&&l.cells.some(c=>/종목명/.test(c.t))))&&await readStatement(pages,{sheet:true},'엑셀'))return}
   for(const sn of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:''});const p=parseGrid(a);if(p){rows.push(...p.rows);if(p.total)total=p.total}}
   if(!rows.length)return toast('제목행(종목명·평가금액)을 찾지 못했습니다');if(total)S.ocrTotal=total;addRows(rows,'xls');go(2,true);toast(rows.length+'개 종목을 읽었습니다')}catch(err){toast(err.message)}};
 function prep(img){const sc=Math.min(2,Math.max(1,1800/img.naturalWidth));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round((img.naturalHeight||img.height)*sc);const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),p=d.data;let sum=0;for(let i=0;i<p.length;i+=4){const g=.299*p[i]+.587*p[i+1]+.114*p[i+2];p[i]=g;sum+=g}const inv=sum/(p.length/4)<110;for(let i=0;i<p.length;i+=4){let g=p[i];if(inv)g=255-g;g=Math.max(0,Math.min(255,(g-128)*1.3+128));p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0);return{c,sc}}
@@ -684,7 +685,74 @@ function reconFix(){if(!S.stmt)return;calibFx();const subseq=(a,b)=>{let i=0;for
     const okP=r.plO!=null&&isFinite(r.plO)&&Math.abs(r.buy+r.plO-c)<=2,okR=r.rateO!=null&&isFinite(r.rateO)&&r.buy>0&&Math.abs((c-r.buy)/r.buy*100-r.rateO)<=0.02,okD=subseq(String(Math.round(r.eval)),String(Math.round(c)))||(c<r.eval&&subseq(String(Math.round(c)),String(Math.round(r.eval))));
     if(okP||okR||okD){r.eval=c;r.plO=isFinite(r.buy)?c-r.buy:r.plO;r.why=`계좌 합계 대조로 평가금액 보정 (${won(c-d)} → ${won(c)}) — 확인`;verify(r,true)}}}
 function applyNotes(){if(!S.stmt)return;for(const s of S.stmt.accts){const o=S.accts[s.acct];if(!o)continue;o.note=s.note||'';const t=noteType(s.note);if(t){o.type=t.type;o.custom=t.custom||''}}if(S.accts['비계좌']){S.accts['비계좌'].type='기타';S.accts['비계좌'].custom='보험(비계좌)'}}
-$('fImg').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;const box=$('ocrBox');box.hidden=false;const bar=$('ocrBar'),msg=$('ocrMsg');bar.style.width='3%';$('ocrTitle').textContent='사진 글자 인식 중 ('+files.length+'장)';
+/* ── 잔고평가 출력물: 엑셀·PDF의 글자를 그대로 읽어 계좌별 요약·상품별·비계좌 표를 해석 ── */
+const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/';
+async function pdfLines(buf,onPage){await loadLib(PDFJS+'build/pdf.min.js','pdfjsLib');pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'build/pdf.worker.min.js';
+  const doc=await pdfjsLib.getDocument({data:buf,cMapUrl:PDFJS+'cmaps/',cMapPacked:true,standardFontDataUrl:PDFJS+'standard_fonts/'}).promise;const pages=[];let chars=0;
+  for(let pn=1;pn<=doc.numPages;pn++){const pg=await doc.getPage(pn);const vp=pg.getViewport({scale:1});const tc=await pg.getTextContent();onPage&&onPage(pn,doc.numPages);
+    const it=tc.items.filter(o=>o.str&&o.str.trim()).map(o=>{const h=Math.abs(o.transform[3])||Math.abs(o.height)||8;return{t:o.str,x0:o.transform[4],x1:o.transform[4]+(o.width||o.str.length*h*0.5),y:vp.height-o.transform[5],h}});chars+=it.reduce((a,o)=>a+o.t.trim().length,0);
+    it.sort((a,b)=>a.y-b.y||a.x0-b.x0);const lines=[];for(const o of it){const L=lines.find(l=>Math.abs(l.y-o.y)<=Math.max(1.5,o.h*0.35));if(L){L.it.push(o)}else lines.push({y:o.y,h:o.h,it:[o]})}
+    for(const L of lines){L.it.sort((a,b)=>a.x0-b.x0);const cells=[];for(const o of L.it){const c=cells[cells.length-1];const gap=c?o.x0-c.x1:1e9;if(c&&gap<L.h*0.6){c.t+=(gap>L.h*0.12&&!/\s$/.test(c.t)?' ':'')+o.t;c.x1=Math.max(c.x1,o.x1)}else cells.push({t:o.t,x0:o.x0,x1:o.x1})}
+      cells.forEach(c=>c.t=c.t.replace(/\s+/g,' ').trim());L.cells=cells.filter(c=>c.t);L.page=pn;delete L.it}
+    pages.push(lines.filter(l=>l.cells.length).sort((a,b)=>a.y-b.y))}
+  return{pages,chars,doc}}
+function sheetLines(aoa){return aoa.map((r,i)=>({y:i,h:1,page:1,cells:r.map((v,j)=>({t:String(v??'').replace(/\s+/g,' ').trim(),x0:j,x1:j+0.98})).filter(c=>c.t)})).filter(l=>l.cells.length)}
+const ACCT_RE=/(\d{3})\s*-\s*(\d{6,9})/;
+function colOf(cols,c){const xc=(c.x0+c.x1)/2;let best=null,bd=1e9;for(const k of cols){const ov=Math.min(c.x1,k.x1)-Math.max(c.x0,k.x0);const d=ov>0?-ov:Math.abs(xc-k.xc);if(d<bd){bd=d;best=k}}return best}
+function accountDP(rows,labels){/* 병합 칸 가운데 찍힌 계좌번호를 연속 구간으로 배분 (앞·뒤는 이전·다음 쪽 이어짐 허용) */
+  const n=rows.length,K=labels.length;if(!n)return;if(!K){rows.forEach(r=>r.cont=r.cont||'prev');return}
+  const rh=n>1?Math.max(1,(rows[n-1].y-rows[0].y)/(n-1)):10;const INF=1e18;
+  const seg=(a,b)=>{const D=Array.from({length:K+1},()=>Array(n+1).fill(INF)),P=Array.from({length:K+1},()=>Array(n+1).fill(0));D[0][a]=0;
+    for(let k=1;k<=K;k++)for(let j=a+k;j<=b;j++)for(let i=a+k-1;i<j;i++){if(D[k-1][i]>=INF)continue;const v=D[k-1][i]+Math.abs((rows[i].y+rows[j-1].y)/2-labels[k-1].y);if(v<D[k][j]){D[k][j]=v;P[k][j]=i}}return{v:D[K][b],P}};
+  let best=null;for(let a=0;a<=n-K;a++)for(let b=a+K;b<=n;b++){const r=seg(a,b);const v=r.v+0.15*rh*(a+n-b);if(r.v<INF&&(!best||v<best.v))best={v,a,b,P:r.P}}
+  if(!best)return;for(let q=0;q<best.a;q++){rows[q].acct='';rows[q].cont='prev'}for(let q=best.b;q<n;q++){rows[q].acct='';rows[q].cont='next'}
+  let j=best.b;for(let k=K;k>=1;k--){const i=best.P[k][j];for(let q=i;q<j;q++)rows[q].acct=labels[k-1].a;j=i}}
+function parseStmtTables(pages,opt){opt=opt||{};const out={sum:[],rows:[],non:{rows:[],total:null},text:[]};let mode=null,cols=null;
+  for(const lines of pages){const pr=[],lab=[];
+    for(let li=0;li<lines.length;li++){const L=lines[li];const txt=L.cells.map(c=>c.t).join(' ');out.text.push(txt);
+      if(/계좌별\s*평가/.test(txt)&&L.cells.length<=3){mode='sum';cols=null;continue}
+      if(/상품별\s*평가/.test(txt)&&L.cells.length<=3){mode='prod';cols=null;continue}
+      if(/비계좌\s*평가/.test(txt)&&L.cells.length<=3){mode='non';cols=null;continue}
+      const keys=L.cells.map(c=>keyOfP(c.t));
+      if(keys.filter(Boolean).length>=3&&!L.cells.some(c=>/\d{1,3}(,\d{3})+/.test(c.t))){const seen={};
+        cols=L.cells.map((c,j)=>({k:keys[j],h:c.t,x0:c.x0,x1:c.x1,xc:(c.x0+c.x1)/2})).filter(c=>c.k).map(c=>{if(seen[c.k])c.k=c.k+'2';seen[c.k]=1;return c});
+        /* 2줄 제목: 바로 아래 줄이 숫자 없는 글자면 같은 칸 제목에 붙임 */
+        const N=lines[li+1];if(N&&!opt.sheet&&!N.cells.some(c=>/\d/.test(c.t))&&N.y-L.y<L.h*1.8){for(const c of N.cells){const k=colOf(cols,c);if(k){k.h+=c.t;const nk=keyOfP(k.h);if(nk&&!cols.some(o=>o!==k&&o.k===nk))k.k=nk}}li++}
+        if(cols.some(c=>/플랜/.test(c.h)))mode='non';else if(cols.some(c=>c.k==='cash'||c.k==='net'))mode='sum';else if(cols.some(c=>c.k==='name'))mode=mode==='non'?'non':'prod';
+        continue}
+      if(!cols||!mode)continue;
+      const rec={};for(const c of L.cells){const k=colOf(cols,c);if(k)rec[k.k]=(rec[k.k]?rec[k.k]+' ':'')+c.t}
+      if(/합\s*계|총\s*계|소\s*계/.test(txt)){if(mode==='non'){const v=(txt.match(/\d{1,3}(,\d{3})+/g)||[]).map(amt);if(v.length)out.non.total=Math.max(...v)}continue}
+      const am=rec.acct&&String(rec.acct).match(ACCT_RE);const acct=am?am[1]+'-'+am[2]:'';
+      if(mode==='sum'){if(!acct)continue;out.sum.push({acct,cash:isFinite(amt(rec.cash))?amt(rec.cash):0,eval:amt(rec.eval),net:isFinite(amt(rec.net))?amt(rec.net):null,pl:isFinite(amt(rec.pl))?amt(rec.pl):null,rate:rec.rate?rateNum(rec.rate):null,note:String(rec.note||'').trim()});continue}
+      if(mode==='non'){if(rec.name&&isFinite(amt(rec.eval||rec.xn)))out.non.rows.push({co:rec.g1||L.cells[0].t,name:rec.name,eval:amt(rec.eval||rec.xn)});continue}
+      /* 상품별 */
+      const hasAmt=['buy','eval','pl'].some(k=>rec[k]&&/\d/.test(rec[k]));
+      if(!hasAmt){if(acct)lab.push({y:L.y,a:acct});else if(rec.name&&pr.length&&!opt.sheet&&L.y-pr[pr.length-1].y<L.h*1.6&&!pr[pr.length-1].nmDone)pr[pr.length-1].name+=' '+rec.name;continue}
+      if(acct)lab.push({y:L.y,a:acct});
+      let name=String(rec.name||'').trim();if(/미국\s*달러/.test(name)&&!/\(USD\)/.test(name))name='미국달러(USD)';
+      const isU=/\(USD\)/.test(name);const f=isU?amtUsd:amt;
+      const o={acct:opt.sheet?acct:'',cont:'',name,buy:f(rec.buy),eval:f(rec.eval),pl:rec.pl?f(rec.pl):null,rate:rec.rate?rateNum(rec.rate):null,g1:String(rec.g1||''),g2:String(rec.g2||''),cprice:rec.cprice,y:L.y,conf:100,_solved:true};
+      if(!name&&!(o.eval>0))continue;pr.push(o)}
+    if(!opt.sheet)accountDP(pr,lab);else{let last='';for(const r of pr){if(r.acct)last=r.acct;else r.acct=last}}
+    out.rows.push(...pr)}
+  return out}
+async function readStatement(pages,opt,srcName){const t=parseStmtTables(pages,opt);
+  if(!t.rows.length&&!t.sum.length)return false;
+  for(const r of t.rows){const isU=/\(USD\)/.test(r.name);if(!rowValid(r))solveAmts(r,isU)}
+  const head=parseHead(t.text);const all=finishStatement(t.rows,t.sum,head,t.non);
+  if(!all.length)return false;S.imgs=[];addRows(all,'xls');applyNotes();reconFix();go(2,true);
+  toast(`${srcName}: ${t.rows.length}개 상품${t.sum.length?` · 계좌 ${t.sum.length}개 요약`:''}을 읽었습니다`);return true}
+async function readPdf(f){const box=$('ocrBox');box.hidden=false;const bar=$('ocrBar'),msg=$('ocrMsg');$('ocrTitle').textContent='PDF 읽는 중';bar.style.width='5%';msg.textContent='PDF 도구를 불러오는 중…';
+  try{const buf=await f.arrayBuffer();const r=await pdfLines(buf,(p,n)=>{bar.style.width=Math.round(p/n*90)+'%';msg.textContent=`${p}/${n}쪽 글자 읽는 중`});
+    if(r.chars>30){bar.style.width='100%';if(await readStatement(r.pages,{},'PDF')){msg.textContent='PDF 글자를 그대로 읽었습니다 (사진 인식 아님)';return}
+      const flat=r.pages.flat().map(l=>l.cells.map(c=>c.t));const p=parseGrid(flat);if(p&&p.rows.length){if(p.total)S.ocrTotal=p.total;addRows(p.rows,'xls');go(2,true);msg.textContent='PDF 표를 읽었습니다';return}
+      msg.textContent='PDF에서 표 제목행(종목명·평가금액)을 찾지 못해 이미지 인식으로 전환합니다…'}
+    else msg.textContent='글자가 없는 스캔 PDF입니다. 이미지 인식으로 전환합니다…';
+    const blobs=[];for(let pn=1;pn<=r.doc.numPages;pn++){const pg=await r.doc.getPage(pn);const vp=pg.getViewport({scale:2.5});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;blobs.push(await new Promise(ok=>c.toBlob(ok,'image/png')))}
+    await ocrFiles(blobs)}catch(err){msg.textContent='PDF 읽기 실패: '+err.message+(/password|encrypt|Invalid PDF/i.test(err.message)?' — 보안(DRM)·암호가 걸린 파일일 수 있습니다':'');toast('PDF를 읽지 못했습니다')}}
+$('fImg').onchange=e=>{const files=[...e.target.files];e.target.value='';if(files.length)ocrFiles(files)};
+async function ocrFiles(files){const box=$('ocrBox');box.hidden=false;const bar=$('ocrBar'),msg=$('ocrMsg');bar.style.width='3%';$('ocrTitle').textContent='사진 글자 인식 중 ('+files.length+'장)';
   try{await loadLib(LIB.ocr,'Tesseract');msg.textContent='한국어 인식 모델을 내려받는 중입니다…';
     let cur=0;const worker=await Tesseract.createWorker(['kor','eng'],1,{logger:m=>{if(m.status==='recognizing text'){bar.style.width=Math.round(((cur+m.progress)/files.length)*100)+'%';msg.textContent=`${cur+1}/${files.length}장 인식 중 ${Math.round(m.progress*100)}%`}else if(/load|download/i.test(m.status)){msg.textContent='인식 모델 준비 중… '+Math.round((m.progress||0)*100)+'%'}}});
     await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
