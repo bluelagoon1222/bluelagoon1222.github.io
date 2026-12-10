@@ -1,0 +1,27 @@
+name: Set up Python and dependencies
+description: >
+  Shared setup for the data-pipeline workflows: check out the repo,
+  install Python 3.11 and pip-install the caller's packages.
+  Replaces the checkout + setup-python + pip install block that was
+  copy-pasted into every workflow in .github/workflows/.
+
+inputs:
+  packages:
+    description: Space-separated pip packages to install (e.g. "requests curl_cffi")
+    required: true
+  python-version:
+    description: Python version for actions/setup-python
+    default: "3.11"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v4
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install dependencies
+      shell: bash
+      run: pip install -q ${{ inputs.packages }}
