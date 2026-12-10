@@ -56,6 +56,13 @@ h2{font-size:1.3125rem;margin:4px 0 6px;color:var(--navy);letter-spacing:-.02em}
 #tour .bt{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #tour .bt .sp{flex:1}
 #tour .lk{background:none;border:0;color:var(--sub);font-size:.8125rem;text-decoration:underline;padding:6px 4px;min-height:34px}
+#dlg{position:fixed;inset:0;z-index:90;background:rgba(10,20,35,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#dlg[hidden]{display:none}
+#dlg .bx{background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);width:min(420px,100%);padding:18px 18px 14px;max-height:90vh;overflow:auto}
+#dlg .bx p{margin:0 0 12px;white-space:pre-line;line-height:1.6;font-size:.95rem}
+#dlg .bx input{width:100%;margin-bottom:12px}
+#dlg .bt{display:flex;justify-content:flex-end;gap:8px}
+#dlg .btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -379,6 +386,7 @@ body.wpo #wp{visibility:visible;transition:transform .28s ease,visibility 0s}
 
 <aside id="wp" aria-live="polite" hidden></aside>
 <div class="foot"><div class="wrap"><button class="btn" type="button" id="bPrev">← 이전</button><span class="hint" id="hint"></span><button class="btn pri" type="button" id="bNext">다음 →</button></div></div>
+<div id="dlg" hidden role="dialog" aria-modal="true"><div class="bx"><p id="dlgMsg"></p><input type="password" id="dlgIn" autocomplete="off" hidden><div class="bt"><button type="button" class="btn" id="dlgNo">취소</button><button type="button" class="btn pri" id="dlgOk">확인</button></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="art.js"></script>
@@ -547,9 +555,9 @@ $('list').onclick=e=>{
 
 /* ====================================================================== photo -> ETF (Gemini via Apps Script) */
 let OCRBOX='ocrBox';
-const photoStart=boxId=>{OCRBOX=boxId;
+const photoStart=async boxId=>{OCRBOX=boxId;
   if(!SHARE_API){toast('공용 목록(Apps Script) 연결 후 쓸 수 있습니다',4000);return}
-  if(!confirm('[고객정보 주의]\n사진은 글자 인식을 위해 구글 AI(Gemini)로 전송됩니다.\n\n고객명·계좌번호·평가금액 등 고객 정보가 보이면 잘라내거나 가린 뒤 올려 주세요.\nETF 이름이나 종목코드만 보이면 충분합니다.\n\n(사진은 저장되지 않고 인식 후 바로 버려집니다.)\n\n계속할까요?'))return;
+  if(!await askOk('[고객정보 주의]\n사진은 글자 인식을 위해 구글 AI(Gemini)로 전송됩니다.\n\n고객명·계좌번호·평가금액 등 고객 정보가 보이면 잘라내거나 가린 뒤 올려 주세요.\nETF 이름이나 종목코드만 보이면 충분합니다.\n\n(사진은 저장되지 않고 인식 후 바로 버려집니다.)\n\n계속할까요?',{ok:'사진 고르기'}))return;
   $('fPhoto').value='';$('fPhoto').click();
 };
 $('bPhoto').onclick=()=>photoStart('ocrBox');
@@ -566,7 +574,7 @@ function matchEtf(x){
 $('fPhoto').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   const box=$(OCRBOX);box.hidden=false;box.innerHTML='<p class="small" style="margin-top:10px">사진을 읽는 중입니다… (5~20초)</p>';
-  let pw=localStorage.getItem(LSPW);if(!pw){pw=prompt('팀 비밀번호를 입력하세요 (처음 한 번만)');if(!pw){box.hidden=true;return}}
+  let pw=localStorage.getItem(LSPW);if(!pw){pw=await askPw();if(!pw){box.hidden=true;return}}
   let res;
   try{const img=await shrink(f,1800);res=await api('POST',{action:'ocr',pw,image:img,mime:'image/jpeg'});localStorage.setItem(LSPW,pw)}
   catch(x){box.innerHTML=`<p class="small" style="margin-top:10px;color:var(--risk)">사진 인식 실패: ${esc(x.message||x)}</p>`;return}
@@ -702,7 +710,7 @@ function mtPrev(){const rs=benchRows();$('mtPrev').innerHTML=S.mt!==false&&rs.le
 $('bBrief').onclick=e=>withBusy(e.currentTarget,async()=>{
   let m;try{const r=await fetch(MKT_URL+'?t='+Math.floor(Date.now()/600000),{cache:'no-store'});m=await r.json()}catch(x){toast('AI 시황 초안을 불러오지 못했습니다. 직접 입력해 주세요',4000);return}
   if(!m.review&&!m.outlook){toast('오늘은 AI 초안이 없습니다(생성 실패). 직접 입력해 주세요',4000);return}
-  if((S.market.trim()||(S.outlook||'').trim())&&!confirm('지금 적힌 리뷰·전망을 AI 초안으로 바꿀까요?'))return;
+  if((S.market.trim()||(S.outlook||'').trim())&&!await askOk('지금 적힌 리뷰·전망을 AI 초안으로 바꿀까요?',{ok:'바꾸기'}))return;
   S.market=m.review||'';S.outlook=m.outlook||'';$('iMarket').value=S.market;$('iOutlook').value=S.outlook;persist();
   $('mktInfo').textContent=`AI 초안(${m.d} 생성)을 넣었습니다. 사실과 표현을 꼭 확인하고 고쳐서 쓰세요.`;toast('AI 초안을 넣었습니다. 읽고 고쳐 주세요',3500);
 });
@@ -893,17 +901,31 @@ function nameLeak(p){
   const names=[OUT.client,OUT.pb].map(s=>(s||'').replace(/\s*(PB|고객님|님)$/,'').trim()).filter(s=>s.length>=2);
   const txt=JSON.stringify(p);return names.filter(n=>txt.includes(n));
 }
+
+/* ---- in-page dialogs (앱·카카오톡 내장 브라우저에서 confirm/prompt가 막히는 문제 대비) */
+function dlg(msg,{ok='확인',danger=false,input=false}={}){return new Promise(res=>{
+  const d=$('dlg'),inp=$('dlgIn'),okb=$('dlgOk'),no=$('dlgNo');
+  $('dlgMsg').textContent=msg;inp.hidden=!input;inp.value='';okb.textContent=ok;okb.classList.toggle('danger',danger);okb.classList.toggle('pri',!danger);
+  d.hidden=false;setTimeout(()=>(input?inp:okb).focus(),30);
+  const end=v=>{d.hidden=true;okb.onclick=no.onclick=d.onclick=inp.onkeydown=null;res(v)};
+  okb.onclick=()=>end(input?(inp.value.trim()||null):true);
+  no.onclick=()=>end(input?null:false);
+  d.onclick=e=>{if(e.target===d)end(input?null:false)};
+  inp.onkeydown=e=>{if(e.key==='Enter')okb.click();if(e.key==='Escape')no.click()};
+})}
+const askOk=(m,o)=>dlg(m,o);
+const askPw=()=>dlg('팀 비밀번호를 입력하세요 (처음 한 번만)',{input:true});
 async function api(method,body,q){
   const url=SHARE_API+(q?'?'+new URLSearchParams(q):'');
   const r=method==='GET'?await fetch(url):await fetch(SHARE_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
-  const j=await r.json();if(j.error){if(/비밀번호/.test(j.error))localStorage.removeItem(LSPW);throw new Error(j.error)}return j;
+  let j;try{j=await r.json()}catch(x){throw new Error('서버 응답을 읽지 못했습니다 (HTTP '+r.status+')')}if(j.error){if(/비밀번호/.test(j.error))localStorage.removeItem(LSPW);throw new Error(j.error)}return j;
 }
 function localList(){try{return JSON.parse(localStorage.getItem(LSL)||'[]')}catch(e){return[]}}
 $('oSave').onclick=e=>withBusy(e.currentTarget,async()=>{
   const p=payload();const leak=nameLeak(p);
-  if(leak.length&&!confirm(`제목이나 문구에 "${leak.join(', ')}"가 들어 있습니다. 고객명·PB명이 공용 목록에 남을 수 있습니다. 그대로 저장할까요?`))return;
+  if(leak.length&&!await askOk(`제목이나 문구에 "${leak.join(', ')}"가 들어 있습니다. 고객명·PB명이 공용 목록에 남을 수 있습니다. 그대로 저장할까요?`))return;
   if(!SHARE_API){const l=localList();const id=S.id&&S.id.startsWith('L')?S.id:'L'+Date.now();const i=l.findIndex(x=>x.id===id);const rec={id,title:p.title,type:p.type,n:p.items.length,t:new Date().toISOString().slice(0,16).replace('T',' '),data:p};if(i>=0)l[i]=rec;else l.unshift(rec);localStorage.setItem(LSL,JSON.stringify(l.slice(0,50)));S.id=id;persist();toast('이 기기에 저장했습니다 (공용 목록 연결 전)',4000);return}
-  let pw=localStorage.getItem(LSPW);if(!pw){pw=prompt('팀 비밀번호를 입력하세요 (처음 한 번만)');if(!pw)return;}
+  let pw=localStorage.getItem(LSPW);if(!pw){pw=await askPw();if(!pw)return;}
   const j=await api('POST',{action:'save',pw,id:S.id&&!S.id.startsWith('L')?S.id:null,data:p});
   localStorage.setItem(LSPW,pw);S.id=j.id;persist();toast('공용 목록에 저장했습니다. 다른 분도 1단계에서 바로 불러올 수 있습니다',4500);
 });
@@ -911,7 +933,7 @@ async function renderSaved(){
   const box=$('savedList');
   $('shareInfo').textContent=SHARE_API?'공용 목록: 누가 저장했든 바로 불러와 고칠 수 있습니다. 고객명·PB명은 저장되지 않습니다.':'공용 목록 연결 전입니다. 지금은 이 기기에 저장한 제안서만 보입니다.';
   let rows=[];
-  if(SHARE_API){box.innerHTML='<p class="small">불러오는 중…</p>';try{rows=(await api('GET',null,{action:'list'})).items||[]}catch(e){box.innerHTML='<p class="small">공용 목록을 불러오지 못했습니다.</p>';return}}
+  if(SHARE_API){box.innerHTML='<p class="small">불러오는 중…</p>';try{rows=(await api('GET',null,{action:'list',_:Date.now()})).items||[]}catch(e){box.innerHTML='<p class="small">공용 목록을 불러오지 못했습니다.</p>';return}}
   else rows=localList();
   box.innerHTML=rows.length?rows.map(r=>`<div class="sv"><div><b>${esc(r.title||'(제목 없음)')}</b><div class="small">${r.type==='dc'?'DC·IRP':'연금저축'} · ETF ${r.n}개 · ${esc(r.t||'')}</div></div><div class="row"><button type="button" class="btn sm pri" data-load="${esc(r.id)}">불러오기</button><button type="button" class="btn sm" data-rm="${esc(r.id)}">삭제</button></div></div>`).join(''):'<p class="small">저장된 제안서가 없습니다.</p>';
   box.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
@@ -919,15 +941,22 @@ async function renderSaved(){
       if(!p)return;S=Object.assign(blank(),{type:p.type,title:p.title,market:p.market,outlook:p.outlook||'',mt:p.mt!==false,cmtMode:p.cmtMode||'def',close:p.close,useW:p.useW,layout:p.layout||'m',items:p.items||[],id:b.dataset.load,step:3,max:5});
       const gone=S.items.filter(i=>!MAP[i.c]||!eligible(MAP[i.c]));if(gone.length){S.items=S.items.filter(i=>!gone.includes(i));toast(`${gone.length}개 ETF는 현재 목록에 없어 뺐습니다`,4000)}
       persist();render();toast('불러왔습니다. 고칠 부분을 수정하세요');}
-    if(b.dataset.rm){if(!confirm('이 제안서를 목록에서 삭제할까요?'))return;
-      if(SHARE_API){let pw=localStorage.getItem(LSPW)||prompt('팀 비밀번호');if(!pw)return;try{await api('POST',{action:'delete',pw,id:b.dataset.rm});localStorage.setItem(LSPW,pw)}catch(x){toast('삭제 실패: '+x.message);return}}
-      else localStorage.setItem(LSL,JSON.stringify(localList().filter(x=>x.id!==b.dataset.rm)));
-      renderSaved();toast('삭제했습니다')}
+    if(b.dataset.rm){const id=b.dataset.rm,ttl=b.closest('.sv').querySelector('b').textContent;
+      if(!await askOk(`"${ttl}" 제안서를 공용 목록에서 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`,{ok:'삭제',danger:true}))return;
+      b.disabled=true;b.textContent='삭제 중…';
+      if(SHARE_API&&!id.startsWith('L')){let pw=localStorage.getItem(LSPW)||await askPw();if(!pw){b.disabled=false;b.textContent='삭제';return}
+        try{const j=await api('POST',{action:'delete',pw,id});localStorage.setItem(LSPW,pw);if(j.ok!==true)throw new Error('서버 응답 이상')}
+        catch(x){b.disabled=false;b.textContent='삭제';toast('삭제 실패: '+(x.message||x),5000);return}}
+      else localStorage.setItem(LSL,JSON.stringify(localList().filter(x=>x.id!==id)));
+      if(S.id===id){S.id=null;persist()}
+      await renderSaved();
+      if(document.querySelector(`[data-rm="${CSS.escape(id)}"]`))toast('삭제 요청은 보냈지만 목록에 아직 남아 있습니다. [목록 새로고침]을 눌러 확인해 주세요',5000);
+      else toast('삭제했습니다')}
   };
 }
 $('bReload').onclick=renderSaved;
-$('bNew').onclick=()=>{
-  if(!confirm('처음 상태로 초기화할까요?\n\n담은 ETF(사진으로 불러온 것 포함), 계좌 유형, 비중, 제목·시황·코멘트 편집 내용, 고객명이 모두 지워집니다.\n(담당자 이름·직책·지점, 팀 비밀번호, 즐겨찾기는 이 기기에 그대로 남습니다.)'))return;
+$('bNew').onclick=async()=>{
+  if(!await askOk('처음 상태로 초기화할까요?\n\n담은 ETF(사진으로 불러온 것 포함), 계좌 유형, 비중, 제목·시황·코멘트 편집 내용, 고객명이 모두 지워집니다.\n(담당자 이름·직책·지점, 팀 비밀번호, 즐겨찾기는 이 기기에 그대로 남습니다.)',{ok:'초기화',danger:true}))return;
   S=blank();OUT.client='';persist();
   ['ocrBox','ocrBox1'].forEach(id=>{const b=$(id);b.innerHTML='';b.hidden=true});
   ['q','iClient','fPhoto'].forEach(id=>{const x=$(id);if(x)x.value=''});
