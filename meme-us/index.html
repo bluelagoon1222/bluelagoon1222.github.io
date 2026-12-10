@@ -381,5 +381,28 @@ async function load(){
 }
 load();
 </script>
+<!-- sj-tour: 사용법 안내 (공용 /tour/tour.js) -->
+<script>
+window.SJ_TOUR={key:'meme-us',btn:'header .hd',btnStyle:'margin-left:auto;align-self:flex-start;flex:none',
+page:function(){return document.querySelector('#tb tr.detail')?'detail':'main';},
+pages:{
+main:{label:'meme 주식',steps:[
+{sel:'#search',k:'검색',h:'① 종목 검색',p:'티커·종목명·주요제품으로 찾습니다.'},
+{sel:'#pf',k:'가격',h:'② 가격대',p:'전체 · $1 미만 · $1~5 중에서 고릅니다.'},
+{sel:'#xf',k:'구분',h:'③ Russell 2000 · 경고 종목',p:'Russell 2000 편입 종목만, 또는 경고 종목($1 미만 일수 · 결손 통지 공시 · 최근 역분할 중 하나라도 있는 종목)만 봅니다.'},
+{sel:'#sectors',k:'섹터',h:'④ 섹터 카드',p:'섹터별 종목 수와 1D 평균 수익률입니다. 누르면 그 섹터만 표에 남습니다.'},
+{sel:'#hdr',k:'정렬',h:'⑤ 표 제목 = 정렬',p:'제목을 누르면 그 열로 정렬하고, 한 번 더 누르면 순서가 뒤집힙니다. 기본은 1D 수익률 높은 순입니다.'},
+{sel:'#tb tr.row',k:'종목',h:'⑥ 종목 행',p:'빨간·주황 배지는 $1 미만 일수 · $0.10 이하 일수 · 결손 통지(SEC 8-K 3.01) · 역분할 경고이며, 누르면 관련 제도 설명으로 갑니다. 행을 누르면 차트와 최신 뉴스 3건이 펼쳐집니다.'},
+{sel:'#appxBtn',k:'부록',h:'⑦ 제도 부록',p:'거래소별 최저가($1) 규정, 역분할 제한, 저가주 급등락 원리를 정리한 부록을 열고 닫습니다.'},
+{sel:'#exbox',k:'제외',h:'⑧ 필터에서 빠진 후보',p:'후보였지만 필터 조건에 걸려 표에서 빠진 종목과 그 사유입니다.'}
+]},
+detail:{label:'종목 상세',steps:[
+{sel:'#tb tr.detail .chartbox',k:'차트',h:'① 일봉 차트',p:'수정주가 기준 종가와 아래 거래량입니다. 1M~5Y로 기간을 바꾸고, $1 근처면 주황 점선($1)이 표시됩니다.'},
+{sel:'#tb tr.detail .news',k:'뉴스',h:'② 최신 뉴스 3건',p:'반영일 수익률 = 뉴스 뒤 첫 거래일 종가 등락률입니다(장 마감 뒤 뉴스는 다음 거래일). 같은 날 다른 재료가 있었을 수 있어 원인으로 단정하지 않습니다.'},
+{sel:'#tb tr.detail .links',k:'링크',h:'③ Reddit 언급 · 외부 링크',p:'Reddit 언급 순위와 Yahoo · SEC 8-K 공시 · TradingView 바로가기, 20일 평균 거래대금입니다. 행을 다시 누르면 닫힙니다.'}
+]}}};
+</script>
+<script src="/tour/tour.js?v=2" defer></script>
+<!-- /sj-tour -->
 </body>
 </html>

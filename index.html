@@ -723,5 +723,36 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+<!-- sj-tour: 사용법 안내 (공용 /tour/tour.js) -->
+<script>
+(function(){var st=document.createElement('style');st.textContent='body.mini #side #sjt-btn{font-size:0;justify-content:center}body.mini #side #sjt-btn::before{content:"?";font-size:17px;font-weight:800}.mbar #sjt-btn{font-size:14px;padding:6px 10px;flex:none}#chipbar .chiprow #sjt-btn{flex:none}';document.head.appendChild(st)})();
+window.SJ_TOUR={key:'hub',
+page:function(){var h=decodeURIComponent(location.hash.replace(/^#\/?/,'')).toLowerCase();if(!h)return 'home';if(h==='guide')return 'guide';return 'site';},
+btn:function(){var a=document.getElementById('app');if(a&&!a.hidden){var m=document.querySelector('.mbar');if(m&&m.offsetParent)return m;return document.querySelector('#side .bottom')}return document.querySelector('#chipbar .chiprow')},
+btnDark:function(){var a=document.getElementById('app');return !!(a&&!a.hidden)},
+pages:{
+home:{label:'SJ Market Desk',steps:[
+{sel:'#q',k:'검색',h:'① 사이트 찾기',p:'사이트 이름·설명·용도로 찾습니다. 예: 금리, 자사주, 공매도.'},
+{sel:'#chips',k:'상황',h:'② 상황별 바로가기',p:'아침 시장 점검 · 수급 확인 · 이벤트 매매 · 미국 종목 · AI 테마 · 고객 상담 중 하나를 누르면 그 상황에 쓰는 사이트만 남습니다. 마지막에 고른 상황은 다음 방문에도 유지됩니다.'},
+{sel:'#chips .chip.guide',k:'가이드',h:'③ 사용 가이드',p:'상황별로 각 사이트의 보는 법, 같이 볼 사이트, 갱신 시각을 한 화면에 모았습니다.'},
+{sel:'#main a.site',k:'카드',h:'④ 사이트 카드',p:'\'언제 쓰나\'에 쓰임새가, 오른쪽에 갱신 주기가 있습니다. 누르면 이 화면 안에서 사이트가 열리고 왼쪽 메뉴로 다른 사이트로 바로 옮겨 갑니다.'},
+{sel:'.qrOpen',k:'설치',h:'⑤ 앱 설치 QR',p:'휴대폰 홈 화면에 앱처럼 설치하는 QR과 설치 방법입니다. 링크·QR 사진을 보낼 수도 있습니다.'}
+]},
+guide:{label:'사용 가이드',steps:[
+{sel:'#guidev .gsec',k:'상황',h:'① 상황별 묶음',p:'상황마다 그때 쓰는 사이트를 모았습니다.'},
+{sel:'#guidev details.gc',k:'카드',h:'② 사이트 설명 카드',p:'보는 법 · 같이 볼 곳 · 갱신 시각입니다. 모바일에서는 카드를 눌러 펼칩니다. [사이트 열기 →]로 바로 이동합니다.'},
+{sel:'#toList',k:'목록',h:'③ 사이트 목록으로',p:'처음 화면(사이트 목록)으로 돌아갑니다.'}
+]},
+site:{label:'사이트 보기',steps:[
+{when:function(){return innerWidth>820},sel:'#side',k:'메뉴',h:'① 사이트 메뉴',p:'분류별 모든 사이트입니다. 누르면 이 화면에서 바로 바뀌고, 지금 보는 사이트가 강조됩니다. 맨 위 SJ Market Desk를 누르면 홈으로 갑니다.'},
+{when:function(){return innerWidth<=820},sel:'#menuBtn',k:'메뉴',h:'① 사이트 메뉴 열기',p:'≡를 누르면 분류별 모든 사이트 메뉴가 열립니다. 바깥을 누르면 닫힙니다.'},
+{when:function(){return innerWidth<=820},sel:'.mbar .mhome',k:'홈',h:'② 홈으로',p:'사이트 목록 화면으로 돌아갑니다.'},
+{when:function(){return innerWidth>820},sel:'#newtab',k:'새 탭',h:'② 새 탭으로 열기',p:'지금 사이트를 브라우저 새 탭에서 엽니다. 화면을 넓게 쓰거나 주소를 공유할 때 씁니다.'},
+{when:function(){return innerWidth>820},sel:'#miniBtn',k:'접기',h:'③ 메뉴 접기',p:'메뉴를 아이콘만 남기고 접어 사이트 화면을 넓힙니다. 다시 누르면 펼쳐집니다.'},
+{sel:'#fr',k:'사이트',h:'각 사이트 안내',p:'이 안내를 닫으면 사이트 자체 안내가 이어서 나옵니다. 각 사이트에도 [? 사용법] 버튼이 있어 그 화면 안내를 다시 볼 수 있습니다.'}
+]}}};
+</script>
+<script src="/tour/tour.js?v=2" defer></script>
+<!-- /sj-tour -->
 </body>
 </html>
