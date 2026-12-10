@@ -208,7 +208,7 @@ footer{margin-top:40px;padding:22px 0 36px;background:var(--band);font-size:13.5
 </head>
 <body>
 <header>
-  <div class="wrap">
+  <div class="wrap"><span class="today-visits" aria-label="오늘 방문자 수" hidden></span>
     <h1>적립식 투자 플래너</h1>
     <p>국내 상장 ETF·미국 대표 ETF를 최대 5개 골라 매월 적립했을 때, 과거 3·5·10년 실제 결과와 미래 예상 금액을 계산합니다.</p>
     <div class="meta">
@@ -1039,5 +1039,6 @@ futRes:{label:'예상 결과',steps:[
 </script>
 <script src="/tour/tour.js?v=5" defer></script>
 <!-- /sj-tour -->
+<!-- today visits --><script src="/visits.js?v=1" defer></script>
 </body>
 </html>
