@@ -2,7 +2,7 @@
 (function(){
 const TW=2400;
 function toGray(c){const x=c.getContext('2d',{willReadFrequently:true});const d=x.getImageData(0,0,c.width,c.height).data;const g=new Uint8Array(c.width*c.height);for(let i=0,j=0;i<d.length;i+=4,j++)g[j]=(d[i]*299+d[i+1]*587+d[i+2]*114)/1000;return g}
-function scaled(img){const w0=img.naturalWidth||img.width,h0=img.naturalHeight||img.height;const s=TW/w0;const c=document.createElement('canvas');c.width=TW;c.height=Math.round(h0*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return c}
+function scaled(img,tw){tw=tw||TW;const w0=img.naturalWidth||img.width,h0=img.naturalHeight||img.height;const s=tw/w0;const c=document.createElement('canvas');c.width=tw;c.height=Math.round(h0*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return c}
 function skewAngle(g,W,H){
   const pts=[];for(let y=0;y<H;y+=2){let run=0;for(let x=0;x<W;x+=2){const v=g[y*W+x];if(v<228&&v>60){run++;if(run>=30&&(x&7)===0)pts.push(x,y)}else run=0}}
   if(pts.length<50)return 0;
@@ -65,8 +65,8 @@ function fillKeys(cols){const ix=k=>cols.findIndex(c=>c.k===k);const nul=i=>i>=0
   if(ix('cprice')>=0&&ix('buy')<0&&nul(ix('cprice')+1)){cols[ix('cprice')+1].k='buy';if(nul(ix('buy')+1)&&ix('eval')<0)cols[ix('buy')+1].k='eval'}
   if(ix('rate')>=0&&ix('pl')<0&&nul(ix('rate')-1))cols[ix('rate')-1].k='pl';
   if(ix('acct')<0&&ix('name')===1&&nul(0))cols[0].k='acct'}
-async function parse(img,worker,keyOf,log){
-  let c=scaled(img);let g=toGray(c);const W=c.width;const H=c.height;
+async function parse(img,worker,keyOf,log,tw){
+  let c=scaled(img,tw);let g=toGray(c);const W=c.width;const H=c.height;
   // pick the angle that yields the most table rules
   const cands=[0];{const b=skewBands(g,W,H);if(b!==null)cands.push(b);const s2=skewAngle(g,W,H);cands.push(s2)}
   let best={n:-1};for(const an of [...new Set(cands.map(v=>Math.round(v*10)/10))]){const cc=rotate(c,an);const gg=an?toGray(cc):g;const n=hRulesG(gg,W,H,200).length;if(n>best.n)best={n,an,cc,gg}}
