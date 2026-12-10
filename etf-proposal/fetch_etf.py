@@ -31,11 +31,14 @@ import re
 import sys
 import time
 
+# Shared helpers live at the repo root; the script's own folder is on
+# sys.path, the repo root is not, so add it (see common.py).
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common import KST, UA_STR as UA, Http  # noqa: E402
+from common import load_json as load, save_json as save  # noqa: E402  (same contracts as the old locals)
+
 import requests
 
-KST = dt.timezone(dt.timedelta(hours=9))
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
 NV = {"User-Agent": UA, "Accept": "application/json, text/plain, */*", "Accept-Language": "ko-KR,ko;q=0.9",
       "Referer": "https://m.stock.naver.com/"}
 YH = {"User-Agent": UA, "Accept": "application/json"}
@@ -71,47 +74,6 @@ def num(x, d=None):
         return float(s)
     except ValueError:
         return d
-
-
-def load(path, d):
-    try:
-        with open(path, encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:  # noqa
-        return d
-
-
-def save(path, obj):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
-
-
-class Http:
-    def __init__(self):
-        self.calls = 0
-        self.fails = {}
-        self.s = requests.Session()
-
-    def get(self, url, headers, params=None, tries=3, as_json=True, timeout=20, sleep=0.35):
-        host = url.split("/")[2]
-        if self.fails.get(host, 0) >= 8:
-            tries, timeout = 1, 10
-        last = None
-        for i in range(tries):
-            try:
-                self.calls += 1
-                r = self.s.get(url, headers=headers, params=params, timeout=timeout)
-                if r.status_code != 200:
-                    raise RuntimeError("HTTP %s" % r.status_code)
-                out = r.json() if as_json else r.text
-                self.fails[host] = 0
-                time.sleep(sleep)
-                return out
-            except Exception as e:  # noqa
-                last = e
-                time.sleep(1.5 * (i + 1))
-        self.fails[host] = self.fails.get(host, 0) + 1
-        raise RuntimeError("GET %s %s: %s" % (url, params, last))
 
 
 # ------------------------------------------------------------------ classification
@@ -509,7 +471,7 @@ def main():
     ap.add_argument("--ai-calls", type=int, default=int(os.environ.get("AI_CALLS", "22")))
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    h = Http()
+    h = Http(logger=log)  # common.Http; this script's log() timestamps into LOG for log.txt
     today = dt.datetime.now(KST).date()
     prev = load(os.path.join(a.cache, "etf.json"), {})
     prev_etfs = {e["c"]: e for e in prev.get("etfs", [])} if isinstance(prev, dict) else {}
