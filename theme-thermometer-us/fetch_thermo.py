@@ -10,6 +10,12 @@ Score (0-100, low = buy, high = sell), validated in the 2026-12-02 plan backtest
   so the published score's statistics match the validated ones exactly.
 """
 import argparse, csv, io, json, math, os, sys, time, datetime as dt
+
+# Shared helpers live at the repo root; the script's own folder is on
+# sys.path, the repo root is not, so add it (see common.py).
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common import KST, YahooBase, log, retry_call  # noqa: E402
+
 import numpy as np, pandas as pd
 
 BASKETS = [
@@ -67,18 +73,13 @@ STAGES = [(25, "매수 적기", "저가매수"), (40, "매수 우위", "분할�
           (65, "경계", "신규매수 중단, 일부 차익"), (101, "매도 신호", "매도")]
 
 
-def log(*a):
-    print(*a, flush=True)
-
-
-class Yahoo:
-    def __init__(self):
-        from curl_cffi import requests as creq
-        self.s = creq.Session(impersonate="chrome")
+class Yahoo(YahooBase):
+    """Yahoo chart history via the shared curl_cffi session (common.YahooBase)."""
 
     def chart(self, sym, start=dt.datetime(2009, 1, 1)):
         p1 = int(start.replace(tzinfo=dt.timezone.utc).timestamp()); p2 = int(time.time()) + 86400
-        for attempt in range(4):
+
+        def fetch(attempt):
             try:
                 r = self.s.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}",
                                params={"period1": p1, "period2": p2, "interval": "1d", "includeAdjustedClose": "true"}, timeout=40)
@@ -102,12 +103,16 @@ class Yahoo:
                 return s.sort_index()
             except Exception as e:
                 log(f"yahoo {sym} attempt {attempt + 1}: {e!r}")
-                time.sleep(3)
-        return pd.Series(dtype=float)
+                raise
+
+        try:
+            return retry_call(fetch, attempts=4, sleep=3)
+        except Exception:
+            return pd.Series(dtype=float)
 
 
 def fred(sess, sid):
-    for attempt in range(4):
+    def fetch(attempt):
         try:
             r = sess.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": sid}, timeout=60)
             if r.status_code == 200 and "," in r.text[:200]:
@@ -117,8 +122,12 @@ def fred(sess, sid):
             log(f"fred {sid} http {r.status_code}")
         except Exception as e:
             log(f"fred {sid} attempt {attempt + 1}: {e!r}")
-        time.sleep(4)
-    return pd.Series(dtype=float)
+        raise RuntimeError(f"fred {sid} fetch failed")
+
+    try:
+        return retry_call(fetch, attempts=4, sleep=4)
+    except Exception:
+        return pd.Series(dtype=float)
 
 
 def pr(x):
@@ -334,7 +343,7 @@ def main():
     H = S.loc[hist_from:last].round(1)
     HF = FG.loc[hist_from:last].round(1)
     data = {
-        "meta": {"priceDate": str(last.date()), "updatedKST": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M"),
+        "meta": {"priceDate": str(last.date()), "updatedKST": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
                  "updatedTs": int(time.time()), "fredDates": {k: str(v.index.max().date()) for k, v in F.items()},
                  "statsFrom": "2015-01-02", "statsTo": str((RK.dropna().index[-61]).date()) if len(RK.dropna()) > 61 else None},
         "overall": {"score": rnd(S.ALL[last]), "d1": ago(S.ALL, 1), "w1": ago(S.ALL, 5), "m1": ago(S.ALL, 21),
