@@ -207,7 +207,7 @@ input[type=text],input[type=number],input:not([type]),select{border:1px solid #b
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
+<header class="top"><div class="wrap"><span class="today-visits" aria-label="오늘 방문자 수" hidden></span>
   <h1>고객 제안서 <i>메이커</i> <small style="font-size:11px;font-weight:600;opacity:.6">v12.10d</small></h1>
   <div class="row"><button class="hbtn" id="bNew" type="button">새 고객</button><button class="hbtn" id="bSaves" type="button">저장함</button><button class="hbtn" id="bSet" type="button">설정</button></div>
 </div>
@@ -1050,5 +1050,6 @@ if(!SET.pb)setTimeout(()=>toast('설정에서 담당 PB 정보를 먼저 입력�
 window.__S=()=>S;
 }
 </script>
+<!-- today visits --><script src="/visits.js?v=1" defer></script>
 </body>
 </html>
