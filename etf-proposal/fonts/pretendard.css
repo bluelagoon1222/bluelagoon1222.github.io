@@ -1,0 +1,6 @@
+/* SJ Market Desk 공용 Pretendard (기준: etf-proposal/index.html과 동일).
+   서브셋 woff2 3종만 사용한다. Regular 400 / SemiBold 600-700 / ExtraBold 800-900.
+   이 파일은 etf-proposal/fonts/ 안에 두어 폰트 파일과 같은 경로를 쓴다. */
+@font-face{font-family:"Pretendard";font-weight:400;font-display:swap;src:url(Pretendard-Regular.subset.woff2) format("woff2")}
+@font-face{font-family:"Pretendard";font-weight:600 700;font-display:swap;src:url(Pretendard-SemiBold.subset.woff2) format("woff2")}
+@font-face{font-family:"Pretendard";font-weight:800 900;font-display:swap;src:url(Pretendard-ExtraBold.subset.woff2) format("woff2")}
