@@ -264,7 +264,7 @@ body.wpo #wp{visibility:visible;transition:transform .28s ease,visibility 0s}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><h1>연금 <i>ETF</i> 포트폴리오 제안서</h1><button type="button" id="bTour" class="tourBtn" aria-label="사용법 다시 보기">? 사용법</button><div class="meta" id="dataMeta">데이터 불러오는 중…</div></div>
+<header class="top"><div class="wrap"><span class="today-visits" aria-label="오늘 방문자 수" hidden></span><h1>연금 <i>ETF</i> 포트폴리오 제안서</h1><button type="button" id="bTour" class="tourBtn" aria-label="사용법 다시 보기">? 사용법</button><div class="meta" id="dataMeta">데이터 불러오는 중…</div></div>
 <nav class="steps" id="steps" aria-label="단계"></nav></header>
 
 <main class="wrap">
@@ -1044,5 +1044,6 @@ function tourAuto(){
 }
 window.__tourReady=true;window.__lastStep=S.step;tourAuto();
 </script>
+<!-- today visits --><script src="/visits.js?v=1" defer></script>
 </body>
 </html>
