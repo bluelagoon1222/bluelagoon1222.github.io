@@ -1,0 +1,213 @@
+{
+ "NVDA_probe": {
+  "language": "en-US",
+  "region": "US",
+  "quoteType": "EQUITY",
+  "typeDisp": "Equity",
+  "quoteSourceName": "Nasdaq Real Time Price",
+  "triggerable": true,
+  "customPriceAlertConfidence": "HIGH",
+  "marketState": "CLOSED",
+  "postMarketTime": 1797037199,
+  "regularMarketTime": 1797022800,
+  "exchange": "NMS",
+  "exchangeTimezoneName": "America/New_York",
+  "exchangeTimezoneShortName": "EST",
+  "gmtOffSetMilliseconds": -18000000,
+  "market": "us_ot_market",
+  "esgPopulated": false,
+  "fullExchangeName": "NasdaqGS",
+  "sourceInterval": 15,
+  "exchangeDataDelayedBy": 15,
+  "tradeable": false,
+  "cryptoTradeable": false,
+  "hasPrePostMarketData": true,
+  "firstTradeDateMilliseconds": 917015400000,
+  "priceHint": 2,
+  "postMarketPrice": 128.2887,
+  "fulldayPrice": 127.53,
+  "regularMarketPrice": 127.53,
+  "symbol": "NVDA",
+  "isCMEFuture": false
+ },
+ "AAPL_probe": {
+  "language": "en-US",
+  "region": "US",
+  "quoteType": "EQUITY",
+  "typeDisp": "Equity",
+  "quoteSourceName": "Nasdaq Real Time Price",
+  "triggerable": true,
+  "customPriceAlertConfidence": "HIGH",
+  "marketState": "CLOSED",
+  "postMarketTime": 1797037173,
+  "regularMarketTime": 1797022801,
+  "exchange": "NMS",
+  "exchangeTimezoneName": "America/New_York",
+  "exchangeTimezoneShortName": "EST",
+  "gmtOffSetMilliseconds": -18000000,
+  "market": "us_ot_market",
+  "esgPopulated": false,
+  "fullExchangeName": "NasdaqGS",
+  "sourceInterval": 15,
+  "exchangeDataDelayedBy": 15,
+  "tradeable": false,
+  "cryptoTradeable": false,
+  "hasPrePostMarketData": true,
+  "firstTradeDateMilliseconds": 345479400000,
+  "priceHint": 2,
+  "postMarketPrice": 339.4615,
+  "fulldayPrice": 338.65,
+  "regularMarketPrice": 338.65,
+  "symbol": "AAPL",
+  "isCMEFuture": false
+ },
+ "NVDA_quote": {
+  "language": "en-US",
+  "region": "US",
+  "quoteType": "EQUITY",
+  "typeDisp": "Equity",
+  "quoteSourceName": "Nasdaq Real Time Price",
+  "triggerable": true,
+  "customPriceAlertConfidence": "HIGH",
+  "currency": "USD",
+  "sharesOutstanding": 24000000000,
+  "impliedSharesOutstanding": 24000000000,
+  "marketCap": 3060719943680,
+  "sourceInterval": 15,
+  "exchangeDataDelayedBy": 15,
+  "tradeable": false,
+  "cryptoTradeable": false,
+  "exchange": "NMS",
+  "hasPrePostMarketData": true,
+  "firstTradeDateMilliseconds": 917015400000,
+  "priceHint": 2,
+  "postMarketChangePercent": 0.5949169,
+  "postMarketPrice": 128.2887,
+  "postMarketTime": 1797037199,
+  "regularMarketTime": 1797022800,
+  "exchangeTimezoneName": "America/New_York",
+  "exchangeTimezoneShortName": "EST",
+  "gmtOffSetMilliseconds": -18000000,
+  "market": "us_ot_market",
+  "esgPopulated": false,
+  "shortName": "NVIDIA Corporation",
+  "longName": "NVIDIA Corporation",
+  "marketState": "CLOSED",
+  "regularMarketChangePercent": 1.5608816,
+  "fulldayChange": 2.7186966,
+  "fulldayChangePercent": 2.1650846,
+  "fulldayPrice": 128.2887,
+  "regularMarketPrice": 127.53,
+  "regularMarketPreviousClose": 125.57,
+  "fullExchangeName": "NasdaqGS",
+  "isCMEFuture": false,
+  "symbol": "NVDA"
+ },
+ "NVDA_chart": {
+  "meta": {
+   "currency": "USD",
+   "symbol": "NVDA",
+   "exchangeName": "NMS",
+   "isCMEFuture": false,
+   "fullExchangeName": "NasdaqGS",
+   "instrumentType": "EQUITY",
+   "firstTradeDate": 917015400,
+   "regularMarketTime": 1797022800,
+   "hasPrePostMarketData": true,
+   "gmtoffset": -18000,
+   "timezone": "EST",
+   "exchangeTimezoneName": "America/New_York",
+   "regularMarketPrice": 127.53,
+   "regularMarketChangePercent": 1.561,
+   "fulldayPrice": 127.53,
+   "fulldayChange": 2.719,
+   "fulldayChangePercent": 2.165,
+   "fiftyTwoWeekHigh": 243.37,
+   "fiftyTwoWeekLow": 123.88,
+   "regularMarketDayHigh": 128.92,
+   "regularMarketDayLow": 123.88,
+   "regularMarketVolume": 271591579,
+   "longName": "NVIDIA Corporation",
+   "shortName": "NVIDIA Corporation",
+   "chartPreviousClose": 125.57,
+   "previousClose": 125.57,
+   "scale": 3,
+   "priceHint": 2,
+   "currentTradingPeriod": {
+    "pre": {
+     "timezone": "EST",
+     "start": 1796979600,
+     "end": 1796999400,
+     "gmtoffset": -18000
+    },
+    "regular": {
+     "timezone": "EST",
+     "start": 1796999400,
+     "end": 1797022800,
+     "gmtoffset": -18000
+    },
+    "post": {
+     "timezone": "EST",
+     "start": 1797022800,
+     "end": 1797037200,
+     "gmtoffset": -18000
+    }
+   },
+   "tradingPeriods": {
+    "pre": [
+     [
+      {
+       "timezone": "EST",
+       "start": 1796979600,
+       "end": 1796999400,
+       "gmtoffset": -18000
+      }
+     ]
+    ],
+    "post": [
+     [
+      {
+       "timezone": "EST",
+       "start": 1797022800,
+       "end": 1797037200,
+       "gmtoffset": -18000
+      }
+     ]
+    ],
+    "regular": [
+     [
+      {
+       "timezone": "EST",
+       "start": 1796999400,
+       "end": 1797022800,
+       "gmtoffset": -18000
+      }
+     ]
+    ]
+   },
+   "dataGranularity": "5m",
+   "range": "1d",
+   "validRanges": [
+    "1d",
+    "5d",
+    "1mo",
+    "3mo",
+    "6mo",
+    "1y",
+    "2y",
+    "5y",
+    "10y",
+    "ytd",
+    "max"
+   ]
+  },
+  "lastTimestamps": [
+   1797036000,
+   1797036300,
+   1797036600,
+   1797036900,
+   1797037199
+  ]
+ },
+ "overnight_keys": []
+}
