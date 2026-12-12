@@ -1,0 +1,31 @@
+09:47:18 Naver ETF list: 1195
+09:47:18 leverage/inverse dropped: 103 | kept: 1092
+09:47:18 tab 1 99 e.g. KODEX 200 / TIGER 200 / KODEX 200TR / KODEX 코스닥150 / RISE 200 / TIGER MSCI Korea TR / KODEX MSCI Korea TR / ACE 200
+09:47:18 tab 2 320 e.g. TIGER 반도체TOP10 / KODEX 200타겟위클리커버드콜 / SOL AI반도체TOP2플러스 / KODEX 반도체 / KODEX AI반도체TOP2플러스 / KODEX AI전력핵심설비 / TIGER 배당커버드콜액티브 / KODEX 삼성그룹
+09:47:18 tab 3 4 e.g. RISE 200위클리커버드콜 / TIGER 200커버드콜 / RISE 200고배당커버드콜ATM / TIGER 200커버드콜OTM
+09:47:18 tab 4 368 e.g. TIGER 미국S&P500 / TIGER 미국나스닥100 / KODEX 미국S&P500 / KODEX 미국나스닥100 / TIGER 미국배당다우존스 / TIGER 미국필라델피아반도체나스닥 / ACE 미국S&P500 / TIGER 미국테크TOP10 INDXX
+09:47:18 tab 5 19 e.g. ACE KRX금현물 / TIGER KRX금현물 / KODEX 은선물(H) / KODEX 골드선물(H) / KODEX 금액티브 / TIGER 구리실물 / SOL 국제금 / 1Q 은액티브
+09:47:18 tab 6 161 e.g. KODEX CD금리액티브(합성) / TIGER 머니마켓액티브 / KODEX KOFR금리액티브(합성) / TIGER CD금리투자KIS(합성) / RISE 머니마켓액티브 / KODEX 종합채권(AA-이상)액티브 / KODEX CD1년금리플러스액티브(합성) / TIGER KOFR금리액티브(합성)
+09:47:18 tab 7 121 e.g. KODEX 머니마켓액티브 / RISE 삼성전자SK하이닉스채권혼합50 / TIGER CD1년금리액티브(합성) / KODEX 삼성전자SK하이닉스채권혼합50 / ACE 미국S&P500미국채혼합50액티브 / ACE 미국나스닥100미국채혼합50액티브 / TIGER TDF2045 적격 / KODEX TDF2050액티브 적격
+09:47:20 analysis progress 0 / 1092 | 2277s left
+09:49:10 analysis progress 200 / 1092 | 2166s left
+09:51:01 analysis progress 400 / 1092 | 2055s left
+09:52:52 analysis progress 600 / 1092 | 1945s left
+09:54:42 analysis progress 800 / 1092 | 1834s left
+09:56:33 analysis progress 1000 / 1092 | 1723s left
+09:57:23 analysis ok: 1092 | carried forward: 0 | calls: 1093
+09:57:23 ETFs without holding weights: 618
+09:57:36 yahoo ticker searches: 24 | cache size: 4055
+09:57:40 spark failed GET https://query1.finance.yahoo.com/v8/finance/spark {'symbols': '000100.KS,000150.KS,000250.KS,000270.KS,000660.KS,000
+09:57:45 spark failed GET https://query1.finance.yahoo.com/v8/finance/spark {'symbols': '018670.KS,024110.KS,028260.KS,028300.KS,028670.KS,029
+09:57:50 spark failed GET https://query1.finance.yahoo.com/v8/finance/spark {'symbols': '086790.KS,088980.KS,089030.KS,089970.KS,090360.KS,090
+09:57:54 spark failed GET https://query1.finance.yahoo.com/v8/finance/spark {'symbols': '196230.KS,204320.KS,207940.KS,211900.KS,214450.KS,214
+09:57:59 spark failed GET https://query1.finance.yahoo.com/v8/finance/spark {'symbols': '329750.KS,336260.KS,347700.KS,348340.KS,352820.KS,353
+09:58:03 spark failed GET https://query1.finance.yahoo.com/v8/finance/spark {'symbols': '466100.KS,466950.KS,469060.KS,469830.KS,471230.KS,475
+09:59:30 yahoo chart fallback: 202 / 229
+09:59:31 yahoo chart fallback: 3 / 3
+09:59:31 overseas holdings re-ordered by est. value: 36 / 618
+09:59:31 AI comments to (re)write: 5
+09:59:32 AI batch 1 model gemini-flash-lite-latest accepted 0 / 5
+09:59:34 market draft ok gemini-flash-lite-latest
+09:59:34 done {"n": 1092, "dropped_levinv": 103, "analysis_ok": 1092, "stale": 0, "ai_calls": 1, "ai_have": 1087, "dc": {"safe": 240, "risk": 852, "no": 0, "unk": 0}, "seconds": 736, "http_calls": 1363}
