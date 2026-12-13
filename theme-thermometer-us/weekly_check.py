@@ -157,7 +157,7 @@ def main():
     old = pd.read_csv(cp) if os.path.exists(cp) else pd.DataFrame()
     new = pd.DataFrame(card)
     if not old.empty:
-        old = old[old.week_end != str(end.date())]
+        old = old[(old.week_end != str(end.date())) & (old.week_start != str(start.date()))]  # one row set per week (a mid-week rerun is replaced)
     pd.concat([old, new], ignore_index=True).to_csv(cp, index=False)
     sc = pd.read_csv(cp)
     dec = sc[sc.side != "neutral"]
