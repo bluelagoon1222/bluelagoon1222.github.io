@@ -1,0 +1,527 @@
+
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<meta http-equiv="content-language" content="kr" />
+<meta http-equiv="content-style-type" content="text/css" />
+<meta http-equiv="pragma" content="no-cache" />
+<meta http-equiv="cache-control" content="no-cache" />
+<meta http-equiv="imagetoolbar" content="no" />
+<meta name="copyright" content="(c)2012" />
+<meta name="description" content="대한민국 대표 기업공시채널 KIND" />
+<meta name="keywords" content="대한민국 대표 기업공시채널 KIND" />
+<title>대한민국 대표 기업공시채널 KIND</title>
+<link rel="stylesheet" type="text/css" href="../js/jquery/themes-base/jquery-ui.min.css" media="all" />
+<link rel="stylesheet" type="text/css" href="../css/default_new.css" media="all" />
+<link rel="stylesheet" type="text/css" href="../css/common.css?version=20240531" media="all" />
+<link rel="stylesheet" type="text/css" href="../css/popup.css" media="all" />
+<!--[if lt IE 9]>
+<script type="text/javascript" src="../js/html5shiv.js"></script>
+<![endif]-->
+<script type="text/javascript" src="../js/trans.js"></script>
+<script type="text/javascript" src="../js/jquery/jquery.js"></script>
+<script type="text/javascript" src="../js/jquery/jquery-ui.min.js"></script>
+<script type="text/javascript" src="../js/common.js"></script>
+<script type="text/javascript" src="../js/common-pop.js?version=20220624"></script>
+<script type="text/javascript" src="../js/common-ajax.js"></script>
+<script type="text/javascript" src="../js/JCommon.js"></script>
+
+</head>
+<body class="pop">
+
+<header class="popup">
+<h1 class="ttl type-99" id="title">공모기업현황 상세</h1>
+</header>
+
+
+
+
+
+
+	<section class="contents popup">
+		<section class="progress type-98">
+			<ul>
+				
+        	
+        	
+            
+                
+                
+                
+                
+                    
+                    
+                    
+                    
+                
+                
+                
+                
+                <li class="">
+                    <dl>
+                        <dt>심사청구</dt>
+                        <dd></dd>
+                    </dl>
+                </li>
+            
+                
+                
+                
+                
+                    
+                
+                    
+                    
+                    
+                
+                
+                
+                <li class="">
+                    <dl>
+                        <dt>심사결과통보</dt>
+                        <dd></dd>
+                    </dl>
+                </li>
+            
+                
+                
+                
+                
+                    
+                
+                
+                    
+                    
+                    
+                
+                
+                <li class="last ">
+                    <dl>
+                        <dt>신규상장</dt>
+                        <dd></dd>
+                    </dl>
+                </li>
+            
+    			
+									
+			</ul>
+			
+			<div class="clear"></div>
+		</section>
+		<hgroup class="title type-01">
+			<h2>회사개요</h2>
+		</hgroup>
+		<table class="detail type-01" summary="회사명, 설립일, 대표이사, 대표전화, 종업원수, 홈페이지, 업종, 주요제품, 본점소재지, 결산월, 주당액면가, 매출액, 법인세차감 전 계속사업이익, 순이익, 자기자본, 최대주주, 최대주주 지분율, 국적, 기업구분">
+			<caption>보기</caption>
+			<colgroup>
+				<col width="120" />
+				<col width="*" />
+				<col width="126" />
+				<col width="*" />
+			</colgroup>
+			<tbody>
+				<tr class="first">
+					<th class="first" scope="row">회사명</th>
+					<td>
+						
+							
+							
+							
+						
+						
+							
+							
+						
+					</td>
+					<th scope="row">설립일</th>
+					<td></td>
+				</tr>
+				<tr>
+					<th class="first" scope="row">대표이사</th>
+					<td></td>
+					<th scope="row">대표전화</th>
+					<td></td>
+				</tr>
+				<tr>
+					<th class="first" scope="row">종업원수</th>
+					<td class="txr">
+						
+							
+							
+								 명
+							
+						
+					</td>
+					<th scope="row">홈페이지</th>
+					<td></td>
+				</tr>
+				<tr>
+					<th class="first" scope="row">업종</th>
+					<td colspan="3"></td>
+				</tr>
+				<tr>
+					<th class="first" scope="row">주요제품</th>
+					<td colspan="3"></td>
+				</tr>
+				<tr>
+					<th class="first" scope="row">본점소재지</th>
+					<td colspan="3"></td>
+				</tr>
+				<tr>
+					<th class="first" scope="row">결산월</th>
+					<td > 월</td>
+					<!-- 액면가 -->
+					<th scope="row"></th>
+					<td class="txr"></td>
+				</tr>
+	            <tr>
+	                <th class="first" scope="row">매출액(수익)</th>
+	                <td class="txr"></td>
+	                <th scope="row">법인세차감 <br/>전계속사업이익</th>
+	                <td class="txr"></td>
+	            </tr>
+	            <tr>
+	                <th class="first" scope="row">순이익</th>
+	                <td class="txr"></td>
+					<th scope="row">자기자본</th>
+	                <td class="txr"></td>
+	            </tr>
+				<tr>
+					<th class="first" scope="row">최대주주</th>
+					<td></td>
+					<th scope="row">최대주주 지분율</th>
+					<td class="txr"> %</td>
+				</tr>
+				<tr>
+					<th class="first" scope="row">국적</th>
+					<td></td>
+					<th scope="row">기업구분</th>
+					<td></td>
+				</tr>
+			</tbody>
+		</table>
+
+		<hgroup class="title type-01 mt5">
+			<h2>공모개요(예정)</h2>
+		</hgroup>
+
+		<table class="detail type-01" summary="IR일정, 수요예측일정, 공모청약일정, 납입일, 상장(예정)일, 액면가, 희망공모가격, 공모 전(주), 공모 후(주), 구분, 주식수(주), 공모금액하한(백마원), 공모금액상한(백만원), 구분, 주식수(주), 공모금액(백만원), 비율(%), 투자설명서">
+			<caption>보기</caption>
+			<colgroup>
+				<col width="120" />
+				<col width="137" />
+				<col width="*" />
+				<col width="*" />
+				<col width="*" />
+			</colgroup>
+			<tbody>
+				<tr class="first">
+					<th class="first" scope="row">IR일정</th>
+					<td colspan="2"></td>
+					<th scope="row">수요예측일정</th>
+					<td ></td>
+				</tr>
+				<tr>
+					<th class="first" scope="row">공모청약일정</th>
+					<td colspan="2"></td>
+					<th scope="row">납입일</th>
+					<td></td>
+				</tr>
+				<tr>
+					<th class="first" scope="row">상장(예정)일</th>
+					<td colspan="4"></td>
+				</tr>
+				<tr>
+					<th class="first" scope="row">액면가</th>
+					<td colspan="4"></td>
+				</tr>
+				<tr>
+					<th class="first" scope="row">희망공모가격</th>
+					<td colspan="4"></td>
+				</tr>
+				<tr>
+					<th class="first" scope="colgroup" rowspan="2">발행주식수</th>
+					<th scope="col" colspan="2">공모전 (주)</th>
+					<th scope="col" colspan="2">공모후 (주)</th>
+				</tr>
+				<tr>
+					<td colspan="2" class="txr"></td>
+					<td colspan="2" class="txr"></td>
+				</tr>
+				<tr>
+					<th class="first" scope="rowgroup" rowspan="4">공모금액</th>
+					<th scope="rowgroup">구분</th>
+					<th scope="col">주식수 (주)</th>
+					<th scope="col">공모금액하한 (백만원)</th>
+					<th scope="col">공모금액상한 (백만원)</th>
+				</tr>
+				<tr>
+					<th scope="row">모집</th>
+					<td class="txr"></td>
+					<td class="txr"></td>
+					<td class="txr"></td>
+				</tr>
+				<tr>
+					<th scope="row">매출</th>
+					<td class="txr"></td>
+					<td class="txr"></td>
+					<td class="txr"></td>
+				</tr>
+				<tr>
+					<th scope="row">총액</th>
+					<td class="txr"></td>
+					<td class="txr"></td>
+					<td class="txr"></td>
+				</tr>
+				<tr>
+					<th class="first" scope="rowgroup" rowspan="6">그룹별배정</th>
+					<th scope="rowgroup">구분</th>
+					<th scope="col">주식수 (주)</th>
+					<th scope="col">공모금액 (백만원)</th>
+					<th scope="col">비율 (%)</th>
+				</tr>
+				<tr>
+					<td class="txc">우리사주조합</td>
+					<td class="txr"></td>
+					<td class="txr"></td>
+					<td class="txr"></td>
+				</tr>
+				<tr>
+					<td class="txc">기관투자자</td>
+					<td class="txr"></td>
+					<td class="txr"></td>
+					<td class="txr"></td>
+				</tr>
+				<tr>
+					<td class="txc">일반투자자</td>
+					<td class="txr"></td>
+					<td class="txr"></td>
+					<td class="txr"></td>
+				</tr>
+				<tr>
+					<td class="txc">기타</td>
+					<td class="txr"></td>
+					<td class="txr"></td>
+					<td class="txr"></td>
+				</tr>
+				<tr>
+					<td class="txc">합계</td>
+					<td class="txr"></td>
+					<td class="txr"></td>
+					<td class="txr"></td>
+				</tr>
+				<tr>
+					<th class="first" scope="row">투자설명서</th>
+					<td colspan="4">
+						
+					</td>
+				</tr>
+			</tbody>
+		</table>
+
+		<hgroup class="title type-01 mt5">
+			<h2>주관사 의무인수</h2>
+		</hgroup>
+
+		<table class="detail type-01" summary="주식수, 공모하한예정금액, 공모상한예정금액, 주관사명, 주식수, 금액(억원)">
+			<caption>보기</caption>
+			<colgroup>
+				<col width="120" />
+				<col width="*" />
+				<col width="*" />
+				<col width="*" />
+			</colgroup>
+			<tbody>
+				<tr class="first">
+					<th class="first" scope="rowgroup" rowspan="2">사모<br />(주관사인수)</th>
+					<th scope="col">주식수</th>
+					<th scope="col">공모하한예정금액</th>
+					<th scope="col">공모상한예정금액</th>
+				</tr>
+				<tr>
+					<td class="txr"></td>
+					<td class="txr"></td>
+					<td class="txr"></td>
+				</tr>
+				<tr>
+					<th class="first" scope="rowgroup" rowspan="2">사모 배정<br />(주관사인수)</th>
+					<th scope="col">주관사명</th>
+					<th scope="col">주식수</th>
+					<th scope="col">금액 (억원)</th>
+				</tr>
+				<tr>
+					<td class="txc"></td>
+					<td class="txr"></td>
+					<td class="txr"></td>
+				</tr>
+			</tbody>
+		</table>
+		<hgroup class="title type-01 mt5">
+			<h2>유통가능주식수</h2>
+		</hgroup>
+
+		<table class="detail type-01" summary="구분, 주식종류, 주식수(주), 의무보유기간 시작일, 의무보유기간 종료일">
+			<caption>보기</caption>
+			<colgroup>
+				<col width="120" />
+				<col width="*" />
+				<col width="*" />
+				<col width="*" />
+				<col width="*" />
+			</colgroup>
+			<thead>
+				<tr class="first">
+					<th class="first" scope="col" rowspan="2">구분</th>
+					<th scope="col" rowspan="2">주식종류</th>
+					<th scope="col" rowspan="2">주식수 (주)</th>
+					<th scope="colgroup" colspan="2">의무보유기간</th>
+				</tr>
+				<tr>
+					<th scope="col">시작일</th>
+					<th scope="col">종료일</th>
+				</tr>
+			</thead>
+			<tbody>
+			
+				
+				
+				<tr><td class="first txc" colspan="5">결과값이 없습니다.</td></tr>
+				
+						
+			</tbody>
+		</table>
+		<dl class="info-group type-00 pt10">
+			<dt>2012년 5월 이전 상장법인의 경우 일부 항목의 내용이 미제공됩니다.</dt>
+			<dd>상기 자료는 공모시점의 상장주선인(증권사)이 제공한 자료입니다.</dd>
+			<dd>상세한 공모 내용은 <a href="http://dart.fss.or.kr" target="_blank">Dart(http://dart.fss.or.kr/)</a>의 증권신고서를 참고하시기 바랍니다.</dd>
+		</dl>
+
+	</section>
+	
+<!-- 파일다운로드 -->
+<form id="fileDownForm" name="fileDownForm" method="post" action="/common/fileupload.do">
+	<input type="hidden" id="method"        name="method"        value="searchPubofrSchdl" />
+	<input type="hidden" id="bzProcsNo"     name="bzProcsNo"     value=""/>
+	<input type="hidden" id="attachFileNm"  name="attachFileNm"  value=""/>
+</form>
+<!-- 파일다운로드 end -->
+
+<script language="javascript" type="text/JavaScript">
+<!--
+$(document).ready(function(){
+	$("#dialog-loading").hide();
+});
+
+function fn_FileDown(val1, val2){
+	$("#fileDownForm > #bzProcsNo").val(val1);
+	$("#fileDownForm > #attachFileNm").val(val2);
+	$("#fileDownForm").submit();
+}
+
+function fnPopClose() {
+	window.close();
+}
+//-->
+</script>
+
+<footer class="popup">
+	<div class="btn-group type-98">
+		<a href="#myclose" title="닫기" onclick="fnPopClose(); return false;" class="btn-sprite type-98 vmiddle"><span>닫 기</span></a>
+	</div>
+</footer>
+
+<!-- 범례 START -->
+
+    
+<div style="position:absolute; display:none" id="marketSection">
+	<section class="icn_tbox" style="width:460px;top:-30px; left:10px">
+		<ul>
+			<li>
+				<img src="../images/common/icn_t_yu.gif" class="vmiddle" alt="유가증권" /> 유가증권
+			</li>
+			<li>
+				<img src="../images/common/icn_t_ko.gif" class="vmiddle" alt="코스닥" /> 코스닥
+			</li>
+			<li>
+				<img src="../images/common/icn_t_konex.gif" class="vmiddle" alt="코넥스" /> 코넥스
+			</li>
+			<li>
+				<img src="../images/common/icn_t_kwan.gif" class="vmiddle" alt="관리종목" /> 관리종목
+			</li>
+			<li>
+				<img src="../images/common/icn_t_hwan.gif" class="vmiddle" alt="투자주의환기종목" /> 투자주의환기종목
+			</li>
+			<li>
+				<img src="../images/common/icn_t_bul.gif" class="vmiddle" alt="불성실공시법인" /> 불성실공시법인
+			</li>
+			<li>
+				<img src="../images/common/icn_t_pe.gif" class="vmiddle" alt="폐지법인" /> 폐지법인
+			</li>
+			<li>
+				<img src="../images/common/icn_t_v100.gif" class="vmiddle" alt="코리아밸류업" /> 코리아밸류업
+			</li>
+			<li>
+				<img src="../images/common/icn_t_k200.gif" class="vmiddle" alt="KOSPI200" /> KOSPI200
+			</li>
+			<li>
+				<img src="../images/common/icn_t_q150.gif" class="vmiddle" alt="KOSDAQ150" /> KOSDAQ150
+			</li>
+			<li>
+				<img src="../images/common/icn_t_x300.gif" class="vmiddle" alt="KRX300" /> KRX300
+			</li>
+			<li>
+				<img src="../images/common/icn_t_ktop.gif" class="vmiddle" alt="KTOP30" /> KTOP30
+			</li>
+			<!-- 
+				[차세대제공용]
+				[2026.10.16/이봉석]
+				[저PBR] 저PBR 범례 추가
+			-->
+			<li>
+				<img src="../images/common/icn_t_lpbr.gif" class="vmiddle" alt="저PBR" /> 저PBR
+			</li>
+			<li>
+				<img src="../images/common/icn_t_jung.gif" class="vmiddle" alt="정정있음" /> 정정있음
+			</li>
+			<li>
+				<img src="../images/common/icn_t_joo.gif" class="vmiddle" alt="투자주의" /> 투자주의
+			</li>
+			<li>
+				<img src="../images/common/icn_t_kyung.gif" class="vmiddle" alt="투자경고" /> 투자경고
+			</li>
+			<li>
+				<img src="../images/common/icn_t_wii.gif" class="vmiddle" alt="투자위험" /> 투자위험
+			</li>
+			<!-- 
+				[차세대제공용]
+				[2026.08.14/이봉석]
+				[유의] 시총·주가미달상폐 범례 추가
+			-->
+			<li>
+				<img src="../images/common/icn_t_yuui.gif" class="vmiddle" alt="시총·주가미달상폐" /> 시총·주가미달상폐
+			</li>
+		</ul>
+		<div class="clear"></div>
+		<img src="../images/common/icn_tbox_tl.png" class="tl" alt="" />
+		<img src="../images/common/icn_tbox_bl.gif" class="bl" alt="" />
+		<img src="../images/common/icn_tbox_tr.gif" class="tr" alt="" />
+		<img src="../images/common/icn_tbox_br.gif" class="br" alt="" />
+		<div class="tm"></div>
+		<div class="lm"></div>
+		<div class="bm"></div>
+		<div class="rm"></div>		
+	</section>
+</div>
+<!-- 범례 END -->
+
+<div id='dialog-loading' title='자료를 조회 중입니다.' class='loading' style="display: none;">
+	<span>
+		<img src='/images/loader/ajax-loader01.gif' />
+	</span>
+</div>
+
+</body>
+</html>

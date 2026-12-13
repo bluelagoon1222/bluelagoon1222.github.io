@@ -1,0 +1,95 @@
+{
+ "38_schedule": {
+  "status": 200,
+  "len": 73156,
+  "url": "https://www.38.co.kr/html/fund/index.htm?o=k"
+ },
+ "38_demand": {
+  "status": 200,
+  "len": 68351,
+  "url": "https://www.38.co.kr/html/fund/index.htm?o=r1"
+ },
+ "38_newlist": {
+  "status": 200,
+  "len": 77169,
+  "url": "https://www.38.co.kr/html/fund/index.htm?o=nw"
+ },
+ "38_newlist_p25": {
+  "status": 200,
+  "len": 77527,
+  "url": "https://www.38.co.kr/html/fund/index.htm?o=nw&page=25"
+ },
+ "38_nos": [],
+ "kind_links": [
+  "/listinvstg/advseripoprfm.do?method=searchAdvserIpoPrfmMain",
+  "/listinvstg/genfinance.do?method=searchGenFinanaceMain",
+  "/listinvstg/ipoprfm.do?method=searchIpoPrfmMain",
+  "/listinvstg/listapplcom.do?method=searchListApplCorpMain",
+  "/listinvstg/listingcompany.do?method=searchListingTypeMain",
+  "/listinvstg/listinvstgcom.do?method=searchListInvstgCorpMain",
+  "/listinvstg/listinvstginfo.do?method=searchListInvstgInfoMain",
+  "/listinvstg/listtypestat.do?method=searchListTypeStatusMain",
+  "/listinvstg/mergeListingCompany.do?method=searchMergeListingCompMain",
+  "/listinvstg/puboframt.do?method=searchPubofrAmtMain",
+  "/listinvstg/pubofrprogcom.do?method=searchPubofrProgComMain",
+  "/listinvstg/pubofrprogcomdetail.do?method=searchProgComDetailMain",
+  "/listinvstg/pubofrschdl.do?method=searchPubofrScholMain",
+  "/listinvstg/pubprcCmpStkprcByIssue.do?method=pubprcCmpStkprcByIssueMain"
+ ],
+ "advseripoprfm_searchAdvserIpoPrfmMain": {
+  "subs": [],
+  "n_inputs": 63
+ },
+ "genfinance_searchGenFinanaceMain": {
+  "subs": [],
+  "n_inputs": 81
+ },
+ "ipoprfm_searchIpoPrfmMain": {
+  "subs": [],
+  "n_inputs": 66
+ },
+ "listapplcom_searchListApplCorpMain": {
+  "subs": [],
+  "n_inputs": 88
+ },
+ "listingcompany_searchListingTypeMain": {
+  "subs": [],
+  "n_inputs": 99
+ },
+ "listinvstgcom_searchListInvstgCorpMain": {
+  "subs": [],
+  "n_inputs": 97
+ },
+ "listinvstginfo_searchListInvstgInfoMain": {
+  "subs": [],
+  "n_inputs": 61
+ },
+ "listtypestat_searchListTypeStatusMain": {
+  "subs": [],
+  "n_inputs": 69
+ },
+ "mergeListingCompany_searchMergeListingCompMain": {
+  "subs": [],
+  "n_inputs": 96
+ },
+ "puboframt_searchPubofrAmtMain": {
+  "subs": [],
+  "n_inputs": 66
+ },
+ "pubofrprogcom_searchPubofrProgComMain": {
+  "subs": [],
+  "n_inputs": 81
+ },
+ "pubofrprogcomdetail_searchProgComDetailMain": {
+  "subs": [],
+  "n_inputs": 3
+ },
+ "pubofrschdl_searchPubofrScholMain": {
+  "subs": [],
+  "n_inputs": 76
+ },
+ "pubprcCmpStkprcByIssue_pubprcCmpStkprcByIssueMain": {
+  "subs": [],
+  "n_inputs": 78
+ }
+}
