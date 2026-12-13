@@ -1,0 +1,27 @@
+{
+ "38_schedule": {
+  "err": "URLError(SSLError(1, '[SSL: DH_KEY_TOO_SMALL] dh key too small (_ssl.c:1081)'))"
+ },
+ "38_demand": {
+  "err": "URLError(SSLError(1, '[SSL: DH_KEY_TOO_SMALL] dh key too small (_ssl.c:1081)'))"
+ },
+ "38_newlist": {
+  "err": "URLError(SSLError(1, '[SSL: DH_KEY_TOO_SMALL] dh key too small (_ssl.c:1081)'))"
+ },
+ "38_newlist_p20": {
+  "err": "URLError(SSLError(1, '[SSL: DH_KEY_TOO_SMALL] dh key too small (_ssl.c:1081)'))"
+ },
+ "kind_pubofr": {
+  "status": 200,
+  "len": 87180
+ },
+ "dart_home": {
+  "status": 200,
+  "len": 34067
+ },
+ "naver_sise": {
+  "status": 200,
+  "len": 657
+ },
+ "38_detail_nos": []
+}
