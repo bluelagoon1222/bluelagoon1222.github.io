@@ -2,7 +2,7 @@
    사용법: 페이지 끝에
      <script>window.SJ_TOUR={key:'사이트키', pages:{main:{label:'메인',steps:[{sel,k,h,p,ul}]}}, page:()=>'main', btn:'#어디'};</script>
      <script src="/tour/tour.js?v=6" defer></script>
-   - 각 페이지(탭) 첫 진입 시 자동 안내, [다음]/[이전] 수동, 건너뛰기=이번만, 완료=그 페이지 다시 안 뜸,
+   - 각 페이지(탭) 첫 진입 시 자동 안내, [다음]/[이전] 수동, 건너뛰기=그 페이지 다시 안 뜸, 완료=그 페이지 다시 안 뜸,
      다시 보지 않기=이 사이트 자동 안내 끔, [? 사용법]=현재 페이지 안내 다시 보기, 주소에 ?notour 있으면 자동 안내 안 함 */
 (function(){
 'use strict';
@@ -107,7 +107,7 @@ function go(i,dir){
     '<button type="button" class="sjt-b" data-tz="skip">건너뛰기</button>'+(n>0?'<button type="button" class="sjt-b" data-tz="prev">이전</button>':'')+
     '<button type="button" class="sjt-b pri" data-tz="next">'+(last?'완료':'다음 →')+'</button></div>';
   tip.onclick=function(e){var b=e.target.closest('[data-tz]');if(!b)return;var z=b.getAttribute('data-tz');
-    if(z==='next')go(TI+1,1);else if(z==='prev')go(TI-1,-1);else if(z==='skip')close('skip');else close('never')};
+    if(z==='next')go(TI+1,1);else if(z==='prev')go(TI-1,-1);else if(z==='skip'){mark();close('skip');toast('이 화면 안내는 다시 뜨지 않습니다. [? 사용법] 버튼으로 언제든 다시 볼 수 있습니다',3000)}else close('never')};
   scrollTo(el,tip);
   var me=TI;place();setTimeout(place,380);
   [800,1500].forEach(function(ms){setTimeout(function(){if(TI!==me)return;if(place()==='bad'){scrollTo(el,tip);setTimeout(place,450)}},ms)});
