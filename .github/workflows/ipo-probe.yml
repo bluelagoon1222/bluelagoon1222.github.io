@@ -15,6 +15,6 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add ipo-probe/probe22
+          git add ipo-probe/probe2
           git commit -m "probe results" && git push origin ipo-probe
-# run2
+# run3
