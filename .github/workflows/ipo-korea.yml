@@ -1,0 +1,57 @@
+name: Update IPO CHECK
+
+# 공모주 CHECK (ipo-korea/) data collector.
+# Sources: 38커뮤니케이션 (청약일정·수요예측 결과·신규상장, public pages) + Naver daily prices (상장일 고가).
+# Runs twice on weekdays: 23:30 UTC (08:30 KST) and 09:30 UTC (18:30 KST), plus backup slots because GitHub's
+# free scheduler often drops cron runs. Output is force-pushed as one commit to the orphan branch
+# "ipo-korea-data"; the page reads it from raw.githubusercontent.com. Caches are restored from that branch.
+
+on:
+  schedule:
+    - cron: '30 23 * * 0-4'
+    - cron: '30 0 * * 1-5'
+    - cron: '30 9 * * 1-5'
+    - cron: '30 10 * * 1-5'
+  push:
+    branches: [main]
+    paths:
+      - 'ipo-korea/fetch_ipo.py'
+      - '.github/workflows/ipo-korea.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ipo-korea
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore caches
+        run: |
+          mkdir -p cache
+          git fetch --depth 1 origin ipo-korea-data || true
+          for f in ipo.json details.json codes.json prices.json; do
+            git show origin/ipo-korea-data:$f > cache/$f 2>/dev/null || rm -f cache/$f
+          done
+          ls -la cache
+      - name: Collect
+        run: python -u ipo-korea/fetch_ipo.py --out out --cache cache
+      - name: Publish to ipo-korea-data branch
+        if: always() && hashFiles('out/log.txt') != ''
+        run: |
+          cd out
+          git init -q -b ipo-korea-data
+          git config user.name "ipo-korea-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "IPO data $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ipo-korea-data
