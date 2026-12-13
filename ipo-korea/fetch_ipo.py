@@ -261,6 +261,49 @@ def parse_detail(page_html):
     return d
 
 
+
+# ---------------------------------------------------------------- price adjustment
+def tick(p):
+    """Round to the KRX tick size (unified KOSPI/KOSDAQ table since 2023-01-25)."""
+    t = 1 if p < 2000 else 5 if p < 5000 else 10 if p < 20000 else 50 if p < 50000 else 100 if p < 200000 else 500 if p < 500000 else 1000
+    return int(round(p / t) * t)
+
+
+def snap(r):
+    """Snap a ratio to a simple fraction p/q (q<=10) when within 1%; None otherwise."""
+    best = None
+    for q in range(1, 11):
+        pp = round(r * q)
+        if pp <= 0:
+            continue
+        f = pp / q
+        err = abs(f - r) / r
+        if err <= 0.01 and (best is None or err < best[1]):
+            best = (f, err)
+    return best[0] if best else None
+
+
+def detect_adj(day, ref):
+    """Naver returns prices adjusted for later splits, bonus issues, rights offerings and SPAC mergers.
+    38's 시초가·첫날 종가 are as traded. When both point to the same factor, Naver's listing-day row is scaled
+    back by that empirical factor (then rounded to the KRX tick; high/low may be off by one tick).
+    A mismatch in only one of them is treated as a 38 entry error and Naver's numbers are kept."""
+    ro = ref.get('open') / day['o'] if ref.get('open') and day['o'] else None
+    rc = ref.get('close') / day['c'] if ref.get('close') and day['c'] else None
+    if ro is None:
+        return 1.0, ''
+    if abs(ro - 1) <= 0.005 and (rc is None or abs(rc - 1) <= 0.005):
+        return 1.0, ''
+    if rc is not None:
+        agree = abs(rc - ro) / ro
+        f = (ro + rc) / 2
+        if abs(f - 1) > 0.005 and (agree <= 0.002 or (agree <= 0.015 and snap(f) and snap(f) != 1)):
+            return f, f'38 open {ref.get("open")} close {ref.get("close")} vs Naver {day["o"]}/{day["c"]} -> x{f:.4f}'
+    elif abs(ro - 1) > 0.2 and snap(ro) and snap(ro) != 1:
+        return ro, f'38 open {ref.get("open")} vs Naver {day["o"]} -> x{ro:.4f} (close n/a)'
+    return 1.0, f'38 vs Naver mismatch open x{ro:.4f} close x{(rc or 0):.4f} (Naver kept)'
+
+
 # ---------------------------------------------------------------- Naver prices
 def naver_rows(code, start, end):
     u = ('https://api.finance.naver.com/siseJson.naver?' +
@@ -391,18 +434,14 @@ def main():
                 if ld < TODAY.isoformat() or NOW.hour >= 16:
                     pcache[key] = day
         if day:
-            o, h, lo, c = day['o'], day['h'], day['l'], day['c']
-            adj = 1.0
-            ref = (it.get('ref') or {}).get('open')
-            if ref and o and abs(ref - o) / ref > 0.005:
-                adj = ref / o
+            adj, why = detect_adj(day, it.get('ref') or {})
+            if adj != 1.0:
                 warn += 1
-                log(f'ADJ {it["name"]} {ld}: 38 시초가 {ref} vs Naver {o} -> x{adj:.4f}')
-            it['day1'] = {'open': round(o * adj), 'high': round(h * adj), 'low': round(lo * adj),
-                          'close': round(c * adj), 'adj': round(adj, 6) if adj != 1.0 else None}
-            refc = (it.get('ref') or {}).get('close')
-            if refc and abs(round(c * adj) - refc) / refc > 0.01:
-                log(f'CHECK {it["name"]} {ld}: 첫날 종가 38 {refc} vs Naver(보정) {round(c * adj)}')
+                log(f'ADJ {it["name"]} {ld}: {why}')
+            elif why:
+                log(f'NOTE {it["name"]} {ld}: {why}')
+            it['day1'] = {'open': tick(day['o'] * adj), 'high': tick(day['h'] * adj), 'low': tick(day['l'] * adj),
+                          'close': tick(day['c'] * adj), 'adj': round(adj, 6) if adj != 1.0 else None}
         try:
             rec = naver_rows(code, (TODAY - dt.timedelta(days=12)).isoformat(), TODAY.isoformat())
             if rec:
@@ -431,7 +470,38 @@ def main():
     log(f'done: {len(items)} items, {meta["listed"]} with day-1 prices, {time.time() - t0:.0f}s')
 
 
+def probe_sources():
+    """Temporary: compare listing-day prices from other free sources for two stocks (log only)."""
+    for code, ld in [('0147B0', '2026-11-03'), ('0091L0', '2026-12-11'), ('0053F0', '2026-10-29')]:
+        try:
+            t = fetch(f'https://m.stock.naver.com/api/stock/{code}/price?pageSize=60&page=1', pause=0.3)
+            rows = [r for r in json.loads(t) if r.get('localTradedAt', '').startswith(ld)]
+            log(f'PROBE m.naver {code} {ld}: {rows[:1]}')
+        except Exception as e:  # noqa: BLE001
+            log(f'PROBE m.naver {code} ERR {e!r}')
+        try:
+            t = fetch(f'https://fchart.stock.naver.com/sise.nhn?symbol={code}&timeframe=day&count=40&requestType=0', 'cp949', pause=0.3)
+            rows = [x for x in re.findall(r'data="([^"]+)"', t) if x.startswith(ld.replace('-', ''))]
+            log(f'PROBE fchart {code} {ld}: {rows}')
+        except Exception as e:  # noqa: BLE001
+            log(f'PROBE fchart {code} ERR {e!r}')
+        try:
+            body = urllib.parse.urlencode({'bld': 'dbms/comm/finder/finder_stkisu', 'searchText': code, 'mktsel': 'ALL'}).encode()
+            req = urllib.request.Request('https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd', data=body,
+                                         headers={**UA, 'Referer': 'https://data.krx.co.kr/contents/MDC/MDI/mdiLoader/index.cmd'})
+            j = json.loads(urllib.request.urlopen(req, timeout=30).read().decode('utf-8', 'replace'))
+            isin = (j.get('block1') or [{}])[0].get('full_code')
+            body = urllib.parse.urlencode({'bld': 'dbms/MDC/STAT/standard/MDCSTAT01701', 'isuCd': isin, 'strtDd': ld.replace('-', ''),
+                                           'endDd': ld.replace('-', ''), 'adjStkPrc': '1'}).encode()
+            req = urllib.request.Request('https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd', data=body,
+                                         headers={**UA, 'Referer': 'https://data.krx.co.kr/contents/MDC/MDI/mdiLoader/index.cmd'})
+            log(f'PROBE krx {code} {isin}: {urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")[:500]}')
+        except Exception as e:  # noqa: BLE001
+            log(f'PROBE krx {code} ERR {e!r}')
+
+
 try:
+    probe_sources()
     main()
 finally:
     open(os.path.join(a.out, 'log.txt'), 'w').write('\n'.join(LOG) + '\n')
