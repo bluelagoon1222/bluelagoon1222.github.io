@@ -9,7 +9,9 @@ def get(u, enc='cp949'):
     return r.read().decode(enc, 'replace')
 B = 'https://www.38.co.kr/html/fund/'
 log = []
-for k, q in [('k', 'o=k'), ('r1', 'o=r1'), ('nw', 'o=nw'), ('nw20', 'o=nw&page=20')]:
+for n in ['2364', '2322', '2335', '1912', '2330']:
+    d = get(B + f'?o=v&no={n}&l=&page=1'); open(f'{a.out}/debug/detail_{n}.html', 'w').write(d); time.sleep(2)
+for k, q in []:
     s = get(B + 'index.htm?' + q); open(f'{a.out}/debug/list_{k}.html', 'w').write(s); time.sleep(2)
     nos = re.findall(r'o=v(?:&amp;|&)no=(\d+)', s)
     log.append(f'{k}: {len(s)} chars, nos={nos[:6]}')
