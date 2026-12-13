@@ -143,7 +143,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px;color:var(--sub);fon
       <div class="form" id="calcForm">
         <label>종목<select id="cItem"></select></label>
         <label>청약 증권사<select id="cBroker"></select><small id="cBrokerNote"></small></label>
-        <label>1인당 청약 주수<input id="cQty" type="number" min="1" step="10" value="10"><small id="cQtyNote"></small></label>
+        <label>1인당 청약 주수<input id="cQty" type="number" min="10" step="10" value="100"><small id="cQtyNote"></small></label>
         <label>청약하는 가족 인원 수<input id="cPeople" type="number" min="1" max="20" value="1"><small>한 종목은 1인 1개 증권사로만 청약할 수 있어(중복청약 금지) 계좌 수가 아니라 사람 수로 계산합니다.</small></label>
         <label>예상 비례 경쟁률 (:1)<input id="cProp" type="number" min="0" step="1"><small id="cPropNote"></small></label>
         <label>예상 균등 청약 건수 (선택)<input id="cCount" type="number" min="0" step="1000" placeholder="모르면 비워두기"><small>청약 첫날 증권사가 발표하는 청약 건수를 넣으면 균등 배정 주수를 계산합니다.</small></label>
@@ -296,15 +296,18 @@ function renderPast() {
 // ---------- tab 3
 function instBucket(v) { return v == null ? null : v < 100 ? 0 : v < 500 ? 1 : v < 1000 ? 2 : 3; }
 function similar(it) {
+  if (isSpecial(it)) { const sp = pastBase().filter(isSpecial); return {rows: sp, label: "스팩·리츠"}; }
   const base = pastBase().filter(x => !isSpecial(x));
   const b = instBucket(it.instComp);
   const sim = b == null ? [] : base.filter(x => instBucket(x.instComp) === b);
   return sim.length >= 8 ? {rows: sim, label: ["기관경쟁률 100:1 미만", "기관경쟁률 100~500:1", "기관경쟁률 500~1,000:1", "기관경쟁률 1,000:1 이상"][b]} : {rows: base, label: "전체 (스팩·리츠 제외)"};
 }
 function fillCalcItems() {
-  const up = ITEMS.filter(isUpcoming).sort((a, b) => (a.subStart || "9").localeCompare(b.subStart || "9"));
+  const all = ITEMS.filter(isUpcoming).sort((a, b) => (a.subStart || "9").localeCompare(b.subStart || "9"));
+  const up = all.filter(it => it.subEnd >= today), wait = all.filter(it => !(it.subEnd >= today));
   const recent = ITEMS.filter(it => it.day1 && it.listDate >= BASE_DATE).slice(0, 40);
-  $("#cItem").innerHTML = `<optgroup label="청약 예정">${up.map(it => `<option value="${it.no}">${esc(it.name)} (${md(it.subStart)} 청약)</option>`).join("")}</optgroup>` +
+  $("#cItem").innerHTML = `<optgroup label="청약 중 · 청약 예정">${up.map(it => `<option value="${it.no}">${esc(it.name)} (${md(it.subStart)} 청약${isSpecial(it) ? ", 스팩·리츠" : ""})</option>`).join("")}</optgroup>` +
+    (wait.length ? `<optgroup label="청약 마감 · 상장 대기">${wait.map(it => `<option value="${it.no}">${esc(it.name)} (${it.listDate ? md(it.listDate) + " 상장" : "상장일 미정"})</option>`).join("")}</optgroup>` : "") +
     `<optgroup label="최근 상장 (실제 결과와 비교용)">${recent.map(it => `<option value="${it.no}">${esc(it.name)} (${md(it.listDate)} 상장)</option>`).join("")}</optgroup>`;
 }
 function onItem() {
@@ -339,7 +342,7 @@ function calc() {
   const total = perPerson * people;
   const sim = similar(it);
   const q1 = quant(sim.rows.map(x => x.retHigh), .25), q2 = quant(sim.rows.map(x => x.retHigh), .5), q3 = quant(sim.rows.map(x => x.retHigh), .75);
-  const prof = r => r == null || !price ? "-" : `${fmt(Math.floor(total) * price * r / 100)}원`;
+  const prof = r => r == null || !price ? "-" : `${fmt(total * price * r / 100)}원`;
   const actual = it.day1 && it.retHigh != null ? `<tr><th>실제 결과</th><td>첫날 고가 ${pctTxt(it.retHigh)} · 청약경쟁률 ${compTxt(it.comp)} (비례 ${compTxt(it.compProp)})</td></tr>` : "";
   $("#calcRes").innerHTML = `
     <h3 style="margin-top:0">${esc(it.name)} · ${esc(b.name || "-")}</h3>
@@ -349,8 +352,8 @@ function calc() {
       <tr><th>가족 ${people}명 합계 증거금</th><td>${margin == null ? "-" : fmt(margin * people) + "원"}</td></tr>
       <tr><th>균등 배정 (1인)</th><td>${evenPer != null ? `<b>${fmt(evenPer, 2)}주</b> <small>(균등 물량 ${fmt(evenPool)}주 ÷ ${fmt(cnt)}건)</small>` : evenPool ? `청약 건수를 넣으면 계산합니다. 이 증권사 청약 건수가 <b>${fmt(evenPool)}건</b> 이하면 1인 1주 이상 받습니다.` : "-"}</td></tr>
       <tr><th>비례 배정 (1인)</th><td>${propPer != null ? `<b>${fmt(propPer, 2)}주</b> <small>((청약 ${fmt(qty)}주 − 10주) ÷ 비례 ${fmt(prop)}:1)</small>` : "-"}</td></tr>
-      <tr><th>예상 배정 합계</th><td><b>${fmt(total, 2)}주</b> <small>(1인 ${fmt(perPerson, 2)}주 × ${people}명)</small></td></tr>
-      <tr><th>첫날 고가에 팔았다면</th><td>하위 25% ${pctTxt(q1)} → ${prof(q1)}<br>중간값 ${pctTxt(q2)} → <b>${prof(q2)}</b><br>상위 25% ${pctTxt(q3)} → ${prof(q3)}<br><small>비교 집단: ${esc(sim.label)} ${fmt(sim.rows.length)}건 · 배정 주수는 소수점 아래 버림</small></td></tr>
+      <tr><th>예상 배정 합계</th><td><b>${fmt(total, 2)}주</b> <small>(1인 ${fmt(perPerson, 2)}주 × ${people}명${evenPer == null ? ", 균등 미포함" : ""})</small></td></tr>
+      <tr><th>첫날 고가에 팔았다면</th><td>하위 25% ${pctTxt(q1)} → ${prof(q1)}<br>중간값 ${pctTxt(q2)} → <b>${prof(q2)}</b><br>상위 25% ${pctTxt(q3)} → ${prof(q3)}<br><small>비교 집단: ${esc(sim.label)} ${fmt(sim.rows.length)}건 · 예상 배정 주수(소수점 포함) × 공모가 × 수익률로 계산한 기대값</small></td></tr>
       ${actual}
     </table>
     <div class="warn">추정치입니다. 균등은 일반청약 물량의 50%를 최소 청약자에게 똑같이 나눈다는 규정을 적용했고, 증권사별 실제 균등 비율·잔여주 추첨·최소 청약 단위는 다를 수 있습니다. 예상 수익은 과거 비슷한 종목의 첫날 고가 수익률을 그대로 적용한 참고치이며 세금·수수료를 빼지 않았습니다.</div>`;
@@ -375,7 +378,10 @@ async function init() {
   $("#ckSpac").onchange = e => { F.spac = e.target.checked; renderPast(); };
   $("#pastQ").oninput = e => { F.q = e.target.value; renderPast(); };
   renderPast();
-  fillCalcItems(); onItem();
+  fillCalcItems();
+  const firstReal = ITEMS.filter(it => it.subEnd >= today && !isSpecial(it)).sort((a, b) => a.subStart.localeCompare(b.subStart))[0];
+  if (firstReal) $("#cItem").value = String(firstReal.no);
+  onItem();
 }
 init();
 </script>
