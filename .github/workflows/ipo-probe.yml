@@ -1,0 +1,19 @@
+name: ipo-probe
+on:
+  push:
+    branches: [ipo-probe]
+    paths: ['.github/workflows/ipo-probe.yml']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: ipo-probe }
+      - run: cd ipo-probe && python3 probe.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add ipo-probe/probe
+          git commit -m "probe results" && git push origin ipo-probe
