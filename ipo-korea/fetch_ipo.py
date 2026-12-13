@@ -417,6 +417,7 @@ def main():
 
     # Naver prices: listing-day OHLC (cached) + latest close
     warn = 0
+    nclose = 0
     for it in items:
         ld, code = it['listDate'], it['code']
         if not code or not ld or ld > TODAY.isoformat():
@@ -442,6 +443,15 @@ def main():
                 log(f'NOTE {it["name"]} {ld}: {why}')
             it['day1'] = {'open': tick(day['o'] * adj), 'high': tick(day['h'] * adj), 'low': tick(day['l'] * adj),
                           'close': tick(day['c'] * adj), 'adj': round(adj, 6) if adj != 1.0 else None}
+            # Naver's daily close is the KRX+NXT integrated last price, so for stocks that also trade on
+            # Nextrade it can be an after-hours (until 20:00) price. 38's 첫날 종가 is the KRX close
+            # (checked: 하나에어로다이내믹스 2026-11-20 KRX 6,050 = 38 6,050, Naver 5,670), so prefer it.
+            refc = (it.get('ref') or {}).get('close')
+            if refc and adj == 1.0 and refc != it['day1']['close']:
+                it['day1']['naverClose'] = it['day1']['close']
+                it['day1']['close'] = int(refc)
+                it['day1']['closeSrc'] = '38'
+                nclose += 1
         try:
             rec = naver_rows(code, (TODAY - dt.timedelta(days=12)).isoformat(), TODAY.isoformat())
             if rec:
@@ -460,7 +470,7 @@ def main():
 
     items.sort(key=lambda x: (x.get('subStart') or x.get('listDate') or ''), reverse=True)
     meta = {'updated': NOW.strftime('%Y-%m-%d %H:%M'), 'since': a.since, 'count': len(items),
-            'listed': sum(1 for x in items if x.get('day1')), 'adjusted': warn,
+            'listed': sum(1 for x in items if x.get('day1')), 'adjusted': warn, 'close38': nclose,
             'sources': ['38커뮤니케이션 공모주 청약일정·수요예측 결과·신규상장·종목 상세', '네이버 일별 시세']}
     json.dump({'meta': meta, 'items': items}, open(os.path.join(a.out, 'ipo.json'), 'w'), ensure_ascii=False,
               separators=(',', ':'))
@@ -470,35 +480,8 @@ def main():
     log(f'done: {len(items)} items, {meta["listed"]} with day-1 prices, {time.time() - t0:.0f}s')
 
 
-def probe_sources():
-    """Temporary: find a KRX-only (not KRX+NXT integrated) daily price source. Log only."""
-    code, ld = '0147B0', '20261103'   # 래블업: news/KRX close 14,220 ; Naver integrated 13,320
-    urls = [
-        f'https://m.stock.naver.com/api/stock/{code}/price?pageSize=40&page=1&exchangeType=KRX',
-        f'https://m.stock.naver.com/api/stock/{code}/price?pageSize=40&page=1&marketType=KRX',
-        f'https://m.stock.naver.com/api/stock/{code}/price?pageSize=40&page=1&tradeType=KRX',
-        f'https://api.stock.naver.com/chart/domestic/item/{code}/day?startDateTime={ld}0000&endDateTime={ld}2359',
-        f'https://api.stock.naver.com/chart/domestic/item/{code}/day?startDateTime={ld}0000&endDateTime={ld}2359&exchangeType=KRX',
-        f'https://api.stock.naver.com/chart/domestic/item/{code}/day?startDateTime={ld}0000&endDateTime={ld}2359&marketType=KRX',
-        f'https://api.stock.naver.com/chart/domestic/item/{code}:KRX/day?startDateTime={ld}0000&endDateTime={ld}2359',
-        f'https://api.stock.naver.com/chart/domestic/item/{code}_KRX/day?startDateTime={ld}0000&endDateTime={ld}2359',
-        f'https://api.finance.naver.com/siseJson.naver?symbol={code}&requestType=1&startTime={ld}&endTime={ld}&timeframe=day&exchangeType=KRX',
-        f'https://finance.naver.com/item/sise_day.naver?code={code}&page=2',
-        f'https://m.stock.naver.com/api/stock/{code}/integration',
-    ]
-    for u in urls:
-        try:
-            t = fetch(u, 'utf-8', tries=1, pause=0.3)
-            k = t.find('20261103') if '20261103' in t else t.find('2026-11-03')
-            if k < 0:
-                k = t.find('2026.11.03')
-            log(f'PROBE {u}\n   len={len(t)} at={k} :: {t[max(0, k - 80):k + 400] if k >= 0 else t[:400]!r}')
-        except Exception as e:  # noqa: BLE001
-            log(f'PROBE {u} ERR {e!r}')
-
 
 try:
-    probe_sources()
     main()
 finally:
     open(os.path.join(a.out, 'log.txt'), 'w').write('\n'.join(LOG) + '\n')

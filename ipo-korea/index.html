@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공모주 CHECK</title>
+<meta name="description" content="확정 공모주 청약기간·주관사, 지난 공모주 청약경쟁률과 상장 첫날 고가 수익률, 청약 예상 배정 계산기">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230B2D5B'/><path d='M22 72 L42 50 L56 60 L78 30' stroke='%23F37321' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='78' cy='30' r='8' fill='%23F37321'/></svg>">
+<link rel="stylesheet" href="../etf-proposal/fonts/pretendard.css">
+<style>
+:root{
+  --orange:#F37321; --orange-soft:#FDE6D5; --orange-ink:#A3460B; --navy:#0B2D5B; --navy-soft:#DCE5F2;
+  --ink:#1B2230; --sub:#5B6475; --line:#E3E6EB; --band:#F4F6F9; --bg:#FFFFFF;
+  --up:#D32F2F; --down:#1565C0;
+  --font:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;
+  word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+td,.num,input{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
+header{background:var(--navy);color:#fff;padding:22px 0 18px;border-bottom:4px solid var(--orange)}
+header h1{margin:0;font-size:28px;font-weight:800}
+header p{margin:4px 0 0;color:#C9D6EA;font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;font-size:13.5px;color:#C9D6EA}
+.meta b{color:#fff}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--line);margin:16px 0 0;overflow-x:auto}
+.tab{border:0;background:none;padding:12px 20px;font-size:17px;font-weight:800;color:var(--sub);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--orange)}
+.panel{padding:18px 0 40px}
+.panel[hidden]{display:none}
+h2{margin:0 0 4px;font-size:21px;font-weight:800;color:var(--navy)}
+h3{margin:22px 0 8px;font-size:17px;font-weight:800;color:var(--navy)}
+.lead{margin:0 0 12px;color:var(--sub);font-size:14.5px}
+.note{color:var(--sub);font-size:13px;margin:8px 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:10px 0 18px}
+.card{border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+.card.on{border-color:var(--orange);background:#FFF8F2}
+.card .nm{font-size:18px;font-weight:800;color:var(--navy)}
+.card .row{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-top:3px}
+.card .row span:first-child{color:var(--sub)}
+.badge{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;vertical-align:2px;margin-left:4px;white-space:nowrap}
+.b-open{background:var(--orange);color:#fff}
+.b-soon{background:var(--navy-soft);color:var(--navy)}
+.b-wait{background:#EEE;color:#555}
+.b-spac{background:#F1EAFB;color:#5B2C9E}
+.b-adj{background:#FFF4D6;color:#8A6100}
+.tbl{border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:70vh;background:#fff}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;font-size:14px;white-space:nowrap}
+th{position:sticky;top:0;background:var(--band);color:var(--sub);font-size:12.5px;z-index:2;cursor:pointer;user-select:none}
+th.nosort{cursor:default}
+th .ar{font-size:10px;margin-left:2px}
+td.l,th.l{text-align:left}
+td.nm{font-weight:800;color:var(--navy);text-align:left;position:sticky;left:0;background:#fff;z-index:1;min-width:130px;white-space:normal}
+th.nm{position:sticky;left:0;z-index:3;text-align:left}
+td.nm small{display:block;font-weight:400;color:var(--sub);font-size:11.5px}
+td.brk{white-space:normal;min-width:150px;text-align:left;font-size:13px}
+tr:hover td{background:#FFF8F2}
+.up{color:var(--up)} .down{color:var(--down)}
+.big{font-weight:800}
+.tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 10px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:14px;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.search{border:1.5px solid var(--line);border-radius:6px;padding:7px 11px;font-size:15px;width:260px;max-width:100%}
+label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:6px 0 4px}
+.kpi{background:var(--band);border-radius:10px;padding:10px 14px}
+.kpi span{display:block;color:var(--sub);font-size:13px}
+.kpi b{font-size:24px;color:var(--navy)}
+.kpi small{display:block;color:var(--sub);font-size:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid3 .tbl{max-height:none}
+.calc{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:22px;align-items:start}
+.form{display:grid;gap:12px}
+.form label{display:grid;gap:4px;font-size:14px;font-weight:700;color:var(--navy)}
+.form label small{font-weight:400;color:var(--sub)}
+.form input,.form select{border:1.5px solid var(--line);border-radius:6px;padding:8px 10px;font-size:16px;width:100%;background:#fff}
+.res{border:1.5px solid var(--line);border-radius:10px;padding:16px 18px;background:#fff}
+.res table td,.res table th{font-size:14.5px;position:static}
+.res table th{cursor:default;background:#fff;color:var(--sub);text-align:left;font-weight:700}
+.warn{background:#FFF4D6;border-radius:8px;padding:10px 12px;font-size:13.5px;color:#6B4E00;margin-top:12px}
+.empty{padding:26px;text-align:center;color:var(--sub)}
+footer{border-top:1px solid var(--line);padding:16px 0 30px;color:var(--sub);font-size:12.5px}
+@media (max-width:900px){
+  .grid3,.calc{grid-template-columns:1fr}
+  header h1{font-size:23px}
+  th,td{font-size:13px;padding:6px 7px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>공모주 CHECK</h1>
+    <p>확정 공모주 청약 일정 · 지난 공모주 경쟁률과 상장 첫날 수익률 · 청약 예상 배정 계산</p>
+    <div class="meta"><span>데이터 기준 <b id="upd">불러오는 중</b></span><span>출처 <b>38커뮤니케이션 · 네이버 일별 시세</b></span><span id="cnt"></span></div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-up" aria-selected="true" data-p="p-up">① 청약 예정</button>
+    <button class="tab" role="tab" id="tab-past" aria-selected="false" data-p="p-past">② 지난 공모주</button>
+    <button class="tab" role="tab" id="tab-calc" aria-selected="false" data-p="p-calc">③ 청약 계산기</button>
+  </div>
+
+  <section class="panel" id="p-up">
+    <h2>이번 주 청약</h2>
+    <p class="lead">오늘 기준 청약 중이거나 이번 주(월~일)에 청약이 시작되는 종목입니다.</p>
+    <div class="cards" id="weekCards"></div>
+    <h2>확정 공모주 전체 일정</h2>
+    <p class="lead">증권신고서가 나온 종목입니다. 공모가가 확정되기 전에는 희망공모가 밴드만 표시되며, 일정은 정정 공시로 바뀔 수 있습니다.</p>
+    <div class="tbl"><table id="upTbl"></table></div>
+  </section>
+
+  <section class="panel" id="p-past" hidden>
+    <h2>지난 공모주 · 상장 첫날 수익률</h2>
+    <p class="lead">공모가 대비 상장 첫날 고가·시가·종가 수익률입니다. 첫날 고가 수익률은 장중 최고가에 팔았다고 가정한 값(세금·수수료 제외)이라 실제로 얻기 어려운 최대치입니다.</p>
+    <div class="tools" id="pastTools">
+      <span class="fg" id="yearChips"></span>
+      <span class="fg" id="mktChips"></span>
+      <label class="ck"><input type="checkbox" id="ckSpac"> 스팩·리츠 포함</label>
+      <input class="search" id="pastQ" placeholder="종목명 · 주관사 검색">
+    </div>
+    <div class="kpis" id="pastKpis"></div>
+    <p class="note" id="kpiNote"></p>
+    <h3>종목별</h3>
+    <div class="tbl"><table id="pastTbl"></table></div>
+    <h3>구간별 통계 <small style="font-weight:400;color:var(--sub);font-size:13px">(위 필터 적용, 스팩·리츠 제외)</small></h3>
+    <div class="grid3">
+      <div><b>연도별</b><div class="tbl"><table id="stYear"></table></div></div>
+      <div><b>기관경쟁률 구간별</b><div class="tbl"><table id="stInst"></table></div></div>
+      <div><b>대표주관사별 (5건 이상)</b><div class="tbl"><table id="stBroker"></table></div></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-calc" hidden>
+    <h2>청약 계산기</h2>
+    <p class="lead">종목·증권사·청약 주수를 넣으면 필요 증거금, 예상 배정 주수, 과거 비슷한 종목 기준 예상 수익을 계산합니다.</p>
+    <div class="calc">
+      <div class="form" id="calcForm">
+        <label>종목<select id="cItem"></select></label>
+        <label>청약 증권사<select id="cBroker"></select><small id="cBrokerNote"></small></label>
+        <label>1인당 청약 주수<input id="cQty" type="number" min="1" step="10" value="10"><small id="cQtyNote"></small></label>
+        <label>청약하는 가족 인원 수<input id="cPeople" type="number" min="1" max="20" value="1"><small>한 종목은 1인 1개 증권사로만 청약할 수 있어(중복청약 금지) 계좌 수가 아니라 사람 수로 계산합니다.</small></label>
+        <label>예상 비례 경쟁률 (:1)<input id="cProp" type="number" min="0" step="1"><small id="cPropNote"></small></label>
+        <label>예상 균등 청약 건수 (선택)<input id="cCount" type="number" min="0" step="1000" placeholder="모르면 비워두기"><small>청약 첫날 증권사가 발표하는 청약 건수를 넣으면 균등 배정 주수를 계산합니다.</small></label>
+      </div>
+      <div class="res" id="calcRes"></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">
+  공모주 정보는 38커뮤니케이션 공개 화면을 하루 2회(평일 08:30·18:30 전후) 자동 수집하며, 증권신고서 정정이나 입력 오류로 실제와 다를 수 있습니다. 상장일 시가·고가는 네이버 일별 시세이고, 첫날 종가는 거래소 정규장 종가(38커뮤니케이션)입니다. 네이버 종가는 넥스트레이드 시간외 거래까지 합친 값이라 쓰지 않았습니다. 상장 후 액면분할·무상증자·유상증자로 네이버 가격이 수정된 종목은 38커뮤니케이션 시초가·종가로 환산했으며(표에 '보정' 표시) 고가는 1호가 차이가 날 수 있습니다. 현재가 대비는 네이버 최근 종가 기준입니다. 청약 전 반드시 증권사 공지와 투자설명서를 확인하세요.
+</div></footer>
+
+<script>
+const RAW = "https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/ipo-korea-data/";
+const BASE_DATE = "2023-06-26";   // 상장일 가격제한폭 60~400% 시행일. 이후 상장분만 통계에 사용
+let DATA = null, ITEMS = [];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = (v, d = 0) => v == null || isNaN(v) ? "-" : Number(v).toLocaleString("ko-KR", {minimumFractionDigits: d, maximumFractionDigits: d});
+const pctTxt = (v, d = 1) => v == null ? "-" : `<span class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "+" : ""}${fmt(v, d)}%</span>`;
+const compTxt = v => v == null ? "-" : `${fmt(v, Number.isInteger(v) ? 0 : 2)}:1`;
+const md = s => s ? s.slice(5).replace("-", "/") : "-";
+const today = (() => { const d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 10); })();
+function median(a) { const b = a.filter(x => x != null && !isNaN(x)).sort((x, y) => x - y); if (!b.length) return null; const m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; }
+function quant(a, q) { const b = a.filter(x => x != null && !isNaN(x)).sort((x, y) => x - y); if (!b.length) return null; const p = (b.length - 1) * q, lo = Math.floor(p), hi = Math.ceil(p); return b[lo] + (b[hi] - b[lo]) * (p - lo); }
+const mean = a => { const b = a.filter(x => x != null && !isNaN(x)); return b.length ? b.reduce((s, x) => s + x, 0) / b.length : null; };
+const lead = it => (it.leads || "").split(",")[0].trim() || "-";
+const isSpecial = it => it.spac || it.reit;
+function bandTop(it) { const m = (it.band || "").replace(/,/g, "").match(/(\d+)\s*~\s*(\d+)/); return m ? +m[2] : null; }
+function firstNum(s) { const m = String(s || "").replace(/,/g, "").match(/\d+/); return m ? +m[0] : null; }
+
+// ---------- tabs
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t));
+  document.querySelectorAll(".panel").forEach(p => p.hidden = p.id !== t.dataset.p);
+});
+
+// ---------- status of upcoming item
+function status(it) {
+  if (it.subStart && it.subEnd && it.subStart <= today && today <= it.subEnd) return ["청약 중", "b-open"];
+  if (it.subStart && it.subStart > today) return ["청약 예정", "b-soon"];
+  return ["상장 대기", "b-wait"];
+}
+const isUpcoming = it => (it.subEnd && it.subEnd >= today) || (!it.day1 && (!it.listDate || it.listDate >= today) && it.subStart && it.subStart >= addDays(today, -30));
+function addDays(d, n) { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+function weekRange() { const d = new Date(today + "T00:00:00Z"); const wd = (d.getUTCDay() + 6) % 7; const mon = addDays(today, -wd); return [mon, addDays(mon, 6)]; }
+
+// ---------- generic sortable table
+function table(el, cols, rows, sortKey, desc = true) {
+  let key = sortKey, dir = desc ? -1 : 1;
+  function draw() {
+    const c = cols.find(x => x.k === key);
+    const r = c && c.v ? [...rows].sort((a, b) => { const x = c.v(a), y = c.v(b); if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * dir; }) : rows;
+    el.innerHTML = `<thead><tr>${cols.map(x => `<th class="${x.cls || ""}${x.v ? "" : " nosort"}" data-k="${x.k}">${x.h}${x.k === key ? `<span class="ar">${dir < 0 ? "▼" : "▲"}</span>` : ""}</th>`).join("")}</tr></thead>` +
+      `<tbody>${r.length ? r.map(it => `<tr>${cols.map(x => `<td class="${x.td || x.cls || ""}">${x.f(it)}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${cols.length}" class="empty">해당 종목이 없습니다</td></tr>`}</tbody>`;
+    el.querySelectorAll("th[data-k]").forEach(th => th.onclick = () => { const cc = cols.find(x => x.k === th.dataset.k); if (!cc.v) return; if (key === cc.k) dir = -dir; else { key = cc.k; dir = -1; } draw(); });
+  }
+  draw();
+}
+
+// ---------- tab 1
+function renderUp() {
+  const up = ITEMS.filter(isUpcoming).sort((a, b) => (a.subStart || "9").localeCompare(b.subStart || "9"));
+  const [mon, sun] = weekRange();
+  const wk = up.filter(it => it.subStart && ((it.subStart <= today && today <= it.subEnd) || (it.subStart >= mon && it.subStart <= sun)));
+  $("#weekCards").innerHTML = wk.length ? wk.map(it => {
+    const [s, c] = status(it);
+    return `<div class="card ${c === "b-open" ? "on" : ""}"><div class="nm">${esc(it.name)}<span class="badge ${c}">${s}</span>${isSpecial(it) ? `<span class="badge b-spac">${it.spac ? "스팩" : "리츠"}</span>` : ""}</div>
+      <div class="row"><span>청약</span><b>${md(it.subStart)} ~ ${md(it.subEnd)}</b></div>
+      <div class="row"><span>주관사</span><span>${esc(it.leads || "-")}</span></div>
+      <div class="row"><span>공모가</span><span>${it.price ? fmt(it.price) + "원 (확정)" : esc(it.band || "-")}</span></div>
+      <div class="row"><span>기관경쟁률 · 확약</span><span>${compTxt(it.instComp)} · ${it.lockup == null ? "-" : fmt(it.lockup, 2) + "%"}</span></div></div>`;
+  }).join("") : `<div class="card"><div class="nm" style="font-size:16px">이번 주 청약 종목이 없습니다</div><div class="row"><span>다음 청약</span><span>${up[0] ? esc(up[0].name) + " " + md(up[0].subStart) : "-"}</span></div></div>`;
+  table($("#upTbl"), [
+    {k: "name", h: "종목명", cls: "nm", v: x => x.name, f: it => `${esc(it.name)}${isSpecial(it) ? `<span class="badge b-spac">${it.spac ? "스팩" : "리츠"}</span>` : ""}<small>${esc(it.market || "")} ${esc(it.sector || "")}</small>`},
+    {k: "st", h: "상태", cls: "l", v: x => status(x)[0], f: it => { const [s, c] = status(it); return `<span class="badge ${c}" style="margin:0">${s}</span>`; }},
+    {k: "sub", h: "청약기간", v: x => x.subStart, f: it => it.subStart ? `${it.subStart.replace(/-/g, ".")} ~ ${md(it.subEnd)}` : "-"},
+    {k: "refund", h: "환불일", v: x => x.refund, f: it => md(it.refund)},
+    {k: "list", h: "상장일", v: x => x.listDate, f: it => it.listDate ? md(it.listDate) : "미정"},
+    {k: "price", h: "확정공모가(원)", v: x => x.price, f: it => it.price ? `<b>${fmt(it.price)}</b>` : "-"},
+    {k: "band", h: "희망공모가(원)", f: it => esc((it.band || "-").replace(" 원", ""))},
+    {k: "amt", h: "공모금액(억)", v: x => x.amountM, f: it => it.amountM ? fmt(it.amountM / 100) : "-"},
+    {k: "leads", h: "주관사 · 인수단", cls: "l", td: "brk", f: it => esc(it.leads || "-")},
+    {k: "inst", h: "기관경쟁률", v: x => x.instComp, f: it => compTxt(it.instComp)},
+    {k: "lock", h: "확약비율", v: x => x.lockup, f: it => it.lockup == null ? "-" : fmt(it.lockup, 2) + "%"},
+    {k: "comp", h: "청약경쟁률", v: x => x.comp, f: it => compTxt(it.comp)},
+    {k: "min", h: "최소증거금(10주)", v: x => minMargin(x), f: it => minMargin(it) ? fmt(minMargin(it)) + "원" + (it.price ? "" : "<small style='display:block;color:var(--sub)'>밴드 상단 기준</small>") : "-"}
+  ], up, "sub", false);
+}
+function minMargin(it, qty = 10) { const p = it.price || bandTop(it); return p && it.marginRate ? p * qty * it.marginRate / 100 : null; }
+
+// ---------- tab 2
+const F = {year: "all", mkt: "all", spac: false, q: ""};
+function pastBase() { return ITEMS.filter(it => it.day1 && it.price && it.listDate >= BASE_DATE); }
+function pastFiltered(withSpecial) {
+  const q = F.q.trim();
+  return pastBase().filter(it => (F.year === "all" || it.listDate.startsWith(F.year)) && (F.mkt === "all" || (it.market || "").includes(F.mkt))
+    && (withSpecial ? F.spac || !isSpecial(it) : !isSpecial(it)) && (!q || it.name.includes(q) || (it.leads || "").includes(q)));
+}
+function chips(el, opts, key) {
+  el.innerHTML = opts.map(([v, l]) => `<button class="chip" aria-pressed="${F[key] === v}" data-v="${v}">${l}</button>`).join("");
+  el.querySelectorAll(".chip").forEach(b => b.onclick = () => { F[key] = b.dataset.v; chips(el, opts, key); renderPast(); });
+}
+function renderPast() {
+  const rows = pastFiltered(true), st = pastFiltered(false);
+  const hi = st.map(x => x.retHigh);
+  $("#pastKpis").innerHTML = [
+    ["종목 수 (통계 대상)", `${fmt(st.length)}건`, `목록 ${fmt(rows.length)}건`],
+    ["첫날 고가 수익률 중간값", median(hi) == null ? "-" : `${median(hi) > 0 ? "+" : ""}${fmt(median(hi), 1)}%`, `평균 ${mean(hi) == null ? "-" : fmt(mean(hi), 1) + "%"}`],
+    ["첫날 고가 2배 이상", st.length ? `${fmt(st.filter(x => x.retHigh >= 100).length / st.length * 100, 1)}%` : "-", `${fmt(st.filter(x => x.retHigh >= 100).length)}건`],
+    ["시가가 공모가 아래", st.length ? `${fmt(st.filter(x => x.retOpen < 0).length / st.length * 100, 1)}%` : "-", `${fmt(st.filter(x => x.retOpen < 0).length)}건`],
+    ["첫날 종가 수익률 중간값", median(st.map(x => x.retClose)) == null ? "-" : `${fmt(median(st.map(x => x.retClose)), 1)}%`, "종가에 팔았을 때"]
+  ].map(([a, b, c]) => `<div class="kpi"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join("");
+  $("#kpiNote").textContent = `${BASE_DATE} 이후 상장 종목 기준(상장일 가격범위 공모가의 60~400% 적용 이후). 통계는 스팩·리츠를 뺀 값입니다.`;
+  table($("#pastTbl"), [
+    {k: "name", h: "종목명", cls: "nm", v: x => x.name, f: it => `${esc(it.name)}${isSpecial(it) ? `<span class="badge b-spac">${it.spac ? "스팩" : "리츠"}</span>` : ""}${it.day1.adj ? `<span class="badge b-adj" title="상장 후 액면분할·무상증자로 수정된 네이버 가격을 38 시초가에 맞춰 환산">보정</span>` : ""}<small>${esc(it.market || "")} ${esc(it.code || "")}</small>`},
+    {k: "list", h: "상장일", v: x => x.listDate, f: it => it.listDate.replace(/-/g, ".")},
+    {k: "lead", h: "대표주관사", cls: "l", v: x => lead(x), f: it => esc(lead(it))},
+    {k: "price", h: "공모가", v: x => x.price, f: it => fmt(it.price)},
+    {k: "inst", h: "기관경쟁률", v: x => x.instComp, f: it => compTxt(it.instComp)},
+    {k: "lock", h: "확약", v: x => x.lockup, f: it => it.lockup == null ? "-" : fmt(it.lockup, 2) + "%"},
+    {k: "comp", h: "청약경쟁률", v: x => x.comp, f: it => compTxt(it.comp)},
+    {k: "o", h: "시가", v: x => x.day1.open, f: it => fmt(it.day1.open)},
+    {k: "h", h: "고가", v: x => x.day1.high, f: it => fmt(it.day1.high)},
+    {k: "c", h: "종가", v: x => x.day1.close, f: it => fmt(it.day1.close)},
+    {k: "rh", h: "고가 수익률", v: x => x.retHigh, f: it => `<span class="big">${pctTxt(it.retHigh)}</span>`},
+    {k: "ro", h: "시가 수익률", v: x => x.retOpen, f: it => pctTxt(it.retOpen)},
+    {k: "rc", h: "종가 수익률", v: x => x.retClose, f: it => pctTxt(it.retClose)},
+    {k: "rn", h: "현재가 대비", v: x => x.retNow, f: it => it.last ? `${pctTxt(it.retNow)}<small style="display:block;color:var(--sub);font-size:11px">${fmt(it.last.c)}원</small>` : "-"}
+  ], rows, "list");
+  // stats
+  const grp = (arr, keyf) => { const m = new Map(); arr.forEach(x => { const k = keyf(x); if (k == null) return; if (!m.has(k)) m.set(k, []); m.get(k).push(x); }); return m; };
+  const statCols = first => [
+    {k: "g", h: first, cls: "l", v: x => x.sort, f: x => esc(x.g)},
+    {k: "n", h: "건수", v: x => x.n, f: x => fmt(x.n)},
+    {k: "mh", h: "고가 중간값", v: x => x.mh, f: x => pctTxt(x.mh)},
+    {k: "mc", h: "종가 중간값", v: x => x.mc, f: x => pctTxt(x.mc)},
+    {k: "cp", h: "청약경쟁률 중간값", v: x => x.cp, f: x => compTxt(x.cp)}
+  ];
+  const sumr = (g, a, sort) => ({g, sort, n: a.length, mh: median(a.map(x => x.retHigh)), mc: median(a.map(x => x.retClose)), cp: median(a.map(x => x.comp))});
+  const yrs = [...grp(st, x => x.listDate.slice(0, 4))].map(([g, a]) => sumr(g + "년", a, g));
+  table($("#stYear"), statCols("연도"), yrs, "g");
+  const B = [[0, 100, "100:1 미만"], [100, 500, "100~500:1"], [500, 1000, "500~1,000:1"], [1000, 1e9, "1,000:1 이상"]];
+  const ins = B.map(([lo, hi, g], i) => sumr(g, st.filter(x => x.instComp != null && x.instComp >= lo && x.instComp < hi), i)).filter(x => x.n);
+  table($("#stInst"), statCols("기관경쟁률"), ins, "g", false);
+  const brs = [...grp(st, lead)].filter(([, a]) => a.length >= 5).map(([g, a]) => sumr(g, a, g));
+  table($("#stBroker"), statCols("대표주관사"), brs, "n");
+}
+
+// ---------- tab 3
+function instBucket(v) { return v == null ? null : v < 100 ? 0 : v < 500 ? 1 : v < 1000 ? 2 : 3; }
+function similar(it) {
+  const base = pastBase().filter(x => !isSpecial(x));
+  const b = instBucket(it.instComp);
+  const sim = b == null ? [] : base.filter(x => instBucket(x.instComp) === b);
+  return sim.length >= 8 ? {rows: sim, label: ["기관경쟁률 100:1 미만", "기관경쟁률 100~500:1", "기관경쟁률 500~1,000:1", "기관경쟁률 1,000:1 이상"][b]} : {rows: base, label: "전체 (스팩·리츠 제외)"};
+}
+function fillCalcItems() {
+  const up = ITEMS.filter(isUpcoming).sort((a, b) => (a.subStart || "9").localeCompare(b.subStart || "9"));
+  const recent = ITEMS.filter(it => it.day1 && it.listDate >= BASE_DATE).slice(0, 40);
+  $("#cItem").innerHTML = `<optgroup label="청약 예정">${up.map(it => `<option value="${it.no}">${esc(it.name)} (${md(it.subStart)} 청약)</option>`).join("")}</optgroup>` +
+    `<optgroup label="최근 상장 (실제 결과와 비교용)">${recent.map(it => `<option value="${it.no}">${esc(it.name)} (${md(it.listDate)} 상장)</option>`).join("")}</optgroup>`;
+}
+function onItem() {
+  const it = ITEMS.find(x => String(x.no) === $("#cItem").value); if (!it) return;
+  const bs = (it.brokers || []).length ? it.brokers : (it.leads || "").split(",").map(n => ({name: n.trim()}));
+  $("#cBroker").innerHTML = bs.map((b, i) => `<option value="${i}">${esc(b.name)}${b.shares ? ` · 일반 배정 ${esc(b.shares)}주` : ""}</option>`).join("");
+  const sim = similar(it);
+  const p = median(sim.rows.map(x => x.compProp));
+  $("#cProp").value = it.compProp ?? (p ? Math.round(p) : "");
+  $("#cPropNote").textContent = it.compProp != null ? "청약이 끝난 종목이라 실제 비례 경쟁률을 넣었습니다." : `과거 ${sim.label} 종목 ${fmt(sim.rows.length)}건의 비례 경쟁률 중간값입니다. 고쳐서 넣을 수 있습니다.`;
+  calc();
+}
+function calc() {
+  const it = ITEMS.find(x => String(x.no) === $("#cItem").value);
+  if (!it) { $("#calcRes").innerHTML = `<div class="empty">종목을 고르세요</div>`; return; }
+  const bs = (it.brokers || []).length ? it.brokers : (it.leads || "").split(",").map(n => ({name: n.trim()}));
+  const b = bs[+$("#cBroker").value] || bs[0] || {};
+  const price = it.price || bandTop(it), fixed = !!it.price;
+  const rate = it.marginRate || 50;
+  const qty = Math.max(0, Math.floor(+$("#cQty").value || 0));
+  const people = Math.max(1, Math.floor(+$("#cPeople").value || 1));
+  const prop = +$("#cProp").value || null, cnt = +$("#cCount").value || null;
+  const bShares = firstNum(b.shares) || (bs.length === 1 ? it.retailShares : null);
+  const limit = b.limit && b.limit !== "-" ? b.limit : null;
+  $("#cBrokerNote").textContent = bShares ? `이 증권사 일반청약자 배정 ${fmt(bShares)}주(범위가 있으면 최솟값)${limit ? `, 1인 청약한도 ${limit}주` : ""}` : "이 증권사의 일반 배정 주식수가 아직 공시되지 않았습니다.";
+  $("#cQtyNote").textContent = `최소 청약 단위는 보통 10주입니다(증권사 공지 확인). 증거금률 ${fmt(rate)}%`;
+  const margin = price ? qty * price * rate / 100 : null;
+  const evenPool = bShares ? Math.floor(bShares * 0.5) : null;
+  const evenPer = evenPool && cnt ? evenPool / cnt : null;
+  const propPer = prop && qty ? Math.max(0, qty - 10) / prop : null;   // 균등 몫 최소 10주 제외한 나머지가 비례 대상(근사)
+  const perPerson = (evenPer || 0) + (propPer || 0);
+  const total = perPerson * people;
+  const sim = similar(it);
+  const q1 = quant(sim.rows.map(x => x.retHigh), .25), q2 = quant(sim.rows.map(x => x.retHigh), .5), q3 = quant(sim.rows.map(x => x.retHigh), .75);
+  const prof = r => r == null || !price ? "-" : `${fmt(Math.floor(total) * price * r / 100)}원`;
+  const actual = it.day1 && it.retHigh != null ? `<tr><th>실제 결과</th><td>첫날 고가 ${pctTxt(it.retHigh)} · 청약경쟁률 ${compTxt(it.comp)} (비례 ${compTxt(it.compProp)})</td></tr>` : "";
+  $("#calcRes").innerHTML = `
+    <h3 style="margin-top:0">${esc(it.name)} · ${esc(b.name || "-")}</h3>
+    <table>
+      <tr><th>공모가</th><td>${price ? fmt(price) + "원" : "-"} ${fixed ? "(확정)" : "<span class='badge b-wait'>미확정 · 희망밴드 상단 기준</span>"}</td></tr>
+      <tr><th>1인 필요 증거금</th><td><b>${margin == null ? "-" : fmt(margin) + "원"}</b> <small>(${fmt(qty)}주 × ${price ? fmt(price) : "-"}원 × ${fmt(rate)}%)</small></td></tr>
+      <tr><th>가족 ${people}명 합계 증거금</th><td>${margin == null ? "-" : fmt(margin * people) + "원"}</td></tr>
+      <tr><th>균등 배정 (1인)</th><td>${evenPer != null ? `<b>${fmt(evenPer, 2)}주</b> <small>(균등 물량 ${fmt(evenPool)}주 ÷ ${fmt(cnt)}건)</small>` : evenPool ? `청약 건수를 넣으면 계산합니다. 이 증권사 청약 건수가 <b>${fmt(evenPool)}건</b> 이하면 1인 1주 이상 받습니다.` : "-"}</td></tr>
+      <tr><th>비례 배정 (1인)</th><td>${propPer != null ? `<b>${fmt(propPer, 2)}주</b> <small>((청약 ${fmt(qty)}주 − 10주) ÷ 비례 ${fmt(prop)}:1)</small>` : "-"}</td></tr>
+      <tr><th>예상 배정 합계</th><td><b>${fmt(total, 2)}주</b> <small>(1인 ${fmt(perPerson, 2)}주 × ${people}명)</small></td></tr>
+      <tr><th>첫날 고가에 팔았다면</th><td>하위 25% ${pctTxt(q1)} → ${prof(q1)}<br>중간값 ${pctTxt(q2)} → <b>${prof(q2)}</b><br>상위 25% ${pctTxt(q3)} → ${prof(q3)}<br><small>비교 집단: ${esc(sim.label)} ${fmt(sim.rows.length)}건 · 배정 주수는 소수점 아래 버림</small></td></tr>
+      ${actual}
+    </table>
+    <div class="warn">추정치입니다. 균등은 일반청약 물량의 50%를 최소 청약자에게 똑같이 나눈다는 규정을 적용했고, 증권사별 실제 균등 비율·잔여주 추첨·최소 청약 단위는 다를 수 있습니다. 예상 수익은 과거 비슷한 종목의 첫날 고가 수익률을 그대로 적용한 참고치이며 세금·수수료를 빼지 않았습니다.</div>`;
+}
+["cBroker", "cQty", "cPeople", "cProp", "cCount"].forEach(id => $("#" + id).addEventListener("input", calc));
+$("#cItem").addEventListener("change", onItem);
+
+// ---------- init
+async function init() {
+  try {
+    const r = await fetch(RAW + "ipo.json?t=" + Date.now(), {cache: "no-store"});
+    DATA = await r.json(); ITEMS = DATA.items || [];
+  } catch (e) {
+    $("#upd").textContent = "데이터를 불러오지 못했습니다"; return;
+  }
+  $("#upd").textContent = DATA.meta.updated + " KST";
+  $("#cnt").innerHTML = `수집 <b>${fmt(DATA.meta.count)}</b>개 종목`;
+  renderUp();
+  const years = [...new Set(pastBase().map(x => x.listDate.slice(0, 4)))].sort().reverse();
+  chips($("#yearChips"), [["all", "전체"], ...years.map(y => [y, y + "년"])], "year");
+  chips($("#mktChips"), [["all", "전체 시장"], ["코스피", "코스피"], ["코스닥", "코스닥"]], "mkt");
+  $("#ckSpac").onchange = e => { F.spac = e.target.checked; renderPast(); };
+  $("#pastQ").oninput = e => { F.q = e.target.value; renderPast(); };
+  renderPast();
+  fillCalcItems(); onItem();
+}
+init();
+</script>
+<!-- sj-tour: 사용법 안내 (공용 /tour/tour.js) -->
+<script>
+window.SJ_TOUR={key:'ipo-korea',btn:'header .meta',
+page:function(){var t=document.querySelector('.tab[aria-selected="true"]');return t?t.id.replace('tab-',''):'up';},
+pages:{
+up:{label:'청약 예정',steps:[
+{sel:'.tabs',k:'탭',h:'① 세 가지 화면',p:'청약 예정 종목, 지난 공모주의 경쟁률과 상장 첫날 수익률, 청약 계산기를 탭으로 오갑니다.'},
+{sel:'#weekCards',k:'이번 주',h:'② 이번 주 청약',p:'오늘 청약 중이거나 이번 주에 청약이 시작되는 종목입니다. 주황 테두리가 지금 청약 중인 종목입니다.'},
+{sel:'#upTbl',k:'일정',h:'③ 확정 공모주 전체 일정',p:'청약기간·환불일·상장일·주관사와 수요예측 결과(기관경쟁률·확약비율)입니다. 공모가가 확정되기 전에는 희망공모가만 나옵니다. 제목을 누르면 정렬됩니다.'}
+]},
+past:{label:'지난 공모주',steps:[
+{sel:'#pastTools',k:'필터',h:'① 연도 · 시장 · 검색',p:'연도와 시장으로 좁히고 종목명이나 주관사로 찾습니다. 스팩·리츠는 기본으로 빠져 있습니다.'},
+{sel:'#pastKpis',k:'요약',h:'② 한눈에 보기',p:'첫날 고가 수익률 중간값, 2배 이상 오른 비율, 시가가 공모가 아래로 시작한 비율입니다. 2023-06-26 이후 상장분 기준입니다.'},
+{sel:'#pastTbl',k:'종목별',h:'③ 종목별 첫날 수익률',p:'고가 수익률은 장중 최고가에 팔았을 때의 최대치입니다. 시가·종가 수익률과 같이 보세요. \'보정\' 표시는 이후 무상증자 등으로 수정된 가격을 상장 당시 가격으로 되돌린 종목입니다.'},
+{sel:'.grid3',k:'통계',h:'④ 구간별 통계',p:'연도별, 기관경쟁률 구간별, 대표주관사별 첫날 수익률 중간값입니다. 기관경쟁률이 높을수록 첫날 수익률이 어땠는지 비교할 수 있습니다.'}
+]},
+calc:{label:'청약 계산기',steps:[
+{sel:'#cItem',k:'종목',h:'① 종목 고르기',p:'청약 예정 종목을 고릅니다. 최근 상장 종목을 고르면 실제 결과와 비교해 볼 수 있습니다.'},
+{sel:'#cQty',k:'입력',h:'② 증권사 · 주수 · 인원',p:'청약할 증권사, 1인당 청약 주수, 가족 인원 수를 넣습니다. 중복청약이 금지돼 있어 사람 수 기준입니다.'},
+{sel:'#cProp',k:'경쟁률',h:'③ 예상 경쟁률',p:'비례 경쟁률은 과거 비슷한 종목의 중간값이 자동으로 들어갑니다. 청약 첫날 발표되는 청약 건수를 넣으면 균등 배정 주수도 계산됩니다.'},
+{sel:'#calcRes',k:'결과',h:'④ 결과',p:'필요 증거금, 균등·비례 예상 배정 주수, 과거 비슷한 종목의 첫날 고가 수익률을 적용한 예상 수익(하위 25%·중간값·상위 25%)입니다. 모두 추정치입니다.'}
+]}}};
+</script>
+<script src="/tour/tour.js?v=5" defer></script>
+<!-- /sj-tour -->
+<!-- today visits --><script src="/visits.js?v=2" defer></script>
+</body>
+</html>
