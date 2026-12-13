@@ -471,33 +471,30 @@ def main():
 
 
 def probe_sources():
-    """Temporary: compare listing-day prices from other free sources for two stocks (log only)."""
-    for code, ld in [('0147B0', '2026-11-03'), ('0091L0', '2026-12-11'), ('0053F0', '2026-10-29')]:
+    """Temporary: find a KRX-only (not KRX+NXT integrated) daily price source. Log only."""
+    code, ld = '0147B0', '20261103'   # 래블업: news/KRX close 14,220 ; Naver integrated 13,320
+    urls = [
+        f'https://m.stock.naver.com/api/stock/{code}/price?pageSize=40&page=1&exchangeType=KRX',
+        f'https://m.stock.naver.com/api/stock/{code}/price?pageSize=40&page=1&marketType=KRX',
+        f'https://m.stock.naver.com/api/stock/{code}/price?pageSize=40&page=1&tradeType=KRX',
+        f'https://api.stock.naver.com/chart/domestic/item/{code}/day?startDateTime={ld}0000&endDateTime={ld}2359',
+        f'https://api.stock.naver.com/chart/domestic/item/{code}/day?startDateTime={ld}0000&endDateTime={ld}2359&exchangeType=KRX',
+        f'https://api.stock.naver.com/chart/domestic/item/{code}/day?startDateTime={ld}0000&endDateTime={ld}2359&marketType=KRX',
+        f'https://api.stock.naver.com/chart/domestic/item/{code}:KRX/day?startDateTime={ld}0000&endDateTime={ld}2359',
+        f'https://api.stock.naver.com/chart/domestic/item/{code}_KRX/day?startDateTime={ld}0000&endDateTime={ld}2359',
+        f'https://api.finance.naver.com/siseJson.naver?symbol={code}&requestType=1&startTime={ld}&endTime={ld}&timeframe=day&exchangeType=KRX',
+        f'https://finance.naver.com/item/sise_day.naver?code={code}&page=2',
+        f'https://m.stock.naver.com/api/stock/{code}/integration',
+    ]
+    for u in urls:
         try:
-            t = fetch(f'https://m.stock.naver.com/api/stock/{code}/price?pageSize=60&page=1', pause=0.3)
-            rows = [r for r in json.loads(t) if r.get('localTradedAt', '').startswith(ld)]
-            log(f'PROBE m.naver {code} {ld}: {rows[:1]}')
+            t = fetch(u, 'utf-8', tries=1, pause=0.3)
+            k = t.find('20261103') if '20261103' in t else t.find('2026-11-03')
+            if k < 0:
+                k = t.find('2026.11.03')
+            log(f'PROBE {u}\n   len={len(t)} at={k} :: {t[max(0, k - 80):k + 400] if k >= 0 else t[:400]!r}')
         except Exception as e:  # noqa: BLE001
-            log(f'PROBE m.naver {code} ERR {e!r}')
-        try:
-            t = fetch(f'https://fchart.stock.naver.com/sise.nhn?symbol={code}&timeframe=day&count=40&requestType=0', 'cp949', pause=0.3)
-            rows = [x for x in re.findall(r'data="([^"]+)"', t) if x.startswith(ld.replace('-', ''))]
-            log(f'PROBE fchart {code} {ld}: {rows}')
-        except Exception as e:  # noqa: BLE001
-            log(f'PROBE fchart {code} ERR {e!r}')
-        try:
-            body = urllib.parse.urlencode({'bld': 'dbms/comm/finder/finder_stkisu', 'searchText': code, 'mktsel': 'ALL'}).encode()
-            req = urllib.request.Request('https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd', data=body,
-                                         headers={**UA, 'Referer': 'https://data.krx.co.kr/contents/MDC/MDI/mdiLoader/index.cmd'})
-            j = json.loads(urllib.request.urlopen(req, timeout=30).read().decode('utf-8', 'replace'))
-            isin = (j.get('block1') or [{}])[0].get('full_code')
-            body = urllib.parse.urlencode({'bld': 'dbms/MDC/STAT/standard/MDCSTAT01701', 'isuCd': isin, 'strtDd': ld.replace('-', ''),
-                                           'endDd': ld.replace('-', ''), 'adjStkPrc': '1'}).encode()
-            req = urllib.request.Request('https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd', data=body,
-                                         headers={**UA, 'Referer': 'https://data.krx.co.kr/contents/MDC/MDI/mdiLoader/index.cmd'})
-            log(f'PROBE krx {code} {isin}: {urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")[:500]}')
-        except Exception as e:  # noqa: BLE001
-            log(f'PROBE krx {code} ERR {e!r}')
+            log(f'PROBE {u} ERR {e!r}')
 
 
 try:
