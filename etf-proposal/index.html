@@ -383,12 +383,17 @@ body.wpo #wp{visibility:visible;transition:transform .28s ease,visibility 0s}
     <div class="row" id="outRow">
       <button class="btn pri" type="button" id="oPdf">PDF 저장</button>
       <button class="btn two" type="button" id="oImg">🖼 사진으로 저장<small>페이지별 사진 1장</small></button>
-      <button class="btn" type="button" data-ch="이메일">이메일</button>
       <button class="btn" type="button" data-ch="카카오톡">카카오톡</button>
       <button class="btn" type="button" data-ch="문자">문자</button>
       <button class="btn nav" type="button" id="oSave">공용 목록에 저장</button>
     </div>
-    <p class="small" style="margin:8px 0 0">사진으로 저장: 1페이지당 JPG 사진 1장씩 저장되고, 파일 이름에 '총 N쪽 중 몇 쪽'이 붙습니다. 휴대폰: 공유 버튼을 누르면 PDF 파일이 첨부된 채로 카카오톡·문자·메일 앱을 고를 수 있습니다. PC: PDF가 저장되면 메일·메신저에 첨부하세요.</p>
+    <div class="small" id="saveWhere" style="margin:10px 0 0;line-height:1.7;background:var(--soft);border-radius:8px;padding:8px 10px">
+      <b>📁 저장 위치</b> (PDF·사진 모두 같은 곳)<br>
+      · Windows PC: 내 PC → <b>다운로드</b> 폴더 (크롬·엣지에서 <b>Ctrl + J</b>로 목록 열기)<br>
+      · Mac: <b>다운로드</b> 폴더 (크롬 <b>⌘ + Shift + J</b>)<br>
+      · 아이폰·아이패드: <b>파일</b> 앱 → <b>다운로드</b><br>
+      · 안드로이드: <b>내 파일</b>(파일) 앱 → <b>Download</b><br>
+      사진은 1페이지당 JPG 1장, 파일 이름에 '총 N쪽 중 몇 쪽'이 붙습니다. 카카오톡·문자 버튼은 휴대폰에서 사진을 한 번에 보냅니다.</div>
     <div id="outMsg" hidden></div>
   </div>
   <div class="pvwrap" id="pv"></div>
@@ -878,16 +883,15 @@ async function pageCanvases(){
   try{const out=[];for(const pg of pgs)out.push(await html2pdf().set({margin:0,html2canvas:h2c,jsPDF:{unit:'px',format:[W,H],orientation:W>H?'landscape':'portrait',hotfixes:['px_scaling']}}).from(pg).toCanvas().get('canvas'));return {W,H,canvases:out}}
   finally{box.remove()}
 }
-async function pdfBlob(){
-  const {W,H,canvases}=await pageCanvases();
+function canvasToPdf(W,H,canvases){
   const pw=W*0.75,ph=H*0.75,ori=W>H?'landscape':'portrait';
-  const w0=html2pdf().set({jsPDF:{unit:'pt',format:[pw,ph],orientation:ori}}).from('<div></div>').toPdf();const pdf=await w0.get('pdf');pdf.deletePage(1);
-  for(const c of canvases){pdf.addPage([pw,ph],ori);pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,pw,ph,undefined,'FAST')}
-  return pdf.output('blob');
+  return html2pdf().set({jsPDF:{unit:'pt',format:[pw,ph],orientation:ori}}).from('<div></div>').toPdf().get('pdf').then(pdf=>{pdf.deletePage(1);
+    for(const c of canvases){pdf.addPage([pw,ph],ori);pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,pw,ph,undefined,'FAST')}
+    return pdf.output('blob')});
 }
-async function imgFiles(){
-  const {canvases}=await pageCanvases();const base=fname().replace(/\.pdf$/,''),n=canvases.length;
-  const files=[];for(let i=0;i<n;i++){const blob=await new Promise(r=>canvases[i].toBlob(r,'image/jpeg',0.92));files.push(new File([blob],`${base}_${String(i+1).padStart(2,'0')}_총${n}쪽중${i+1}쪽.jpg`,{type:'image/jpeg'}))}
+async function canvasToImgs(canvases){
+  const base=fname().replace(/\.pdf$/,''),n=canvases.length,files=[];
+  for(let i=0;i<n;i++){const blob=await new Promise(r=>canvases[i].toBlob(r,'image/jpeg',0.92));files.push(new File([blob],`${base}_${String(i+1).padStart(2,'0')}_총${n}쪽중${i+1}쪽.jpg`,{type:'image/jpeg'}))}
   return files;
 }
 function summary(){
@@ -903,64 +907,49 @@ const WHERE={
   and:'안드로이드: <b>내 파일</b>(또는 <b>파일</b>) 앱 → <b>다운로드(Download)</b> 폴더에 저장됩니다. 알림창의 \'다운로드 완료\'를 눌러도 열립니다.',
   mac:'Mac: <b>다운로드</b> 폴더에 저장됩니다. 크롬에서 <b>⌘ + Shift + J</b>를 누르면 다운로드 목록이 열립니다.',
   pc:'PC: <b>다운로드</b> 폴더(내 PC → 다운로드)에 저장됩니다. 크롬·엣지에서 <b>Ctrl + J</b>를 누르면 다운로드 목록이 열립니다.'};
-let LAST=null;
-async function makeOut(){const blob=await pdfBlob();if(LAST)URL.revokeObjectURL(LAST.url);LAST={blob,name:fname(),url:URL.createObjectURL(blob)};LAST.file=new File([blob],LAST.name,{type:'application/pdf'});return LAST}
-function dlLast(){const a=document.createElement('a');a.href=LAST.url;a.download=LAST.name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000)}
 const MOBILE=DEV==='ios'||DEV==='and';
-/* PC(특히 Windows) 공유창에는 Gmail이 없고 Outlook 등만 나와서, 파일 공유창은 휴대폰에서만 쓴다 */
-const canShareFile=()=>!!(MOBILE&&LAST&&navigator.canShare&&navigator.canShare({files:[LAST.file]}));
-function outPanel(ch,saved){
-  const box=$('outMsg'),subj=S.title||'ETF 포트폴리오 제안',body=summary();
-  const mail=`mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body+'\n\n(첨부: '+LAST.name+')')}`;
-  const gmail=`https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(subj)}&body=${encodeURIComponent(body+'\n\n(첨부: '+LAST.name+')')}`;
-  const share=canShareFile();
-  let h=`<div class="ttl">${saved?'✔ PDF를 저장했습니다':'✔ PDF가 준비됐습니다'}</div><div class="fn">파일명: ${esc(LAST.name)}</div>`;
-  if(saved)h+=`<div class="where">${WHERE[DEV]}</div>`;else h+='<div class="where"></div>';
-  h+='<div class="row">';
-  if(ch==='pdf'){h+=`<button type="button" class="btn pri" data-o="open">📄 바로 열어보기</button><button type="button" class="btn" data-o="dl">다시 저장</button>`}
-  else{
-    if(share)h+=`<button type="button" class="btn pri" data-o="share">📎 ${esc(ch)}로 보내기 (PDF 첨부)</button>`;
-    if(ch==='이메일'){h+=`<a class="btn${share?'':' pri'}" href="${mail}" data-o="mail">✉ 메일 앱 열기</a><a class="btn" href="${gmail}" target="_blank" rel="noopener">Gmail 웹에서 쓰기</a>`}
-    if(ch==='문자'&&(DEV==='ios'||DEV==='and'))h+=`<a class="btn" href="sms:${DEV==='ios'?'&':'?'}body=${encodeURIComponent(body)}">💬 문자 앱 열기</a>`;
-    h+=`<button type="button" class="btn" data-o="copy">본문 복사</button><button type="button" class="btn" data-o="open">PDF 열어보기</button>${saved?'':'<button type="button" class="btn" data-o="dl">PDF 파일로 저장</button>'}`;
-  }
-  h+='</div>';
-  if(ch!=='pdf')h+=`<p class="small" style="margin:8px 0 0">${share?`[📎 ${esc(ch)}로 보내기]를 누르면 PDF가 첨부된 채로 앱을 고를 수 있습니다.`:`이 기기는 파일을 바로 첨부해 보낼 수 없습니다. 위 위치에 저장된 PDF를 ${ch==='이메일'?'메일':ch}에 직접 첨부해 주세요.${ch==='이메일'?' 메일 앱 열기를 눌러도 반응이 없으면 메일 프로그램이 설정되지 않은 것이니 [Gmail 웹에서 쓰기]나 [본문 복사]를 쓰세요.':''}`}</p>`;
-  box.innerHTML=h;box.hidden=false;box.scrollIntoView({block:'nearest',behavior:'smooth'});
-  box.onclick=async e=>{const t=e.target.closest('[data-o]');if(!t)return;const o=t.dataset.o;
-    if(o==='open'){const w=window.open(LAST.url,'_blank');if(!w)location.href=LAST.url}
-    else if(o==='dl'){dlLast();toast('PDF를 저장했습니다')}
-    else if(o==='copy'){try{await navigator.clipboard.writeText(body);toast('본문을 복사했습니다. 메일·메신저에 붙여 넣으세요')}catch(x){toast('복사하지 못했습니다')}}
-    else if(o==='share'){try{await navigator.share({files:[LAST.file],title:LAST.name,text:body})}catch(x){if(x.name!=='AbortError')toast('공유 실패: '+(x.message||x)+' — [PDF 파일로 저장] 후 첨부해 주세요',5000)}}
-    else if(o==='mail'){setTimeout(()=>{if(document.visibilityState==='visible')toast('메일 앱이 열리지 않으면 [Gmail 웹에서 쓰기]나 [본문 복사]를 쓰세요',5000)},1500)}
-  };
+/* 결과물: 한 번 그린 페이지로 PDF·사진을 함께 만든다 */
+let OUTF=null;   // {pdf:{f,url}, imgs:[{f,url}]}
+function freeOut(){if(!OUTF)return;URL.revokeObjectURL(OUTF.pdf.url);OUTF.imgs.forEach(x=>URL.revokeObjectURL(x.url));OUTF=null}
+async function makeAll(){
+  const {W,H,canvases}=await pageCanvases();
+  const pdfB=await canvasToPdf(W,H,canvases),imgs=await canvasToImgs(canvases);freeOut();
+  const pf=new File([pdfB],fname(),{type:'application/pdf'});
+  OUTF={pdf:{f:pf,url:URL.createObjectURL(pf)},imgs:imgs.map(f=>({f,url:URL.createObjectURL(f)}))};return OUTF;
 }
-$('oPdf').onclick=e=>outCheck()&&withBusy(e.currentTarget,async()=>{await makeOut();dlLast();outPanel('pdf',true);toast('PDF를 저장했습니다')});
-let IMGS=[];
-function dlFile(f,url){const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000)}
-$('oImg').onclick=e=>outCheck()&&withBusy(e.currentTarget,async()=>{
-  IMGS.forEach(x=>URL.revokeObjectURL(x.url));
-  const files=await imgFiles();IMGS=files.map(f=>({f,url:URL.createObjectURL(f)}));
-  const share=!!(MOBILE&&navigator.canShare&&navigator.canShare({files}));
-  if(!share){for(let i=0;i<IMGS.length;i++){dlFile(IMGS[i].f,IMGS[i].url);await new Promise(r=>setTimeout(r,350))}}
-  const box=$('outMsg');
-  box.innerHTML=`<div class="ttl">✔ 사진 ${IMGS.length}장${share?'이 준비됐습니다':'을 저장했습니다'}</div><div class="fn">1페이지 = 사진 1장 (JPG, ${L()==='m'?'1440×2560':'2560×1440'}) · 파일 이름 예: ${esc(IMGS[0].f.name)}</div>
-    <div class="where">${share?'[📎 사진 '+IMGS.length+'장 공유]를 누르고 <b>카카오톡</b>이나 <b>Gmail</b>을 고르면 여러 장이 한 번에 갑니다. 목록에 Gmail이 없으면 앱 줄 맨 끝 <b>더보기</b>를 누르세요. 갤러리(사진 앱)에 넣으려면 공유창에서 <b>'+(DEV==='ios'?'이미지 '+IMGS.length+'개 저장':'갤러리/사진에 저장')+'</b>을 고르세요.':WHERE[DEV]+(DEV==='pc'||DEV==='mac'?' 크롬이 \'여러 파일 다운로드\' 허용을 물으면 [허용]을 누르세요.':'')}</div>
-    <div class="th">${IMGS.map((x,i)=>`<a href="${x.url}" target="_blank" rel="noopener" data-i="${i}"><img src="${x.url}" alt="${i+1}페이지">${i+1} / ${IMGS.length}쪽</a>`).join('')}</div>
-    <div class="row">${share?`<button type="button" class="btn pri" data-o="ishare">📎 사진 ${IMGS.length}장 공유</button>`:''}${share?'':`<a class="btn pri" href="https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(S.title||'ETF 포트폴리오 제안')}&body=${encodeURIComponent(summary())}" target="_blank" rel="noopener">✉ Gmail 웹에서 메일 쓰기</a>`}<button type="button" class="btn" data-o="iall">${share?'파일로 모두 저장':'다시 모두 저장'}</button></div>${share?'':'<p class="small" style="margin:8px 0 0"><b>Gmail로 보내기:</b> ① [Gmail 웹에서 메일 쓰기]를 누르면 제목·본문이 채워진 쓰기 창이 열립니다. ② 다운로드 폴더(Ctrl + J)에서 사진들을 한꺼번에 선택해 쓰기 창으로 끌어다 놓으면 첨부됩니다. 아웃룩 등 다른 메일도 같은 방법으로 첨부하세요.</p>'}
-    <p class="small" style="margin:8px 0 0">미리보기 사진을 누르면 한 장씩 크게 열립니다${DEV==='ios'||DEV==='and'?' (길게 눌러 사진 저장 가능)':''}.</p>`;
-  box.hidden=false;box.scrollIntoView({block:'nearest',behavior:'smooth'});
-  box.onclick=async ev=>{const t=ev.target.closest('[data-o]');if(!t)return;
-    if(t.dataset.o==='ishare'){try{await navigator.share({files:IMGS.map(x=>x.f),title:S.title||'ETF 포트폴리오 제안'})}catch(x){if(x.name!=='AbortError')toast('공유 실패: '+(x.message||x)+' — [파일로 모두 저장]을 쓰세요',5000)}}
-    else if(t.dataset.o==='iall'){for(const x of IMGS){dlFile(x.f,x.url);await new Promise(r=>setTimeout(r,350))}toast(`사진 ${IMGS.length}장을 저장했습니다`)}};
-  toast(share?'사진이 준비됐습니다. 공유 버튼을 누르세요':`사진 ${IMGS.length}장을 저장했습니다`);
-});
+function dlFile(x){const a=document.createElement('a');a.href=x.url;a.download=x.f.name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000)}
+async function dlImgs(){for(const x of OUTF.imgs){dlFile(x);await new Promise(r=>setTimeout(r,350))}}
+const canShare=files=>!!(MOBILE&&navigator.canShare&&navigator.canShare({files}));
+const thumbs=()=>`<div class="th">${OUTF.imgs.map((x,i)=>`<a href="${x.url}" target="_blank" rel="noopener"><img src="${x.url}" alt="${i+1}페이지">${i+1} / ${OUTF.imgs.length}쪽</a>`).join('')}</div>`;
+function panel(h,handlers){const box=$('outMsg');box.innerHTML=h;box.hidden=false;box.scrollIntoView({block:'nearest',behavior:'smooth'});
+  box.onclick=async e=>{const t=e.target.closest('[data-o]');if(!t)return;const f=handlers[t.dataset.o];if(f)await f()}}
+const openPdf=()=>{const w=window.open(OUTF.pdf.url,'_blank');if(!w)location.href=OUTF.pdf.url};
+async function doShare(files,text){try{await navigator.share({files,text})}catch(x){if(x.name!=='AbortError')toast('공유 실패: '+(x.message||x),5000)}}
+const n=()=>OUTF.imgs.length;
+$('oPdf').onclick=e=>outCheck()&&withBusy(e.currentTarget,async()=>{await makeAll();dlFile(OUTF.pdf);
+  panel(`<div class="ttl">✔ PDF를 저장했습니다</div><div class="fn">파일명: ${esc(OUTF.pdf.f.name)}</div><div class="where">${WHERE[DEV]}</div>
+    <div class="row"><button type="button" class="btn pri" data-o="open">📄 바로 열어보기</button><button type="button" class="btn" data-o="again">다시 저장</button></div>`,
+    {open:openPdf,again:()=>dlFile(OUTF.pdf)});toast('PDF를 저장했습니다')});
+$('oImg').onclick=e=>outCheck()&&withBusy(e.currentTarget,async()=>{await makeAll();await dlImgs();
+  panel(`<div class="ttl">✔ 사진 ${n()}장을 저장했습니다</div><div class="fn">1페이지 = 사진 1장 (JPG) · 파일 이름 예: ${esc(OUTF.imgs[0].f.name)}</div><div class="where">${WHERE[DEV]}${MOBILE?'':' 크롬이 \'여러 파일 다운로드\' 허용을 물으면 [허용]을 누르세요.'}</div>
+    ${thumbs()}<div class="row"><button type="button" class="btn" data-o="again">다시 모두 저장</button></div><p class="small" style="margin:8px 0 0">미리보기를 누르면 한 장씩 크게 열립니다${MOBILE?' (길게 눌러 사진 앱에 저장 가능)':''}.</p>`,
+    {again:async()=>{await dlImgs();toast(`사진 ${n()}장을 저장했습니다`)}});toast(`사진 ${n()}장을 저장했습니다`)});
 document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=e=>outCheck()&&withBusy(e.currentTarget,async()=>{
-  const ch=b.dataset.ch;await makeOut();
-  const share=canShareFile();if(!share)dlLast();
-  outPanel(ch,!share);
+  const ch=b.dataset.ch;await makeAll();const files=OUTF.imgs.map(x=>x.f),body=summary();
+  if(canShare(files)){
+    panel(`<div class="ttl">✔ ${ch==='카카오톡'?'카카오톡으로':'문자로'} 보낼 준비가 됐습니다</div><div class="fn">사진 ${n()}장 (1페이지 = 1장) · PDF 1개</div>
+      <div class="where">[📎 사진 ${n()}장 보내기]를 누르고 공유창에서 <b>${esc(ch==='문자'?'메시지(문자)':'카카오톡')}</b>을 고르세요. 사진이 순서대로 한 번에 갑니다.</div>
+      ${thumbs()}<div class="row"><button type="button" class="btn pri" data-o="simg">📎 사진 ${n()}장 보내기</button><button type="button" class="btn" data-o="spdf">PDF로 보내기</button><button type="button" class="btn" data-o="copy">안내 문구 복사</button></div>
+      <p class="small" style="margin:8px 0 0">안내 문구는 사진과 함께 붙습니다. 앱에 따라 문구가 빠지면 [안내 문구 복사] 후 붙여 넣으세요.</p>`,
+      {simg:()=>doShare(files,body),spdf:()=>doShare([OUTF.pdf.f],body),copy:async()=>{try{await navigator.clipboard.writeText(body);toast('복사했습니다')}catch(x){toast('복사하지 못했습니다')}}});
+  }else{
+    await dlImgs();try{await navigator.clipboard.writeText(body)}catch(x){}
+    panel(`<div class="ttl">✔ 사진 ${n()}장을 저장했습니다</div><div class="fn">1페이지 = 사진 1장 (JPG) · 파일 이름 예: ${esc(OUTF.imgs[0].f.name)}</div>
+      <div class="where">${WHERE[DEV]}<br>${ch==='카카오톡'?'PC 카카오톡 대화창에 다운로드 폴더의 사진들을 한꺼번에 끌어다 놓으면 순서대로 보내집니다.':'PC에서는 문자를 바로 보낼 수 없습니다. 휴대폰에서 이 페이지를 열어 [문자]를 눌러 주세요.'} 안내 문구는 복사해 두었으니 붙여 넣으세요.</div>
+      ${thumbs()}<div class="row"><button type="button" class="btn" data-o="again">사진 다시 저장</button><button type="button" class="btn" data-o="pdf">PDF도 저장</button></div>`,
+      {again:dlImgs,pdf:()=>dlFile(OUTF.pdf)});
+  }
 }));
-
 
 /* ====================================================================== shared save (고객명·PB명 제외) */
 function payload(){
@@ -1071,7 +1060,8 @@ const TOURS={
  5:[
  {sel:'#cLayout',k:'형태',h:'출력 형태',p:'모바일 세로(9:16)는 카카오톡·문자로 보내 휴대폰에서 볼 때, PC 가로(16:9)는 화면으로 설명하거나 인쇄할 때 좋습니다.'},
  {sel:'#whoBox',k:'이름',h:'고객명 · 담당자',p:'고객명은 이번 출력에만 쓰이고 어디에도 저장되지 않습니다. 담당자 이름·직책·지점은 이 기기에만 기억됩니다.'},
- {sel:'#outRow',k:'보내기',h:'PDF 저장 · 공유',p:'',ul:['PDF 저장: 제안서를 PDF 파일로 내려받습니다.','이메일·카카오톡·문자: 휴대폰은 PDF가 첨부된 채로 앱을 고릅니다. PC는 PDF 저장 후 안내 문구가 복사됩니다.','공용 목록에 저장: 팀원이 불러 쓸 수 있게 저장합니다 (고객명·PB명 제외).']},
+ {sel:'#outRow',k:'보내기',h:'저장 · 보내기',p:'',ul:['PDF 저장: 제안서를 PDF 파일 1개로 내려받습니다.','사진으로 저장: 1페이지당 JPG 사진 1장씩 내려받습니다 (파일 이름에 총 N쪽 중 몇 쪽).','카카오톡·문자: 휴대폰에서는 사진이 순서대로 한 번에 보내집니다 (PDF로 보내기도 가능). PC는 사진을 저장한 뒤 PC 카카오톡에 끌어다 놓습니다.','공용 목록에 저장: 팀원이 불러 쓸 수 있게 저장합니다 (고객명·PB명 제외).','저장 위치는 버튼 아래 📁 저장 위치에 적혀 있습니다.']},
+ {sel:'#saveWhere',k:'저장 위치',h:'파일이 저장되는 곳',p:'PC·아이폰·안드로이드별로 PDF와 사진이 저장되는 폴더와 여는 방법입니다.'},
  {sel:'#pv',k:'미리보기',h:'미리보기',p:'아래에 실제 PDF와 같은 모양의 페이지가 나옵니다. 고칠 곳이 있으면 위 단계 표시를 눌러 돌아가세요.'}]
 };
 let TI=-1,TS=1;
