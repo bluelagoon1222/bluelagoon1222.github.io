@@ -83,6 +83,53 @@ label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:po
 .res table th{cursor:default;background:#fff;color:var(--sub);text-align:left;font-weight:700}
 .warn{background:#FFF4D6;border-radius:8px;padding:10px 12px;font-size:13.5px;color:#6B4E00;margin-top:12px}
 .empty{padding:26px;text-align:center;color:var(--sub)}
+/* calendar */
+.calbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 10px}
+.calbar h2{margin:0 6px 0 0;min-width:150px}
+.navbtn{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px;font-weight:700}
+.navbtn:hover{border-color:var(--navy)}
+.calkey{display:flex;gap:14px;font-size:13px;color:var(--sub);margin-left:auto;flex-wrap:wrap}
+.calkey i{display:inline-block;vertical-align:-2px;margin-right:4px}
+.calkey .k1{width:26px;height:12px;border-radius:3px;background:#5B6475}
+.calkey .k2{width:14px;height:14px;border-radius:50%;border:3px solid #5B6475;background:#fff}
+.cal{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.cal .dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--band);font-size:13px;font-weight:700;color:var(--sub);text-align:center}
+.cal .dow div{padding:6px 0}
+.cal .dow div:first-child,.wk .dn.sun{color:var(--up)}
+.cal .dow div:last-child,.wk .dn.sat{color:var(--down)}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:min-content;position:relative;border-top:1px solid var(--line);min-height:96px}
+.wk .bg{grid-row:1 / span 40;border-left:1px solid var(--line);pointer-events:none}
+.wk .bg:first-child{border-left:0}
+.wk .bg.out{background:#FAFBFC}
+.wk .bg.today{background:#FFF4EA}
+.wk .dn{grid-row:1;font-size:13px;font-weight:700;padding:4px 6px 2px;color:var(--ink);z-index:1}
+.wk .dn.out{color:#B5BCC7}
+.wk .dn.today span{background:var(--orange);color:#fff;border-radius:999px;padding:1px 7px}
+.ev{z-index:2;margin:1px 3px;border-radius:5px;font-size:12.5px;line-height:1.3;padding:3px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-weight:700;border:0;text-align:left;font-family:inherit}
+.ev.sub{color:#fff}
+.ev.sub.cl{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
+.ev.sub.op{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}
+.ev.lst{background:#fff;border:2px solid;padding:1px 6px}
+.ev.lst b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.ev.dim{opacity:.18}
+.ev.hl{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.wk .pad{grid-row:40;height:6px}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px;margin-top:12px}
+.lg{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;background:#fff;text-align:left;font-family:inherit;font-size:13.5px}
+.lg.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.lg .sw{flex:none;width:14px;height:14px;border-radius:4px;margin-top:4px}
+.lg .t{font-size:15.5px;font-weight:800;color:var(--navy)}
+.lg .r{color:var(--sub)}
+.lg .r b{color:var(--ink)}
+@media (max-width:900px){
+  .wk{min-height:78px}
+  .ev{font-size:11px;padding:2px 4px;margin:1px 1px}
+  .wk .dn{font-size:12px;padding:3px 4px 1px}
+  .calkey{margin-left:0}
+  .ev .px{display:none}
+  .ev.lst{padding:0 3px;border-width:1.5px}
+  .ev.lst b{display:none}
+}
 footer{border-top:1px solid var(--line);padding:16px 0 30px;color:var(--sub);font-size:12.5px}
 @media (max-width:900px){
   .grid3,.calc{grid-template-columns:1fr}
@@ -101,12 +148,27 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px;color:var(--sub);fon
 </header>
 <main class="wrap">
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="tab-up" aria-selected="true" data-p="p-up">① 청약 예정</button>
-    <button class="tab" role="tab" id="tab-past" aria-selected="false" data-p="p-past">② 지난 공모주</button>
-    <button class="tab" role="tab" id="tab-calc" aria-selected="false" data-p="p-calc">③ 청약 계산기</button>
+    <button class="tab" role="tab" id="tab-cal" aria-selected="true" data-p="p-cal">① 캘린더</button>
+    <button class="tab" role="tab" id="tab-up" aria-selected="false" data-p="p-up">② 청약 예정</button>
+    <button class="tab" role="tab" id="tab-past" aria-selected="false" data-p="p-past">③ 지난 공모주</button>
+    <button class="tab" role="tab" id="tab-calc" aria-selected="false" data-p="p-calc">④ 청약 계산기</button>
   </div>
 
-  <section class="panel" id="p-up">
+  <section class="panel" id="p-cal">
+    <div class="calbar">
+      <h2 id="calTitle">-</h2>
+      <button class="navbtn" id="calPrev" aria-label="이전 달">◀ 이전 달</button>
+      <button class="navbtn" id="calToday">이번 달</button>
+      <button class="navbtn" id="calNext" aria-label="다음 달">다음 달 ▶</button>
+      <label class="ck"><input type="checkbox" id="calSpac" checked> 스팩·리츠 표시</label>
+      <span class="calkey"><span><i class="k1"></i>청약기간 (막대)</span><span><i class="k2"></i>상장일</span></span>
+    </div>
+    <p class="lead">같은 종목은 청약 막대와 상장일 표시가 같은 색입니다. 막대나 아래 종목 카드를 누르면 그 종목만 강조되고, 다시 누르면 풀립니다.</p>
+    <div class="cal" id="cal"></div>
+    <div class="legend" id="calLegend"></div>
+  </section>
+
+  <section class="panel" id="p-up" hidden>
     <h2>이번 주 청약</h2>
     <p class="lead">오늘 기준 청약 중이거나 이번 주(월~일)에 청약이 시작되는 종목입니다.</p>
     <div class="cards" id="weekCards"></div>
@@ -361,6 +423,77 @@ function calc() {
 ["cBroker", "cQty", "cPeople", "cProp", "cCount"].forEach(id => $("#" + id).addEventListener("input", calc));
 $("#cItem").addEventListener("change", onItem);
 
+// ---------- calendar
+const PALETTE = ["#E03131", "#1971C2", "#2F9E44", "#F08C00", "#7048E8", "#0C8599", "#D6336C", "#5C940D", "#1B3A6B", "#8D5524", "#495057", "#E8590C"];
+const COLOR = new Map();
+let CAL = {y: 0, m: 0, sel: null, spac: true};
+function assignColors() {
+  ITEMS.filter(it => it.subStart).sort((a, b) => a.subStart.localeCompare(b.subStart) || a.no - b.no)
+    .forEach((it, i) => COLOR.set(it.no, PALETTE[i % PALETTE.length]));
+}
+const ymd = d => d.toISOString().slice(0, 10);
+const dOf = s => new Date(s + "T00:00:00Z");
+function renderCal() {
+  const {y, m} = CAL;
+  $("#calTitle").textContent = `${y}년 ${m + 1}월`;
+  const first = new Date(Date.UTC(y, m, 1)), last = new Date(Date.UTC(y, m + 1, 0));
+  const start = new Date(first); start.setUTCDate(1 - first.getUTCDay());
+  const end = new Date(last); end.setUTCDate(last.getUTCDate() + (6 - last.getUTCDay()));
+  const s0 = ymd(start), s1 = ymd(end);
+  const evItems = ITEMS.filter(it => it.subStart && (CAL.spac || !isSpecial(it)) &&
+    ((it.subStart <= s1 && (it.subEnd || it.subStart) >= s0) || (it.listDate && it.listDate >= s0 && it.listDate <= s1)));
+  let html = `<div class="dow">${["일", "월", "화", "수", "목", "금", "토"].map(d => `<div>${d}</div>`).join("")}</div>`;
+  for (let w = new Date(start); w <= end; w.setUTCDate(w.getUTCDate() + 7)) {
+    const days = [...Array(7)].map((_, i) => { const d = new Date(w); d.setUTCDate(w.getUTCDate() + i); return ymd(d); });
+    const wa = days[0], wb = days[6];
+    // segments in this week
+    const segs = [];
+    evItems.forEach(it => {
+      const e = it.subEnd || it.subStart;
+      if (it.subStart <= wb && e >= wa) {
+        const a = it.subStart < wa ? wa : it.subStart, b = e > wb ? wb : e;
+        segs.push({it, type: "sub", c0: days.indexOf(a), c1: days.indexOf(b), cl: e > wb, op: it.subStart < wa});
+      }
+      if (it.listDate && it.listDate >= wa && it.listDate <= wb) segs.push({it, type: "lst", c0: days.indexOf(it.listDate), c1: days.indexOf(it.listDate)});
+    });
+    segs.sort((p, q) => p.c0 - q.c0 || (q.c1 - q.c0) - (p.c1 - p.c0) || (p.type === "sub" ? -1 : 1));
+    const lanes = [];
+    segs.forEach(sg => { let l = 0; while ((lanes[l] || []).some(o => !(sg.c1 < o.c0 || sg.c0 > o.c1))) l++; (lanes[l] = lanes[l] || []).push(sg); sg.lane = l; });
+    html += `<div class="wk">` + days.map((d, i) => {
+      const out = d.slice(5, 7) !== String(m + 1).padStart(2, "0");
+      return `<div class="bg${out ? " out" : ""}${d === today ? " today" : ""}" style="grid-column:${i + 1}"></div>`;
+    }).join("") + days.map((d, i) => {
+      const out = d.slice(5, 7) !== String(m + 1).padStart(2, "0");
+      return `<div class="dn${out ? " out" : ""}${d === today ? " today" : ""}${i === 0 ? " sun" : i === 6 ? " sat" : ""}" style="grid-column:${i + 1}"><span>${+d.slice(8)}</span></div>`;
+    }).join("") + segs.map(sg => {
+      const col = COLOR.get(sg.it.no) || "#495057";
+      const cls = (CAL.sel != null ? (CAL.sel === sg.it.no ? " hl" : " dim") : "");
+      const pos = `grid-column:${sg.c0 + 1} / ${sg.c1 + 2};grid-row:${sg.lane + 2}`;
+      const tip = `${sg.it.name} · 청약 ${sg.it.subStart}~${sg.it.subEnd || ""} · 상장 ${sg.it.listDate || "미정"} · ${sg.it.leads || ""}`;
+      return sg.type === "sub"
+        ? `<button class="ev sub${sg.cl ? " cl" : ""}${sg.op ? " op" : ""}${cls}" style="${pos};background:${col}" data-no="${sg.it.no}" title="${esc(tip)}">${sg.op ? "" : `<span class="px">청약 </span>`}${esc(sg.it.name)}</button>`
+        : `<button class="ev lst${cls}" style="${pos};border-color:${col};color:${col}" data-no="${sg.it.no}" title="${esc(tip)}"><b style="background:${col}"></b><span class="px">상장 </span>${esc(sg.it.name)}</button>`;
+    }).join("") + `<div class="pad"></div></div>`;
+  }
+  $("#cal").innerHTML = html;
+  // legend: stocks with any event in this month (not just visible padding days)
+  const ma = ymd(first), mb = ymd(last);
+  const lg = evItems.filter(it => (it.subStart <= mb && (it.subEnd || it.subStart) >= ma) || (it.listDate && it.listDate >= ma && it.listDate <= mb))
+    .sort((a, b) => a.subStart.localeCompare(b.subStart));
+  $("#calLegend").innerHTML = lg.length ? lg.map(it => {
+    const st = it.day1 ? `첫날 고가 ${pctTxt(it.retHigh)}` : (it.listDate && it.listDate <= today ? "첫날 가격 확인 중" : status(it)[0]);
+    return `<button class="lg${CAL.sel === it.no ? " on" : ""}" data-no="${it.no}"><span class="sw" style="background:${COLOR.get(it.no)}"></span><span>
+      <span class="t">${esc(it.name)}</span>${isSpecial(it) ? `<span class="badge b-spac">${it.spac ? "스팩" : "리츠"}</span>` : ""}<br>
+      <span class="r">청약 <b>${md(it.subStart)}~${md(it.subEnd)}</b> · 상장 <b>${it.listDate ? md(it.listDate) : "미정"}</b></span><br>
+      <span class="r">${esc(it.leads || "-")} · 공모가 ${it.price ? fmt(it.price) + "원" : esc((it.band || "-").replace(" 원", "")) + " (밴드)"}</span><br>
+      <span class="r">기관 ${compTxt(it.instComp)} · 청약 ${compTxt(it.comp)} · ${st}</span></span></button>`;
+  }).join("") : `<div class="empty">이 달에는 청약·상장 일정이 없습니다</div>`;
+  document.querySelectorAll("#cal .ev, #calLegend .lg").forEach(b => b.onclick = () => { const n = +b.dataset.no; CAL.sel = CAL.sel === n ? null : n; renderCal(); });
+}
+function calMove(dm) { if (dm === 0) { CAL.y = +today.slice(0, 4); CAL.m = +today.slice(5, 7) - 1; } else { const d = new Date(Date.UTC(CAL.y, CAL.m + dm, 1)); CAL.y = d.getUTCFullYear(); CAL.m = d.getUTCMonth(); } CAL.sel = null; renderCal(); }
+$("#calPrev").onclick = () => calMove(-1); $("#calNext").onclick = () => calMove(1); $("#calToday").onclick = () => calMove(0);
+$("#calSpac").onchange = e => { CAL.spac = e.target.checked; renderCal(); };
+
 // ---------- init
 async function init() {
   try {
@@ -371,6 +504,7 @@ async function init() {
   }
   $("#upd").textContent = DATA.meta.updated + " KST";
   $("#cnt").innerHTML = `수집 <b>${fmt(DATA.meta.count)}</b>개 종목`;
+  assignColors(); calMove(0);
   renderUp();
   const years = [...new Set(pastBase().map(x => x.listDate.slice(0, 4)))].sort().reverse();
   chips($("#yearChips"), [["all", "전체"], ...years.map(y => [y, y + "년"])], "year");
@@ -388,12 +522,17 @@ init();
 <!-- sj-tour: 사용법 안내 (공용 /tour/tour.js) -->
 <script>
 window.SJ_TOUR={key:'ipo-korea',btn:'header .meta',
-page:function(){var t=document.querySelector('.tab[aria-selected="true"]');return t?t.id.replace('tab-',''):'up';},
+page:function(){var t=document.querySelector('.tab[aria-selected="true"]');return t?t.id.replace('tab-',''):'cal';},
 pages:{
+cal:{label:'캘린더',steps:[
+{sel:'.tabs',k:'탭',h:'① 네 가지 화면',p:'캘린더, 청약 예정 표, 지난 공모주의 경쟁률·첫날 수익률, 청약 계산기를 탭으로 오갑니다.'},
+{sel:'.calbar',k:'달 이동',h:'② 달 넘기기',p:'이전 달·다음 달로 넘기고 [이번 달]로 돌아옵니다. 지난 달로 가면 과거 공모주 일정도 볼 수 있습니다. 스팩·리츠는 체크를 끄면 숨겨집니다.'},
+{sel:'#cal',k:'캘린더',h:'③ 청약 막대와 상장일',p:'색 막대가 청약기간, 흰 바탕에 색 테두리가 상장일입니다. 같은 종목은 같은 색이라 청약에서 상장까지 한눈에 이어 볼 수 있습니다. 막대를 누르면 그 종목만 강조됩니다.'},
+{sel:'#calLegend',k:'종목',h:'④ 이 달의 종목',p:'이 달에 청약이나 상장이 있는 종목의 청약·상장일, 주관사, 공모가, 기관·청약 경쟁률입니다. 상장이 끝난 종목은 첫날 고가 수익률이 나옵니다.'}
+]},
 up:{label:'청약 예정',steps:[
-{sel:'.tabs',k:'탭',h:'① 세 가지 화면',p:'청약 예정 종목, 지난 공모주의 경쟁률과 상장 첫날 수익률, 청약 계산기를 탭으로 오갑니다.'},
-{sel:'#weekCards',k:'이번 주',h:'② 이번 주 청약',p:'오늘 청약 중이거나 이번 주에 청약이 시작되는 종목입니다. 주황 테두리가 지금 청약 중인 종목입니다.'},
-{sel:'#upTbl',k:'일정',h:'③ 확정 공모주 전체 일정',p:'청약기간·환불일·상장일·주관사와 수요예측 결과(기관경쟁률·확약비율)입니다. 공모가가 확정되기 전에는 희망공모가만 나옵니다. 제목을 누르면 정렬됩니다.'}
+{sel:'#weekCards',k:'이번 주',h:'① 이번 주 청약',p:'오늘 청약 중이거나 이번 주에 청약이 시작되는 종목입니다. 주황 테두리가 지금 청약 중인 종목입니다.'},
+{sel:'#upTbl',k:'일정',h:'② 확정 공모주 전체 일정',p:'청약기간·환불일·상장일·주관사와 수요예측 결과(기관경쟁률·확약비율)입니다. 공모가가 확정되기 전에는 희망공모가만 나옵니다. 제목을 누르면 정렬됩니다.'}
 ]},
 past:{label:'지난 공모주',steps:[
 {sel:'#pastTools',k:'필터',h:'① 연도 · 시장 · 검색',p:'연도와 시장으로 좁히고 종목명이나 주관사로 찾습니다. 스팩·리츠는 기본으로 빠져 있습니다.'},

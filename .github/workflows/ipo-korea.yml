@@ -2,16 +2,21 @@ name: Update IPO CHECK
 
 # 공모주 CHECK (ipo-korea/) data collector.
 # Sources: 38커뮤니케이션 (청약일정·수요예측 결과·신규상장, public pages) + Naver daily prices (상장일 고가).
-# Runs twice on weekdays: 23:30 UTC (08:30 KST) and 09:30 UTC (18:30 KST), plus backup slots because GitHub's
-# free scheduler often drops cron runs. Output is force-pushed as one commit to the orphan branch
+# Runs twice on weekdays: 08:30 KST and 18:30 KST, plus backup slots until 10:40 / 21:00 KST because GitHub's
+# free scheduler often drops cron runs (2026-12-14: the first morning slots never fired). A scheduled run exits
+# early when the data branch already holds data from the current half-day slot (after 08:00 / 18:00 KST). Output is force-pushed as one commit to the orphan branch
 # "ipo-korea-data"; the page reads it from raw.githubusercontent.com. Caches are restored from that branch.
 
 on:
   schedule:
     - cron: '30 23 * * 0-4'
-    - cron: '30 0 * * 1-5'
+    - cron: '10 0 * * 1-5'
+    - cron: '50 0 * * 1-5'
+    - cron: '40 1 * * 1-5'
     - cron: '30 9 * * 1-5'
-    - cron: '30 10 * * 1-5'
+    - cron: '10 10 * * 1-5'
+    - cron: '50 10 * * 1-5'
+    - cron: '0 12 * * 1-5'
   push:
     branches: [main]
     paths:
@@ -31,11 +36,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
+      - name: Skip if this half-day slot already has data
+        id: fresh
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, datetime as dt
+          kst = dt.datetime.utcnow() + dt.timedelta(hours=9)
+          slot = kst.replace(hour=18 if kst.hour >= 18 else 8, minute=0, second=0, microsecond=0)
+          try:
+              url = "https://raw.githubusercontent.com/${{ github.repository }}/ipo-korea-data/status.json"
+              have = dt.datetime.strptime(json.load(urllib.request.urlopen(url, timeout=30))["updated"], "%Y-%m-%d %H:%M")
+          except Exception:
+              have = None
+          skip = "${{ github.event_name }}" == "schedule" and have is not None and have >= slot
+          print(f"now {kst:%Y-%m-%d %H:%M} KST, slot {slot}, data {have}, skip={skip}")
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"skip={'true' if skip else 'false'}\n")
+          PY
       - uses: actions/checkout@v4
+        if: steps.fresh.outputs.skip != 'true'
       - uses: actions/setup-python@v5
+        if: steps.fresh.outputs.skip != 'true'
         with:
           python-version: '3.11'
       - name: Restore caches
+        if: steps.fresh.outputs.skip != 'true'
         run: |
           mkdir -p cache
           git fetch --depth 1 origin ipo-korea-data || true
@@ -44,9 +68,10 @@ jobs:
           done
           ls -la cache
       - name: Collect
+        if: steps.fresh.outputs.skip != 'true'
         run: python -u ipo-korea/fetch_ipo.py --out out --cache cache
       - name: Publish to ipo-korea-data branch
-        if: always() && hashFiles('out/log.txt') != ''
+        if: always() && steps.fresh.outputs.skip != 'true' && hashFiles('out/log.txt') != ''
         run: |
           cd out
           git init -q -b ipo-korea-data

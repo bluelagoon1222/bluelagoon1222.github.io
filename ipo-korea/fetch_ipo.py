@@ -430,6 +430,18 @@ def main():
             except Exception as e:  # noqa: BLE001
                 log(f'WARN naver {it["name"]} {code}: {e!r}')
                 rows = []
+            if not rows or rows[0]['d'] != ld:
+                # 38 sometimes carries a wrong 종목코드 (e.g. 바로팜 952366): look the code up on Naver by name
+                alt = naver_code(base_name(it['name']))
+                if alt and alt != code:
+                    try:
+                        rows = naver_rows(alt, ld, ld)
+                    except Exception:  # noqa: BLE001
+                        rows = []
+                    if rows and rows[0]['d'] == ld:
+                        log(f'CODE {it["name"]}: 38 {code} -> Naver {alt}')
+                        it['code'] = code = alt
+                        key = f'{code}:{ld}'
             if rows and rows[0]['d'] == ld:
                 day = rows[0]
                 if ld < TODAY.isoformat() or NOW.hour >= 16:
