@@ -131,7 +131,7 @@ label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:po
   .ev .px{display:none}
   .ev.lst{padding:1px 2px;border-width:1.5px;white-space:normal;word-break:break-all;text-overflow:clip;font-size:10.5px;line-height:1.15}
   .ev.lst b{display:none}
-  .ev.sub .amt{display:block;margin-left:0;font-size:10px;line-height:1.2}
+  .ev.sub .amt{display:block;margin-left:0;font-size:10px;line-height:1.2;white-space:normal;word-break:break-all}
 }
 footer{border-top:1px solid var(--line);padding:16px 0 30px;color:var(--sub);font-size:12.5px}
 @media (max-width:900px){
@@ -173,7 +173,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 30px;color:var(--sub);fon
       <label class="ck"><input type="checkbox" id="calSpac" checked> 스팩·리츠 표시</label>
       <span class="calkey"><span><i class="k1"></i>청약기간 (막대)</span><span><i class="k2"></i>상장일</span></span>
     </div>
-    <p class="lead">같은 종목은 청약 막대와 상장일 표시가 같은 색입니다. 막대나 아래 종목 카드를 누르면 그 종목만 강조되고, 다시 누르면 풀립니다. 막대 안 <b>최소 ○만원</b>은 10주 청약 시 필요한 증거금(10주 × 공모가 × 증거금률)이고, <b>≈</b>가 붙으면 공모가 확정 전이라 희망밴드 상단으로 계산한 값입니다. 최소 청약 주수는 증권사마다 다를 수 있습니다.</p>
+    <p class="lead">같은 종목은 청약 막대와 상장일 표시가 같은 색입니다. 막대나 아래 종목 카드를 누르면 그 종목만 강조되고, 다시 누르면 풀립니다. 막대 안 두 글자는 청약 가능한 증권사(예: 한투=한국투자증권, 미래=미래에셋증권), <b>최소 ○만원</b>은 10주 청약 시 필요한 증거금(10주 × 공모가 × 증거금률)이고, <b>≈</b>가 붙으면 공모가 확정 전이라 희망밴드 상단으로 계산한 값입니다. 최소 청약 주수는 증권사마다 다를 수 있습니다.</p>
     <div class="cal" id="cal"></div>
     <div class="legend" id="calLegend"></div>
   </section>
@@ -304,6 +304,14 @@ function renderUp() {
     {k: "comp", h: "청약경쟁률", v: x => x.comp, f: it => compTxt(it.comp)},
     {k: "min", h: "최소증거금(10주)", v: x => minMargin(x), f: it => minMargin(it) ? fmt(minMargin(it)) + "원" + (it.price ? "" : "<small style='display:block;color:var(--sub)'>밴드 상단 기준</small>") : "-"}
   ], up, "sub", false);
+}
+const BRK = [[/엔에이치|^NH/i,"NH"],[/한국투자/,"한투"],[/케이비|^KB/i,"KB"],[/미래에셋/,"미래"],[/삼성/,"삼성"],[/신한/,"신한"],[/대신/,"대신"],[/유안타/,"유안"],[/유진/,"유진"],[/BNK/i,"BNK"],[/아이비케이|IBK/i,"IBK"],[/우리/,"우리"],[/신영/,"신영"],[/하나/,"하나"],[/아이엠|하이투자|^iM/i,"iM"],[/한화/,"한화"],[/^SK/i,"SK"],[/^DB/i,"DB"],[/메리츠/,"메리"],[/현대차/,"현대"],[/키움/,"키움"],[/교보/,"교보"],[/^LS|이베스트/i,"LS"],[/상상인/,"상상"],[/크레디트스위스/,"CS"],[/유비에스|UBS/i,"UBS"]];
+function brkShort(it) {
+  const names = (it.brokers && it.brokers.length ? it.brokers.map(b => b.name) : (it.leads || "").split(","))
+    .flatMap(n => n.split(/[.,·\s]+/)).map(n => n.trim()).filter(Boolean);
+  const out = [];
+  names.forEach(n => { const m = BRK.find(([re]) => re.test(n)); const a = m ? m[1] : n.replace(/(금융투자|투자증권|증권)$/, "").slice(0, 2); if (a && !out.includes(a)) out.push(a); });
+  return out.join("·");
 }
 function manTxt(v) { if (v == null) return ""; const m = v / 10000; return (m >= 100 ? fmt(m) : fmt(m, m % 1 ? (m * 10 % 1 ? 2 : 1) : 0)) + "만원"; }
 function minMargin(it, qty = 10) { const p = it.price || bandTop(it); return p && it.marginRate ? p * qty * it.marginRate / 100 : null; }
@@ -482,7 +490,7 @@ function renderCal() {
       const pos = `grid-column:${sg.c0 + 1} / ${sg.c1 + 2};grid-row:${sg.lane + 2}`;
       const tip = `${sg.it.name} · 청약 ${sg.it.subStart}~${sg.it.subEnd || ""} · 상장 ${sg.it.listDate || "미정"} · ${sg.it.leads || ""}`;
       return sg.type === "sub"
-        ? `<button class="ev sub${sg.cl ? " cl" : ""}${sg.op ? " op" : ""}${cls}" style="${pos};background:${col}" data-no="${sg.it.no}" title="${esc(tip)}">${sg.op ? "" : `<span class="px">청약 </span>`}${esc(sg.it.name)}${sg.op || minMargin(sg.it) == null ? "" : `<span class="amt">최소 ${sg.it.price ? "" : "≈"}${manTxt(minMargin(sg.it))}</span>`}</button>`
+        ? `<button class="ev sub${sg.cl ? " cl" : ""}${sg.op ? " op" : ""}${cls}" style="${pos};background:${col}" data-no="${sg.it.no}" title="${esc(tip)}">${sg.op ? "" : `<span class="px">청약 </span>`}${esc(sg.it.name)}${sg.op ? "" : `${brkShort(sg.it) ? `<span class="amt bk">${esc(brkShort(sg.it))}</span>` : ""}${minMargin(sg.it) == null ? "" : `<span class="amt">최소 ${sg.it.price ? "" : "≈"}${manTxt(minMargin(sg.it))}</span>`}`}</button>`
         : `<button class="ev lst${cls}" style="${pos};border-color:${col};color:${col}" data-no="${sg.it.no}" title="${esc(tip)}"><b style="background:${col}"></b><span class="px">상장 </span>${esc(sg.it.name)}</button>`;
     }).join("") + `<div class="pad"></div></div>`;
   }
