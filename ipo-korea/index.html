@@ -80,6 +80,7 @@ label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:po
 .form input,.form select{border:1.5px solid var(--line);border-radius:6px;padding:8px 10px;font-size:16px;width:100%;background:#fff}
 .res{border:1.5px solid var(--line);border-radius:10px;padding:16px 18px;background:#fff}
 .res table td,.res table th{font-size:14.5px;position:static}
+.res table td{white-space:normal;text-align:left}
 .res table th{cursor:default;background:#fff;color:var(--sub);text-align:left;font-weight:700}
 .warn{background:#FFF4D6;border-radius:8px;padding:10px 12px;font-size:13.5px;color:#6B4E00;margin-top:12px}
 .empty{padding:26px;text-align:center;color:var(--sub)}
@@ -127,12 +128,19 @@ label.ck{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:po
   .wk .dn{font-size:12px;padding:3px 4px 1px}
   .calkey{margin-left:0}
   .ev .px{display:none}
-  .ev.lst{padding:0 3px;border-width:1.5px}
+  .ev.lst{padding:1px 2px;border-width:1.5px;white-space:normal;word-break:break-all;text-overflow:clip;font-size:10.5px;line-height:1.15}
   .ev.lst b{display:none}
 }
 footer{border-top:1px solid var(--line);padding:16px 0 30px;color:var(--sub);font-size:12.5px}
 @media (max-width:900px){
-  .grid3,.calc{grid-template-columns:1fr}
+  .grid3,.calc{grid-template-columns:minmax(0,1fr)}
+  .tabs{overflow-x:visible}
+  .tab{flex:1 1 0;min-width:0;padding:10px 2px;font-size:14.5px;white-space:normal;line-height:1.25;text-align:center}
+  .res{padding:12px 10px}
+  .res table th{white-space:normal;width:34%;vertical-align:top}
+  .navbtn{padding:6px 9px;font-size:13.5px}
+  .calbar h2{min-width:0;font-size:20px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   header h1{font-size:23px}
   th,td{font-size:13px;padding:6px 7px}
 }
