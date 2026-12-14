@@ -70,6 +70,7 @@ h2{font-size:1.3125rem;margin:4px 0 6px;color:var(--navy);letter-spacing:-.02em}
 #outMsg .row{gap:8px}
 #outMsg a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 #outMsg a.btn.pri{color:#fff}
+#outMsg .th{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}#outMsg .th a{flex:0 0 auto;text-align:center;font-size:.75rem;color:var(--sub);text-decoration:none}#outMsg .th img{display:block;height:120px;border:1px solid var(--line);border-radius:6px;margin-bottom:3px;background:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -380,12 +381,13 @@ body.wpo #wp{visibility:visible;transition:transform .28s ease,visibility 0s}
   <div class="card">
     <div class="row" id="outRow">
       <button class="btn pri" type="button" id="oPdf">PDF 저장</button>
+      <button class="btn" type="button" id="oImg">🖼 사진으로 저장</button>
       <button class="btn" type="button" data-ch="이메일">이메일</button>
       <button class="btn" type="button" data-ch="카카오톡">카카오톡</button>
       <button class="btn" type="button" data-ch="문자">문자</button>
       <button class="btn nav" type="button" id="oSave">공용 목록에 저장</button>
     </div>
-    <p class="small" style="margin:8px 0 0">휴대폰: 공유 버튼을 누르면 PDF 파일이 첨부된 채로 카카오톡·문자·메일 앱을 고를 수 있습니다. PC: PDF가 저장되면 메일·메신저에 첨부하세요.</p>
+    <p class="small" style="margin:8px 0 0">사진으로 저장: 1페이지당 JPG 사진 1장. 휴대폰: 공유 버튼을 누르면 PDF 파일이 첨부된 채로 카카오톡·문자·메일 앱을 고를 수 있습니다. PC: PDF가 저장되면 메일·메신저에 첨부하세요.</p>
     <div id="outMsg" hidden></div>
   </div>
   <div class="pvwrap" id="pv"></div>
@@ -865,25 +867,27 @@ function addScript(src,sri){return new Promise((ok,no)=>{const s=document.create
 function loadLib(){if(window.html2pdf)return Promise.resolve();if(h2p)return h2p;
   h2p=addScript(H2P_CDN,H2P_SRI).catch(()=>addScript(H2P_LOCAL)).catch(()=>{h2p=null;throw new Error('PDF 도구를 불러오지 못했습니다. 새로고침 후 다시 눌러 주세요')});return h2p}
 const fname=()=>`${OUT.client?OUT.client+'_':''}연금ETF제안_${today().replace(/\./g,'')}.pdf`;
-async function pdfBlob(){
+async function pageCanvases(){
   await loadLib();if(document.fonts)await document.fonts.ready;
   const W=L()==='m'?720:1280,H=L()==='m'?1280:720;
   const box=document.createElement('div');box.style.cssText=`position:fixed;left:0;top:0;width:${W}px;z-index:-9999;pointer-events:none`;
   box.innerHTML=pages().join('');document.body.appendChild(box);fitPages(box);
   const pgs=[...box.querySelectorAll('.pg')];pgs.forEach((p,i)=>{const n=p.querySelector('.pn');if(n)n.textContent=`${i+1} / ${pgs.length}`});
   const h2c={scale:2,useCORS:true,backgroundColor:'#ffffff',width:W,height:H,windowWidth:W,windowHeight:H,scrollX:0,scrollY:0,x:0,y:0};
-  const pw=W*0.75,ph=H*0.75,ori=W>H?'landscape':'portrait';
-  try{
-    let pdf=null;
-    for(let i=0;i<pgs.length;i++){
-      const canvas=await html2pdf().set({margin:0,html2canvas:h2c,jsPDF:{unit:'px',format:[W,H],orientation:ori,hotfixes:['px_scaling']}}).from(pgs[i]).toCanvas().get('canvas');
-      if(!pdf){const w0=html2pdf().set({jsPDF:{unit:'pt',format:[pw,ph],orientation:ori}}).from('<div></div>').toPdf();pdf=await w0.get('pdf');pdf.deletePage(1)}
-      pdf.addPage([pw,ph],ori);
-      pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,pw,ph,undefined,'FAST');
-    }
-    return pdf.output('blob');
-  }
+  try{const out=[];for(const pg of pgs)out.push(await html2pdf().set({margin:0,html2canvas:h2c,jsPDF:{unit:'px',format:[W,H],orientation:W>H?'landscape':'portrait',hotfixes:['px_scaling']}}).from(pg).toCanvas().get('canvas'));return {W,H,canvases:out}}
   finally{box.remove()}
+}
+async function pdfBlob(){
+  const {W,H,canvases}=await pageCanvases();
+  const pw=W*0.75,ph=H*0.75,ori=W>H?'landscape':'portrait';
+  const w0=html2pdf().set({jsPDF:{unit:'pt',format:[pw,ph],orientation:ori}}).from('<div></div>').toPdf();const pdf=await w0.get('pdf');pdf.deletePage(1);
+  for(const c of canvases){pdf.addPage([pw,ph],ori);pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,pw,ph,undefined,'FAST')}
+  return pdf.output('blob');
+}
+async function imgFiles(){
+  const {canvases}=await pageCanvases();const base=fname().replace(/\.pdf$/,''),n=canvases.length;
+  const files=[];for(let i=0;i<n;i++){const blob=await new Promise(r=>canvases[i].toBlob(r,'image/jpeg',0.92));files.push(new File([blob],`${base}_${String(i+1).padStart(2,'0')}of${String(n).padStart(2,'0')}.jpg`,{type:'image/jpeg'}))}
+  return files;
 }
 function summary(){
   const its=S.items.filter(i=>MAP[i.c]);
@@ -929,6 +933,25 @@ function outPanel(ch,saved){
   };
 }
 $('oPdf').onclick=e=>outCheck()&&withBusy(e.currentTarget,async()=>{await makeOut();dlLast();outPanel('pdf',true);toast('PDF를 저장했습니다')});
+let IMGS=[];
+function dlFile(f,url){const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000)}
+$('oImg').onclick=e=>outCheck()&&withBusy(e.currentTarget,async()=>{
+  IMGS.forEach(x=>URL.revokeObjectURL(x.url));
+  const files=await imgFiles();IMGS=files.map(f=>({f,url:URL.createObjectURL(f)}));
+  const share=!!(navigator.canShare&&navigator.canShare({files}));
+  if(!share){for(let i=0;i<IMGS.length;i++){dlFile(IMGS[i].f,IMGS[i].url);await new Promise(r=>setTimeout(r,350))}}
+  const box=$('outMsg');
+  box.innerHTML=`<div class="ttl">✔ 사진 ${IMGS.length}장${share?'이 준비됐습니다':'을 저장했습니다'}</div><div class="fn">1페이지 = 사진 1장 (JPG, ${L()==='m'?'1440×2560':'2560×1440'})</div>
+    <div class="where">${share?'[📎 사진 '+IMGS.length+'장 공유]를 누르고 <b>카카오톡</b>을 고르면 여러 장이 한 번에 갑니다. 갤러리(사진 앱)에 넣으려면 공유창에서 <b>'+(DEV==='ios'?'이미지 '+IMGS.length+'개 저장':'갤러리/사진에 저장')+'</b>을 고르세요.':WHERE[DEV]+(DEV==='pc'||DEV==='mac'?' 크롬이 \'여러 파일 다운로드\' 허용을 물으면 [허용]을 누르세요.':'')}</div>
+    <div class="th">${IMGS.map((x,i)=>`<a href="${x.url}" target="_blank" rel="noopener" data-i="${i}"><img src="${x.url}" alt="${i+1}페이지">${i+1}p</a>`).join('')}</div>
+    <div class="row">${share?`<button type="button" class="btn pri" data-o="ishare">📎 사진 ${IMGS.length}장 공유</button>`:''}<button type="button" class="btn${share?'':' pri'}" data-o="iall">${share?'파일로 모두 저장':'다시 모두 저장'}</button></div>
+    <p class="small" style="margin:8px 0 0">미리보기 사진을 누르면 한 장씩 크게 열립니다${DEV==='ios'||DEV==='and'?' (길게 눌러 사진 저장 가능)':''}.</p>`;
+  box.hidden=false;box.scrollIntoView({block:'nearest',behavior:'smooth'});
+  box.onclick=async ev=>{const t=ev.target.closest('[data-o]');if(!t)return;
+    if(t.dataset.o==='ishare'){try{await navigator.share({files:IMGS.map(x=>x.f),title:S.title||'ETF 포트폴리오 제안'})}catch(x){if(x.name!=='AbortError')toast('공유 실패: '+(x.message||x)+' — [파일로 모두 저장]을 쓰세요',5000)}}
+    else if(t.dataset.o==='iall'){for(const x of IMGS){dlFile(x.f,x.url);await new Promise(r=>setTimeout(r,350))}toast(`사진 ${IMGS.length}장을 저장했습니다`)}};
+  toast(share?'사진이 준비됐습니다. 공유 버튼을 누르세요':`사진 ${IMGS.length}장을 저장했습니다`);
+});
 document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=e=>outCheck()&&withBusy(e.currentTarget,async()=>{
   const ch=b.dataset.ch;await makeOut();
   const share=canShareFile();if(!share)dlLast();
