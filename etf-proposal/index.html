@@ -63,6 +63,7 @@ h2{font-size:1.3125rem;margin:4px 0 6px;color:var(--navy);letter-spacing:-.02em}
 #dlg .bx input{width:100%;margin-bottom:12px}
 #dlg .bt{display:flex;justify-content:flex-end;gap:8px}
 #dlg .btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.two{display:inline-flex;flex-direction:column;justify-content:center;line-height:1.2;padding-block:4px}.btn.two small{font-size:.7rem;font-weight:700;color:var(--sub)}
 #outMsg{margin-top:12px;border:2px solid var(--ok);background:#F1F9F4;border-radius:12px;padding:12px 14px}
 #outMsg .ttl{font-weight:900;color:var(--ok);margin-bottom:4px}
 #outMsg .fn{font-size:.85rem;color:var(--sub);word-break:break-all}
@@ -381,13 +382,13 @@ body.wpo #wp{visibility:visible;transition:transform .28s ease,visibility 0s}
   <div class="card">
     <div class="row" id="outRow">
       <button class="btn pri" type="button" id="oPdf">PDF 저장</button>
-      <button class="btn" type="button" id="oImg">🖼 사진으로 저장</button>
+      <button class="btn two" type="button" id="oImg">🖼 사진으로 저장<small>페이지별 사진 1장</small></button>
       <button class="btn" type="button" data-ch="이메일">이메일</button>
       <button class="btn" type="button" data-ch="카카오톡">카카오톡</button>
       <button class="btn" type="button" data-ch="문자">문자</button>
       <button class="btn nav" type="button" id="oSave">공용 목록에 저장</button>
     </div>
-    <p class="small" style="margin:8px 0 0">사진으로 저장: 1페이지당 JPG 사진 1장. 휴대폰: 공유 버튼을 누르면 PDF 파일이 첨부된 채로 카카오톡·문자·메일 앱을 고를 수 있습니다. PC: PDF가 저장되면 메일·메신저에 첨부하세요.</p>
+    <p class="small" style="margin:8px 0 0">사진으로 저장: 1페이지당 JPG 사진 1장씩 저장되고, 파일 이름에 '총 N쪽 중 몇 쪽'이 붙습니다. 휴대폰: 공유 버튼을 누르면 PDF 파일이 첨부된 채로 카카오톡·문자·메일 앱을 고를 수 있습니다. PC: PDF가 저장되면 메일·메신저에 첨부하세요.</p>
     <div id="outMsg" hidden></div>
   </div>
   <div class="pvwrap" id="pv"></div>
@@ -886,7 +887,7 @@ async function pdfBlob(){
 }
 async function imgFiles(){
   const {canvases}=await pageCanvases();const base=fname().replace(/\.pdf$/,''),n=canvases.length;
-  const files=[];for(let i=0;i<n;i++){const blob=await new Promise(r=>canvases[i].toBlob(r,'image/jpeg',0.92));files.push(new File([blob],`${base}_${String(i+1).padStart(2,'0')}of${String(n).padStart(2,'0')}.jpg`,{type:'image/jpeg'}))}
+  const files=[];for(let i=0;i<n;i++){const blob=await new Promise(r=>canvases[i].toBlob(r,'image/jpeg',0.92));files.push(new File([blob],`${base}_${String(i+1).padStart(2,'0')}_총${n}쪽중${i+1}쪽.jpg`,{type:'image/jpeg'}))}
   return files;
 }
 function summary(){
@@ -894,7 +895,7 @@ function summary(){
   return `[${S.title||'ETF 포트폴리오 제안'}]\n${OUT.client?OUT.client+' 고객님, ':''}${typeLabel()} ETF 제안서를 보내드립니다.\n`+its.map(i=>`· ${MAP[i.c].n}${S.useW&&num(i.w)!=null?' '+f1(num(i.w))+'%':''}`).join('\n')+(pbFull()?`\n담당: ${pbFull()}`:'');
 }
 let busy=false;
-async function withBusy(btn,fn){if(busy)return;busy=true;const t=btn.textContent;btn.textContent='만드는 중…';btn.disabled=true;try{await fn()}catch(e){if(e&&e.name!=='AbortError')toast('실패: '+(e.message||e),4000)}finally{busy=false;btn.textContent=t;btn.disabled=false}}
+async function withBusy(btn,fn){if(busy)return;busy=true;const t=btn.innerHTML;btn.textContent='만드는 중…';btn.disabled=true;try{await fn()}catch(e){if(e&&e.name!=='AbortError')toast('실패: '+(e.message||e),4000)}finally{busy=false;btn.innerHTML=t;btn.disabled=false}}
 function outCheck(){const w=wstat();if(w.err){toast(w.err);go(3);return false}return true}
 const DEV=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'ios':/Android/i.test(navigator.userAgent)?'and':/Mac/i.test(navigator.platform)?'mac':'pc';
 const WHERE={
@@ -941,9 +942,9 @@ $('oImg').onclick=e=>outCheck()&&withBusy(e.currentTarget,async()=>{
   const share=!!(navigator.canShare&&navigator.canShare({files}));
   if(!share){for(let i=0;i<IMGS.length;i++){dlFile(IMGS[i].f,IMGS[i].url);await new Promise(r=>setTimeout(r,350))}}
   const box=$('outMsg');
-  box.innerHTML=`<div class="ttl">✔ 사진 ${IMGS.length}장${share?'이 준비됐습니다':'을 저장했습니다'}</div><div class="fn">1페이지 = 사진 1장 (JPG, ${L()==='m'?'1440×2560':'2560×1440'})</div>
+  box.innerHTML=`<div class="ttl">✔ 사진 ${IMGS.length}장${share?'이 준비됐습니다':'을 저장했습니다'}</div><div class="fn">1페이지 = 사진 1장 (JPG, ${L()==='m'?'1440×2560':'2560×1440'}) · 파일 이름 예: ${esc(IMGS[0].f.name)}</div>
     <div class="where">${share?'[📎 사진 '+IMGS.length+'장 공유]를 누르고 <b>카카오톡</b>을 고르면 여러 장이 한 번에 갑니다. 갤러리(사진 앱)에 넣으려면 공유창에서 <b>'+(DEV==='ios'?'이미지 '+IMGS.length+'개 저장':'갤러리/사진에 저장')+'</b>을 고르세요.':WHERE[DEV]+(DEV==='pc'||DEV==='mac'?' 크롬이 \'여러 파일 다운로드\' 허용을 물으면 [허용]을 누르세요.':'')}</div>
-    <div class="th">${IMGS.map((x,i)=>`<a href="${x.url}" target="_blank" rel="noopener" data-i="${i}"><img src="${x.url}" alt="${i+1}페이지">${i+1}p</a>`).join('')}</div>
+    <div class="th">${IMGS.map((x,i)=>`<a href="${x.url}" target="_blank" rel="noopener" data-i="${i}"><img src="${x.url}" alt="${i+1}페이지">${i+1} / ${IMGS.length}쪽</a>`).join('')}</div>
     <div class="row">${share?`<button type="button" class="btn pri" data-o="ishare">📎 사진 ${IMGS.length}장 공유</button>`:''}<button type="button" class="btn${share?'':' pri'}" data-o="iall">${share?'파일로 모두 저장':'다시 모두 저장'}</button></div>
     <p class="small" style="margin:8px 0 0">미리보기 사진을 누르면 한 장씩 크게 열립니다${DEV==='ios'||DEV==='and'?' (길게 눌러 사진 저장 가능)':''}.</p>`;
   box.hidden=false;box.scrollIntoView({block:'nearest',behavior:'smooth'});
