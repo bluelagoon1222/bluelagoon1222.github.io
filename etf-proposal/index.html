@@ -373,6 +373,9 @@ body.wpo #wp{visibility:visible;transition:transform .28s ease,visibility 0s}
   <div class="card">
     <span class="lb">출력 형태</span>
     <div class="chips" id="cLayout"><button type="button" class="chip" data-l="m">모바일 세로 (9:16)</button><button type="button" class="chip" data-l="p">PC 가로 (16:9)</button></div>
+    <span class="lb" style="margin-top:12px">PDF 용지</span>
+    <div class="chips" id="cPaper"><button type="button" class="chip" data-pp="a4">A4 인쇄용 (세로형→A4 세로, 가로형→A4 가로)</button><button type="button" class="chip" data-pp="scr">화면용 원본 크기</button></div>
+    <p class="small" style="margin:4px 0 0">A4 인쇄용은 페이지를 A4 한 장에 여백을 두고 꽉 차게 넣습니다. 사진 저장에는 영향이 없습니다.</p>
     <div class="big2" id="whoBox" style="margin-top:12px">
       <div><label class="lb" for="iClient">고객명</label><input type="text" id="iClient" placeholder="예) 홍길동" autocomplete="off"></div>
       <div><label class="lb" for="iPb">담당자 이름 · 직책</label><div class="row" style="flex-wrap:nowrap;gap:6px"><input type="text" id="iPb" placeholder="예) 김미래" autocomplete="off" style="flex:1"><select id="iRank" style="width:auto;flex:0 0 auto"><option>매니저</option><option>수석매니저</option><option>팀장</option><option>이사</option><option>PB이사</option><option>지점장</option></select></div></div>
@@ -734,9 +737,11 @@ $('bBrief').onclick=e=>withBusy(e.currentTarget,async()=>{
 /* ====================================================================== step 5: build pages */
 function r5(){if($('outMsg'))$('outMsg').hidden=true;if(!D){$('pv').innerHTML='<p class="small">데이터를 불러오는 중…</p>';return}
   document.querySelectorAll('#cLayout .chip').forEach(b=>b.classList.toggle('on',b.dataset.l===S.layout));
+  document.querySelectorAll('#cPaper .chip').forEach(b=>b.classList.toggle('on',b.dataset.pp===paper()));
   $('iClient').value=OUT.client;$('iPb').value=OUT.pb;$('iRank').value=OUT.rank;$('iBr').value=OUT.br;
   buildPreview();
 }
+$('cPaper').onclick=e=>{const b=e.target.closest('[data-pp]');if(!b)return;localStorage.setItem(LSPP,b.dataset.pp);document.querySelectorAll('#cPaper .chip').forEach(x=>x.classList.toggle('on',x===b))};
 $('cLayout').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;S.layout=b.dataset.l;persist();r5()};
 $('iClient').oninput=e=>{OUT.client=e.target.value;schedPv()};
 $('iPb').oninput=e=>{OUT.pb=e.target.value;savePB();schedPv()};
@@ -883,10 +888,14 @@ async function pageCanvases(){
   try{const out=[];for(const pg of pgs)out.push(await html2pdf().set({margin:0,html2canvas:h2c,jsPDF:{unit:'px',format:[W,H],orientation:W>H?'landscape':'portrait',hotfixes:['px_scaling']}}).from(pg).toCanvas().get('canvas'));return {W,H,canvases:out}}
   finally{box.remove()}
 }
+const LSPP='etfp-paper';const paper=()=>localStorage.getItem(LSPP)||'a4';
 function canvasToPdf(W,H,canvases){
-  const pw=W*0.75,ph=H*0.75,ori=W>H?'landscape':'portrait';
+  const ori=W>H?'landscape':'portrait',a4=paper()==='a4';
+  /* A4 = 595.28 × 841.89pt. 9:16(세로)는 A4 세로, 16:9(가로)는 A4 가로에 비율 그대로 여백 두고 가운데 배치 */
+  const pw=a4?(ori==='portrait'?595.28:841.89):W*0.75,ph=a4?(ori==='portrait'?841.89:595.28):H*0.75;
+  const m=a4?20:0,k=Math.min((pw-2*m)/W,(ph-2*m)/H),iw=W*k,ih=H*k,ix=(pw-iw)/2,iy=(ph-ih)/2;
   return html2pdf().set({jsPDF:{unit:'pt',format:[pw,ph],orientation:ori}}).from('<div></div>').toPdf().get('pdf').then(pdf=>{pdf.deletePage(1);
-    for(const c of canvases){pdf.addPage([pw,ph],ori);pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,pw,ph,undefined,'FAST')}
+    for(const c of canvases){pdf.addPage([pw,ph],ori);pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',ix,iy,iw,ih,undefined,'FAST')}
     return pdf.output('blob')});
 }
 async function canvasToImgs(canvases){
