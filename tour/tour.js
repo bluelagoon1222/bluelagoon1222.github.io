@@ -171,3 +171,5 @@ var WAIT=0;window.SJTour={busy:function(){return TI>=0||!!WAIT},init:init,open:o
 function boot(){if(window.SJ_TOUR)init(window.SJ_TOUR)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
+/* 공용 의견함 '이거 고쳐줘 🙋' — 투어를 쓰는 모든 사이트에 같이 붙임 (/feedback/feedback.js) */
+(function(){try{if(window.SJFeedback||document.getElementById('sjfb-js'))return;var s=document.createElement('script');s.id='sjfb-js';s.src='/feedback/feedback.js?v=1';s.async=true;(document.head||document.documentElement).appendChild(s)}catch(e){}})();
