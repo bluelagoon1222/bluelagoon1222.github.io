@@ -3,7 +3,12 @@
   'use strict';
   var API = (window.SD_API_URL || '').trim();
   var DEMO = !API;
-  var IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  var UA = navigator.userAgent;
+  var IOS = /iPhone|iPad|iPod/i.test(UA), ANDROID = /Android/i.test(UA);
+  var KAKAO = /KAKAOTALK/i.test(UA);
+  var INAPP = KAKAO || /NAVER\(inapp|Line\/|Instagram|FBAN|FBAV|DaumApps|BAND\//i.test(UA);
+  // KakaoTalk's in-app browser has no share sheet: reopen this page in the phone's normal browser once.
+  if (KAKAO) { try { if (!sessionStorage.getItem('sd_ext')) { sessionStorage.setItem('sd_ext', '1'); location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0]); } } catch (e) { } }
   var S = {
     pin: window.SD_PIN || localStorage.getItem('sd_pin') || '', me: localStorage.getItem('sd_me') || '',
     staff: [], events: [], demand: [], ev: null, guests: [], tasks: [], files: [], logs: [],
@@ -131,7 +136,9 @@
     renderEvent();
   }
   function shell(head, body, nav) {
-    $app.innerHTML = (DEMO ? '<div class="demo">데모 모드 — 서버 연결 전 미리보기입니다 (샘플 데이터)</div>' : '') + head + '<main>' + body + '</main>' + (nav || '');
+    var ext = KAKAO ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0]) : '';
+    var inapp = INAPP ? '<div class="demo">카톡·앱 안에서 열린 화면이라 [카톡·공유]가 안 됩니다. ' + (KAKAO ? '<a href="' + ext + '"><b>크롬·사파리로 열기</b></a>' : '오른쪽 위 ⋮ 메뉴 → <b>다른 브라우저로 열기</b>') + '</div>' : '';
+    $app.innerHTML = inapp + (DEMO ? '<div class="demo">데모 모드 — 서버 연결 전 미리보기입니다 (샘플 데이터)</div>' : '') + head + '<main>' + body + '</main>' + (nav || '');
   }
 
   function renderLogin() {
@@ -501,8 +508,15 @@
     sms.href = 'sms:' + phone + (IOS ? '&' : '?') + 'body=' + encodeURIComponent(text);
     sms.onclick = function () { markSent(g, t.key); };
     document.getElementById('share').onclick = function () {
-      if (navigator.share) navigator.share({ text: text }).then(function () { markSent(g, t.key); }).catch(function () { });
-      else copy(text).then(function () { toast('공유 기능이 없어 복사했습니다. 카톡에 붙여넣으세요'); markSent(g, t.key); });
+      if (navigator.share) { navigator.share({ text: text }).then(function () { markSent(g, t.key); }).catch(function () { }); return; }
+      copy(text).then(function () {
+        markSent(g, t.key);
+        if (ANDROID && !INAPP) { // Android browsers without the Web Share API: open the system share sheet directly
+          location.href = 'intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT=' + encodeURIComponent(text) + ';end';
+          return;
+        }
+        toast(INAPP ? '앱 안 브라우저라 공유창을 열 수 없어 복사했습니다. 위 [크롬·사파리로 열기]를 눌러 주세요' : '복사했습니다. 카톡 대화방에 붙여넣으세요');
+      });
     };
     var et = document.getElementById('editTpl');
     if (et) et.onclick = function () {
