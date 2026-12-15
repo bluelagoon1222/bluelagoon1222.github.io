@@ -132,8 +132,17 @@
   /* ---------- render ---------- */
   function render() {
     if (!S.pin || !S.me) return renderLogin();
-    if (S.tab === 'home' || !S.ev) return renderHome();
-    renderEvent();
+    if (S.tab === 'home' || !S.ev) { saveNav(); return renderHome(); }
+    renderEvent(); saveNav();
+  }
+  // Remember where the user was, so that coming back after sharing to KakaoTalk (or after the phone
+  // closed the page) reopens the same seminar, tab, message and customer.
+  function saveNav() {
+    try { localStorage.setItem('sd_nav', JSON.stringify({ ev: S.ev ? S.ev.id : '', tab: S.ev ? S.tab : 'home', tpl: S.tpl, g: S.msgGuest, gf: S.gFilter, at: Date.now() })); } catch (e) { }
+  }
+  function loadNav() {
+    try { var n = JSON.parse(localStorage.getItem('sd_nav') || 'null'); if (n && Date.now() - n.at < 3 * 3600 * 1000) return n; } catch (e) { }
+    return null;
   }
   function shell(head, body, nav) {
     var ext = KAKAO ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0]) : '';
@@ -195,19 +204,19 @@
     };
     $app.querySelectorAll('[data-deldem]').forEach(function (b) { b.onclick = function () { if (confirm('삭제할까요?')) run(call('delete', { sheet: 'demand', id: b.dataset.deldem })).then(refreshAfter); }; });
   }
-  function openEvent(id, noPush) {
+  function openEvent(id, noPush, tab) {
     if (S.opening) return;
     if (!noPush) { try { history.pushState({ ev: id }, '', '#event'); } catch (e) { } }
     var c = CACHE[id];
     if (c) { // show the last copy instantly, refresh quietly
       S.ev = c.event; S.guests = c.guests; S.tasks = c.tasks; S.files = c.files; S.logs = c.logs;
-      S.tab = 'dash'; render(); window.scrollTo(0, 0);
+      S.tab = tab || 'dash'; render(); window.scrollTo(0, 0);
       loadEvent(id, true).then(function () { if (S.ev && S.ev.id === id && !S.modal) render(); }).catch(function () { });
       return;
     }
-    S.opening = true; S.tab = 'dash';
+    S.opening = true; S.tab = tab || 'dash';
     $app.querySelector('main') && ($app.querySelector('main').innerHTML = '<div class="loadingbox"><div class="spinner"></div>세미나 불러오는 중…</div>');
-    loadEvent(id).then(function () { S.opening = false; S.tab = 'dash'; render(); window.scrollTo(0, 0); })
+    loadEvent(id).then(function () { S.opening = false; S.tab = tab || 'dash'; render(); window.scrollTo(0, 0); })
       .catch(function () { S.opening = false; S.tab = 'home'; S.ev = null; render(); });
   }
   function goHome() {
@@ -631,6 +640,12 @@
   function closeModal() { var m = document.getElementById('modal'); if (m) m.remove(); S.modal = false; document.body.classList.remove('noscroll'); }
 
   function enter() {
+    var n = loadNav();
+    if (n && n.ev && S.events.some(function (e) { return e.id === n.ev; })) {
+      S.tpl = n.tpl || 0; S.msgGuest = n.g || ''; S.gFilter = n.gf || 'all';
+      return openEvent(n.ev, false, n.tab && n.tab !== 'home' ? n.tab : 'dash');
+    }
+    if (n && n.tab === 'home') return render();
     var open = S.events.filter(function (e) { return e.status !== '종료'; });
     if (open.length === 1) openEvent(open[0].id); else render();
   }
