@@ -288,7 +288,7 @@
         (g.car === 'Y' ? ' · 🚗 ' + (g.carNo ? esc(g.carNo) : '<span class="red">번호 미입력</span>') : '') + '</div>' +
         '<div class="gsub">' + (g.phone ? (mine ? '<a href="tel:' + esc(g.phone) + '">' + esc(fmtPhone(g.phone)) + '</a>' : esc(maskPhone(g.phone))) : '<span class="muted">연락처 없음</span>') +
         (g.memo ? ' · ' + esc(g.memo) : '') + '</div></div>' +
-        (RO() ? '' : '<div class="gact"><button class="btn sm" data-edit="' + g.id + '">수정</button><button class="btn sm ghost" data-rep="' + g.id + '">교체</button>' +
+        (RO() ? '' : '<div class="gact"><button class="btn sm ' + (g.status === '확정' ? 'ok' : 'confirm') + '" data-conf="' + g.id + '">' + (g.status === '확정' ? '✓ 확정됨' : '참석 확정') + '</button><button class="btn sm" data-edit="' + g.id + '">수정</button><button class="btn sm ghost" data-rep="' + g.id + '">교체</button>' +
           '<button class="btn sm ' + (g.checkin ? 'primary' : 'ghost') + '" data-in="' + g.id + '">도착</button></div>') + '</div>';
     }).join('');
     var hist = S.guests.filter(function (g) { return g.status === '교체됨'; });
@@ -334,6 +334,14 @@
           v.phone = v.phone.replace(/\D/g, '');
           return run(call('replace', { id: g.id, row: v }), '교체했습니다').then(refreshAfter);
         });
+      };
+    });
+    $app.querySelectorAll('[data-conf]').forEach(function (b) {
+      b.onclick = function () {
+        var g = S.guests.filter(function (x) { return x.id === b.dataset.conf; })[0];
+        var to = g.status === '확정' ? '신청' : '확정';
+        g.status = to; render(); // show the change at once, then save
+        save('guests', { id: g.id, status: to }, g.slot + '번 ' + g.name + (to === '확정' ? ' 참석 확정' : ' 확정 취소'), to === '확정' ? g.name + ' 참석 확정' : '확정을 취소했습니다');
       };
     });
     $app.querySelectorAll('[data-in]').forEach(function (b) {
