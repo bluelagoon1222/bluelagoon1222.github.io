@@ -71,6 +71,7 @@ h2{font-size:1.3125rem;margin:4px 0 6px;color:var(--navy);letter-spacing:-.02em}
 #outMsg .row{gap:8px}
 #outMsg a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 #outMsg a.btn.pri{color:#fff}
+#outMsg .sstep{font-weight:900;color:var(--navy);margin:10px 0 6px}#outMsg .dest{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#outMsg .dest .btn{min-height:56px;font-size:1rem}#outMsg .dest .btn:disabled{opacity:.5}
 #outMsg .th{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}#outMsg .th a{flex:0 0 auto;text-align:center;font-size:.75rem;color:var(--sub);text-decoration:none}#outMsg .th img{display:block;height:120px;border:1px solid var(--line);border-radius:6px;margin-bottom:3px;background:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -386,8 +387,7 @@ body.wpo #wp{visibility:visible;transition:transform .28s ease,visibility 0s}
     <div class="row" id="outRow">
       <button class="btn pri" type="button" id="oPdf">PDF 저장</button>
       <button class="btn two" type="button" id="oImg">🖼 사진으로 저장<small>페이지별 사진 1장</small></button>
-      <button class="btn" type="button" data-ch="카카오톡">카카오톡</button>
-      <button class="btn" type="button" data-ch="문자">문자</button>
+      <button class="btn pri" type="button" id="oSend">📤 보내기<small style="display:block;font-size:.7rem;font-weight:700">이메일·카카오톡·문자</small></button>
       <button class="btn nav" type="button" id="oSave">공용 목록에 저장</button>
     </div>
     <div class="small" id="saveWhere" style="margin:10px 0 0;line-height:1.7;background:var(--soft);border-radius:8px;padding:8px 10px">
@@ -396,7 +396,7 @@ body.wpo #wp{visibility:visible;transition:transform .28s ease,visibility 0s}
       · Mac: <b>다운로드</b> 폴더 (크롬 <b>⌘ + Shift + J</b>)<br>
       · 아이폰·아이패드: <b>파일</b> 앱 → <b>다운로드</b><br>
       · 안드로이드: <b>내 파일</b>(파일) 앱 → <b>Download</b><br>
-      사진은 1페이지당 JPG 1장, 파일 이름에 '총 N쪽 중 몇 쪽'이 붙습니다. 카카오톡·문자 버튼은 휴대폰에서 사진을 한 번에 보냅니다.</div>
+      사진은 1페이지당 JPG 1장, 파일 이름에 '총 N쪽 중 몇 쪽'이 붙습니다. [📤 보내기]: ① PDF/사진을 고르고 ② 이메일·카카오톡·문자를 누릅니다. 휴대폰은 파일이 첨부된 채로 바로 보내지고, PC는 다운로드 폴더에 저장한 뒤 끌어다 첨부합니다.</div>
     <div id="outMsg" hidden></div>
   </div>
   <div class="pvwrap" id="pv"></div>
@@ -954,22 +954,42 @@ $('oImg').onclick=e=>outCheck()&&withBusy(e.currentTarget,async()=>{DIRH=await p
   panel(`<div class="ttl">✔ 사진 ${n()}장을 저장했습니다</div><div class="fn">1페이지 = 사진 1장 (JPG) · 파일 이름 예: ${esc(OUTF.imgs[0].f.name)}</div><div class="where">${whereTxt(DIRH,'사진을')}${MOBILE||DIRH?'':' 크롬이 \'여러 파일 다운로드\' 허용을 물으면 [허용]을 누르세요.'}</div>
     ${thumbs()}<div class="row"><button type="button" class="btn" data-o="again">다시 모두 저장</button></div><p class="small" style="margin:8px 0 0">미리보기를 누르면 한 장씩 크게 열립니다${MOBILE?' (길게 눌러 사진 앱에 저장 가능)':''}.</p>`,
     {again:async()=>{try{const d=await pickDir();await saveImgs(d);toast(`사진 ${n()}장을 저장했습니다`)}catch(x){}}});toast(`사진 ${n()}장을 저장했습니다`)});
-document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=e=>outCheck()&&withBusy(e.currentTarget,async()=>{
-  const ch=b.dataset.ch;const dir=null;await makeAll();const files=OUTF.imgs.map(x=>x.f),body=summary();
-  if(canShare(files)){
-    panel(`<div class="ttl">✔ ${ch==='카카오톡'?'카카오톡으로':'문자로'} 보낼 준비가 됐습니다</div><div class="fn">사진 ${n()}장 (1페이지 = 1장) · PDF 1개</div>
-      <div class="where">[📎 사진 ${n()}장 보내기]를 누르고 공유창에서 <b>${esc(ch==='문자'?'메시지(문자)':'카카오톡')}</b>을 고르세요. 사진이 순서대로 한 번에 갑니다.</div>
-      ${thumbs()}<div class="row"><button type="button" class="btn pri" data-o="simg">📎 사진 ${n()}장 보내기</button><button type="button" class="btn" data-o="spdf">PDF로 보내기</button><button type="button" class="btn" data-o="copy">안내 문구 복사</button></div>
-      <p class="small" style="margin:8px 0 0">안내 문구는 사진과 함께 붙습니다. 앱에 따라 문구가 빠지면 [안내 문구 복사] 후 붙여 넣으세요.</p>`,
-      {simg:()=>doShare(files,body),spdf:()=>doShare([OUTF.pdf.f],body),copy:async()=>{try{await navigator.clipboard.writeText(body);toast('복사했습니다')}catch(x){toast('복사하지 못했습니다')}}});
-  }else{
-    await saveImgs(dir);try{await navigator.clipboard.writeText(body)}catch(x){}
-    panel(`<div class="ttl">✔ 사진 ${n()}장을 저장했습니다</div><div class="fn">1페이지 = 사진 1장 (JPG) · 파일 이름 예: ${esc(OUTF.imgs[0].f.name)}</div>
-      <div class="where">${whereTxt(dir,'사진을')}<br>${ch==='카카오톡'?'크롬이 \'여러 파일 다운로드\' 허용을 물으면 [허용]을 누르세요. 다운로드 목록(Ctrl + J) 또는 다운로드 폴더에서 사진들을 PC 카카오톡 대화창에 한꺼번에 끌어다 놓으면 순서대로 보내집니다.':'PC에서는 문자를 바로 보낼 수 없습니다. 휴대폰에서 이 페이지를 열어 [문자]를 눌러 주세요.'} 안내 문구는 복사해 두었으니 붙여 넣으세요.</div>
-      ${thumbs()}<div class="row"><button type="button" class="btn" data-o="pdf">PDF도 저장</button></div>`,
-      {pdf:async()=>{try{const h=await pickPdf();if(h){await writeTo(h,OUTF.pdf.f);toast('저장했습니다: '+h.name)}else dlFile(OUTF.pdf)}catch(x){}}});
-  }
-}));
+/* ---- 보내기: ① 형식(PDF/사진) → ② 보낼 곳(이메일/카카오톡/문자)
+   휴대폰: 파일을 미리 만들어 두고, 보낼 곳을 누르는 순간 공유창(첨부된 채)을 띄운다(공유창은 터치 직후에만 열림).
+   PC: 브라우저가 카카오톡·문자 앱에 파일을 직접 넘길 수 없어, 저장 후 안내(이메일은 Gmail 쓰기 창도 연다). */
+let SEND={fmt:'pdf',ready:null};
+const mailSubj=()=>S.title||'연금 ETF 포트폴리오 제안';
+const gmailUrl=()=>`https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(mailSubj())}&body=${encodeURIComponent(summary())}`;
+function sendPanel(){
+  const files=OUTF?(SEND.fmt==='pdf'?[OUTF.pdf.f]:OUTF.imgs.map(x=>x.f)):null,ready=!!files,share=ready&&canShare(files);
+  const nm=SEND.fmt==='pdf'?'PDF 1개':`사진 ${OUTF?n()+'장':''}(1페이지 = 1장)`;
+  panel(`<div class="ttl" style="color:var(--navy)">📤 제안서 보내기</div>
+    <div class="sstep">① 보낼 형식</div>
+    <div class="chips"><button type="button" class="chip ${SEND.fmt==='pdf'?'on':''}" data-o="fpdf">📄 PDF</button><button type="button" class="chip ${SEND.fmt==='img'?'on':''}" data-o="fimg">🖼 사진 (페이지별 1장)</button></div>
+    <div class="sstep">② 보낼 곳</div>
+    <div class="dest"><button type="button" class="btn" data-o="d_mail" ${ready?'':'disabled'}>✉<br>이메일</button><button type="button" class="btn" data-o="d_kakao" ${ready?'':'disabled'}>💬<br>카카오톡</button><button type="button" class="btn" data-o="d_sms" ${ready?'':'disabled'}>📱<br>문자</button></div>
+    <p class="small" style="margin:8px 0 0">${!ready?'⏳ 보낼 파일을 만드는 중입니다… (몇 초)':share?`누르면 ${nm}${SEND.fmt==='pdf'?'가':'이'} 첨부된 공유창이 뜹니다. 공유창에서 해당 앱을 고르세요 (목록에 없으면 맨 끝 '더보기').`:`PC에서는 카카오톡·문자 앱에 바로 첨부할 수 없어 ${nm}${SEND.fmt==='pdf'?'를':'을'} 먼저 저장합니다. 그다음 안내대로 첨부해 주세요.`}</p>`,
+    {fpdf:()=>{SEND.fmt='pdf';sendPanel()},fimg:()=>{SEND.fmt='img';sendPanel()},d_mail:()=>sendTo('mail'),d_kakao:()=>sendTo('kakao'),d_sms:()=>sendTo('sms')});
+}
+async function sendTo(d){
+  const files=SEND.fmt==='pdf'?[OUTF.pdf.f]:OUTF.imgs.map(x=>x.f),body=summary();
+  const app={mail:'메일 앱(Gmail 등)',kakao:'카카오톡',sms:'메시지(문자)'}[d];
+  if(canShare(files)){toast(`공유창에서 ${app}을 고르세요`,3500);try{await navigator.share(d==='mail'?{files,title:mailSubj(),text:body}:{files,text:body})}catch(x){if(x.name!=='AbortError')toast('공유 실패: '+(x.message||x),5000)}return}
+  // PC
+  if(d==='mail'){const w=window.open(gmailUrl(),'_blank');}
+  if(SEND.fmt==='pdf')dlFile(OUTF.pdf);else await dlImgs();
+  try{await navigator.clipboard.writeText(body)}catch(x){}
+  const what=SEND.fmt==='pdf'?`PDF(${esc(OUTF.pdf.f.name)})`:`사진 ${n()}장`;
+  const how={mail:`Gmail 쓰기 창을 새 탭에 열었습니다 (제목·본문 입력됨). 다운로드 폴더(Ctrl + J)의 ${what}${SEND.fmt==='pdf'?'를':'을'} 쓰기 창으로 끌어다 놓아 첨부하세요. 회사 메일(아웃룩 등)도 같은 방법으로 첨부합니다.${''}`,
+    kakao:`PC 카카오톡 대화창에 다운로드 폴더(Ctrl + J)의 ${what}${SEND.fmt==='pdf'?'를':'을'} 끌어다 놓으면 보내집니다. 안내 문구는 복사해 두었으니 붙여 넣으세요.`,
+    sms:`PC에서는 문자를 보낼 수 없습니다. 휴대폰에서 이 페이지를 열어 [📤 보내기] → [문자]를 눌러 주세요. (${what}${SEND.fmt==='pdf'?'는':'은'} 저장해 두었습니다)`}[d];
+  panel(`<div class="ttl">✔ ${what}${SEND.fmt==='pdf'?'를':'을'} 다운로드 폴더에 저장했습니다</div><div class="where">${how}${SEND.fmt==='img'?' 크롬이 \'여러 파일 다운로드\' 허용을 물으면 [허용]을 누르세요.':''}</div>
+    ${d==='mail'?`<div class="row"><a class="btn pri" href="${gmailUrl()}" target="_blank" rel="noopener">Gmail 쓰기 창 다시 열기</a></div>`:''}
+    <div class="row" style="margin-top:8px"><button type="button" class="btn" data-o="back">← 다른 형식·보낼 곳 고르기</button></div>`,{back:sendPanel});
+}
+$('oSend').onclick=async()=>{if(!outCheck())return;freeOut();sendPanel();
+  const btn=$('oSend');btn.disabled=true;try{await makeAll()}catch(x){toast('실패: '+(x.message||x),4000)}finally{btn.disabled=false}
+  if(!$('outMsg').hidden)sendPanel()};
 
 /* ====================================================================== shared save (고객명·PB명 제외) */
 function payload(){
@@ -1080,7 +1100,7 @@ const TOURS={
  5:[
  {sel:'#cLayout',k:'형태',h:'출력 형태',p:'모바일 세로(9:16)는 카카오톡·문자로 보내 휴대폰에서 볼 때, PC 가로(16:9)는 화면으로 설명하거나 인쇄할 때 좋습니다.'},
  {sel:'#whoBox',k:'이름',h:'고객명 · 담당자',p:'고객명은 이번 출력에만 쓰이고 어디에도 저장되지 않습니다. 담당자 이름·직책·지점은 이 기기에만 기억됩니다.'},
- {sel:'#outRow',k:'보내기',h:'저장 · 보내기',p:'',ul:['PDF 저장: 제안서를 PDF 파일 1개로 내려받습니다.','사진으로 저장: 1페이지당 JPG 사진 1장씩 내려받습니다 (파일 이름에 총 N쪽 중 몇 쪽).','카카오톡·문자: 휴대폰에서는 사진이 순서대로 한 번에 보내집니다 (PDF로 보내기도 가능). PC는 사진을 저장한 뒤 PC 카카오톡에 끌어다 놓습니다.','공용 목록에 저장: 팀원이 불러 쓸 수 있게 저장합니다 (고객명·PB명 제외).','저장 위치는 버튼 아래 📁 저장 위치에 적혀 있습니다.']},
+ {sel:'#outRow',k:'보내기',h:'저장 · 보내기',p:'',ul:['PDF 저장: PDF 파일 1개를 저장합니다.','사진으로 저장: 1페이지당 JPG 1장씩 저장합니다.','📤 보내기: ① PDF/사진 선택 → ② 이메일·카카오톡·문자. 휴대폰은 첨부된 채 바로 보내고, PC는 저장 후 끌어다 첨부합니다.','공용 목록에 저장: 팀원이 불러 쓸 수 있게 저장합니다 (고객명·PB명 제외).']},
  {sel:'#saveWhere',k:'저장 위치',h:'파일이 저장되는 곳',p:'PC·아이폰·안드로이드별로 PDF와 사진이 저장되는 폴더와 여는 방법입니다.'},
  {sel:'#pv',k:'미리보기',h:'미리보기',p:'아래에 실제 PDF와 같은 모양의 페이지가 나옵니다. 고칠 곳이 있으면 위 단계 표시를 눌러 돌아가세요.'}]
 };
