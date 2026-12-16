@@ -10,7 +10,7 @@
 if(window.SJFeedback)return;
 
 /* ▼ Apps Script 웹 앱 주소 (배포 후 여기에 붙여넣기). 비어 있으면 버튼이 안 보임(?fbtest 로 미리보기 가능) */
-var API='';
+var API='https://script.google.com/macros/s/AKfycbzs3MDqPuCXI1m0xb9UvoQcoMiHdlRAsXBau1OhYnzLneofFlsDrM6WhG2kIJLVf_8d/exec';
 
 var NAMES={'':'SJ Market Desk 허브','market-brief-korea':'미래에셋 텔레그램 시황 CHECK','fred-macro-desk':'MACRO CHART CHECK','finviz-korea':'한국 히트맵',
 'finviz-us':'미국주식 AFTER, 데이마켓 가격 CHECK','feargreed-korea':'공포·탐욕 CHECK','theme-thermometer-us':'US Theme Thermometer','market-calendar-korea':'MARKET CALENDAR CHECK',
