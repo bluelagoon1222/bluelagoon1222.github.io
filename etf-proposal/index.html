@@ -391,7 +391,7 @@ body.wpo #wp{visibility:visible;transition:transform .28s ease,visibility 0s}
       <button class="btn nav" type="button" id="oSave">공용 목록에 저장</button>
     </div>
     <div class="small" id="saveWhere" style="margin:10px 0 0;line-height:1.7;background:var(--soft);border-radius:8px;padding:8px 10px">
-      <b>📁 저장 위치</b><br>· PC 크롬·엣지: 저장 버튼을 누르면 <b>저장 위치를 고르는 창</b>이 먼저 뜹니다. 고른 폴더에 저장됩니다 (기본은 다운로드 폴더).<br>
+      <b>📁 저장 위치</b><br>· PC 크롬·엣지: PDF·사진 저장 버튼을 누르면 <b>저장 위치를 고르는 창</b>이 먼저 뜹니다. 사진은 <b>다운로드·바탕화면 폴더 자체는 크롬이 막으므로</b> 그 안의 하위 폴더(또는 [새 폴더])를 고르세요. 창을 취소하면 다운로드 폴더로 저장됩니다.<br>· PC 카카오톡 버튼: 창 없이 <b>다운로드</b> 폴더로 바로 저장 → 카카오톡 대화창에 끌어다 놓기<br>
       · 그 밖의 PC 브라우저: 내 PC → <b>다운로드</b> 폴더 (<b>Ctrl + J</b>로 목록 열기)<br>
       · Mac: <b>다운로드</b> 폴더 (크롬 <b>⌘ + Shift + J</b>)<br>
       · 아이폰·아이패드: <b>파일</b> 앱 → <b>다운로드</b><br>
@@ -941,7 +941,8 @@ const FSA=!MOBILE&&typeof window.showSaveFilePicker==='function'&&typeof window.
 let DIRH=null;
 async function writeTo(h,blob){const w=await h.createWritable();await w.write(blob);await w.close()}
 async function pickPdf(){if(!FSA)return null;try{return await showSaveFilePicker({id:'etfp',startIn:'downloads',suggestedName:fname(),types:[{description:'PDF 문서',accept:{'application/pdf':['.pdf']}}]})}catch(x){if(x.name==='AbortError')throw x;return null}}
-async function pickDir(){if(!FSA)return null;try{return await showDirectoryPicker({id:'etfp',mode:'readwrite',startIn:'downloads'})}catch(x){if(x.name==='AbortError')throw x;return null}}
+/* 크롬은 '다운로드'·'바탕화면' 폴더 자체를 고르면 '시스템 파일이 포함되어 열 수 없음'으로 막는다 → 사진 폴더에서 시작, 취소하면 일반 다운로드로 저장 */
+async function pickDir(){if(!FSA)return null;try{return await showDirectoryPicker({id:'etfp2',mode:'readwrite',startIn:'pictures'})}catch(x){return null}}
 async function saveImgs(dir){if(dir){for(const x of OUTF.imgs)await writeTo(await dir.getFileHandle(x.f.name,{create:true}),x.f);return}await dlImgs()}
 const whereTxt=(h,what)=>h?`고르신 폴더 <b>${esc(h.name)}</b>에 ${what} 저장했습니다. (파일 탐색기에서 그 폴더를 열면 있습니다)`:WHERE[DEV]+(MOBILE?'':'<br>다운로드 목록(Ctrl + J)에 보이지 않으면 회사 PC 보안 설정으로 다운로드가 막혔을 수 있습니다.');
 $('oPdf').onclick=e=>outCheck()&&withBusy(e.currentTarget,async()=>{const h=await pickPdf();await makeAll();
@@ -954,7 +955,7 @@ $('oImg').onclick=e=>outCheck()&&withBusy(e.currentTarget,async()=>{DIRH=await p
     ${thumbs()}<div class="row"><button type="button" class="btn" data-o="again">다시 모두 저장</button></div><p class="small" style="margin:8px 0 0">미리보기를 누르면 한 장씩 크게 열립니다${MOBILE?' (길게 눌러 사진 앱에 저장 가능)':''}.</p>`,
     {again:async()=>{try{const d=await pickDir();await saveImgs(d);toast(`사진 ${n()}장을 저장했습니다`)}catch(x){}}});toast(`사진 ${n()}장을 저장했습니다`)});
 document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=e=>outCheck()&&withBusy(e.currentTarget,async()=>{
-  const ch=b.dataset.ch;const dir=MOBILE?null:await pickDir();await makeAll();const files=OUTF.imgs.map(x=>x.f),body=summary();
+  const ch=b.dataset.ch;const dir=null;await makeAll();const files=OUTF.imgs.map(x=>x.f),body=summary();
   if(canShare(files)){
     panel(`<div class="ttl">✔ ${ch==='카카오톡'?'카카오톡으로':'문자로'} 보낼 준비가 됐습니다</div><div class="fn">사진 ${n()}장 (1페이지 = 1장) · PDF 1개</div>
       <div class="where">[📎 사진 ${n()}장 보내기]를 누르고 공유창에서 <b>${esc(ch==='문자'?'메시지(문자)':'카카오톡')}</b>을 고르세요. 사진이 순서대로 한 번에 갑니다.</div>
@@ -964,7 +965,7 @@ document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=e=>outCheck()&&withB
   }else{
     await saveImgs(dir);try{await navigator.clipboard.writeText(body)}catch(x){}
     panel(`<div class="ttl">✔ 사진 ${n()}장을 저장했습니다</div><div class="fn">1페이지 = 사진 1장 (JPG) · 파일 이름 예: ${esc(OUTF.imgs[0].f.name)}</div>
-      <div class="where">${whereTxt(dir,'사진을')}<br>${ch==='카카오톡'?'PC 카카오톡 대화창에 그 폴더의 사진들을 한꺼번에 끌어다 놓으면 순서대로 보내집니다.':'PC에서는 문자를 바로 보낼 수 없습니다. 휴대폰에서 이 페이지를 열어 [문자]를 눌러 주세요.'} 안내 문구는 복사해 두었으니 붙여 넣으세요.</div>
+      <div class="where">${whereTxt(dir,'사진을')}<br>${ch==='카카오톡'?'크롬이 \'여러 파일 다운로드\' 허용을 물으면 [허용]을 누르세요. 다운로드 목록(Ctrl + J) 또는 다운로드 폴더에서 사진들을 PC 카카오톡 대화창에 한꺼번에 끌어다 놓으면 순서대로 보내집니다.':'PC에서는 문자를 바로 보낼 수 없습니다. 휴대폰에서 이 페이지를 열어 [문자]를 눌러 주세요.'} 안내 문구는 복사해 두었으니 붙여 넣으세요.</div>
       ${thumbs()}<div class="row"><button type="button" class="btn" data-o="pdf">PDF도 저장</button></div>`,
       {pdf:async()=>{try{const h=await pickPdf();if(h){await writeTo(h,OUTF.pdf.f);toast('저장했습니다: '+h.name)}else dlFile(OUTF.pdf)}catch(x){}}});
   }
