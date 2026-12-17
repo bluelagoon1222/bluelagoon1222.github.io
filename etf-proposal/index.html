@@ -960,8 +960,7 @@ $('oImg').onclick=e=>outCheck()&&withBusy(e.currentTarget,async()=>{DIRH=await p
 let SEND={fmt:'pdf',ready:null};
 const mailSubj=()=>S.title||'연금 ETF 포트폴리오 제안';
 /* Gmail 쓰기 창 주소는 파일을 첨부할 수 없다(구글이 막아 둠). '&'는 Gmail이 &amp;로 보여 주는 경우가 있어 전각 ＆로 바꾼다 */
-const gmailBody=fn=>(summary()+`\n\n📎 첨부파일: ${fn}\n(첨부파일을 열어 확인해 주세요)`).replace(/&/g,'＆');
-const gmailUrl=fn=>`https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(mailSubj().replace(/&/g,'＆'))}&body=${encodeURIComponent(gmailBody(fn||''))}`;
+const gmailUrl=()=>`https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(mailSubj().replace(/&/g,'＆'))}`;   // PC: 본문은 비워 둔다(사용자 요청)
 function sendPanel(){
   const files=OUTF?(SEND.fmt==='pdf'?[OUTF.pdf.f]:OUTF.imgs.map(x=>x.f)):null,ready=!!files,share=ready&&canShare(files);
   const nm=SEND.fmt==='pdf'?'PDF 1개':`사진 ${OUTF?n()+'장':''}(1페이지 = 1장)`;
@@ -987,10 +986,10 @@ async function sendTo(d){
       <div class="fn" style="font-size:.9rem;color:var(--ink)">${fl.length===1?'📄 '+esc(fl[0]):`🖼 ${esc(fl[0])} 외 ${fl.length-1}개`}</div>
       <div style="border:2px dashed var(--or);border-radius:10px;padding:10px 12px;margin:10px 0;background:#fff7ef;line-height:1.7;font-size:.95rem">
         <b style="color:var(--bad)">⚠ Gmail에는 파일이 자동으로 첨부되지 않습니다.</b> 아래 순서대로 직접 붙여 주세요.<br>
-        <b>②</b> 아래 [Gmail 쓰기 창 열기]를 누릅니다 (제목·본문 자동 입력)<br>
+        <b>②</b> 아래 [Gmail 쓰기 창 열기]를 누릅니다 (제목만 자동 입력, 본문은 비어 있음)<br>
         <b>③</b> 키보드 <b>Ctrl + J</b> → 다운로드 목록에서 위 파일을 <b>Gmail 쓰기 창으로 끌어다 놓기</b><br>
         <b>④</b> 아래쪽에 파일 이름이 보이면 받는 사람을 넣고 [보내기]</div>
-      <div class="row"><a class="btn pri" href="${gmailUrl(fl.length===1?fl[0]:fl[0]+' 외 '+(fl.length-1)+'개')}" target="_blank" rel="noopener" style="min-height:48px;font-size:1rem">② Gmail 쓰기 창 열기</a><button type="button" class="btn" data-o="again">파일 다시 저장</button><button type="button" class="btn" data-o="back">← 다른 형식·보낼 곳</button></div>
+      <div class="row"><a class="btn pri" href="${gmailUrl()}" target="_blank" rel="noopener" style="min-height:48px;font-size:1rem">② Gmail 쓰기 창 열기</a><button type="button" class="btn" data-o="again">파일 다시 저장</button><button type="button" class="btn" data-o="back">← 다른 형식·보낼 곳</button></div>
       <p class="small" style="margin:8px 0 0">회사 메일(아웃룩 등)도 ③처럼 끌어다 놓거나 [첨부] 버튼으로 다운로드 폴더에서 고르면 됩니다.${SEND.fmt==='img'?' 크롬이 \'여러 파일 다운로드\' 허용을 물으면 [허용]을 누르세요.':''}</p>`,
       {back:sendPanel,again:async()=>{if(SEND.fmt==='pdf')dlFile(OUTF.pdf);else await dlImgs();toast('다시 저장했습니다')}});
     return;
