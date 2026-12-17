@@ -263,9 +263,9 @@ def fetch_truth(src):
 # to this account), so summaries need an API key saved as a repository secret:
 #   GEMINI_API_KEY (Google AI Studio, has a free tier)  or  ANTHROPIC_API_KEY (Claude API, paid per use).
 # Without a key the page shows the English original and nothing breaks.
-TR_MAX_NEW = 60      # new translations per run
+TR_MAX_NEW = 40      # new translations per run (free Gemini tier: few requests per minute)
 GEM_OK = []
-BATCH = 10
+BATCH = 5
 SYS = ("You translate social posts and blog/news items for a Korean private banker. "
        "For each numbered item write a natural Korean summary in 1-2 sentences (max 120 Korean characters), keeping names, tickers and numbers exact. "
        "If an item is very short, just translate it. Do not add opinions. "
@@ -279,21 +279,22 @@ def needs_ko(it, cfg):
 def post_json(url, body, headers):
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "User-Agent": "big-voices-bot", **headers})
-    with urllib.request.urlopen(req, timeout=90) as r:
+    with urllib.request.urlopen(req, timeout=150) as r:
         return json.loads(r.read())
 
 def ask_model(posts):
-    lines = "\n".join(f"[{i}] " + ((p["title"] + " — ") if p.get("title") else "") + (p.get("text") or "") for i, p in enumerate(posts))
+    lines = "\n".join(f"[{i}] " + ((p["title"] + " — ") if p.get("title") else "") + (p.get("text") or "")[:700] for i, p in enumerate(posts))
     gk, ak = os.environ.get("GEMINI_API_KEY", "").strip(), os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if gk:
         models = [os.environ["GEMINI_MODEL"]] if os.environ.get("GEMINI_MODEL") else \
-            (GEM_OK or ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash"])
+            (GEM_OK or ["gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-flash-latest"])
         errs = []
         for model in models:
             try:
                 res = post_json(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                                 {"systemInstruction": {"parts": [{"text": SYS}]}, "contents": [{"role": "user", "parts": [{"text": lines}]}],
-                                 "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"}},
+                                 "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json",
+                                                      "thinkingConfig": {"thinkingBudget": 0}}},
                                 {"x-goog-api-key": gk})
                 txt = res["candidates"][0]["content"]["parts"][0]["text"]
                 if not GEM_OK:
@@ -340,7 +341,7 @@ def translate(items, prev_by_id, cfg):
             log(f"  translate batch failed: {type(e).__name__}: {str(e)[:700]}")
             if "429" in str(e):
                 break
-        time.sleep(2)
+        time.sleep(7)
     log(f"translation: {done} new, {len(todo) - done} left for next run")
 
 # ---------- main ----------
