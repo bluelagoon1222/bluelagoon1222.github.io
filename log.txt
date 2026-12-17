@@ -1,0 +1,36 @@
+[mer] 메르 (naver)
+  ok 50 fetched, 50 kept
+[tosoha] 농구천재 (naver)
+  ok 50 fetched, 50 kept
+[trump] 트럼프 (truth)
+  truth source ok: trumpstruth.org RSS (100)
+  ok 100 fetched, 100 kept
+[sama] 샘 올트먼 (rss)
+  ok 30 fetched, 30 kept
+[dario] 다리오 아모데이 (page)
+  FAILED -> keeping 7 previous posts: AttributeError: 'str' object has no attribute 'add'
+[musk] 일론 머스크 (x)
+  pending: X API key not registered (X blocks free automated reading)
+[ackman] 빌 애크먼 (x)
+  pending: X API key not registered (X blocks free automated reading)
+[bessent] 스콧 베선트 (page)
+  FAILED -> keeping 0 previous posts: ValueError: no article links found
+[nvidia] 엔비디아 (rss)
+  ok 20 fetched, 20 kept
+[marks] 하워드 막스 (page)
+  FAILED -> keeping 0 previous posts: AttributeError: 'str' object has no attribute 'add'
+[dalio] 레이 달리오 (x)
+  pending: X API key not registered (X blocks free automated reading)
+  translate batch failed: RuntimeError: model reply not JSON: OK
+
+  translate batch failed: RuntimeError: model reply not JSON: OK
+
+  translate batch failed: RuntimeError: model reply not JSON: OK
+
+  translate batch failed: RuntimeError: model reply not JSON: OK
+
+  translate batch failed: RuntimeError: model reply not JSON: OK
+
+  translate batch failed: RuntimeError: model reply not JSON: OK
+
+translation: 0 new, 60 left for next run
