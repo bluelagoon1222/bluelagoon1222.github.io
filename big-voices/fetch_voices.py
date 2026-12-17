@@ -293,15 +293,14 @@ def ask_model(posts):
             try:
                 res = post_json(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                                 {"systemInstruction": {"parts": [{"text": SYS}]}, "contents": [{"role": "user", "parts": [{"text": lines}]}],
-                                 "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json",
-                                                      "thinkingConfig": {"thinkingBudget": 0}}},
+                                 "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"}},
                                 {"x-goog-api-key": gk})
                 txt = res["candidates"][0]["content"]["parts"][0]["text"]
                 if not GEM_OK:
                     GEM_OK.append(model); log(f"  gemini model ok: {model}")
                 break
             except urllib.error.HTTPError as e:
-                errs.append(f"{model} HTTP {e.code}")
+                errs.append(f"{model} HTTP {e.code} {e.read()[:160]!r}")
                 if e.code == 429:
                     raise RuntimeError("429 " + " | ".join(errs))
         else:
