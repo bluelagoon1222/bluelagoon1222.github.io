@@ -287,7 +287,7 @@ def ask_model(posts):
         body["model"] = model
         req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                      headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json",
-                                              "Accept": "application/json", "X-GitHub-Api-Version": "2022-11-28",
+                                              "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
                                               "User-Agent": "big-voices-bot"})
         try:
             with urllib.request.urlopen(req, timeout=90) as r:
@@ -330,7 +330,7 @@ def translate(items, prev_by_id, cfg):
                 if got.get(j):
                     it["ko"] = cut(got[j], 200); done += 1
         except Exception as e:
-            log(f"  translate batch failed: {type(e).__name__}: {str(e)[:200]}")
+            log(f"  translate batch failed: {type(e).__name__}: {str(e)[:700]}")
             if "429" in str(e):
                 break
         time.sleep(2)

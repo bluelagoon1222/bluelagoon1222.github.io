@@ -68,13 +68,10 @@
   {
    "id": "bessent",
    "group": "social",
-   "kind": "page",
+   "kind": "x",
+   "handle": "SecScottBessent",
    "name": "스콧 베선트",
-   "desc": "미 재무부 보도자료 중 베선트 장관 발언·성명",
-   "home": "https://home.treasury.gov/news/press-releases",
-   "page": "https://home.treasury.gov/news/press-releases",
-   "link_re": "/news/press-releases/[a-z]{2}\\d+",
-   "title_re": "(?i)bessent"
+   "desc": "Scott Bessent · X (미 재무장관)"
   },
   {
    "id": "nvidia",
