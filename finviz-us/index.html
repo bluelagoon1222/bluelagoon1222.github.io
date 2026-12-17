@@ -301,7 +301,7 @@ header{flex-wrap:nowrap;align-items:stretch;gap:12px;padding:10px 14px}
 <div id="tip"></div>
 
 <script>
-/* US MAP — S&P 500 heatmap with session toggle (close / after-market / day-market) */
+/* US MAP — S&P 500 heatmap with session toggle (close / after-market / day-market)  page v2026-12-18 */
 const DATA_URLS = [
   "https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/us-map-data/data.json",
 ];
@@ -506,7 +506,7 @@ function drawScale(){
 function sesRow(k, r){
   const x = r[k], on = k===state.mode ? ' class="on"' : '';
   if(!x) return `<div${on}><span>${MODES[k].label}</span><b class="neu">시세 없음</b><i></i></div>`;
-  const extra = (k!=="close" && x.rp!==null && x.rp!==undefined) ? ` <i>(전일종가 대비 ${fmtPct(x.rp)})</i>` : "";
+  const extra = (k!=="close" && x.rp!==null && x.rp!==undefined) ? ` <i>(전일종가 대비 ${fmtPct(x.rp)})</i>` : (x.s ? ` <i>(직전 애프터)</i>` : "");
   return `<div${on}><span>${MODES[k].label}</span><b>${fmtUsd(x.p)} <em class="${cls(x.r)}" style="font-style:normal">${fmtPct(x.r)}</em>${extra}</b><i>${x.t||""}</i></div>`;
 }
 function tipHTML(r){
@@ -627,7 +627,10 @@ function drawNotice(){
     + (t?` · 대표 체결시각 <em>${t} KST</em>`:"")
     + ` · 수집 <em>${M.updatedAt}</em> <i style="font-style:normal;opacity:.75">(${ago(M.updatedTs)})</i>`
     + ` · 출처 ${src}`
-    + (n===0 ? ` · <b style="background:#8b5a00">지금은 이 세션 시세가 없습니다</b>` : "")
+    + (state.mode==="post" && n && all.filter(r=>r.post&&r.post.s).length > n/2
+        ? ` · <b style="background:#2f5f9e">정규장 중이라 새 애프터 시세가 없어, 직전 애프터마켓 마지막 가격을 보여줍니다</b>` : "")
+    + (n===0 ? ` · <b style="background:#8b5a00">지금은 이 세션 시세가 없습니다${state.mode==="post"?" (애프터마켓은 한국시간 06:00~10:00, 서머타임 05:00~09:00)":""}</b>` : "")
+    + (Date.now()/1000 - M.updatedTs > 45*60 ? ` · <b style="background:#8b2020">수집이 ${ago(M.updatedTs)} 멈춰 있습니다</b>` : "")
     + ` · <span class="auto">자동 새로고침</span>`;
 }
 async function load(first){

@@ -392,7 +392,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=HERE)
     ap.add_argument("--refresh-universe", action="store_true")
+    ap.add_argument("--prev", default="", help="previous data.json; its after-hours prices are kept while Yahoo has none (US regular session)")
     a = ap.parse_args()
+
+    # Yahoo drops postMarketPrice during the US regular session (23:30-06:00 KST). Keep the last
+    # after-hours price from the previous data.json then, marked "s":1 (stale = previous evening).
+    prev_post = {}
+    if a.prev and os.path.exists(a.prev):
+        try:
+            with open(a.prev, encoding="utf-8") as f:
+                prev_post = {x["c"]: x["post"] for x in json.load(f).get("rows", []) if x.get("post")}
+            log(f"prev: {len(prev_post)} after-hours prices available to carry forward")
+        except Exception as e:
+            log(f"prev: could not read {a.prev}: {e!r}")
     os.makedirs(a.out, exist_ok=True)
 
     u, idx_counts = load_universe(a.refresh_universe)
@@ -438,7 +450,8 @@ def main():
             "close": {"p": close, "r": round(q.get("regularMarketChangePercent") or pct(close, prev) or 0, 3),
                       "t": kst(q.get("regularMarketTime"))},
             "post": ({"p": post, "r": round(q["postMarketChangePercent"], 3) if q.get("postMarketChangePercent") is not None else pct(post, close),
-                      "rp": pct(post, prev), "t": kst(q.get("postMarketTime"))} if post else None),
+                      "rp": pct(post, prev), "t": kst(q.get("postMarketTime"))} if post
+                     else ({**{k: v for k, v in prev_post[ys].items() if k != "rp"}, "s": 1} if ys in prev_post else None)),
             "day": ({"p": on["p"], "r": pct(on["p"], close), "rp": pct(on["p"], prev),
                      "t": kst(on.get("t")), "src": on["src"]} if on else None),
         })
@@ -454,6 +467,7 @@ def main():
             "marketState": (quotes.get("SPY") or quotes.get("AAPL") or {}).get("marketState"),
             "dayCoverage": {"yahoo": n_day_y, "alpaca": n_day_a},
             "postCoverage": sum(1 for x in rows if x["post"]),
+            "postStale": sum(1 for x in rows if x["post"] and x["post"].get("s")),
             "russellNameMismatchDropped": n_mismatch,
             "source": "Yahoo Finance" + (" + Alpaca(overnight)" if n_day_a else ""),
         },
