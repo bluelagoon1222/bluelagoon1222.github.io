@@ -264,6 +264,7 @@ def fetch_truth(src):
 #   GEMINI_API_KEY (Google AI Studio, has a free tier)  or  ANTHROPIC_API_KEY (Claude API, paid per use).
 # Without a key the page shows the English original and nothing breaks.
 TR_MAX_NEW = 60      # new translations per run
+GEM_OK = []
 BATCH = 10
 SYS = ("You translate social posts and blog/news items for a Korean private banker. "
        "For each numbered item write a natural Korean summary in 1-2 sentences (max 120 Korean characters), keeping names, tickers and numbers exact. "
@@ -285,12 +286,25 @@ def ask_model(posts):
     lines = "\n".join(f"[{i}] " + ((p["title"] + " — ") if p.get("title") else "") + (p.get("text") or "") for i, p in enumerate(posts))
     gk, ak = os.environ.get("GEMINI_API_KEY", "").strip(), os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if gk:
-        model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
-        res = post_json(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                        {"systemInstruction": {"parts": [{"text": SYS}]}, "contents": [{"role": "user", "parts": [{"text": lines}]}],
-                         "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"}},
-                        {"x-goog-api-key": gk})
-        txt = res["candidates"][0]["content"]["parts"][0]["text"]
+        models = [os.environ["GEMINI_MODEL"]] if os.environ.get("GEMINI_MODEL") else \
+            (GEM_OK or ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash"])
+        errs = []
+        for model in models:
+            try:
+                res = post_json(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                                {"systemInstruction": {"parts": [{"text": SYS}]}, "contents": [{"role": "user", "parts": [{"text": lines}]}],
+                                 "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"}},
+                                {"x-goog-api-key": gk})
+                txt = res["candidates"][0]["content"]["parts"][0]["text"]
+                if not GEM_OK:
+                    GEM_OK.append(model); log(f"  gemini model ok: {model}")
+                break
+            except urllib.error.HTTPError as e:
+                errs.append(f"{model} HTTP {e.code}")
+                if e.code == 429:
+                    raise RuntimeError("429 " + " | ".join(errs))
+        else:
+            raise RuntimeError(" | ".join(errs))
     elif ak:
         model = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
         res = post_json("https://api.anthropic.com/v1/messages",
