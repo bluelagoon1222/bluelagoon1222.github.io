@@ -1,8 +1,8 @@
-name: Update MARKET VOICE CHECK
+name: Update BIG VOICES CHECK
 
-# market-voices/ collector: Naver blog RSS + official blog feeds + Truth Social (Trump).
+# big-voices/ collector: Naver blog RSS + official blog feeds + Truth Social (Trump).
 # Runs every hour at :17 (GitHub's free scheduler may skip some slots; the next hour catches up).
-# Output is force-pushed as one commit to the orphan branch "market-voices-data";
+# Output is force-pushed as one commit to the orphan branch "big-voices-data";
 # the page reads it from raw.githubusercontent.com. The previous data.json is merged in,
 # so a source that fails keeps its last good posts.
 
@@ -12,9 +12,9 @@ on:
   push:
     branches: [main]
     paths:
-      - 'market-voices/fetch_voices.py'
-      - 'market-voices/sources.json'
-      - '.github/workflows/market-voices.yml'
+      - 'big-voices/fetch_voices.py'
+      - 'big-voices/sources.json'
+      - '.github/workflows/big-voices.yml'
   workflow_dispatch:
 
 permissions:
@@ -22,7 +22,7 @@ permissions:
   models: read
 
 concurrency:
-  group: market-voices
+  group: big-voices
   cancel-in-progress: false
 
 jobs:
@@ -37,21 +37,21 @@ jobs:
       - name: Restore previous data
         run: |
           mkdir -p cache
-          git fetch --depth 1 origin market-voices-data || true
-          git show origin/market-voices-data:data.json > cache/data.json 2>/dev/null || rm -f cache/data.json
+          git fetch --depth 1 origin big-voices-data || true
+          git show origin/big-voices-data:data.json > cache/data.json 2>/dev/null || rm -f cache/data.json
           ls -la cache
       - name: Collect
         env:
           GITHUB_TOKEN: ${{ github.token }}
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
-        run: python -u market-voices/fetch_voices.py --out out --prev cache/data.json
-      - name: Publish to market-voices-data branch
+        run: python -u big-voices/fetch_voices.py --out out --prev cache/data.json
+      - name: Publish to big-voices-data branch
         if: always() && hashFiles('out/data.json') != ''
         run: |
           cd out
-          git init -q -b market-voices-data
-          git config user.name "market-voices-bot"
+          git init -q -b big-voices-data
+          git config user.name "big-voices-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "voices $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" market-voices-data
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" big-voices-data

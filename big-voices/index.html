@@ -14,7 +14,7 @@
   --font:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--band);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;
+html,body{margin:0;background:var(--band);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.65;
   word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
@@ -39,14 +39,14 @@ header p{margin:4px 0 0;color:#C9D6EA;font-size:15px}
 .post{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px}
 .post .top{display:flex;align-items:center;gap:10px}
 .av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;font-size:15px}
-.who{font-weight:800;color:var(--navy)} .who small{display:block;color:var(--sub);font-weight:500;font-size:12.5px;line-height:1.3}
+.who{font-weight:800;color:var(--navy);font-size:17px} .who small{display:block;color:var(--sub);font-weight:500;font-size:12.5px;line-height:1.3}
 .time{margin-left:auto;font-size:13px;color:var(--sub);text-align:right;white-space:nowrap}
 .new{display:inline-block;background:var(--orange);color:#fff;border-radius:6px;font-size:11px;font-weight:800;padding:1px 6px;margin-left:6px;vertical-align:1px}
-.ttl{margin:10px 0 4px;font-size:17px;font-weight:800;line-height:1.45}
-.ko{margin:8px 0 2px;font-size:16px}
-.orig{margin:6px 0 0;font-size:13.5px;color:var(--sub);white-space:pre-line}
+.ttl{margin:10px 0 4px;font-size:19px;font-weight:800;line-height:1.45}
+.ko{margin:8px 0 2px;font-size:18px;line-height:1.7}
+.orig{margin:6px 0 0;font-size:15px;color:var(--sub);white-space:pre-line}
 .orig.clip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.foot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:13.5px}
+.foot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px;font-size:15px}
 .foot a{color:var(--orange-ink);font-weight:800;text-decoration:none}
 .foot a:hover{text-decoration:underline}
 .tag{background:var(--navy-soft);color:var(--navy);border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}
@@ -60,14 +60,30 @@ header p{margin:4px 0 0;color:#C9D6EA;font-size:15px}
 .status td:first-child{font-weight:800;white-space:nowrap}
 .st-ok{color:var(--ok);font-weight:800}.st-bad{color:var(--bad);font-weight:800}.st-wait{color:var(--sub);font-weight:800}
 .note{color:var(--sub);font-size:13px;margin-top:10px}
-@media (max-width:560px){header h1{font-size:23px}.ttl{font-size:16px}.time{font-size:12px}}
+@media (max-width:560px){.wrap{padding:0 12px}header h1{font-size:24px}.post{padding:14px 14px}.ttl{font-size:18px}.ko{font-size:17.5px}.time{font-size:12.5px}.who small{display:none}}
+.spk{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-weight:800;color:var(--navy);cursor:pointer;font-size:14.5px}
+.spk:hover{border-color:var(--navy)}
+.post.playing{border:2px solid var(--orange);box-shadow:0 0 0 4px var(--orange-soft)}
+.listen{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.listen .big{border:0;background:var(--orange);color:#fff;border-radius:12px;padding:10px 18px;font-weight:900;font-size:16px;cursor:pointer}
+.lang{display:inline-flex;border:1.5px solid var(--navy);border-radius:10px;overflow:hidden}.lang button{border:0;background:#fff;color:var(--navy);font-weight:800;padding:9px 12px;cursor:pointer;font-size:14.5px}.lang button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.listen small{color:var(--sub);font-size:13px}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--navy);color:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.18)}
+.player .wrap{display:flex;align-items:center;gap:8px}
+.player .now{flex:1;min-width:0;font-size:14.5px;line-height:1.35;overflow:hidden}
+.player .now b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .now span{color:#C9D6EA;font-size:13px}
+.player button,.player select{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:10px;min-width:46px;height:46px;font-size:19px;cursor:pointer}
+.player select{font-size:15px;padding:0 6px;min-width:64px}
+.player select option{color:#000}
+body.has-player main{padding-bottom:90px}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
     <h1>BIG VOICES CHECK</h1>
-    <p>경제 블로거와 시장을 움직이는 인물의 새 글을 한국어 요약으로 한곳에서</p>
+    <p>경제 블로거와 시장을 움직이는 인물들의 한마디를 한국어 요약으로, 듣기까지</p>
     <div class="meta"><span>마지막 갱신 <b id="upd">—</b></span><span>매시간 자동 갱신</span><span id="cnt"></span></div>
   </div>
 </header>
@@ -78,16 +94,28 @@ header p{margin:4px 0 0;color:#C9D6EA;font-size:15px}
     <button class="tab" role="tab" data-g="social" aria-selected="false">글로벌 리더·소셜</button>
   </div>
   <div class="people" id="people"></div>
-  <input class="search" id="q" type="search" placeholder="제목·내용 검색 (예: 반도체, tariff, 금리)">
+  <input class="search" id="q" type="search" placeholder="제목·내용 검색 (예: 반도체, 관세, 금리)">
+  <div class="listen"><button class="big" id="playAll" type="button">🔊 순서대로 듣기</button>
+    <span class="lang" role="group" aria-label="영어 글 듣기 언어"><button type="button" data-l="ko" aria-pressed="true">한국어 요약</button><button type="button" data-l="en" aria-pressed="false">English 원문</button></span><small>지금 보이는 글을 위에서부터 읽어 줍니다. 영어 글은 한국어 요약 또는 영어 원문 중 고를 수 있고, 한국 블로그는 늘 한국어입니다. 운전 중에는 화면을 켜 두세요.</small></div>
 </div></div>
 <main class="wrap">
   <div id="list"><div class="empty">불러오는 중…</div></div>
   <button class="more" id="more" hidden>더 보기</button>
   <section class="status" id="status"></section>
 </main>
+<div class="player" id="player" hidden role="region" aria-label="듣기 컨트롤">
+  <div class="wrap">
+    <div class="now" id="now"><b>—</b><span></span></div>
+    <button id="pPrev" type="button" aria-label="이전 글">⏮</button>
+    <button id="pPause" type="button" aria-label="일시정지">⏸</button>
+    <button id="pNext" type="button" aria-label="다음 글">⏭</button>
+    <select id="pRate" aria-label="읽기 속도"><option value="0.85">0.8배</option><option value="1" selected>1배</option><option value="1.2">1.2배</option><option value="1.5">1.5배</option></select>
+    <button id="pStop" type="button" aria-label="듣기 끝내기">✕</button>
+  </div>
+</div>
 <script>
 // 작업용 제목: BIG VOICES CHECK (최종 제목 확정 시 h1·title만 바꾸면 됨)
-const RAW = "https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/market-voices-data/data.json";
+const RAW = "https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/big-voices-data/data.json";
 const COLORS = ["#0B2D5B","#F37321","#2E7D32","#6A1B9A","#00838F","#C62828","#5D4037","#283593","#AD1457","#455A64","#EF6C00","#1565C0"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -134,19 +162,21 @@ function card(it){
   if (it.text) body += `<div class="orig ${(!ko && it.ko) ? "clip" : ""}">${esc(it.text)}</div>`;
   else if (it.media) body += `<div class="orig">(사진·영상만 있는 게시물)</div>`;
   const label = s.kind === "truth" ? "트루스소셜 원문 보기 ↗" : s.kind === "x" ? "X 원문 보기 ↗" : "원문 보기 ↗";
-  return `<article class="post">
+  return `<article class="post" data-id="${esc(it.id)}">
     <div class="top"><span class="av" style="background:${s.color}">${esc(s.name.slice(0,1))}</span>
       <span class="who">${esc(s.name)}<small>${esc(s.desc)}</small></span>
       <span class="time">${esc(ago(it.date||""))}${fresh?'<span class="new">NEW</span>':""}</span></div>
     ${body}
-    <div class="foot"><a href="${esc(it.link)}" target="_blank" rel="noopener">${label}</a>
+    <div class="foot"><button class="spk" type="button" data-id="${esc(it.id)}">🔊 듣기</button><a href="${esc(it.link)}" target="_blank" rel="noopener">${label}</a>
       ${it.cat ? `<span class="tag">${esc(it.cat)}</span>` : ""}
       ${(!ko && it.ko) ? `<span class="tag ai">AI 번역 요약 · 원문 확인 권장</span>` : ""}</div>
   </article>`;
 }
+let VIEW = [];
 function render(){
   renderPeople();
   const items = filtered(), shown = items.slice(0, SHOW);
+  VIEW = items;
   let html = "", last = "";
   shown.forEach(it => { const d = (it.date||"").slice(0,10); if (d !== last){ html += `<div class="day">${esc(dayLabel(d))}</div>`; last = d; } html += card(it); });
   $("list").innerHTML = html || `<div class="empty">조건에 맞는 글이 없습니다.</div>`;
@@ -171,6 +201,106 @@ document.querySelector(".tabs").addEventListener("click", e => {
 $("people").addEventListener("click", e => { const b = e.target.closest(".pchip"); if (!b) return; PERSON = b.dataset.p; SHOW = 40; render(); });
 $("q").addEventListener("input", () => { SHOW = 40; render(); });
 $("more").addEventListener("click", () => { SHOW += 40; render(); });
+/* ---------- 듣기 (브라우저 내장 음성, 무료) ---------- */
+const TTS = window.speechSynthesis;
+let LANG = "ko";
+try { LANG = localStorage.getItem("bvLang") || "ko"; } catch(e) {}
+let Q = [], QI = 0, CHUNKS = [], CI = 0, PAUSED = false, LOCK = null;
+try { $("pRate").value = localStorage.getItem("bvRate") || "1"; } catch(e) {}
+function voiceFor(lang){
+  const vs = TTS ? TTS.getVoices() : [];
+  return vs.find(v => v.lang && v.lang.replace("_","-").toLowerCase().startsWith(lang)) || null;
+}
+function speechOf(it){
+  const s = SRC[it.src], when = it.date ? it.date.slice(5,10).replace("-","월 ") + "일" : "";
+  const head = `${s.name}${when ? ", " + when : ""}.`;
+  if (s.lang === "ko") return [{t: head + " " + (it.title||"") + ". " + (it.text||"").replace(/…$/,""), l:"ko"}];
+  const en0 = ((it.title ? it.title + ". " : "") + (it.text||"")).replace(/…$/,"").trim();
+  if (LANG === "en" && en0) return [{t: head, l:"ko"}, {t: en0, l:"en"}];
+  if (it.ko) return [{t: head + " " + it.ko, l:"ko"}];
+  const parts = [{t: head + " 한국어 요약이 아직 없어 원문을 읽습니다.", l:"ko"}];
+  const en = ((it.title ? it.title + ". " : "") + (it.text||"")).trim();
+  if (en) parts.push({t: en, l:"en"});
+  return parts;
+}
+function splitText(t){
+  const out = []; let cur = "";
+  (t.match(/[^.!?。]+[.!?。]*\s*/g) || [t]).forEach(p => {
+    if ((cur + p).length > 170 && cur) { out.push(cur); cur = ""; }
+    cur += p;
+  });
+  if (cur.trim()) out.push(cur);
+  return out.flatMap(c => c.length > 220 ? c.match(/.{1,200}(\s|$)/g) : [c]);
+}
+function markPlaying(){
+  document.querySelectorAll(".post.playing").forEach(e => e.classList.remove("playing"));
+  const it = Q[QI]; if (!it) return;
+  const el = document.querySelector(`.post[data-id="${CSS.escape(it.id)}"]`);
+  if (el){ el.classList.add("playing"); el.scrollIntoView({block:"center", behavior:"smooth"}); }
+  $("now").innerHTML = `<b>${esc(SRC[it.src].name)} · ${esc(it.title || (it.ko||it.text||"").slice(0,40))}</b><span>${QI+1} / ${Q.length}</span>`;
+  if ("mediaSession" in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({title: it.title || (it.ko||"").slice(0,60), artist: SRC[it.src].name, album: "BIG VOICES CHECK"}); } catch(e) {}
+}
+function playItem(i){
+  if (!TTS) { alert("이 브라우저는 읽어 주기 기능을 지원하지 않습니다."); return; }
+  TTS.cancel(); QI = i; PAUSED = false; $("pPause").textContent = "⏸";
+  if (QI >= Q.length) { stopAll(); return; }
+  if (QI + 1 > SHOW && QI < VIEW.length) { SHOW = QI + 20; render(); }
+  CHUNKS = speechOf(Q[QI]).flatMap(p => splitText(p.t).map(t => ({t, l:p.l}))); CI = 0;
+  markPlaying(); speakChunk();
+}
+function speakChunk(){
+  if (CI >= CHUNKS.length) { setTimeout(() => playItem(QI + 1), 600); return; }
+  const c = CHUNKS[CI], u = new SpeechSynthesisUtterance(c.t);
+  u.lang = c.l === "ko" ? "ko-KR" : "en-US";
+  const v = voiceFor(c.l); if (v) u.voice = v;
+  u.rate = parseFloat($("pRate").value) || 1;
+  u.onend = () => { if (u._skip) return; CI++; speakChunk(); };
+  u.onerror = e => { if (e.error === "interrupted" || e.error === "canceled") return; CI++; speakChunk(); };
+  CUR = u; TTS.speak(u);
+}
+let CUR = null;
+async function startQueue(list, from){
+  Q = list; $("player").hidden = false; document.body.classList.add("has-player");
+  try { if ("wakeLock" in navigator) LOCK = await navigator.wakeLock.request("screen"); } catch(e) { LOCK = null; }
+  playItem(from || 0);
+}
+function stopAll(){
+  if (CUR) CUR._skip = true; if (TTS) TTS.cancel(); Q = []; $("player").hidden = true; document.body.classList.remove("has-player");
+  document.querySelectorAll(".post.playing").forEach(e => e.classList.remove("playing"));
+  try { LOCK && LOCK.release(); } catch(e) {} LOCK = null;
+}
+function setLang(l){
+  LANG = l; try { localStorage.setItem("bvLang", l); } catch(e) {}
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === l));
+}
+setLang(LANG);
+document.querySelector(".lang").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; setLang(b.dataset.l);
+  if (Q.length && !PAUSED) playItem(QI);   // 지금 글을 바꾼 언어로 다시
+});
+$("playAll").addEventListener("click", () => { if (VIEW.length) startQueue(VIEW.slice(), 0); });
+$("list").addEventListener("click", e => {
+  const b = e.target.closest(".spk"); if (!b) return;
+  const i = VIEW.findIndex(x => x.id === b.dataset.id);
+  if (i >= 0) startQueue(VIEW.slice(), i);   // 이 글부터 이어서 읽기
+});
+$("pNext").addEventListener("click", () => { if (CUR) CUR._skip = true; playItem(QI + 1); });
+$("pPrev").addEventListener("click", () => { if (CUR) CUR._skip = true; playItem(Math.max(0, QI - 1)); });
+$("pStop").addEventListener("click", stopAll);
+$("pPause").addEventListener("click", () => {
+  if (!PAUSED) { PAUSED = true; if (CUR) CUR._skip = true; TTS.cancel(); $("pPause").textContent = "▶"; }
+  else { PAUSED = false; $("pPause").textContent = "⏸"; speakChunk(); }   // 끊긴 문장부터 다시
+});
+$("pRate").addEventListener("change", () => { try { localStorage.setItem("bvRate", $("pRate").value); } catch(e) {} if (Q.length && !PAUSED) { if (CUR) CUR._skip = true; TTS.cancel(); speakChunk(); } });
+if ("mediaSession" in navigator) try {
+  navigator.mediaSession.setActionHandler("nexttrack", () => $("pNext").click());
+  navigator.mediaSession.setActionHandler("previoustrack", () => $("pPrev").click());
+  navigator.mediaSession.setActionHandler("pause", () => { if (!PAUSED) $("pPause").click(); });
+  navigator.mediaSession.setActionHandler("play", () => { if (PAUSED) $("pPause").click(); });
+} catch(e) {}
+document.addEventListener("visibilitychange", async () => { if (!document.hidden && Q.length && "wakeLock" in navigator) try { LOCK = await navigator.wakeLock.request("screen"); } catch(e) {} });
+if (TTS) { TTS.getVoices(); TTS.onvoiceschanged = () => TTS.getVoices(); }
+
 fetch(RAW + "?t=" + Date.now()).then(r => r.json()).then(d => {
   DATA = d; d.sources.forEach((s, i) => { s.color = COLORS[i % COLORS.length]; SRC[s.id] = s; });
   $("upd").textContent = d.updated + " (KST)";
