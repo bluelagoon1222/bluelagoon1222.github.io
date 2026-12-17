@@ -45,7 +45,17 @@ header p{margin:4px 0 0;color:#C9D6EA;font-size:15px}
 .ttl{margin:10px 0 4px;font-size:19px;font-weight:800;line-height:1.45}
 .ko{margin:8px 0 2px;font-size:18px;line-height:1.7}
 .orig{margin:6px 0 0;font-size:15px;color:var(--sub);white-space:pre-line}
-.orig.clip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.post{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.clip{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.orig.clip{-webkit-line-clamp:3}
+.post.open .clip{display:block;-webkit-line-clamp:unset;overflow:visible}
+.en{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.post.open .en{display:block}
+.en .enl{font-size:12.5px;font-weight:800;color:var(--sub);letter-spacing:.02em}
+.en .ent{margin:2px 0 0;font-size:15px;font-weight:700;color:var(--ink);line-height:1.5}
+.tog{border:0;background:none;padding:4px 0;font:inherit;font-size:14.5px;font-weight:800;color:var(--navy);cursor:pointer}
+.tog[hidden]{display:none}
+.tag.wait{background:#FFF4E6;color:#9A4A0B}
 .foot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px;font-size:15px}
 .foot a{color:var(--orange-ink);font-weight:800;text-decoration:none}
 .foot a:hover{text-decoration:underline}
@@ -149,29 +159,56 @@ function filtered(){
     const s = SRC[it.src]; if (!s) return false;
     if (G !== "all" && s.group !== G) return false;
     if (PERSON && it.src !== PERSON) return false;
-    if (q && !((it.title||"")+" "+(it.text||"")+" "+(it.ko||"")+" "+s.name).toLowerCase().includes(q)) return false;
+    if (q && !((it.title||"")+" "+(it.text||"")+" "+(it.kt||"")+" "+(it.ko||"")+" "+s.name).toLowerCase().includes(q)) return false;
     return true;
   });
 }
 function card(it){
   const s = SRC[it.src], ko = s.lang === "ko";
   const fresh = (Date.parse(kstNow().replace(" ","T")+":00Z") - Date.parse((it.date||"2000-01-01 00:00").replace(" ","T")+":00Z")) < 864e5;
-  let body = "";
-  if (it.title) body += `<div class="ttl">${esc(it.title)}</div>`;
-  if (!ko && it.ko) body += `<div class="ko">${esc(it.ko)}</div>`;
-  if (it.text) body += `<div class="orig ${(!ko && it.ko) ? "clip" : ""}">${esc(it.text)}</div>`;
-  else if (it.media) body += `<div class="orig">(사진·영상만 있는 게시물)</div>`;
+  let body = "", hasEn = false;
+  if (ko) {
+    if (it.title) body += `<div class="ttl">${esc(it.title)}</div>`;
+    if (it.text) body += `<div class="orig clip">${esc(it.text)}</div>`;
+  } else if (it.ko) {
+    const kt = it.kt || "";
+    if (kt) body += `<div class="ttl">${esc(kt)}</div>`;
+    body += `<div class="ko clip">${esc(it.ko)}</div>`;
+    if (it.title || it.text) {
+      hasEn = true;
+      body += `<div class="en"><div class="enl">영어 원문${it.text && it.text.endsWith("…") ? " (앞부분)" : ""}</div>` +
+        (it.title && it.title !== "-" ? `<div class="ent">${esc(it.title)}</div>` : "") +
+        (it.text ? `<div class="orig">${esc(it.text)}</div>` : "") + `</div>`;
+    }
+  } else {
+    if (it.title) body += `<div class="ttl">${esc(it.title)}</div>`;
+    if (it.text) body += `<div class="orig clip">${esc(it.text)}</div>`;
+  }
+  if (!it.text && !it.ko && it.media) body += `<div class="orig">(사진·영상만 있는 게시물)</div>`;
   const label = s.kind === "truth" ? "트루스소셜 원문 보기 ↗" : s.kind === "x" ? "X 원문 보기 ↗" : "원문 보기 ↗";
-  return `<article class="post" data-id="${esc(it.id)}">
+  return `<article class="post" data-id="${esc(it.id)}" data-en="${hasEn ? 1 : 0}">
     <div class="top"><span class="av" style="background:${s.color}">${esc(s.name.slice(0,1))}</span>
       <span class="who">${esc(s.name)}<small>${esc(s.desc)}</small></span>
       <span class="time">${esc(ago(it.date||""))}${fresh?'<span class="new">NEW</span>':""}</span></div>
     ${body}
-    <div class="foot"><button class="spk" type="button" data-id="${esc(it.id)}">🔊 듣기</button><a href="${esc(it.link)}" target="_blank" rel="noopener">${label}</a>
+    <div class="foot"><button class="spk" type="button" data-id="${esc(it.id)}">🔊 듣기</button><button class="tog" type="button" hidden>▾ 펼치기</button><a href="${esc(it.link)}" target="_blank" rel="noopener">${label}</a>
       ${it.cat ? `<span class="tag">${esc(it.cat)}</span>` : ""}
-      ${(!ko && it.ko) ? `<span class="tag ai">AI 번역 요약 · 원문 확인 권장</span>` : ""}</div>
+      ${(!ko && it.ko) ? `<span class="tag ai">AI 번역 요약 · 원문 확인 권장</span>` : ""}
+      ${(!ko && !it.ko) ? `<span class="tag wait">한국어 요약 준비 중</span>` : ""}</div>
   </article>`;
 }
+// 펼칠 내용이 있는 글에만 '펼치기'를 보여 줍니다 (잘린 글, 숨긴 영어 원문)
+function markToggles(){
+  document.querySelectorAll("#list .post").forEach(p => {
+    const clipped = [...p.querySelectorAll(".clip")].some(c => c.scrollHeight > c.clientHeight + 2);
+    const t = p.querySelector(".tog");
+    const can = clipped || p.dataset.en === "1" || p.classList.contains("open");
+    p.classList.toggle("can", can);
+    if (t) { t.hidden = !can; t.textContent = p.classList.contains("open") ? "▴ 접기" : (p.dataset.en === "1" ? "▾ 펼치기 · 영어 원문" : "▾ 펼치기"); }
+  });
+}
+function toggle(p){ p.classList.toggle("open"); markToggles(); }
+window.addEventListener("resize", () => { clearTimeout(window._mt); window._mt = setTimeout(markToggles, 200); });
 let VIEW = [];
 function render(){
   renderPeople();
@@ -180,6 +217,7 @@ function render(){
   let html = "", last = "";
   shown.forEach(it => { const d = (it.date||"").slice(0,10); if (d !== last){ html += `<div class="day">${esc(dayLabel(d))}</div>`; last = d; } html += card(it); });
   $("list").innerHTML = html || `<div class="empty">조건에 맞는 글이 없습니다.</div>`;
+  requestAnimationFrame(markToggles);
   $("more").hidden = items.length <= SHOW;
   $("cnt").textContent = `글 ${DATA.items.length}건 · ${DATA.sources.length}명`;
 }
@@ -190,7 +228,7 @@ function renderStatus(){
       : st === "wait" ? `<span class="st-wait">연결 대기</span> · X가 무료 자동 수집을 막아 유료 API 키가 있어야 합니다`
       : `<span class="st-bad">이번 회차 실패</span> · 직전 자료 유지 (마지막 성공 ${esc(s.last_ok||"—")})`;
     return `<tr><td>${esc(s.name)}</td><td>${txt}<br><small style="color:var(--sub)">${esc(s.desc)}${s.home?` · <a href="${esc(s.home)}" target="_blank" rel="noopener">채널 열기 ↗</a>`:""}</small></td></tr>`;
-  }).join("") + `</table><div class="note">블로그는 제목과 앞부분 몇 줄만 보여 줍니다(저작권). 영어 글은 AI가 한국어로 요약한 것이라 숫자·인용은 원문으로 한 번 더 확인해 주세요. 트럼프 게시물은 공개 아카이브(trumpstruth.org) 피드를 통해 받습니다.</div>`;
+  }).join("") + `</table><div class="note">블로그는 제목과 앞부분 몇 줄만 보여 줍니다(저작권). 영어 글은 AI가 한국어로 옮기거나(짧은 글) 요약한 것(긴 글)이라 숫자·인용은 원문으로 한 번 더 확인해 주세요. 트럼프 게시물은 공개 아카이브(trumpstruth.org) 피드를 통해 받습니다.</div>`;
 }
 document.querySelector(".tabs").addEventListener("click", e => {
   const b = e.target.closest(".tab"); if (!b) return;
@@ -217,7 +255,7 @@ function speechOf(it){
   if (s.lang === "ko") return [{t: head + " " + (it.title||"") + ". " + (it.text||"").replace(/…$/,""), l:"ko"}];
   const en0 = ((it.title ? it.title + ". " : "") + (it.text||"")).replace(/…$/,"").trim();
   if (LANG === "en" && en0) return [{t: head, l:"ko"}, {t: en0, l:"en"}];
-  if (it.ko) return [{t: head + " " + it.ko, l:"ko"}];
+  if (it.ko) return [{t: head + " " + (it.kt ? it.kt + ". " : "") + it.ko, l:"ko"}];
   const parts = [{t: head + " 한국어 요약이 아직 없어 원문을 읽습니다.", l:"ko"}];
   const en = ((it.title ? it.title + ". " : "") + (it.text||"")).trim();
   if (en) parts.push({t: en, l:"en"});
@@ -237,7 +275,7 @@ function markPlaying(){
   const it = Q[QI]; if (!it) return;
   const el = document.querySelector(`.post[data-id="${CSS.escape(it.id)}"]`);
   if (el){ el.classList.add("playing"); el.scrollIntoView({block:"center", behavior:"smooth"}); }
-  $("now").innerHTML = `<b>${esc(SRC[it.src].name)} · ${esc(it.title || (it.ko||it.text||"").slice(0,40))}</b><span>${QI+1} / ${Q.length}</span>`;
+  $("now").innerHTML = `<b>${esc(SRC[it.src].name)} · ${esc(it.kt || it.title || (it.ko||it.text||"").slice(0,40))}</b><span>${QI+1} / ${Q.length}</span>`;
   if ("mediaSession" in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({title: it.title || (it.ko||"").slice(0,60), artist: SRC[it.src].name, album: "BIG VOICES CHECK"}); } catch(e) {}
 }
 function playItem(i){
@@ -280,6 +318,10 @@ document.querySelector(".lang").addEventListener("click", e => {
 });
 $("playAll").addEventListener("click", () => { if (VIEW.length) startQueue(VIEW.slice(), 0); });
 $("list").addEventListener("click", e => {
+  const t = e.target.closest(".tog");
+  if (t) { toggle(t.closest(".post")); return; }
+  const p = e.target.closest(".post");
+  if (p && !e.target.closest("a,button") && !(window.getSelection && String(window.getSelection()).length)) { toggle(p); return; }
   const b = e.target.closest(".spk"); if (!b) return;
   const i = VIEW.findIndex(x => x.id === b.dataset.id);
   if (i >= 0) startQueue(VIEW.slice(), i);   // 이 글부터 이어서 읽기
