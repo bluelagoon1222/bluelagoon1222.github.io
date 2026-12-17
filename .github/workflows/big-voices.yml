@@ -19,7 +19,6 @@ on:
 
 permissions:
   contents: write
-  models: read
 
 concurrency:
   group: big-voices
@@ -42,7 +41,8 @@ jobs:
           ls -la cache
       - name: Collect
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
         run: python -u big-voices/fetch_voices.py --out out --prev cache/data.json
       - name: Publish to big-voices-data branch
