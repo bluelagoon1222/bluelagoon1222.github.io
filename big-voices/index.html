@@ -169,7 +169,10 @@ function card(it){
   let body = "", hasEn = false;
   if (ko) {
     if (it.title) body += `<div class="ttl">${esc(it.title)}</div>`;
-    if (it.text) body += `<div class="orig clip">${esc(it.text)}</div>`;
+    if (it.ko) {
+      body += `<div class="ko clip">${esc(it.ko)}</div>`;
+      if (it.text) { hasEn = true; body += `<div class="en"><div class="enl">블로그 원문 앞부분</div><div class="orig">${esc(it.text)}</div></div>`; }
+    } else if (it.text) body += `<div class="orig clip">${esc(it.text)}</div>`;
   } else if (it.ko) {
     const kt = it.kt || "";
     if (kt) body += `<div class="ttl">${esc(kt)}</div>`;
@@ -186,14 +189,14 @@ function card(it){
   }
   if (!it.text && !it.ko && it.media) body += `<div class="orig">(사진·영상만 있는 게시물)</div>`;
   const label = s.kind === "truth" ? "트루스소셜 원문 보기 ↗" : s.kind === "x" ? "X 원문 보기 ↗" : "원문 보기 ↗";
-  return `<article class="post" data-id="${esc(it.id)}" data-en="${hasEn ? 1 : 0}">
+  return `<article class="post" data-id="${esc(it.id)}" data-en="${hasEn ? (ko ? 2 : 1) : 0}">
     <div class="top"><span class="av" style="background:${s.color}">${esc(s.name.slice(0,1))}</span>
       <span class="who">${esc(s.name)}<small>${esc(s.desc)}</small></span>
       <span class="time">${esc(ago(it.date||""))}${fresh?'<span class="new">NEW</span>':""}</span></div>
     ${body}
     <div class="foot"><button class="spk" type="button" data-id="${esc(it.id)}">🔊 듣기</button><button class="tog" type="button" hidden>▾ 펼치기</button><a href="${esc(it.link)}" target="_blank" rel="noopener">${label}</a>
       ${it.cat ? `<span class="tag">${esc(it.cat)}</span>` : ""}
-      ${(!ko && it.ko) ? `<span class="tag ai">AI 번역 요약 · 원문 확인 권장</span>` : ""}
+      ${it.ko ? `<span class="tag ai">${ko ? "AI 요약" : "AI 번역 요약"} · 원문 확인 권장</span>` : ""}
       ${(!ko && !it.ko) ? `<span class="tag wait">한국어 요약 준비 중</span>` : ""}</div>
   </article>`;
 }
@@ -202,7 +205,7 @@ function markToggles(){
   document.querySelectorAll("#list .post").forEach(p => {
     const clipped = [...p.querySelectorAll(".clip")].some(c => c.scrollHeight > c.clientHeight + 2);
     const t = p.querySelector(".tog");
-    const can = clipped || p.dataset.en === "1" || p.classList.contains("open");
+    const can = clipped || p.dataset.en !== "0" || p.classList.contains("open");
     p.classList.toggle("can", can);
     if (t) { t.hidden = !can; t.textContent = p.classList.contains("open") ? "▴ 접기" : (p.dataset.en === "1" ? "▾ 펼치기 · 영어 원문" : "▾ 펼치기"); }
   });
@@ -228,7 +231,7 @@ function renderStatus(){
       : st === "wait" ? `<span class="st-wait">연결 대기</span> · X가 무료 자동 수집을 막아 유료 API 키가 있어야 합니다`
       : `<span class="st-bad">이번 회차 실패</span> · 직전 자료 유지 (마지막 성공 ${esc(s.last_ok||"—")})`;
     return `<tr><td>${esc(s.name)}</td><td>${txt}<br><small style="color:var(--sub)">${esc(s.desc)}${s.home?` · <a href="${esc(s.home)}" target="_blank" rel="noopener">채널 열기 ↗</a>`:""}</small></td></tr>`;
-  }).join("") + `</table><div class="note">블로그는 제목과 앞부분 몇 줄만 보여 줍니다(저작권). 영어 글은 AI가 한국어로 옮기거나(짧은 글) 요약한 것(긴 글)이라 숫자·인용은 원문으로 한 번 더 확인해 주세요. 트럼프 게시물은 공개 아카이브(trumpstruth.org) 피드를 통해 받습니다.</div>`;
+  }).join("") + `</table><div class="note">블로그는 제목, AI 요약, 앞부분 몇 줄만 보여 줍니다(저작권). 전체 글은 원문 보기로 열어 주세요. 영어 글은 AI가 한국어로 옮기거나(짧은 글) 요약한 것(긴 글)이라 숫자·인용은 원문으로 한 번 더 확인해 주세요. 트럼프 게시물은 공개 아카이브(trumpstruth.org) 피드를 통해 받습니다.</div>`;
 }
 document.querySelector(".tabs").addEventListener("click", e => {
   const b = e.target.closest(".tab"); if (!b) return;
@@ -252,7 +255,7 @@ function voiceFor(lang){
 function speechOf(it){
   const s = SRC[it.src], when = it.date ? it.date.slice(5,10).replace("-","월 ") + "일" : "";
   const head = `${s.name}${when ? ", " + when : ""}.`;
-  if (s.lang === "ko") return [{t: head + " " + (it.title||"") + ". " + (it.text||"").replace(/…$/,""), l:"ko"}];
+  if (s.lang === "ko") return [{t: head + " " + (it.title||"") + ". " + (it.ko || (it.text||"").replace(/…$/,"")), l:"ko"}];
   const en0 = ((it.title ? it.title + ". " : "") + (it.text||"")).replace(/…$/,"").trim();
   if (LANG === "en" && en0) return [{t: head, l:"ko"}, {t: en0, l:"en"}];
   if (it.ko) return [{t: head + " " + (it.kt ? it.kt + ". " : "") + it.ko, l:"ko"}];
