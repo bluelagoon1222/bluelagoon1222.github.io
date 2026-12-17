@@ -1,0 +1,270 @@
+"""MARKET VOICE CHECK (market-voices/) collector.
+
+Reads market-voices/sources.json and collects new posts:
+  * kind "naver": Naver Blog RSS  https://rss.blog.naver.com/<blog>.xml
+    Only title, date, category, a short excerpt (EXCERPT chars) and the link are kept.
+  * kind "truth": Donald Trump's Truth Social posts. Tries, in order,
+    1) trumpstruth.org RSS (public archive feed), 2) truthsocial.com public API.
+    Plain HTTP only; if every source refuses, the previous data is kept.
+
+Output (to --out): data.json, status.json, log.txt. Previous data.json (--prev) is merged
+so history keeps growing past the RSS window, and a failed source keeps its last good posts.
+Standard library only.
+"""
+import argparse, datetime as dt, html, json, os, re, sys, time, urllib.request
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
+
+KST = dt.timezone(dt.timedelta(hours=9))
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+EXCERPT = 160          # blog excerpt length (chars) - short on purpose (copyright)
+TRUTH_MAX = 600        # Truth Social post text kept (chars)
+KEEP = {"naver": 120, "truth": 300}   # posts kept per source
+LOG = []
+
+def log(*a):
+    s = " ".join(str(x) for x in a)
+    print(s, flush=True)
+    LOG.append(s)
+
+def get(url, timeout=30, accept="*/*"):
+    last = None
+    for i in range(3):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept,
+                                                        "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.status, r.read()
+        except Exception as e:
+            last = e
+            log(f"  try {i+1} {url} -> {type(e).__name__}: {e}")
+            time.sleep(3 * (i + 1))
+    raise last
+
+def strip_html(s):
+    s = re.sub(r"(?is)<(script|style).*?</\1>", " ", s or "")
+    s = re.sub(r"(?i)<br\s*/?>|</p>", "\n", s)
+    s = re.sub(r"<[^>]+>", " ", s)
+    s = html.unescape(s)
+    s = re.sub(r"[ \t\u00a0\u200b]+", " ", s)
+    s = re.sub(r"\s*\n\s*", "\n", s).strip()
+    return s
+
+def cut(s, n):
+    s = s.strip()
+    return s if len(s) <= n else s[:n].rstrip() + "…"
+
+def to_kst(s):
+    try:
+        d = parsedate_to_datetime(s)
+    except Exception:
+        try:
+            d = dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+        except Exception:
+            return None
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=dt.timezone.utc)
+    return d.astimezone(KST).strftime("%Y-%m-%d %H:%M")
+
+def parse_rss(raw):
+    root = ET.fromstring(raw)
+    if root.tag.lower().endswith("html") or root.find("channel") is None:
+        raise ValueError("not an RSS document")
+    return root.find("channel").findall("item")
+
+ATOM = "{http://www.w3.org/2005/Atom}"
+
+def parse_feed(raw):
+    """RSS 2.0 or Atom -> list of dicts (title, link, date, html)."""
+    root = ET.fromstring(raw)
+    out = []
+    if root.find("channel") is not None:
+        for it in root.find("channel").findall("item"):
+            out.append({"title": it.findtext("title") or "", "link": (it.findtext("link") or it.findtext("guid") or "").strip(),
+                        "date": it.findtext("pubDate") or "", "html": it.findtext("description") or "",
+                        "cat": it.findtext("category") or ""})
+    elif root.tag == ATOM + "feed":
+        for e in root.findall(ATOM + "entry"):
+            link = ""
+            for l in e.findall(ATOM + "link"):
+                if l.get("rel", "alternate") == "alternate":
+                    link = l.get("href", "")
+            out.append({"title": e.findtext(ATOM + "title") or "", "link": link.strip(),
+                        "date": e.findtext(ATOM + "published") or e.findtext(ATOM + "updated") or "",
+                        "html": e.findtext(ATOM + "summary") or e.findtext(ATOM + "content") or "", "cat": ""})
+    else:
+        raise ValueError("not an RSS/Atom document")
+    return out
+
+# ---------- any RSS/Atom feed (official blogs) ----------
+def fetch_rss(src):
+    errs = []
+    for url in src["urls"]:
+        try:
+            st, raw = get(url, accept="application/rss+xml,application/atom+xml,application/xml,text/xml")
+            out = []
+            for it in parse_feed(raw):
+                title = strip_html(it["title"])
+                if not it["link"] or not title:
+                    continue
+                out.append({"src": src["id"], "id": it["link"], "link": it["link"], "title": title,
+                            "date": to_kst(it["date"]) or "", "cat": strip_html(it["cat"]),
+                            "text": cut(strip_html(it["html"]).replace("\n", " "), EXCERPT)})
+            if not out:
+                raise ValueError("feed had no items")
+            return out, url
+        except Exception as e:
+            errs.append(f"{url}: {type(e).__name__}: {str(e)[:100]}")
+            log("  feed failed:", errs[-1])
+    raise RuntimeError(" | ".join(errs))
+
+# ---------- Naver blog ----------
+def fetch_naver(src):
+    url = f"https://rss.blog.naver.com/{src['blog']}.xml"
+    st, raw = get(url, accept="application/rss+xml,application/xml,text/xml")
+    out = []
+    for it in parse_rss(raw):
+        link = (it.findtext("link") or it.findtext("guid") or "").strip()
+        m = re.search(r"blog\.naver\.com/([^/?#]+)/(\d+)", link)
+        if m:
+            link = f"https://blog.naver.com/{m.group(1)}/{m.group(2)}"
+        title = strip_html(it.findtext("title") or "")
+        if not link or not title:
+            continue
+        out.append({
+            "src": src["id"], "id": link, "link": link, "title": title,
+            "date": to_kst(it.findtext("pubDate") or "") or "",
+            "cat": strip_html(it.findtext("category") or ""),
+            "text": cut(strip_html(it.findtext("description") or "").replace("\n", " "), EXCERPT),
+        })
+    if not out:
+        raise ValueError("RSS had no items")
+    return out
+
+# ---------- Truth Social ----------
+def truth_from_archive_rss(src):
+    st, raw = get("https://trumpstruth.org/feed", accept="application/rss+xml,application/xml")
+    out = []
+    for it in parse_rss(raw):
+        orig = ""
+        for child in it:
+            if child.tag.endswith("originalUrl") or child.tag.endswith("originalId"):
+                if (child.text or "").startswith("http"):
+                    orig = child.text.strip()
+        link = (it.findtext("link") or "").strip()
+        guid = (it.findtext("guid") or link).strip()
+        m = re.search(r"truthsocial\.com/@\w+/(?:posts/)?(\d+)", orig + " " + link + " " + guid)
+        sid = m.group(1) if m else guid
+        text = strip_html(it.findtext("description") or "")
+        title = strip_html(it.findtext("title") or "")
+        if not text and title and not title.startswith("[No Title]"):
+            text = title
+        out.append({
+            "src": src["id"], "id": f"truth:{sid}",
+            "link": f"https://truthsocial.com/@{src['account']}/{sid}" if m else (orig or link),
+            "title": "", "date": to_kst(it.findtext("pubDate") or "") or "",
+            "text": cut(text, TRUTH_MAX), "media": not text,
+        })
+    if not out:
+        raise ValueError("archive feed had no items")
+    return out
+
+def truth_from_api(src):
+    # Truth Social is Mastodon-based; account id of @realDonaldTrump
+    acct = "107780257626128497"
+    url = f"https://truthsocial.com/api/v1/accounts/{acct}/statuses?exclude_replies=true&limit=40"
+    st, raw = get(url, accept="application/json")
+    data = json.loads(raw)
+    out = []
+    for p in data:
+        rb = p.get("reblog")
+        body = rb or p
+        text = strip_html(body.get("content") or "")
+        out.append({
+            "src": src["id"], "id": f"truth:{p['id']}",
+            "link": p.get("url") or f"https://truthsocial.com/@{src['account']}/{p['id']}",
+            "title": "", "date": to_kst(p.get("created_at") or "") or "",
+            "text": cut(text, TRUTH_MAX), "media": not text and bool(body.get("media_attachments")),
+            "repost": bool(rb),
+        })
+    if not out:
+        raise ValueError("API returned no posts")
+    return out
+
+def fetch_truth(src):
+    errs = []
+    for name, fn in (("trumpstruth.org RSS", truth_from_archive_rss), ("truthsocial.com API", truth_from_api)):
+        try:
+            items = fn(src)
+            log(f"  truth source ok: {name} ({len(items)})")
+            return items, name
+        except Exception as e:
+            errs.append(f"{name}: {type(e).__name__}: {str(e)[:120]}")
+            log(f"  truth source failed: {errs[-1]}")
+    raise RuntimeError(" | ".join(errs))
+
+# ---------- main ----------
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="out")
+    ap.add_argument("--prev", default="")
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    here = os.path.dirname(os.path.abspath(__file__))
+    cfg = json.load(open(os.path.join(here, "sources.json"), encoding="utf-8"))["sources"]
+    prev = {}
+    if a.prev and os.path.exists(a.prev):
+        try:
+            prev = json.load(open(a.prev, encoding="utf-8"))
+        except Exception as e:
+            log("prev data unreadable:", e)
+    prev_items = prev.get("items", [])
+    prev_src = {s["id"]: s for s in prev.get("sources", [])}
+    now = dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M")
+
+    items, sources = [], []
+    for src in cfg:
+        log(f"[{src['id']}] {src['name']} ({src['kind']})")
+        old = [x for x in prev_items if x.get("src") == src["id"]]
+        meta = {k: src[k] for k in src if not k.startswith("_")}
+        try:
+            if src["kind"] == "naver":
+                new, via = fetch_naver(src), "Naver RSS"
+                meta["home"] = f"https://blog.naver.com/{src['blog']}"
+            elif src["kind"] == "rss":
+                new, via = fetch_rss(src)
+                meta["home"] = src.get("home", "")
+            elif src["kind"] == "truth":
+                new, via = fetch_truth(src)
+                meta["home"] = f"https://truthsocial.com/@{src['account']}"
+            else:
+                raise ValueError("unknown kind")
+            seen = {x["id"] for x in new}
+            merged = new + [x for x in old if x["id"] not in seen]
+            meta.update(ok=True, via=via, last_ok=now, fetched=len(new), error="")
+            log(f"  ok {len(new)} fetched, {len(merged)} kept")
+        except Exception as e:
+            merged = old
+            p = prev_src.get(src["id"], {})
+            meta.update(ok=False, via=p.get("via", ""), last_ok=p.get("last_ok", ""), fetched=0,
+                        error=f"{type(e).__name__}: {str(e)[:200]}", home=p.get("home", ""))
+            log(f"  FAILED -> keeping {len(old)} previous posts: {meta['error']}")
+        merged.sort(key=lambda x: x.get("date", ""), reverse=True)
+        merged = merged[:KEEP.get(src["kind"], 100)]
+        meta["count"] = len(merged)
+        meta["latest"] = merged[0]["date"] if merged else ""
+        items += merged
+        sources.append(meta)
+
+    items.sort(key=lambda x: x.get("date", ""), reverse=True)
+    data = {"updated": now, "sources": sources, "items": items}
+    json.dump(data, open(os.path.join(a.out, "data.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump({"updated": now, "ok": {s["id"]: s["ok"] for s in sources}},
+              open(os.path.join(a.out, "status.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    open(os.path.join(a.out, "log.txt"), "w", encoding="utf-8").write("\n".join(LOG) + "\n")
+    if not items:
+        log("no items at all"); sys.exit(1)
+
+if __name__ == "__main__":
+    main()

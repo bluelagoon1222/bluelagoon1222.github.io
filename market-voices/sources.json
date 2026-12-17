@@ -1,0 +1,12 @@
+{
+  "_note": "Add a person by copying one entry. kind naver = Naver blog (blog = the ID in blog.naver.com/ID); kind rss = any RSS/Atom feed (urls tried in order); kind truth = Truth Social. group decides the tab. Keep ids short, English letters only.",
+  "sources": [
+    {"id": "mer",    "group": "blog",   "kind": "naver", "blog": "ranto28", "name": "메르",     "desc": "메르의 세상읽기 — 경제·산업 이슈 해설"},
+    {"id": "tosoha", "group": "blog",   "kind": "naver", "blog": "tosoha1", "name": "농구천재", "desc": "농구천재의 블로그 — 송근용 슬기자산운용 CIO"},
+    {"id": "trump",  "group": "social", "kind": "truth", "account": "realDonaldTrump", "name": "트럼프", "desc": "Donald J. Trump · Truth Social"},
+    {"id": "sama",   "group": "social", "kind": "rss",   "name": "샘 올트먼", "desc": "Sam Altman 개인 블로그 (OpenAI CEO)",
+     "home": "https://blog.samaltman.com", "urls": ["https://blog.samaltman.com/posts.atom", "https://blog.samaltman.com/posts.rss"]},
+    {"id": "dario",  "group": "social", "kind": "rss",   "name": "다리오 아모데이", "desc": "Dario Amodei 에세이 (Anthropic CEO)",
+     "home": "https://www.darioamodei.com", "urls": ["https://www.darioamodei.com/feed.xml", "https://www.darioamodei.com/rss.xml", "https://www.darioamodei.com/feed"]}
+  ]
+}

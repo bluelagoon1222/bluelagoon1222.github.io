@@ -1,0 +1,53 @@
+name: Update MARKET VOICE CHECK
+
+# market-voices/ collector: Naver blog RSS + official blog feeds + Truth Social (Trump).
+# Runs every hour at :17 (GitHub's free scheduler may skip some slots; the next hour catches up).
+# Output is force-pushed as one commit to the orphan branch "market-voices-data";
+# the page reads it from raw.githubusercontent.com. The previous data.json is merged in,
+# so a source that fails keeps its last good posts.
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'market-voices/fetch_voices.py'
+      - 'market-voices/sources.json'
+      - '.github/workflows/market-voices.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: market-voices
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore previous data
+        run: |
+          mkdir -p cache
+          git fetch --depth 1 origin market-voices-data || true
+          git show origin/market-voices-data:data.json > cache/data.json 2>/dev/null || rm -f cache/data.json
+          ls -la cache
+      - name: Collect
+        run: python -u market-voices/fetch_voices.py --out out --prev cache/data.json
+      - name: Publish to market-voices-data branch
+        if: always() && hashFiles('out/data.json') != ''
+        run: |
+          cd out
+          git init -q -b market-voices-data
+          git config user.name "market-voices-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "voices $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" market-voices-data
