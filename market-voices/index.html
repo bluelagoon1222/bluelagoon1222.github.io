@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MARKET VOICE CHECK</title>
+<meta name="description" content="메르·농구천재 블로그와 트럼프·올트먼·애크먼 등 시장을 움직이는 인물의 새 글을 한국어 요약과 원문 링크로 모아 보기">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230B2D5B'/><path d='M24 34h52v26H48l-14 12V60H24z' fill='none' stroke='%23F37321' stroke-width='8' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="../etf-proposal/fonts/pretendard.css">
+<style>
+:root{
+  --orange:#F37321; --orange-soft:#FDE6D5; --orange-ink:#A3460B; --navy:#0B2D5B; --navy-soft:#DCE5F2;
+  --ink:#1B2230; --sub:#5B6475; --line:#E3E6EB; --band:#F4F6F9; --bg:#FFFFFF; --ok:#2E7D32; --bad:#C62828;
+  --font:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--band);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;
+  word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+header{background:var(--navy);color:#fff;padding:22px 0 18px;border-bottom:4px solid var(--orange)}
+header h1{margin:0;font-size:27px;font-weight:800;letter-spacing:.2px}
+header p{margin:4px 0 0;color:#C9D6EA;font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;font-size:13.5px;color:#C9D6EA}
+.meta b{color:#fff}
+.bar{position:sticky;top:0;z-index:5;background:var(--band);padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;font-weight:800;color:var(--sub);cursor:pointer;font-size:15px}
+.tab[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.people{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:4px;scrollbar-width:thin}
+.pchip{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px 5px 8px;cursor:pointer;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pchip[aria-pressed="true"]{border-color:var(--orange);background:var(--orange-soft);color:var(--orange-ink)}
+.pchip .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.pchip .dot.bad{background:var(--bad)} .pchip .dot.wait{background:#B0B7C3}
+.pchip small{color:var(--sub);font-weight:600}
+.search{margin-top:10px;width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
+.day{margin:22px 0 8px;font-size:14px;font-weight:800;color:var(--navy)}
+.post{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px}
+.post .top{display:flex;align-items:center;gap:10px}
+.av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;font-size:15px}
+.who{font-weight:800;color:var(--navy)} .who small{display:block;color:var(--sub);font-weight:500;font-size:12.5px;line-height:1.3}
+.time{margin-left:auto;font-size:13px;color:var(--sub);text-align:right;white-space:nowrap}
+.new{display:inline-block;background:var(--orange);color:#fff;border-radius:6px;font-size:11px;font-weight:800;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.ttl{margin:10px 0 4px;font-size:17px;font-weight:800;line-height:1.45}
+.ko{margin:8px 0 2px;font-size:16px}
+.orig{margin:6px 0 0;font-size:13.5px;color:var(--sub);white-space:pre-line}
+.orig.clip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.foot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:13.5px}
+.foot a{color:var(--orange-ink);font-weight:800;text-decoration:none}
+.foot a:hover{text-decoration:underline}
+.tag{background:var(--navy-soft);color:var(--navy);border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}
+.tag.ai{background:#EEF1F5;color:var(--sub)}
+.more{display:block;margin:16px auto 30px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:10px;padding:10px 24px;font-weight:800;cursor:pointer}
+.empty{text-align:center;color:var(--sub);padding:40px 0}
+.status{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:24px 0 40px;font-size:14px}
+.status h2{margin:0 0 8px;font-size:16px;color:var(--navy)}
+.status table{width:100%;border-collapse:collapse}
+.status td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}
+.status td:first-child{font-weight:800;white-space:nowrap}
+.st-ok{color:var(--ok);font-weight:800}.st-bad{color:var(--bad);font-weight:800}.st-wait{color:var(--sub);font-weight:800}
+.note{color:var(--sub);font-size:13px;margin-top:10px}
+@media (max-width:560px){header h1{font-size:23px}.ttl{font-size:16px}.time{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>MARKET VOICE CHECK</h1>
+    <p>경제 블로거와 시장을 움직이는 인물의 새 글을 한국어 요약으로 한곳에서</p>
+    <div class="meta"><span>마지막 갱신 <b id="upd">—</b></span><span>매시간 자동 갱신</span><span id="cnt"></span></div>
+  </div>
+</header>
+<div class="bar"><div class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-g="all" aria-selected="true">전체</button>
+    <button class="tab" role="tab" data-g="blog" aria-selected="false">경제 블로그</button>
+    <button class="tab" role="tab" data-g="social" aria-selected="false">글로벌 리더·소셜</button>
+  </div>
+  <div class="people" id="people"></div>
+  <input class="search" id="q" type="search" placeholder="제목·내용 검색 (예: 반도체, tariff, 금리)">
+</div></div>
+<main class="wrap">
+  <div id="list"><div class="empty">불러오는 중…</div></div>
+  <button class="more" id="more" hidden>더 보기</button>
+  <section class="status" id="status"></section>
+</main>
+<script>
+const RAW = "https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/market-voices-data/data.json";
+const COLORS = ["#0B2D5B","#F37321","#2E7D32","#6A1B9A","#00838F","#C62828","#5D4037","#283593","#AD1457","#455A64","#EF6C00","#1565C0"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let DATA = null, SRC = {}, G = "all", PERSON = "", SHOW = 40;
+
+function kstNow(){ return new Date(Date.now() + 9*3600e3).toISOString().slice(0,16).replace("T"," "); }
+function dayLabel(d){
+  const today = kstNow().slice(0,10);
+  const y = new Date(Date.parse(today+"T00:00:00Z") - 864e5).toISOString().slice(0,10);
+  const wd = "일월화수목금토"[new Date(d+"T00:00:00Z").getUTCDay()];
+  return (d === today ? "오늘 · " : d === y ? "어제 · " : "") + d.replace(/-/g,".") + ` (${wd})`;
+}
+function ago(d){
+  const m = (Date.parse(kstNow().replace(" ","T")+":00Z") - Date.parse(d.replace(" ","T")+":00Z"))/6e4;
+  if (m < 1) return "방금"; if (m < 60) return Math.round(m)+"분 전"; if (m < 1440) return Math.floor(m/60)+"시간 전";
+  return d.slice(11);
+}
+function stState(s){ return s.ok ? "ok" : s.pending ? "wait" : "bad"; }
+
+function renderPeople(){
+  const list = DATA.sources.filter(s => G === "all" || s.group === G);
+  $("people").innerHTML = `<button class="pchip" data-p="" aria-pressed="${!PERSON}">전체 인물</button>` +
+    list.map(s => `<button class="pchip" data-p="${esc(s.id)}" aria-pressed="${PERSON===s.id}" title="${esc(s.desc)}">
+      <span class="dot ${stState(s)==="ok"?"":stState(s)}"></span>${esc(s.name)} <small>${s.count||0}</small></button>`).join("");
+}
+function filtered(){
+  const q = $("q").value.trim().toLowerCase();
+  return DATA.items.filter(it => {
+    const s = SRC[it.src]; if (!s) return false;
+    if (G !== "all" && s.group !== G) return false;
+    if (PERSON && it.src !== PERSON) return false;
+    if (q && !((it.title||"")+" "+(it.text||"")+" "+(it.ko||"")+" "+s.name).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+function card(it){
+  const s = SRC[it.src], ko = s.lang === "ko";
+  const fresh = (Date.parse(kstNow().replace(" ","T")+":00Z") - Date.parse((it.date||"2000-01-01 00:00").replace(" ","T")+":00Z")) < 864e5;
+  let body = "";
+  if (it.title) body += `<div class="ttl">${esc(it.title)}</div>`;
+  if (!ko && it.ko) body += `<div class="ko">${esc(it.ko)}</div>`;
+  if (it.text) body += `<div class="orig ${(!ko && it.ko) ? "clip" : ""}">${esc(it.text)}</div>`;
+  else if (it.media) body += `<div class="orig">(사진·영상만 있는 게시물)</div>`;
+  const label = s.kind === "truth" ? "트루스소셜 원문 보기 ↗" : s.kind === "x" ? "X 원문 보기 ↗" : "원문 보기 ↗";
+  return `<article class="post">
+    <div class="top"><span class="av" style="background:${s.color}">${esc(s.name.slice(0,1))}</span>
+      <span class="who">${esc(s.name)}<small>${esc(s.desc)}</small></span>
+      <span class="time">${esc(ago(it.date||""))}${fresh?'<span class="new">NEW</span>':""}</span></div>
+    ${body}
+    <div class="foot"><a href="${esc(it.link)}" target="_blank" rel="noopener">${label}</a>
+      ${it.cat ? `<span class="tag">${esc(it.cat)}</span>` : ""}
+      ${(!ko && it.ko) ? `<span class="tag ai">AI 번역 요약 · 원문 확인 권장</span>` : ""}</div>
+  </article>`;
+}
+function render(){
+  renderPeople();
+  const items = filtered(), shown = items.slice(0, SHOW);
+  let html = "", last = "";
+  shown.forEach(it => { const d = (it.date||"").slice(0,10); if (d !== last){ html += `<div class="day">${esc(dayLabel(d))}</div>`; last = d; } html += card(it); });
+  $("list").innerHTML = html || `<div class="empty">조건에 맞는 글이 없습니다.</div>`;
+  $("more").hidden = items.length <= SHOW;
+  $("cnt").textContent = `글 ${DATA.items.length}건 · ${DATA.sources.length}명`;
+}
+function renderStatus(){
+  $("status").innerHTML = `<h2>출처별 수집 상태</h2><table>` + DATA.sources.map(s => {
+    const st = stState(s);
+    const txt = st === "ok" ? `<span class="st-ok">정상</span> · 최근 글 ${esc(s.latest||"—")}`
+      : st === "wait" ? `<span class="st-wait">연결 대기</span> · X가 무료 자동 수집을 막아 유료 API 키가 있어야 합니다`
+      : `<span class="st-bad">이번 회차 실패</span> · 직전 자료 유지 (마지막 성공 ${esc(s.last_ok||"—")})`;
+    return `<tr><td>${esc(s.name)}</td><td>${txt}<br><small style="color:var(--sub)">${esc(s.desc)}${s.home?` · <a href="${esc(s.home)}" target="_blank" rel="noopener">채널 열기 ↗</a>`:""}</small></td></tr>`;
+  }).join("") + `</table><div class="note">블로그는 제목과 앞부분 몇 줄만 보여 줍니다(저작권). 영어 글은 AI가 한국어로 요약한 것이라 숫자·인용은 원문으로 한 번 더 확인해 주세요. 트럼프 게시물은 공개 아카이브(trumpstruth.org) 피드를 통해 받습니다.</div>`;
+}
+document.querySelector(".tabs").addEventListener("click", e => {
+  const b = e.target.closest(".tab"); if (!b) return;
+  G = b.dataset.g; PERSON = ""; SHOW = 40;
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t === b));
+  render();
+});
+$("people").addEventListener("click", e => { const b = e.target.closest(".pchip"); if (!b) return; PERSON = b.dataset.p; SHOW = 40; render(); });
+$("q").addEventListener("input", () => { SHOW = 40; render(); });
+$("more").addEventListener("click", () => { SHOW += 40; render(); });
+fetch(RAW + "?t=" + Date.now()).then(r => r.json()).then(d => {
+  DATA = d; d.sources.forEach((s, i) => { s.color = COLORS[i % COLORS.length]; SRC[s.id] = s; });
+  $("upd").textContent = d.updated + " (KST)";
+  render(); renderStatus();
+}).catch(() => { $("list").innerHTML = `<div class="empty">자료를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>`; });
+</script>
+</body>
+</html>

@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: write
+  models: read
 
 concurrency:
   group: market-voices
@@ -40,6 +41,9 @@ jobs:
           git show origin/market-voices-data:data.json > cache/data.json 2>/dev/null || rm -f cache/data.json
           ls -la cache
       - name: Collect
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
         run: python -u market-voices/fetch_voices.py --out out --prev cache/data.json
       - name: Publish to market-voices-data branch
         if: always() && hashFiles('out/data.json') != ''
