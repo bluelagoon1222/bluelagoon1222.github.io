@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MARKET VOICE CHECK</title>
+<title>BIG VOICES CHECK</title>
 <meta name="description" content="메르·농구천재 블로그와 트럼프·올트먼·애크먼 등 시장을 움직이는 인물의 새 글을 한국어 요약과 원문 링크로 모아 보기">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230B2D5B'/><path d='M24 34h52v26H48l-14 12V60H24z' fill='none' stroke='%23F37321' stroke-width='8' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="../etf-proposal/fonts/pretendard.css">
@@ -66,7 +66,7 @@ header p{margin:4px 0 0;color:#C9D6EA;font-size:15px}
 <body>
 <header>
   <div class="wrap">
-    <h1>MARKET VOICE CHECK</h1>
+    <h1>BIG VOICES CHECK</h1>
     <p>경제 블로거와 시장을 움직이는 인물의 새 글을 한국어 요약으로 한곳에서</p>
     <div class="meta"><span>마지막 갱신 <b id="upd">—</b></span><span>매시간 자동 갱신</span><span id="cnt"></span></div>
   </div>
@@ -86,6 +86,7 @@ header p{margin:4px 0 0;color:#C9D6EA;font-size:15px}
   <section class="status" id="status"></section>
 </main>
 <script>
+// 작업용 제목: BIG VOICES CHECK (최종 제목 확정 시 h1·title만 바꾸면 됨)
 const RAW = "https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/market-voices-data/data.json";
 const COLORS = ["#0B2D5B","#F37321","#2E7D32","#6A1B9A","#00838F","#C62828","#5D4037","#283593","#AD1457","#455A64","#EF6C00","#1565C0"];
 const $ = id => document.getElementById(id);
@@ -94,12 +95,14 @@ let DATA = null, SRC = {}, G = "all", PERSON = "", SHOW = 40;
 
 function kstNow(){ return new Date(Date.now() + 9*3600e3).toISOString().slice(0,16).replace("T"," "); }
 function dayLabel(d){
+  if (!d) return "날짜 표시 없음 (사이트 연결 전 글)";
   const today = kstNow().slice(0,10);
   const y = new Date(Date.parse(today+"T00:00:00Z") - 864e5).toISOString().slice(0,10);
   const wd = "일월화수목금토"[new Date(d+"T00:00:00Z").getUTCDay()];
   return (d === today ? "오늘 · " : d === y ? "어제 · " : "") + d.replace(/-/g,".") + ` (${wd})`;
 }
 function ago(d){
+  if (!d) return "";
   const m = (Date.parse(kstNow().replace(" ","T")+":00Z") - Date.parse(d.replace(" ","T")+":00Z"))/6e4;
   if (m < 1) return "방금"; if (m < 60) return Math.round(m)+"분 전"; if (m < 1440) return Math.floor(m/60)+"시간 전";
   return d.slice(11);

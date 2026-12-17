@@ -208,9 +208,17 @@ def fetch_page(src, prev_by_id, now):
         if link in seen or len(title) < 4:
             continue
         seen.add(link)
+        if src.get("title_re") and not re.search(src["title_re"], title):
+            continue
         old = prev_by_id.get(link)
+        if old and old.get("seen"):
+            date, seen = old["date"], old["seen"]
+        elif old or not prev_by_id:
+            date, seen = "", "init"     # already there when we started watching: date unknown
+        else:
+            date, seen = now, now       # appeared since the last run
         out.append({"src": src["id"], "id": link, "link": link, "title": cut(title, 140),
-                    "date": old["date"] if old else now, "text": ""})
+                    "date": date, "seen": seen, "text": ""})
     if not out:
         raise ValueError("no article links found")
     return out
@@ -273,8 +281,17 @@ def ask_model(posts):
     req = urllib.request.Request(MODEL_URL, data=json.dumps(body).encode(), method="POST",
                                  headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json", "User-Agent": UA})
     with urllib.request.urlopen(req, timeout=90) as r:
-        res = json.loads(r.read())
-    txt = res["choices"][0]["message"]["content"]
+        rawres = r.read()
+    try:
+        res = json.loads(rawres)
+        txt = res["choices"][0]["message"]["content"] or ""
+    except Exception:
+        raise RuntimeError("model reply not JSON: " + rawres[:200].decode("utf-8", "replace"))
+    txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt.strip())
+    try:
+        json.loads(txt)
+    except Exception:
+        raise RuntimeError("model content not JSON: " + txt[:200])
     return {int(x["i"]): str(x["ko"]).strip() for x in json.loads(txt).get("items", []) if str(x.get("ko", "")).strip()}
 
 def translate(items, prev_by_id, cfg):

@@ -68,25 +68,13 @@
   {
    "id": "bessent",
    "group": "social",
-   "kind": "rss",
+   "kind": "page",
    "name": "스콧 베선트",
-   "desc": "미 재무부 보도자료 (재무장관 Scott Bessent 발언·성명)",
+   "desc": "미 재무부 보도자료 중 베선트 장관 발언·성명",
    "home": "https://home.treasury.gov/news/press-releases",
-   "urls": [
-    "https://home.treasury.gov/news/press-releases/feed",
-    "https://home.treasury.gov/rss.xml"
-   ]
-  },
-  {
-   "id": "burry",
-   "group": "social",
-   "kind": "rss",
-   "name": "마이클 버리",
-   "desc": "Michael Burry · Substack 'Cassandra Unchained' (유료 글은 미리보기만)",
-   "home": "https://michaeljburry.substack.com",
-   "urls": [
-    "https://michaeljburry.substack.com/feed"
-   ]
+   "page": "https://home.treasury.gov/news/press-releases",
+   "link_re": "/news/press-releases/[a-z]{2}\\d+",
+   "title_re": "(?i)bessent"
   },
   {
    "id": "nvidia",
@@ -99,6 +87,24 @@
     "https://nvidianews.nvidia.com/releases.xml",
     "https://blogs.nvidia.com/feed/"
    ]
+  },
+  {
+   "id": "marks",
+   "group": "social",
+   "kind": "page",
+   "name": "하워드 막스",
+   "desc": "Howard Marks 메모 (오크트리 캐피털)",
+   "home": "https://www.oaktreecapital.com/insights/memos",
+   "page": "https://www.oaktreecapital.com/insights/memos",
+   "link_re": "/insights/memo(s)?/[a-z0-9-]+"
+  },
+  {
+   "id": "dalio",
+   "group": "social",
+   "kind": "x",
+   "handle": "RayDalio",
+   "name": "레이 달리오",
+   "desc": "Ray Dalio · X (브리지워터 창업자)"
   }
  ]
 }
