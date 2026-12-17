@@ -245,10 +245,23 @@ details.gc[open] summary{border-bottom:1px solid var(--line)}
   .qrm-card{padding:18px 16px 14px}
 }
 @media (prefers-reduced-motion:reduce){.qrm,.qrm-card{transition:none}}
+/* ===== 새로고침 버튼 (2026-12-18) ===== */
+.refrow{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.refresh{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.45);
+  background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.refresh svg{width:18px;height:18px}
+.refresh:hover{background:rgba(255,255,255,.2)}
+.refresh:disabled{opacity:.7;cursor:default}
+.refresh.spin svg{animation:refspin .8s linear infinite}
+@keyframes refspin{to{transform:rotate(360deg)}}
+.refmsg{font-size:13.5px;font-weight:700;color:#F7A267}
+@media (max-width:820px){.refrow{margin:-14px 0 12px}.refresh{height:42px;font-size:15.5px}}
+@media (prefers-reduced-motion:reduce){.refresh.spin svg{animation:none}}
+
 </style>
-<link rel="manifest" href="/manifest.json?v=6"><!-- HUB_VERSION=6: keep ?v= in sync with VERSION in sw.js -->
+<link rel="manifest" href="/manifest.json?v=7"><!-- HUB_VERSION=7: keep ?v= in sync with VERSION in sw.js -->
 <meta name="theme-color" content="#0B2D5B">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon-v3.png?v=6">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon-v3.png?v=7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SJ Desk">
@@ -272,6 +285,7 @@ details.gc[open] summary{border-bottom:1px solid var(--line)}
     </svg>
     <div class="wrap hero-in"><span class="today-visits" aria-label="오늘 방문자 수" hidden></span>
       <button class="qrthumb qrOpen" type="button" aria-label="앱 설치 QR 크게 보기"><img src="/icons/qr-install.png" alt="">앱 설치 QR</button>
+      <div class="refrow"><button class="refresh" id="hardRefresh" type="button" aria-label="최신 버전으로 새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>새로고침</span></button><span class="refmsg" id="refMsg" role="status"></span></div>
       <div class="eyebrow">Private Banker · Market Intelligence</div>
       <h1><span class="sj">SJ</span> Market Desk</h1>
       <p class="lead"><b>승진 PB</b>의 투자 데스크 — 시장·수급·상품을 한곳에서</p>
@@ -648,9 +662,39 @@ route();
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    navigator.serviceWorker.register('/sw.js', { scope: '/' })
+      .then(function (r) { r.update().catch(function () {}); }).catch(function () {});
   });
 }
+// 새로고침 버튼: 저장된 옛 화면(캐시)을 지우고 최신 버전을 다시 받아 옵니다.
+(function () {
+  var u = new URL(location.href);
+  if (u.searchParams.has('r')) {
+    u.searchParams.delete('r');
+    history.replaceState(null, '', u.pathname + u.search + u.hash);
+    var m = document.getElementById('refMsg');
+    if (m) { m.textContent = '최신으로 바뀌었습니다'; setTimeout(function () { m.textContent = ''; }, 4000); }
+  }
+  var b = document.getElementById('hardRefresh');
+  if (!b) return;
+  b.addEventListener('click', async function () {
+    b.disabled = true; b.classList.add('spin');
+    b.querySelector('span').textContent = '불러오는 중…';
+    try {
+      if ('caches' in window) {
+        var ks = await caches.keys();
+        await Promise.all(ks.map(function (k) { return caches.delete(k); }));
+      }
+      if (navigator.serviceWorker) {
+        var rs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(rs.map(function (r) { return r.update().catch(function () {}); }));
+      }
+    } catch (e) {}
+    var t = new URL(location.href);
+    t.searchParams.set('r', Date.now());
+    location.replace(t.toString());
+  });
+})();
 </script>
 <!-- sj-tour: 사용법 안내 (공용 /tour/tour.js) -->
 <script>
@@ -681,7 +725,7 @@ site:{label:'사이트 보기',steps:[
 {sel:'#fr',k:'사이트',h:'각 사이트 안내',p:'이 안내를 닫으면 사이트 자체 안내가 이어서 나옵니다. 각 사이트에도 [? 사용법] 버튼이 있어 그 화면 안내를 다시 볼 수 있습니다.'}
 ]}}};
 </script>
-<script src="/tour/tour.js?v=6" defer></script>
+<script src="/tour/tour.js?v=7" defer></script>
 <!-- /sj-tour -->
 <!-- today visits --><script src="/visits.js?v=2" defer></script>
 </body>

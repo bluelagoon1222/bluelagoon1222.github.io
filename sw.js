@@ -1,12 +1,16 @@
 // SJ Market Desk service worker
-// Strategy: navigation requests are stale-while-revalidate (serve the cached page
-// immediately, refresh it in the background); other same-origin GETs stay
-// network-first and fall back to the last saved copy when offline.
+// Strategy (v7, 2026-12-18): every navigation, the hub shell included, is network-first
+// with a short timeout and falls back to the last saved copy when offline or slow.
+// Other same-origin GETs stay network-first and fall back to the saved copy offline.
+// v6 bug fixed here: the app launches at /?source=pwa; the refreshed copy was saved under
+// that URL, but cache.match(..., {ignoreSearch:true}) returned the install-time '/' entry
+// first, so the installed app kept showing the page as it was when sw.js last changed.
+// Shell pages are now saved under their bare path, so one key per page.
 // Single version source: bump VERSION when any precached file changes. The cache
 // name and the ?v= query strings below all derive from this one value, so the
 // manifest v3 / icons v3 / SW cache v4 / tour.js v2 drift cannot recur.
 // NOTE: icon filenames keep their own "-v3" suffix; that is the file name, not the hub version.
-const VERSION = '6';
+const VERSION = '7';
 const CACHE = 'sj-desk-v' + VERSION;
 const QS = '?v=' + VERSION;
 const MAX_ITEMS = 80;
@@ -32,11 +36,22 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    const old = keys.filter((k) => k !== CACHE);
+    await Promise.all(old.map((k) => caches.delete(k)));
+    await self.clients.claim();
+    // Upgrading from an older version: reload open hub pages once so a stale copy
+    // already on screen (e.g. an installed app resumed from memory) is replaced now.
+    if (old.length) {
+      const wins = await self.clients.matchAll({ type: 'window' });
+      for (const c of wins) {
+        if (c.frameType !== 'top-level') continue;
+        const p = new URL(c.url).pathname;
+        if (p === '/' || p === '/index.html') c.navigate(c.url).catch(() => {});
+      }
+    }
+  })());
 });
 
 async function trim(cache) {
@@ -76,17 +91,21 @@ self.addEventListener('fetch', (e) => {
   }
 
   if (req.mode === 'navigate') {
-    // Stale-while-revalidate: cached page first, network refresh in the background.
+    // Hub shell: network-first with a 4-second timeout; saved under its bare path.
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
+      const key = url.origin + (url.pathname === '/index.html' ? '/' : url.pathname);
       const network = fetch(req, { cache: 'no-store' }).then((res) => {
-        if (res && res.ok) cache.put(req, res.clone()).then(() => trim(cache)).catch(() => {});
+        if (res && res.ok) cache.put(key, res.clone()).then(() => trim(cache)).catch(() => {});
         return res;
       }).catch(() => null);
-      const hit = await cache.match(req, { ignoreSearch: true });
+      const timeout = new Promise((r) => setTimeout(() => r(null), 4000));
+      const res = await Promise.race([network, timeout]);
+      if (res && res.ok) return res;
+      const hit = await cache.match(key);
       if (hit) return hit;
-      const res = await network;
-      if (res) return res;
+      const late = await network;
+      if (late) return late;
       const off = await cache.match('/offline.html');
       if (off) return off;
       return new Response('', { status: 504, statusText: 'Offline' });
