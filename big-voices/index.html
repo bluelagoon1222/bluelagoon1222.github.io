@@ -78,6 +78,10 @@ header p{margin:4px 0 0;color:#C9D6EA;font-size:15px}
 .listen .big{border:0;background:var(--orange);color:#fff;border-radius:12px;padding:10px 18px;font-weight:900;font-size:16px;cursor:pointer}
 .lang{display:inline-flex;border:1.5px solid var(--navy);border-radius:10px;overflow:hidden}.lang button{border:0;background:#fff;color:var(--navy);font-weight:800;padding:9px 12px;cursor:pointer;font-size:14.5px}.lang button[aria-pressed="true"]{background:var(--navy);color:#fff}
 .listen small{color:var(--sub);font-size:13px}
+.voice{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px;font-size:14px;font-weight:700;color:var(--navy)}
+.voice label{display:inline-flex;align-items:center;gap:6px}
+.voice select{max-width:230px;border:1.5px solid var(--line);border-radius:10px;padding:7px 8px;background:#fff;font:inherit;font-size:14px;color:var(--ink)}
+.voice [hidden]{display:none}
 .player{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--navy);color:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.18)}
 .player .wrap{display:flex;align-items:center;gap:8px}
 .player .now{flex:1;min-width:0;font-size:14.5px;line-height:1.35;overflow:hidden}
@@ -107,6 +111,11 @@ body.has-player main{padding-bottom:90px}
   <input class="search" id="q" type="search" placeholder="제목·내용 검색 (예: 반도체, 관세, 금리)">
   <div class="listen"><button class="big" id="playAll" type="button">🔊 순서대로 듣기</button>
     <span class="lang" role="group" aria-label="영어 글 듣기 언어"><button type="button" data-l="ko" aria-pressed="true">한국어 요약</button><button type="button" data-l="en" aria-pressed="false">English 원문</button></span><small>지금 보이는 글을 위에서부터 읽어 줍니다. 영어 글은 한국어 요약 또는 영어 원문 중 고를 수 있고, 한국 블로그는 늘 한국어입니다. 운전 중에는 화면을 켜 두세요.</small></div>
+  <div class="voice" id="voiceRow">
+    <label>목소리 높이 <select id="vPitch" aria-label="목소리 높이"><option value="0.6">아주 낮게</option><option value="0.8" selected>낮게</option><option value="1">보통</option></select></label>
+    <label id="vKoWrap" hidden>한국어 목소리 <select id="vKo" aria-label="한국어 목소리"></select></label>
+    <label id="vEnWrap" hidden>영어 목소리 <select id="vEn" aria-label="영어 목소리"></select></label>
+  </div>
 </div></div>
 <main class="wrap">
   <div id="list"><div class="empty">불러오는 중…</div></div>
@@ -248,9 +257,31 @@ let LANG = "ko";
 try { LANG = localStorage.getItem("bvLang") || "ko"; } catch(e) {}
 let Q = [], QI = 0, CHUNKS = [], CI = 0, PAUSED = false, LOCK = null;
 try { $("pRate").value = localStorage.getItem("bvRate") || "1"; } catch(e) {}
-function voiceFor(lang){
+/* 목소리: 기기에 남성 음성이 있으면 남성 우선, 없으면 기본 음성을 낮은 높이로 */
+const MALE = /\bmale\b|남성|남자|injoon|hyunsu|minsu|jinho|bongjin|gookmin|seungjoo|david|\bmark\b|\bguy\b|davis|andrew|brian|christopher|eric|roger|steffan|daniel|\balex\b|fred|aaron|arthur|\btom\b|ryan|james|jason|tony|ralph|\blee\b|reed|rocko|grandpa/i;
+const FEMALE = /female|여성|여자|yuna|sora|heami|sunhi|jimin|seoyeon|yujin|zira|aria|jenny|samantha|susan|hazel|karen|moira|tessa|victoria|serena|\bava\b|allison|emma|michelle|libby|sonia|catherine|fiona|kathy|nicky|shelley|sandy|flo|grandma/i;
+function voicesFor(lang){
   const vs = TTS ? TTS.getVoices() : [];
-  return vs.find(v => v.lang && v.lang.replace("_","-").toLowerCase().startsWith(lang)) || null;
+  return vs.filter(v => v.lang && v.lang.replace("_","-").toLowerCase().startsWith(lang));
+}
+const isMale = v => MALE.test(v.name) && !FEMALE.test(v.name);
+function voiceFor(lang){
+  const vs = voicesFor(lang); if (!vs.length) return null;
+  let saved = ""; try { saved = localStorage.getItem("bvVoice_" + lang) || ""; } catch(e) {}
+  return (saved && vs.find(v => v.name === saved)) || vs.find(isMale) || vs.find(v => v.default) || vs[0];
+}
+function fillVoices(){
+  [["ko","vKo","vKoWrap"],["en","vEn","vEnWrap"]].forEach(([lang, id, wrap]) => {
+    const vs = voicesFor(lang), sel = $(id);
+    $(wrap).hidden = vs.length < 2;
+    let saved = ""; try { saved = localStorage.getItem("bvVoice_" + lang) || ""; } catch(e) {}
+    sel.innerHTML = `<option value="">자동 (남성 우선)</option>` + vs.map(v =>
+      `<option value="${esc(v.name)}"${v.name === saved ? " selected" : ""}>${esc(v.name.replace(/^Microsoft |^Google /, ""))}${isMale(v) ? " · 남성" : ""}</option>`).join("");
+  });
+}
+function pitchFor(v){
+  const p = parseFloat($("vPitch").value) || 0.8;
+  return (v && isMale(v)) ? Math.min(1, p + 0.15) : p;   // 남성 음성은 조금만 낮춤
 }
 function speechOf(it){
   const s = SRC[it.src], when = it.date ? it.date.slice(5,10).replace("-","월 ") + "일" : "";
@@ -294,6 +325,7 @@ function speakChunk(){
   const c = CHUNKS[CI], u = new SpeechSynthesisUtterance(c.t);
   u.lang = c.l === "ko" ? "ko-KR" : "en-US";
   const v = voiceFor(c.l); if (v) u.voice = v;
+  u.pitch = pitchFor(v);
   u.rate = parseFloat($("pRate").value) || 1;
   u.onend = () => { if (u._skip) return; CI++; speakChunk(); };
   u.onerror = e => { if (e.error === "interrupted" || e.error === "canceled") return; CI++; speakChunk(); };
@@ -344,7 +376,12 @@ if ("mediaSession" in navigator) try {
   navigator.mediaSession.setActionHandler("play", () => { if (PAUSED) $("pPause").click(); });
 } catch(e) {}
 document.addEventListener("visibilitychange", async () => { if (!document.hidden && Q.length && "wakeLock" in navigator) try { LOCK = await navigator.wakeLock.request("screen"); } catch(e) {} });
-if (TTS) { TTS.getVoices(); TTS.onvoiceschanged = () => TTS.getVoices(); }
+if (TTS) { TTS.getVoices(); fillVoices(); TTS.onvoiceschanged = fillVoices; setTimeout(fillVoices, 800); }
+try { $("vPitch").value = localStorage.getItem("bvPitch") || "0.8"; } catch(e) {}
+function voiceChanged(){ if (Q.length && !PAUSED) { if (CUR) CUR._skip = true; TTS.cancel(); speakChunk(); } }
+$("vPitch").addEventListener("change", () => { try { localStorage.setItem("bvPitch", $("vPitch").value); } catch(e) {} voiceChanged(); });
+$("vKo").addEventListener("change", () => { try { localStorage.setItem("bvVoice_ko", $("vKo").value); } catch(e) {} voiceChanged(); });
+$("vEn").addEventListener("change", () => { try { localStorage.setItem("bvVoice_en", $("vEn").value); } catch(e) {} voiceChanged(); });
 
 fetch(RAW + "?t=" + Date.now()).then(r => r.json()).then(d => {
   DATA = d; d.sources.forEach((s, i) => { s.color = COLORS[i % COLORS.length]; SRC[s.id] = s; });

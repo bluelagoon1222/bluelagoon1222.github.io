@@ -308,22 +308,31 @@ def ask_model(posts):
     gk, ak = os.environ.get("GEMINI_API_KEY", "").strip(), os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if gk:
         models = [os.environ["GEMINI_MODEL"]] if os.environ.get("GEMINI_MODEL") else \
-            (GEM_OK or ["gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-flash-latest"])
+            (GEM_OK or ["gemini-flash-lite-latest", "gemini-flash-latest"])
         errs = []
         for model in models:
-            try:
-                res = post_json(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                                {"systemInstruction": {"parts": [{"text": SYS}]}, "contents": [{"role": "user", "parts": [{"text": lines}]}],
-                                 "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"}},
-                                {"x-goog-api-key": gk})
-                txt = res["candidates"][0]["content"]["parts"][0]["text"]
-                if not GEM_OK:
-                    GEM_OK.append(model); log(f"  gemini model ok: {model}")
-                break
-            except urllib.error.HTTPError as e:
-                errs.append(f"{model} HTTP {e.code} {e.read()[:160]!r}")
-                if e.code == 429:
-                    raise RuntimeError("429 " + " | ".join(errs))
+            res = None
+            for attempt in range(4):
+                try:
+                    res = post_json(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                                    {"systemInstruction": {"parts": [{"text": SYS}]}, "contents": [{"role": "user", "parts": [{"text": lines}]}],
+                                     "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"}},
+                                    {"x-goog-api-key": gk})
+                    break
+                except urllib.error.HTTPError as e:
+                    errs.append(f"{model} HTTP {e.code} {e.read()[:160]!r}")
+                    if e.code == 429:
+                        raise RuntimeError("429 " + " | ".join(errs))
+                    if e.code in (500, 502, 503, 504) and attempt < 3:
+                        time.sleep(15 * (attempt + 1))   # busy model: wait and retry the same one
+                        continue
+                    break   # 404 (model gone) or still busy: try the next model
+            if res is None:
+                continue
+            txt = res["candidates"][0]["content"]["parts"][0]["text"]
+            if not GEM_OK:
+                GEM_OK.append(model); log(f"  gemini model ok: {model}")
+            break
         else:
             raise RuntimeError(" | ".join(errs))
     elif ak:
