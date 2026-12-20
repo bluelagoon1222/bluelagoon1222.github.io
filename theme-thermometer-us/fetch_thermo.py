@@ -57,7 +57,7 @@ NAMES = {
  "BILI":"Bilibili","YUMC":"Yum China","NIO":"NIO","LI":"Li Auto","XPEV":"XPeng",
 }
 MARKET = ["SPY", "^VIX", "^VIX3M", "DX-Y.NYB", "HYG", "IEF", "TLT"]  # HYG/IEF/TLT: CNN-style fear & greed
-FRED = ["DGS2", "DFF", "DFII10", "WALCL", "RRPONTSYD", "WTREGEN"]
+FRED = ["DGS2", "DFF", "DFII10", "WALCL", "RRPONTSYD", "WTREGEN", "DGS10"]  # DGS10: shadow model only
 COMPONENTS = [  # id, Korean name, note, greed-direction text
  ("vix",     "VIX (변동성지수)",            "S&P500 옵션의 30일 변동성. 낮을수록 시장이 안심", "낮을수록 점수↑"),
  ("vixterm", "VIX ÷ VIX3M",                 "1 이상이면 단기 공포가 장기보다 큼(공포 극대)", "낮을수록 점수↑"),
@@ -388,6 +388,19 @@ def main():
                       "dff": rnd(FR.DFF.dropna().iloc[-1], 2), "dfii10": rnd(FR.DFII10.dropna().iloc[-1], 2),
                       "dxy": rnd(P["DX-Y.NYB"].dropna().iloc[-1], 2), "vix": rnd(P["^VIX"].dropna().iloc[-1], 2),
                       "vix3m": rnd(P["^VIX3M"].dropna().iloc[-1], 2)}
+    # Shadow model (2026-12-20, parallel run): logged for the weekly check, not shown on the page.
+    try:
+        import shadow_model as SM
+        sidx = {"ALL": P.SPY, **{b["id"]: idx[b["id"]] for b in BASKETS}}
+        smem = {b["id"]: P[b["members"]].notna().sum(axis=1) for b in BASKETS}
+        SH = SM.run(G, P, FR, sidx, smem, pr).loc[:last]
+        sl = SH.index.max(); HS = SH.loc[hist_from:sl].round(1)
+        data["shadow"] = {"model": SM.MODEL, "date": str(sl.date()), "horizon": SM.H,
+                          "themes": {k: {"p": rnd(SH[k][sl]), "stage": SM.stage(SH[k][sl])} for k in SH.columns},
+                          "hist": {"d": [str(d.date()) for d in HS.index], **{k: [rnd(v) for v in HS[k]] for k in HS.columns}}}
+        log("shadow", sl.date(), SH.loc[sl].round(1).to_dict())
+    except Exception as e:
+        log("shadow model failed (page unaffected):", repr(e))
     with open(os.path.join(a.out, "data.json"), "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, separators=(",", ":"))
     log("wrote", os.path.join(a.out, "data.json"))

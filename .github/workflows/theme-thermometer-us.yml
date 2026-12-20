@@ -60,7 +60,7 @@ jobs:
 
       - name: Install dependencies
         if: steps.fresh.outputs.skip != 'true'
-        run: pip install -q curl_cffi pandas numpy
+        run: pip install -q curl_cffi pandas numpy scikit-learn
 
       - name: Build
         if: steps.fresh.outputs.skip != 'true'

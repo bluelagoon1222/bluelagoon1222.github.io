@@ -36,6 +36,31 @@ def main():
             w.writeheader()
         w.writerows(new)
     print(f"logged {len(new)} rows for {m['priceDate']}")
+    log_shadow(d, logdir)
+
+
+SHADOW_COLS = ["date", "logged_kst", "model", "theme", "p", "stage"]
+
+
+def log_shadow(d, logdir):
+    """Shadow model (not shown on the page) -> signals_shadow.csv, same skip rule."""
+    sh = d.get("shadow")
+    if not sh:
+        print("no shadow block"); return
+    path = os.path.join(logdir, "signals_shadow.csv")
+    seen = set()
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            seen = {(r["date"], r["theme"]) for r in csv.DictReader(fh)}
+    rows = [{"date": sh["date"], "logged_kst": d["meta"]["updatedKST"], "model": sh["model"], "theme": t,
+             "p": v["p"], "stage": v["stage"]} for t, v in sh["themes"].items() if (sh["date"], t) not in seen]
+    first = not os.path.exists(path)
+    with open(path, "a", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=SHADOW_COLS)
+        if first:
+            w.writeheader()
+        w.writerows(rows)
+    print(f"logged {len(rows)} shadow rows for {sh['date']}")
 
 
 if __name__ == "__main__":

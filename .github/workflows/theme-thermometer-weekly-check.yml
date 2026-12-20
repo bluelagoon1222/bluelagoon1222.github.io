@@ -30,7 +30,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install -q curl_cffi pandas numpy
+        run: pip install -q curl_cffi pandas numpy scikit-learn
 
       - name: Run check
         run: |

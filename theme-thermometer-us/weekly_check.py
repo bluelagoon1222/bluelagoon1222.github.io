@@ -20,6 +20,9 @@ from fetch_thermo import BASKETS, Yahoo, log  # noqa: E402
 THEMES = ["ALL"] + [b["id"] for b in BASKETS]
 H = [5, 20, 60]
 STG = [(25, "매수 적기"), (40, "매수 우위"), (55, "중립"), (65, "경계"), (101, "매도 신호")]
+# Shadow model (shadow_model.py) publishes P(up) in %; it is evaluated as score = 100 - P so the same code applies.
+# Its stages on P: >=70 / 60-70 / 45-60 / 35-45 / <35  ->  on 100 - P: <30 / 30-40 / 40-55 / 55-65 / >=65.
+SH_STG = [(30, "매수 적기"), (40, "매수 우위"), (55, "중립"), (65, "경계"), (101, "매도 신호")]
 FGS = [(25, "극단적 공포"), (45, "공포"), (55, "중립"), (75, "탐욕"), (101, "극단적 탐욕")]
 
 
@@ -59,7 +62,7 @@ def fwd(I, h):
     return I.shift(-h) / I - 1
 
 
-def evaluate(S, FG, I, label):
+def evaluate(S, FG, I, label, stg=STG):
     """S, FG: score frames (date x theme) on trading days; I: index levels. Forward returns from the signal day's close."""
     out = {"sample": label, "from": str(S.index.min().date()), "to": str(S.index.max().date()), "themes": {}, "cross": {}}
     spy = I["ALL"]
@@ -83,9 +86,9 @@ def evaluate(S, FG, I, label):
             d = pd.DataFrame({"s": S[t], "fg": FG[t], "f": f, "x": x}).dropna(subset=["s", "f"])
             if d.empty:
                 res[f"{h}d"] = {"n": 0}; continue
-            d["stg"] = d.s.map(lambda v: stage(v, STG)); d["fgst"] = d.fg.map(lambda v: stage(v, FGS) if pd.notna(v) else None)
+            d["stg"] = d.s.map(lambda v: stage(v, stg)); d["fgst"] = d.fg.map(lambda v: stage(v, FGS) if pd.notna(v) else None)
             by = {}
-            for nm in [b for _, b in STG]:
+            for nm in [b for _, b in stg]:
                 z = d[d.stg == nm]
                 if len(z):
                     by[nm] = {"n": int(len(z)), "mean": r(z.f.mean() * 100), "hit": r((z.f > 0).mean() * 100, 0),
@@ -105,6 +108,34 @@ def evaluate(S, FG, I, label):
             res[f"{h}d"] = e
         out["themes"][t] = res
     return out
+
+
+def scorecard(LS, S, FG, I, start, end, stg, cp):
+    """Week card: signal at `start` close (live log if present, else backfill) vs return to `end`. Appends to cp."""
+    src = "live" if LS is not None and start in LS.index else "backfill"
+    sig = (LS if src == "live" else S)
+    card = []
+    for t in THEMES:
+        if start not in sig.index or pd.isna(sig.loc[start, t]):
+            continue
+        s0 = sig.loc[start, t]; ret = I[t][end] / I[t][start] - 1; ex = ret - (I["ALL"][end] / I["ALL"][start] - 1)
+        side = "buy" if s0 < 40 else "sell" if s0 >= 55 else "neutral"
+        ok = None if side == "neutral" else bool(ret > 0 if side == "buy" else ret < 0)
+        card.append({"week_start": str(start.date()), "week_end": str(end.date()), "theme": t, "signal_src": src,
+                     "score": r(s0, 1), "stage": stage(s0, stg), "fg": r(FG.loc[start, t], 1) if start in FG.index else None,
+                     "ret_pct": r(ret * 100), "excess_pct": r(ex * 100) if t != "ALL" else None,
+                     "side": side, "dir_ok": ok})
+    old = pd.read_csv(cp) if os.path.exists(cp) else pd.DataFrame()
+    if not old.empty:
+        old = old[(old.week_end != str(end.date())) & (old.week_start != str(start.date()))]  # a mid-week rerun is replaced
+    pd.concat([old, pd.DataFrame(card)], ignore_index=True).to_csv(cp, index=False)
+    sc = pd.read_csv(cp)
+    dec = sc[sc.side != "neutral"]
+    cum = {"weeks": int(sc.week_end.nunique()), "directional_calls": int(len(dec)),
+           "dir_hit_pct": r(dec.dir_ok.astype(str).eq("True").mean() * 100, 0) if len(dec) else None,
+           "by_side": {k: {"n": int(len(g)), "hit_pct": r(g.dir_ok.astype(str).eq("True").mean() * 100, 0)}
+                       for k, g in dec.groupby("side")}}
+    return card, cum
 
 
 def main():
@@ -138,33 +169,26 @@ def main():
     wk = pd.Series(I.index, index=I.index).loc[:last_px]
     week_end = wk.groupby(wk.index.to_period("W-FRI")).max()
     end = week_end.iloc[-1]; start = week_end.iloc[-2]
-    src = "live" if LS is not None and start in LS.index else "backfill"
-    sig = (LS if src == "live" else S)
-    card = []
-    for t in THEMES:
-        if start not in sig.index or pd.isna(sig.loc[start, t]):
-            continue
-        s0 = sig.loc[start, t]; ret = I[t][end] / I[t][start] - 1; ex = ret - (I["ALL"][end] / I["ALL"][start] - 1)
-        st = stage(s0, STG)
-        side = "buy" if s0 < 40 else "sell" if s0 >= 55 else "neutral"
-        ok = None if side == "neutral" else bool(ret > 0 if side == "buy" else ret < 0)
-        card.append({"week_start": str(start.date()), "week_end": str(end.date()), "theme": t, "signal_src": src,
-                     "score": r(s0, 1), "stage": st, "fg": r(FG.loc[start, t], 1) if start in FG.index else None,
-                     "ret_pct": r(ret * 100), "excess_pct": r(ex * 100) if t != "ALL" else None,
-                     "side": side, "dir_ok": ok})
-    rep["week"] = card
-    cp = os.path.join(a.log, "scorecard.csv")
-    old = pd.read_csv(cp) if os.path.exists(cp) else pd.DataFrame()
-    new = pd.DataFrame(card)
-    if not old.empty:
-        old = old[(old.week_end != str(end.date())) & (old.week_start != str(start.date()))]  # one row set per week (a mid-week rerun is replaced)
-    pd.concat([old, new], ignore_index=True).to_csv(cp, index=False)
-    sc = pd.read_csv(cp)
-    dec = sc[sc.side != "neutral"]
-    rep["scorecard_cum"] = {"weeks": int(sc.week_end.nunique()), "directional_calls": int(len(dec)),
-                            "dir_hit_pct": r(dec.dir_ok.astype(str).eq("True").mean() * 100, 0) if len(dec) else None,
-                            "by_side": {s: {"n": int(len(g)), "hit_pct": r(g.dir_ok.astype(str).eq("True").mean() * 100, 0)}
-                                        for s, g in dec.groupby("side")}}
+    rep["week"], rep["scorecard_cum"] = scorecard(LS, S, FG, I, start, end, STG, os.path.join(a.log, "scorecard.csv"))
+
+    # shadow model (parallel run since 2026-12-20; not shown on the page)
+    sh = D.get("shadow")
+    SS = LSS = None
+    if sh:
+        SS = 100 - pd.DataFrame({t: sh["hist"][t] for t in THEMES if t in sh["hist"]}, index=pd.to_datetime(sh["hist"]["d"]),
+                                dtype=float).reindex(columns=THEMES)
+        rep["shadow_model"] = sh["model"]
+        rep["shadow_current"] = {t: v for t, v in sh["themes"].items()}
+        rep["shadow_backfill"] = evaluate(SS, FG.reindex(SS.index), I, "shadow backfill (walk-forward, score = 100 - P)", SH_STG)
+    sp = os.path.join(a.log, "signals_shadow.csv")
+    if os.path.exists(sp):
+        L2 = pd.read_csv(sp, parse_dates=["date"])
+        LSS = 100 - L2.pivot_table(index="date", columns="theme", values="p").reindex(columns=THEMES)
+        rep["shadow_live_days"] = int(len(LSS)); rep["shadow_live_from"] = str(LSS.index.min().date())
+        rep["shadow_live"] = evaluate(LSS, FG.reindex(LSS.index), I, "shadow live (as logged, score = 100 - P)", SH_STG)
+    if SS is not None:
+        rep["week_shadow"], rep["scorecard_shadow_cum"] = scorecard(LSS, SS, FG, I, start, end, SH_STG,
+                                                                    os.path.join(a.log, "scorecard_shadow.csv"))
 
     # restatement check vs last week's hist snapshot
     os.makedirs(os.path.join(a.log, "hist_snapshots"), exist_ok=True)
