@@ -17,7 +17,7 @@ var NAMES={'':'SJ Market Desk 허브','market-brief-korea':'미래에셋 텔레�
 'samo-flow-korea':'사모펀드 수급 CHECK','credit-loan-korea':'신용·대차 CHECK','insider-korea':'내부자 매매 CHECK','buyback-korea':'자사주 CHECK','ipo-korea':'공모주 CHECK',
 'index-rebalance-korea':'지수 정기변경 CHECK','guru-check-us':'GURU 포트폴리오','us-active-etf':'US ACTIVE ETF','short-squeeze-us':'SHORT SQUEEZE US',
 'reddit-issue-korea':'REDDIT ISSUE KOREA','meme-us':'미국 meme 주식정보 check','ai-backlog-radar':'AI 백로그 레이더','ai-token-check':'AI TOKEN CHECK',
-'ai-model-map':'AI MODEL MAP','memory-price-desk':'MEMORY PRICE CHECK','activeetf-check':'액티브 ETF CHECK','mirae-els-check':'MIRAE ELS/ELT CHECK',
+'ai-model-map':'AI MODEL MAP','memory-price-desk':'MEMORY PRICE CHECK','ai-bubble-check':'AI 거품 경고등','activeetf-check':'액티브 ETF CHECK','mirae-els-check':'MIRAE ELS/ELT CHECK',
 'etf-dividend-korea':'ETF 분배금 플래너','etf-proposal':'연금 ETF 포트폴리오 제안서','dca-planner':'적립식 투자 플래너','proposal-maker':'고객 제안서 메이커','seminar-desk':'대치WM Seminar Desk'};
 /* ▼ 사이트별 버튼 위치 (px). 로고·메뉴와 겹치는 사이트만 적습니다 */
 var POS={};
