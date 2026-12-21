@@ -579,6 +579,15 @@ async function frameRefresh(btn){
   else location.reload();
   if (btn) setTimeout(() => { btn.classList.remove("spin"); btn.disabled = false; }, 900);
 }
+/* 사이트 보기에서 위 막대·왼쪽 메뉴의 '? 사용법' = 지금 열린 사이트의 사용법 (사이트 안 버튼은 숨김) */
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("#sjt-btn");
+  if (!b || $("app").hidden) return;
+  try {
+    const d = $("fr").contentDocument, t = d && (d.getElementById("sjt-btn") || d.getElementById("bTour"));
+    if (t){ e.preventDefault(); e.stopImmediatePropagation(); t.click(); }
+  } catch(err) {}
+}, true);
 $("mFb").addEventListener("click", frameFeedback);
 $("mRf").addEventListener("click", () => frameRefresh($("mRf")));
 $("sFb").addEventListener("click", frameFeedback);

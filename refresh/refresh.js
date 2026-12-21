@@ -1,9 +1,9 @@
 /* SJ Market Desk 공용 '새로고침' 버튼 (2026-12-21)
    - 모든 사이트가 /tour/tour.js·/feedback/feedback.js 를 통해 자동으로 불러옵니다(같은 origin). 직접 넣으려면:
        <script id="sjrf-js" src="/refresh/refresh.js?v=1" defer></script>
-   - 화면 맨 위 오른쪽 모서리에 고정된 동그란 ↻ 버튼(마우스 올리면 '새로고침' 글자가 펼쳐짐). 사이트별 예외는 아래 POS 표.
+   - 맨 위에 고정된 동그란 ↻ 버튼(마우스 올리면 '새로고침' 글자가 펼쳐짐). 의견함 🙋·'오늘 N명'과 한 줄로 묶어 빈자리에 자동 배치.
    - 누르면 지금 보고 있는 페이지를 다시 불러와 최신 데이터를 보여 줍니다.
-   - 페이지에서 직접 조정: window.SJ_RF={top:56,right:10} / {top:5,left:44} / {beside:true} / {hide:true}
+   - 페이지에서 직접 조정: window.SJ_RF={top:56,right:10} / {top:5,left:44} / {hide:true}
    - 허브 '사이트 보기'(iframe) 안에서는 안쪽 사이트가 버튼을 그리고, 허브는 홈·가이드 화면에서만 그림(의견함과 같은 규칙). */
 (function(){
 'use strict';
@@ -27,23 +27,27 @@ var CSS=
 '#sjrf-b.spin svg{animation:sjrfSpin .7s linear infinite}@keyframes sjrfSpin{to{transform:rotate(360deg)}}'+
 '@media print{#sjrf-b{display:none!important}}';
 
-/* ▼ 위치는 페이지마다 자동으로 고름(2026-12-21): 아래 후보를 차례로 보고, 글자·버튼·'오늘 N명' 배지·의견함 🙋 와
-     겹치지 않는 첫 자리에 둠. 페이지 맨 위(스크롤 0)일 때만 다시 고르고, 스크롤 중에는 자리를 바꾸지 않음.
-     후보: ① 배지 바로 왼쪽 ② 배지 바로 아래 ③ 오른쪽 위 모서리 ④ 🙋 오른쪽 ⑤ 🙋 아래 ⑥ 오른쪽 모서리 한 칸 아래 */
-var b,SZ=26,pick=null;
+/* ▼ 맨 위 작은 버튼 묶음 자동 배치 (2026-12-21)
+     [🙋 의견함][↻ 새로고침][오늘 N명] 을 한 줄 묶음으로 보고, 페이지 글자·버튼과 겹치지 않는 자리를 골라 둠.
+     후보: 오른쪽 위(5px) → 오른쪽 한 줄 아래(38px) → 두 줄 아래(72px).
+     빈자리가 없으면 페이지 맨 위에 36px 빈 줄을 만들어 그 줄에 둠.
+     페이지 맨 위(스크롤 0)일 때만 다시 고르고, 스크롤 중에는 자리를 바꾸지 않음.
+     '오늘 N명' 배지가 머리글 안에 놓인 사이트(position:static, 예: 한국 히트맵)는 배지를 그대로 두고 장애물로 봄. */
+var b,SZ=26,GAP=6,pick=null,t0=Date.now();
 function vw(){return document.documentElement.clientWidth||innerWidth}
 function hit(R,r){return r.left<R.right-1&&r.right>R.left+1&&r.top<R.bottom-1&&r.bottom>R.top+1}
-function mine(e){return e.closest&&e.closest('#sjrf-b,#sjfb-b,#sjfb,[id^="sjt"],.sjt')}
-function busy(R){
-  var v=badge(),f=fbBtn();
-  if(v&&hit(R,v.getBoundingClientRect()))return 3;
-  if(f&&hit(R,f.getBoundingClientRect()))return 3;
-  if(R.left<0||R.top<0||R.right>vw())return 3;
+function badge(){var v=document.querySelector('.today-visits');if(!v||v.hidden||getComputedStyle(v).display==='none')return null;return v}
+function fbBtn(){var f=document.getElementById('sjfb-b');return f&&getComputedStyle(f).display!=='none'?f:null}
+function floatBadge(v){return v&&getComputedStyle(v).position==='fixed'}
+function mine(e,own){if(!e.closest)return false;if(e.closest('#sjrf-b,#sjfb-b,#sjfb,[id^="sjt"]:not(#sjt-btn),.sjt'))return true;for(var i=0;i<own.length;i++)if(own[i]&&own[i].contains(e))return true;return false}
+function busy(R,own){
+  if(R.left<0||R.top<0||R.right>vw()+1)return 3;
   var W=vw(),seen=[],txt=0;
-  for(var i=0;i<3;i++)for(var j=0;j<3;j++){
-    var x=R.left+3+(R.right-R.left-6)*i/2,y=R.top+3+(R.bottom-R.top-6)*j/2,els=document.elementsFromPoint?document.elementsFromPoint(x,y):[];
+  for(var o=0;o<own.length;o++){var x0=own[o];if(x0&&x0.classList&&x0.classList.contains('today-visits')&&!floatBadge(x0)&&hit(R,x0.getBoundingClientRect()))return 2}
+  for(var i=0;i<4;i++)for(var j=0;j<3;j++){
+    var x=R.left+2+(R.right-R.left-4)*i/3,y=R.top+2+(R.bottom-R.top-4)*j/2,els=document.elementsFromPoint?document.elementsFromPoint(x,y):[];
     for(var k=0;k<els.length;k++){var e=els[k];if(seen.indexOf(e)>=0)continue;seen.push(e);
-      if(e===document.body||e===document.documentElement||mine(e))continue;
+      if(e===document.body||e===document.documentElement||mine(e,own))continue;
       var er=e.getBoundingClientRect();
       if(e.matches('button,a,input,select,textarea,img,svg,canvas,video,label,[role=button],[onclick]')&&er.width<W*.9)return 2;
       for(var c=e.firstChild;c;c=c.nextSibling){if(c.nodeType!==3||!c.textContent.trim())continue;
@@ -52,44 +56,41 @@ function busy(R){
     }}
   return txt;
 }
-function fbBtn(){var f=document.getElementById('sjfb-b');return f&&getComputedStyle(f).display!=='none'?f:null}
-function cands(){
-  var W=vw(),L=[],v=badge(),f=fbBtn();
-  if(v){var r=v.getBoundingClientRect();if(r.width){
-    L.push({left:Math.round(r.left-6-SZ),top:Math.max(2,Math.round(r.top+r.height/2-SZ/2))});
-    L.push({left:Math.round(r.right-SZ),top:Math.round(r.bottom+4)});}}
-  L.push({left:W-5-SZ,top:5});
-  var fr=f?f.getBoundingClientRect():{left:5,top:5,right:5-5,bottom:5};
-  if(f){L.push({left:Math.round(fr.right+5),top:Math.round(fr.top),beside:1});L.push({left:Math.round(fr.left),top:Math.round(fr.bottom+5)})}
-  L.push({left:W-5-SZ,top:40});
-  return L;
-}
-function place(){
-  if(!b)return;
+function layout(){
+  if(!b||b.style.display==='none')return;
   if(O.top!=null||O.left!=null||O.right!=null){
-    b.style.setProperty('--sjrf-top',(O.top==null?5:O.top)+'px');
-    if(O.right!=null){b.style.left='auto';b.style.right=O.right+'px'}else{b.style.right='';b.style.setProperty('--sjrf-left',(O.left==null?5:O.left)+'px')}
+    b.style.top=(O.top==null?5:O.top)+'px';
+    if(O.right!=null){b.style.left='auto';b.style.right=O.right+'px'}else{b.style.right='auto';b.style.left=(O.left==null?5:O.left)+'px'}
     return;
   }
-  if((window.scrollY||0)<10||!pick){
-    /* 빈자리가 없으면 버튼보다 글자 위에 겹치는 자리를 고름(0 빈자리 < 1 글자 < 2 버튼 < 3 배지·화면 밖) */
-    var L=cands(),best=9;pick=L[0];
-    for(var i=0;i<L.length;i++){var c=L[i],sc=busy({left:c.left,top:c.top,right:c.left+SZ,bottom:c.top+SZ});if(sc<best){best=sc;pick=c}if(!sc)break}
-    /* 오른쪽 기준 자리는 화면 폭이 바뀌어도 따라가도록 right 로 저장 */
-    pick=Object.assign({},pick,{r:vw()-pick.left-SZ});
-  }
-  b.style.setProperty('--sjrf-top',pick.top+'px');
-  if(pick.left>vw()/2){b.style.left='auto';b.style.right=pick.r+'px'}
-  else{b.style.right='';b.style.left='';b.style.setProperty('--sjrf-left',pick.left+'px')}
+  if(pick&&(window.scrollY||0)>=10)return apply(pick);
+  var f=fbBtn(),v=badge(),fv=floatBadge(v)?v:null,W=vw();
+  var items=[];if(f)items.push({el:f,w:SZ});items.push({el:b,w:SZ});if(fv)items.push({el:fv,w:Math.ceil(fv.getBoundingClientRect().width)});
+  var T=items.reduce(function(s,x){return s+x.w},0)+GAP*(items.length-1),own=[f,b,v];
+  var C=[{x:W-8-T,y:5},{x:W-8-T,y:38},{x:W-8-T,y:72}],best=9,bp=null;
+  for(var i=0;i<C.length;i++){var sc=0,x=C[i].x;
+    for(var k=0;k<items.length;k++){var it=items[k];var r={left:x,top:C[i].y,right:x+it.w,bottom:C[i].y+SZ};sc=Math.max(sc,busy(r,own));x+=it.w+GAP}
+    if(sc<best){best=sc;bp=C[i]}if(!sc)break}
+  /* 빈자리가 하나도 없으면 페이지 맨 위에 36px 빈 줄을 만들고 그 줄 오른쪽에 묶음을 둠(제목·버튼을 가리지 않게) */
+  if(best>0){pad();bp={x:W-8-T,y:5}}
+  pick={x:bp.x,y:bp.y,items:items,T:T,W:W};apply(pick);
 }
-function badge(){var v=document.querySelector('.today-visits');if(!v||v.hidden||getComputedStyle(v).display==='none')return null;return v}
-/* 의견함 버튼이 펼쳐질 때(깜빡임·마우스 올림) 겹치지 않게 옆으로 따라 움직임 */
-var ro=null;
-var rv=null;
+function pad(){if(document.getElementById('sjrf-pad'))return;var st=document.createElement('style');st.id='sjrf-pad';
+  st.textContent='html{padding-top:36px!important}';(document.head||document.documentElement).appendChild(st)}
+function apply(p){
+  var x=p.x,right=p.x>p.W/2;
+  for(var k=0;k<p.items.length;k++){var it=p.items[k],el=it.el;
+    if(el===b){el.style.top=p.y+'px';if(right){el.style.left='auto';el.style.right=(p.W-x-SZ)+'px'}else{el.style.right='auto';el.style.left=x+'px'}}
+    else if(el.id==='sjfb-b'){el.style.setProperty('--sjfb-top',p.y+'px');if(right){el.style.setProperty('--sjfb-left','auto');el.style.left='auto';el.style.right=(p.W-x-SZ)+'px'}else{el.style.right='';el.style.left='';el.style.setProperty('--sjfb-left',x+'px')}}
+    else{var h=el.getBoundingClientRect().height||20;el.style.top=Math.round(p.y+SZ/2-h/2)+'px';el.style.bottom='auto';
+      if(right){el.style.left='auto';el.style.right=(p.W-x-it.w)+'px'}else{el.style.right='auto';el.style.left=x+'px'}}
+    x+=it.w+GAP}
+}
+var place=layout;
+var ro=null,rv=null;
 function watch(){if(!window.ResizeObserver)return;
-  var f=document.getElementById('sjfb-b');if(f&&!ro){ro=new ResizeObserver(place);ro.observe(f)}
-  var v=document.querySelector('.today-visits');if(v&&!rv){rv=new ResizeObserver(place);rv.observe(v)}}
-function sync(){if(!b)return;b.style.display=hubSiteView()?'none':'';place()}
+  var v=document.querySelector('.today-visits');if(v&&!rv){rv=new ResizeObserver(function(){if((window.scrollY||0)<10){pick=null;layout()}});rv.observe(v)}}
+function sync(){if(!b)return;var h=hubSiteView();b.style.display=h?'none':'';if(!h)layout()}
 /* 허브 '새로고침'과 같은 방식: 저장된 옛 화면(캐시)을 지우고 주소에 _r=시각 을 붙여 최신본을 다시 받음 */
 function go(){
   b.classList.add('spin');b.disabled=true;
@@ -103,9 +104,13 @@ function go(){
 }
 /* 새로고침 뒤 주소창에서 _r 꼬리표 지우기 */
 try{var U=new URL(location.href);if(U.searchParams.has('_r')){U.searchParams.delete('_r');history.replaceState(history.state,'',U.pathname+U.search+U.hash)}}catch(e){}
+function framedCss(){if(document.getElementById('sjrf-fr'))return;var st=document.createElement('style');st.id='sjrf-fr';
+  st.textContent='#sjt-btn,#bTour,.today-visits{display:none!important}';(document.head||document.documentElement).appendChild(st)}
+if(inHubFrame)framedCss();
 function init(){
-  /* 허브 '사이트 보기' 안에서는 허브 위쪽 막대의 ↻ 하나만 씀 */
-  if(inHubFrame)return;
+  /* 허브 '사이트 보기' 안에서는 허브 위쪽 막대의 🙋·↻·? 사용법 하나씩만 씀:
+     사이트 자체 '? 사용법' 버튼과 '오늘 N명' 배지는 숨김(방문자 집계는 그대로). 사용법은 허브 막대 버튼이 이 사이트 안내를 띄움 */
+  if(inHubFrame){framedCss();return}
   if(document.getElementById('sjrf-b'))return;
   /* 자체 새로고침 버튼이 있는 페이지(허브 홈 #hardRefresh)는 중복이라 그리지 않음 */
   if(document.getElementById('hardRefresh'))return;
@@ -117,8 +122,10 @@ function init(){
   document.body.appendChild(b);
   sync();
   /* 의견함 버튼이 늦게 뜨는 경우 대비: 처음 몇 초간 위치 다시 맞춤 */
-  var n=0,t=setInterval(function(){place();watch();if(++n>=40)clearInterval(t)},200);
-  addEventListener('resize',function(){pick=null;place()});
+  /* 의견함·배지·사용법 버튼이 늦게 뜨는 경우 대비: 처음 20초 동안 맨 위에 있을 때 자리 다시 고름 */
+  var n=0,t=setInterval(function(){watch();if((window.scrollY||0)<10){pick=null;layout()}if(++n>=20)clearInterval(t)},1000);
+  setTimeout(function(){pick=null;layout()},300);
+  addEventListener('resize',function(){pick=null;layout()});
   if(!KEY){addEventListener('hashchange',sync);setInterval(sync,1000)}
 }
 /* 뒤로가기 캐시(bfcache)로 돌아왔을 때 회전 표시 해제 */
