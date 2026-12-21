@@ -633,16 +633,16 @@ function filtered(){
   if(V.mk!=='ALL')a=a.filter(x=>x.mk===V.mk);
   if(V.ty!=='ALL')a=a.filter(x=>V.ty==='E'?x.et:!x.et);
   if(q){
-    a=a.map(x=>{const c=norm(x.c),s=norm(x.s),n=norm(x.n),e=norm(x.e);
-      const sc=(c===q||s===q)?0:n===q?1:n.startsWith(q)?2:(c.startsWith(q)||s.startsWith(q))?3:n.includes(q)?4:e.includes(q)?5:-1;return[sc,x]}).filter(z=>z[0]>=0);
-    const k=V.sort;
-    return a.sort((u,v)=>u[0]-v[0]||srt(k)(u[1],v[1])).map(z=>z[1]);
+    a=a.map(x=>{if(!x._k)x._k=[norm(x.c),norm(x.s),norm(x.n),norm(x.e)];const[c,s,n,e]=x._k;
+      const sc=(c===q||s===q)?0:(n===q||e===q)?1:(n.startsWith(q)||e.startsWith(q))?2:(c.startsWith(q)||s.startsWith(q))?3:n.includes(q)?4:e.includes(q)?5:-1;return[sc,x]}).filter(z=>z[0]>=0);
+    const f=srt(V.sort);   // 비교 함수는 한 번만 만든다(정렬 중 매번 만들면 2만5천 개 목록에서 화면이 멈춤)
+    return a.sort((u,v)=>u[0]-v[0]||f(u[1],v[1])).map(z=>z[1]);
   }
   return a.slice().sort(srt(V.sort));
 }
 const mcRank=x=>x.mk==='US'?1:0;
 function srt(k){
-  if(k==='mc'){const rk=new Map(D.stocks.map((x,i)=>[x.s,i]));return(a,b)=>rk.get(a.s)-rk.get(b.s)}  // 수집 순서 = 거래소별 시가총액 순
+  if(k==='mc'){if(!D.rk)D.rk=new Map(D.stocks.map((x,i)=>[x.s,i]));const rk=D.rk;return(a,b)=>rk.get(a.s)-rk.get(b.s)}  // 수집 순서 = 거래소별 시가총액 순
   return(a,b)=>{const u=a.r&&a.r[k],v=b.r&&b.r[k];return(v==null?-1e18:v)-(u==null?-1e18:u)};
 }
 function mkChips(){return MKS.map(m=>`<button type="button" class="chip${V.mk===m?' on':''}" data-m="${m}">${m==='ALL'?'전체':MKN[m]}</button>`).join('')+[['S','주식만'],['E','ETF만']].map(([k,n])=>`<button type="button" class="chip${V.ty===k?' on':''}" data-ty="${k}">${n}</button>`).join('')+`<button type="button" class="chip${V.fav?' on':''}" data-fav="1">★ 즐겨찾기</button>`}
