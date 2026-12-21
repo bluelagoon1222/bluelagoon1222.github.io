@@ -163,15 +163,40 @@ def truth_from_archive_rss(src):
         title = strip_html(it.findtext("title") or "")
         if not text and title and not title.startswith("[No Title]"):
             text = title
-        out.append({
+        out.append(clean_truth({
             "src": src["id"], "id": f"truth:{sid}",
             "link": f"https://truthsocial.com/@{src['account']}/{sid}" if m else (orig or link),
             "title": "", "date": to_kst(it.findtext("pubDate") or "") or "",
             "text": cut(text, TRUTH_MAX), "media": not text,
-        })
+        }))
     if not out:
         raise ValueError("archive feed had no items")
     return out
+
+MEDIA_LINE = re.compile(r"^\s*(?:\[?)View (image|video)(?:\]?)\s*$", re.I | re.M)
+
+def clean_truth(it):
+    """The archive feed writes 'View image' / 'View video' in place of attached media.
+    Take those placeholder lines out so they are not translated as if they were words;
+    a post left with no words becomes a media-only post (mtype video/image, mcount)."""
+    text = it.get("text") or ""
+    kinds = [k.lower() for k in MEDIA_LINE.findall(text)]
+    if not kinds:
+        return it
+    rest = re.sub(r"\n{2,}", "\n", MEDIA_LINE.sub("", text)).strip()
+    it["mtype"] = "video" if "video" in kinds else "image"
+    it["mcount"] = len(kinds)
+    if re.fullmatch(r"(RT @ ?\S+)?\s*(Reposted .*)?", rest, flags=re.S):
+        rp = re.match(r"RT @ ?(\S+)", rest)
+        if rp:
+            it["repost"] = rp.group(1)
+        rest = ""
+    it["text"] = rest
+    it["media"] = not rest
+    if not rest:                 # nothing left to translate: drop any summary made from the placeholder
+        for k in ("ko", "kt", "kv"):
+            it.pop(k, None)
+    return it
 
 def truth_from_api(src):
     # Truth Social is Mastodon-based; account id of @realDonaldTrump
@@ -467,6 +492,8 @@ def main():
     for src in cfg:
         log(f"[{src['id']}] {src['name']} ({src['kind']})")
         old = [x for x in prev_items if x.get("src") == src["id"]]
+        if src["kind"] == "truth":
+            old = [clean_truth(x) for x in old]
         meta = {k: src[k] for k in src if not k.startswith("_")}
         try:
             if src["kind"] == "naver":

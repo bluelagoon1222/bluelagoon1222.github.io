@@ -172,6 +172,11 @@ function filtered(){
     return true;
   });
 }
+// 글 없이 사진·영상만 올린 게시물 안내 (수집기가 mtype/mcount/repost를 붙여 줌)
+function mediaNote(it){
+  const what = it.mtype === "video" ? "🎬 영상" : it.mtype === "image" ? `🖼 사진${it.mcount > 1 ? " " + it.mcount + "장" : ""}` : "사진·영상";
+  return it.repost ? `@${it.repost} 게시물 재공유 (${what})` : `글 없이 ${what}만 올린 게시물`;
+}
 function card(it){
   const s = SRC[it.src], ko = s.lang === "ko";
   const fresh = (Date.parse(kstNow().replace(" ","T")+":00Z") - Date.parse((it.date||"2000-01-01 00:00").replace(" ","T")+":00Z")) < 864e5;
@@ -196,7 +201,7 @@ function card(it){
     if (it.title) body += `<div class="ttl">${esc(it.title)}</div>`;
     if (it.text) body += `<div class="orig clip">${esc(it.text)}</div>`;
   }
-  if (!it.text && !it.ko && it.media) body += `<div class="orig">(사진·영상만 있는 게시물)</div>`;
+  if (!it.text && !it.ko && it.media) body += `<div class="orig">${esc(mediaNote(it))} · 내용은 원문 보기에서 확인</div>`;
   const label = s.kind === "truth" ? "트루스소셜 원문 보기 ↗" : s.kind === "x" ? "X 원문 보기 ↗" : "원문 보기 ↗";
   return `<article class="post" data-id="${esc(it.id)}" data-en="${hasEn ? (ko ? 2 : 1) : 0}">
     <div class="top"><span class="av" style="background:${s.color}">${esc(s.name.slice(0,1))}</span>
@@ -206,7 +211,7 @@ function card(it){
     <div class="foot"><button class="spk" type="button" data-id="${esc(it.id)}">🔊 듣기</button><button class="tog" type="button" hidden>▾ 펼치기</button><a href="${esc(it.link)}" target="_blank" rel="noopener">${label}</a>
       ${it.cat ? `<span class="tag">${esc(it.cat)}</span>` : ""}
       ${it.ko ? `<span class="tag ai">${ko ? "AI 요약" : "AI 번역 요약"} · 원문 확인 권장</span>` : ""}
-      ${(!ko && !it.ko) ? `<span class="tag wait">한국어 요약 준비 중</span>` : ""}</div>
+      ${(!ko && !it.ko && !(it.media && !it.text)) ? `<span class="tag wait">한국어 요약 준비 중</span>` : ""}</div>
   </article>`;
 }
 // 펼칠 내용이 있는 글에만 '펼치기'를 보여 줍니다 (잘린 글, 숨긴 영어 원문)
@@ -287,6 +292,7 @@ function speechOf(it){
   const s = SRC[it.src], when = it.date ? it.date.slice(5,10).replace("-","월 ") + "일" : "";
   const head = `${s.name}${when ? ", " + when : ""}.`;
   if (s.lang === "ko") return [{t: head + " " + (it.title||"") + ". " + (it.ko || (it.text||"").replace(/…$/,"")), l:"ko"}];
+  if (it.media && !it.text && !it.ko) return [{t: head + " " + mediaNote(it).replace(/[🎬🖼]/gu, "") + ".", l:"ko"}];
   const en0 = ((it.title ? it.title + ". " : "") + (it.text||"")).replace(/…$/,"").trim();
   if (LANG === "en" && en0) return [{t: head, l:"ko"}, {t: en0, l:"en"}];
   if (it.ko) return [{t: head + " " + (it.kt ? it.kt + ". " : "") + it.ko, l:"ko"}];
