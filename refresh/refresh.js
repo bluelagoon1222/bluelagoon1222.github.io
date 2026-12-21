@@ -57,15 +57,19 @@ function busy(R,own){
   return txt;
 }
 function layout(){
-  if(!b||b.style.display==='none')return;
-  if(O.top!=null||O.left!=null||O.right!=null){
+  if(!inHubFrame&&(!b||b.style.display==='none'))return;
+  if(b&&(O.top!=null||O.left!=null||O.right!=null)){
     b.style.top=(O.top==null?5:O.top)+'px';
     if(O.right!=null){b.style.left='auto';b.style.right=O.right+'px'}else{b.style.right='auto';b.style.left=(O.left==null?5:O.left)+'px'}
     return;
   }
-  if(pick&&(window.scrollY||0)>=10)return apply(pick);
-  var f=fbBtn(),v=badge(),fv=floatBadge(v)?v:null,W=vw();
-  var items=[];if(f)items.push({el:f,w:SZ});items.push({el:b,w:SZ});if(fv)items.push({el:fv,w:Math.ceil(fv.getBoundingClientRect().width)});
+  if((window.scrollY||0)>=10){if(pick)apply(pick);return}
+  /* 화면에 아직 안 그려졌거나(허브가 사이트를 불러오는 중) 너무 좁으면 고르지 않고 다음 차례에 다시 */
+  try{if(vw()<200||!document.elementsFromPoint(vw()/2,5).length)return}catch(e){return}
+  var f=inHubFrame?null:fbBtn(),v=badge(),fv=floatBadge(v)?v:null,W=vw();
+  var items=[];if(f)items.push({el:f,w:SZ});if(b)items.push({el:b,w:SZ});
+  if(fv)fv.style.removeProperty('visibility');
+  if(!items.length&&!fv)return;if(fv)items.push({el:fv,w:Math.ceil(fv.getBoundingClientRect().width)});
   var T=items.reduce(function(s,x){return s+x.w},0)+GAP*(items.length-1),own=[f,b,v];
   var C=[{x:W-8-T,y:5},{x:W-8-T,y:38},{x:W-8-T,y:72}],best=9,bp=null;
   for(var i=0;i<C.length;i++){var sc=0,x=C[i].x;
@@ -75,8 +79,13 @@ function layout(){
   if(best>0){pad();bp={x:W-8-T,y:5}}
   pick={x:bp.x,y:bp.y,items:items,T:T,W:W};apply(pick);
 }
-function pad(){if(document.getElementById('sjrf-pad'))return;var st=document.createElement('style');st.id='sjrf-pad';
-  st.textContent='html{padding-top:36px!important}';(document.head||document.documentElement).appendChild(st)}
+function topColor(){/* 빈 줄을 페이지 맨 위 머리글 색으로 칠해 머리글이 위로 늘어난 것처럼 보이게 */
+  try{var W=vw(),els=document.elementsFromPoint(W/2,12);for(var i=0;i<els.length;i++){var e=els[i];if(mine(e,[]))continue;
+    var c=getComputedStyle(e).backgroundColor;if(c&&c!=='transparent'&&!/rgba\([^)]*,\s*0\)$/.test(c))return c}}catch(e){}return ''}
+/* 모바일은 스크롤할 때 주소창이 줄어들며 resize 가 자주 옴: 화면 폭이 바뀔 때만 자리 다시 고름 */
+var lastW=0;function onResize(){var w=vw();if(w===lastW)return;lastW=w;pick=null;layout()}
+function pad(){if(document.getElementById('sjrf-pad'))return;var c=topColor(),st=document.createElement('style');st.id='sjrf-pad';
+  st.textContent='html{padding-top:36px!important'+(c?';background-color:'+c+'!important':'')+'}';(document.head||document.documentElement).appendChild(st)}
 function apply(p){
   var x=p.x,right=p.x>p.W/2;
   for(var k=0;k<p.items.length;k++){var it=p.items[k],el=it.el;
@@ -104,13 +113,16 @@ function go(){
 }
 /* 새로고침 뒤 주소창에서 _r 꼬리표 지우기 */
 try{var U=new URL(location.href);if(U.searchParams.has('_r')){U.searchParams.delete('_r');history.replaceState(history.state,'',U.pathname+U.search+U.hash)}}catch(e){}
+/* 허브 안: '오늘 N명' 배지만 빈자리에 자동 배치(사용법 버튼은 숨김, 🙋·↻는 허브 막대) */
+function frameBadge(){var n=0,t=setInterval(function(){watch();if((window.scrollY||0)<10){pick=null;layout()}if(++n>=20)clearInterval(t)},1000);
+  setTimeout(function(){pick=null;layout()},300);addEventListener('resize',onResize)}
 function framedCss(){if(document.getElementById('sjrf-fr'))return;var st=document.createElement('style');st.id='sjrf-fr';
-  st.textContent='#sjt-btn,#bTour,.today-visits{display:none!important}';(document.head||document.documentElement).appendChild(st)}
+  st.textContent='#sjt-btn,#bTour{display:none!important}';(document.head||document.documentElement).appendChild(st)}
 if(inHubFrame)framedCss();
 function init(){
   /* 허브 '사이트 보기' 안에서는 허브 위쪽 막대의 🙋·↻·? 사용법 하나씩만 씀:
      사이트 자체 '? 사용법' 버튼과 '오늘 N명' 배지는 숨김(방문자 집계는 그대로). 사용법은 허브 막대 버튼이 이 사이트 안내를 띄움 */
-  if(inHubFrame){framedCss();return}
+  if(inHubFrame){framedCss();frameBadge();return}
   if(document.getElementById('sjrf-b'))return;
   /* 자체 새로고침 버튼이 있는 페이지(허브 홈 #hardRefresh)는 중복이라 그리지 않음 */
   if(document.getElementById('hardRefresh'))return;
@@ -125,7 +137,7 @@ function init(){
   /* 의견함·배지·사용법 버튼이 늦게 뜨는 경우 대비: 처음 20초 동안 맨 위에 있을 때 자리 다시 고름 */
   var n=0,t=setInterval(function(){watch();if((window.scrollY||0)<10){pick=null;layout()}if(++n>=20)clearInterval(t)},1000);
   setTimeout(function(){pick=null;layout()},300);
-  addEventListener('resize',function(){pick=null;layout()});
+  addEventListener('resize',onResize);
   if(!KEY){addEventListener('hashchange',sync);setInterval(sync,1000)}
 }
 /* 뒤로가기 캐시(bfcache)로 돌아왔을 때 회전 표시 해제 */

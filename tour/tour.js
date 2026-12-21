@@ -174,4 +174,4 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* 공용 의견함 '이거 고쳐줘 🙋' — 투어를 쓰는 모든 사이트에 같이 붙임 (/feedback/feedback.js) */
 (function(){try{if(window.SJFeedback||document.getElementById('sjfb-js'))return;var s=document.createElement('script');s.id='sjfb-js';s.src='/feedback/feedback.js?v=4';s.async=true;(document.head||document.documentElement).appendChild(s)}catch(e){}})();
 /* 공용 '새로고침' 버튼 (/refresh/refresh.js) */
-(function(){try{if(window.SJRefresh||document.getElementById('sjrf-js'))return;var s=document.createElement('script');s.id='sjrf-js';s.src='/refresh/refresh.js?v=4';s.async=true;(document.head||document.documentElement).appendChild(s)}catch(e){}})();
+(function(){try{if(window.SJRefresh||document.getElementById('sjrf-js'))return;var s=document.createElement('script');s.id='sjrf-js';s.src='/refresh/refresh.js?v=5';s.async=true;(document.head||document.documentElement).appendChild(s)}catch(e){}})();
