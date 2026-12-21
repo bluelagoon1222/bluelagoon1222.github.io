@@ -101,6 +101,17 @@ def weekly(bars, T):
 
 
 # ------------------------------------------------------------------ lists
+def naver_close(r):
+    """(date, close) of the last finished session per Naver, or None while the market is open."""
+    if str(r.get("marketStatus") or "").upper() != "CLOSE":
+        return None
+    d, c = str(r.get("localTradedAt") or "")[:10], num(r.get("closePrice"))
+    try:
+        return (dt.date.fromisoformat(d), c) if c and c > 0 else None
+    except ValueError:
+        return None
+
+
 def yahoo_symbol(mk, code, reuters):
     code = str(code or "").strip()
     if mk == "US":
@@ -128,6 +139,8 @@ def world_list(h, ex, mk, n):
         for r in rows:
             if str(r.get("stockEndType") or "stock").lower() not in ("stock", ""):
                 continue
+            if mk == "HK" and num(r.get("accumulatedTradingVolume")) is None:
+                continue     # HK-listed copies of US stocks (e.g. 4338.HK Microsoft) that do not trade
             code = r.get("symbolCode") or (r.get("reutersCode") or "").split(".")[0]
             ind = r.get("industryCodeType") or {}
             exn = r.get("stockExchangeType") or {}
@@ -135,7 +148,8 @@ def world_list(h, ex, mk, n):
                         "n": r.get("stockName") or r.get("stockNameEng"), "e": r.get("stockNameEng") or "",
                         "mk": mk, "ex": exn.get("nameKor") or exn.get("name") or ex,
                         "sec": ind.get("industryGroupKor") or ind.get("name") or "",
-                        "mc": num(r.get("marketValue")), "mch": r.get("marketValueHangeul") or r.get("marketValueKrwHangeul") or ""})
+                        "mc": num(r.get("marketValue")), "mch": r.get("marketValueHangeul") or r.get("marketValueKrwHangeul") or "",
+                        "nv": naver_close(r)})
         page += 1
     return out[:n]
 
@@ -158,7 +172,7 @@ def domestic_list(h, mkt, n):
             out.append({"s": code + (".KS" if mkt == "KOSPI" else ".KQ"), "c": code, "n": r.get("stockName"),
                         "e": r.get("stockNameEng") or "", "mk": "KR", "ex": "코스피" if mkt == "KOSPI" else "코스닥",
                         "sec": ind.get("industryGroupKor") or "", "mc": num(r.get("marketValue")),
-                        "mch": r.get("marketValueHangeul") or ""})
+                        "mch": r.get("marketValueHangeul") or "", "nv": naver_close(r)})
         page += 1
     return out[:n]
 
@@ -210,16 +224,30 @@ class Yahoo:
                 time.sleep(2 * (attempt + 1))
 
 
+FIX = {"append": 0, "replace": 0}
+
+
 def enrich(y, it):
     js = y.chart(it["s"])
     if not js or len(js["bars"]) < 2:
         return it, None
     bars = js["bars"]
+    nv = it.pop("nv", None)
+    if nv:   # Naver = exchange close of the last finished session; Yahoo sometimes lags a day (KRX) or differs
+        nd, nc = nv
+        if nd > bars[-1][0]:
+            bars.append((nd, nc))
+            FIX["append"] += 1
+        elif nd == bars[-1][0] and abs(nc / bars[-1][1] - 1) > 0.003:
+            if FIX["replace"] < 15:
+                log("close differs", it["s"], nd, "yahoo", bars[-1][1], "naver", nc)
+            bars[-1] = (nd, nc)
+            FIX["replace"] += 1
     T = bars[-1][0]
     it.update({"cur": js["cur"], "p": round(bars[-1][1], 4), "d": T.isoformat(), "r": calc_returns(bars),
                "since": bars[0][0].isoformat()})
     sp = weekly(bars, T)
-    return it, {"d0": sp[0][0].isoformat() if sp else None, "c": [round(c, 4) for _, c in sp]}
+    return it, {"d0": sp[0][0].isoformat() if sp else None, "c": [float("%.4g" % c) for _, c in sp]}
 
 
 def main():
@@ -261,11 +289,18 @@ def main():
                     continue
                 stocks.append(it)
                 spark[it["s"]] = sp
-        log("with prices", len(stocks), "/", len(uniq), "| yahoo fails", y.fail)
+        log("with prices", len(stocks), "/", len(uniq), "| yahoo fails", y.fail, "| naver fixes", FIX)
 
         idx = []
+        NVI = {"^KS11": "KOSPI", "^KQ11": "KOSDAQ"}
         for name, sym, mk in INDICES:
-            it, sp = enrich(y, {"n": name, "s": sym, "mk": mk})
+            nv = None
+            if sym in NVI:
+                try:
+                    nv = naver_close(h.get("https://m.stock.naver.com/api/index/%s/basic" % NVI[sym], NV))
+                except Exception as e:  # noqa
+                    log("naver index fail", sym, str(e)[:100])
+            it, sp = enrich(y, {"n": name, "s": sym, "mk": mk, "nv": nv})
             if sp:
                 it["sp"] = sp
                 idx.append(it)
