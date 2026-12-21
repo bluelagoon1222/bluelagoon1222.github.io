@@ -24,7 +24,7 @@ var POS={};
 
 var Q=location.search||'',TEST=/[?&]fbtest\b/.test(Q);
 var SEG=(location.pathname.split('/').filter(Boolean)[0]||''),REPO=/\.html?$/i.test(SEG)?'':SEG,KEY=REPO.toLowerCase();
-var inHubFrame=false;try{inHubFrame=window.parent!==window&&!!window.parent.SJFeedback}catch(e){}
+var inHubFrame=false;try{inHubFrame=window.parent!==window&&/^\/(index\.html)?$/.test(window.parent.location.pathname)&&!!window.parent.document.getElementById('fr')}catch(e){}
 var O=window.SJ_FB||{};
 if(O.hide)return;
 if(!API&&!TEST){window.SJFeedback={off:true};return}
@@ -37,10 +37,10 @@ function hubSiteView(){if(KEY)return false;var a=document.getElementById('app');
 
 var CSS=
 '#sjfb-b{position:fixed;z-index:2147482900;top:calc(var(--sjfb-top,5px) + env(safe-area-inset-top,0px));left:calc(var(--sjfb-left,5px) + env(safe-area-inset-left,0px));'+
- 'display:inline-flex;align-items:center;justify-content:flex-start;gap:0;height:30px;max-width:30px;padding:0 0 0 5px;overflow:hidden;border-radius:999px;border:1.5px solid #F37321;background:#0B2D5B;color:#fff;box-sizing:border-box;'+
- 'font:800 13px/1 Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;'+
+ 'display:inline-flex;align-items:center;justify-content:flex-start;gap:0;height:26px;max-width:26px;padding:0 0 0 4px;overflow:hidden;border-radius:999px;border:1.5px solid #F37321;background:#0B2D5B;color:#fff;box-sizing:border-box;'+
+ 'font:800 12px/1 Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;'+
  'box-shadow:0 3px 10px rgba(0,0,0,.25);opacity:.96;-webkit-tap-highlight-color:transparent;transition:max-width .35s ease,padding .35s ease,opacity .2s,transform .15s}'+
-'#sjfb-b .e{font-size:15px;line-height:1;flex:none;width:17px;text-align:center}#sjfb-b .t{margin-left:6px;opacity:0;transition:opacity .25s}'+
+'#sjfb-b .e{font-size:13px;line-height:1;flex:none;width:15px;text-align:center}#sjfb-b .t{margin-left:6px;opacity:0;transition:opacity .25s}'+
 '#sjfb-b.wide,#sjfb-b:focus-visible{max-width:160px;padding:0 12px 0 7px}#sjfb-b.wide .t,#sjfb-b:focus-visible .t{opacity:1}'+
 '@media (hover:hover){#sjfb-b:hover{max-width:160px;padding:0 12px 0 7px;opacity:1}#sjfb-b:hover .t{opacity:1}}'+
 '#sjfb-b.blink{animation:sjfbBlink 1s ease-in-out 3}'+
@@ -90,7 +90,7 @@ function blink(){
   if(m[id]===t&&!/[?&]fbblink\b/.test(Q))return;
   var t0=Date.now();
   (function wait(){if(!b||b.style.display==='none'||(tourBusy()&&Date.now()-t0<90000)){if(Date.now()-t0<90000)setTimeout(wait,700);return}
-    setTimeout(function(){b.classList.add('wide','blink');var m2=LS.get(k,{});for(var x in m2)if(m2[x]!==t)delete m2[x];m2[id]=t;LS.set(k,m2);LS.set('sjfb-seen',1);
+    setTimeout(function(){b.classList.add('blink');var m2=LS.get(k,{});for(var x in m2)if(m2[x]!==t)delete m2[x];m2[id]=t;LS.set(k,m2);LS.set('sjfb-seen',1);
       setTimeout(function(){b.classList.remove('blink')},3100);setTimeout(function(){b.classList.remove('wide')},first?6500:3600)},800)})();
 }
 function el(h){var d=document.createElement('div');d.innerHTML=h;return d.firstChild}
@@ -145,12 +145,14 @@ function send(ta,ci,hp,ms,go,t0){
   function fail(m){go.disabled=false;go.textContent='보내기';ms.className='ms';ms.textContent=m}
 }
 function init(){
-  if(inHubFrame&&!KEY)return;css();btn();sync();
+  /* 허브 '사이트 보기' 안: 버튼은 허브 위쪽 막대(🙋)가 대신 그리고, 여기선 창(open)만 제공 */
+  if(inHubFrame){window.SJFeedback={open:open,close:close,name:siteName,framed:true};return}
+  css();btn();sync();
   if(!KEY){addEventListener('hashchange',sync);setInterval(sync,1000)}
   blink();
 }
-window.SJFeedback={open:open,close:close,name:siteName};
+if(!window.SJFeedback)window.SJFeedback={open:open,close:close,name:siteName};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 /* 공용 '새로고침' 버튼도 같이 붙임 (tour.js 없는 페이지 대비, 중복 로드 방지) */
-(function(){try{if(window.SJRefresh||document.getElementById('sjrf-js'))return;var s=document.createElement('script');s.id='sjrf-js';s.src='/refresh/refresh.js?v=1';s.async=true;(document.head||document.documentElement).appendChild(s)}catch(e){}})();
+(function(){try{if(window.SJRefresh||document.getElementById('sjrf-js'))return;var s=document.createElement('script');s.id='sjrf-js';s.src='/refresh/refresh.js?v=2';s.async=true;(document.head||document.documentElement).appendChild(s)}catch(e){}})();
