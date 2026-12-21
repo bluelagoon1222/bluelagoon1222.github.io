@@ -388,7 +388,7 @@ header.top h1{margin-left:34px}   /* 왼쪽 위 의견함 버튼(🙋) 자리 */
     <div style="margin-top:10px"><span class="lb">정렬</span><div class="chips" id="cSort"></div></div>
   </div>
   <div class="ext" id="extBox">
-    <b>목록에 없는 종목 찾기</b> <span class="small">유럽·대만 등 그 밖의 해외 종목 (Yahoo Finance 티커 기준)</span>
+    <b>목록에 없는 종목 찾기</b> <span class="small">유럽·대만 종목, 일본·중국 ETF 등 (Yahoo Finance 티커 기준). 한국·미국·일본·중국 주식과 한국·미국 ETF는 맨 위 검색창에서 한글명으로 찾으세요.</span>
     <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="search" id="xq" placeholder="티커 또는 영문 회사명 (예: ASML, SAP.DE, 2330.TW, Novo Nordisk)" autocomplete="off" style="flex:1"><button type="button" class="btn sm nav" id="bXq">찾기</button></div>
     <div id="xres"></div>
   </div>
@@ -681,11 +681,17 @@ async function needPw(){let pw=localStorage.getItem(LSPW);if(!pw){pw=await askPw
 $('bXq').onclick=async()=>{
   const q=$('xq').value.trim();if(!q)return;
   if(!SHARE_API){toast('공용 목록(Apps Script) 연결 후 쓸 수 있습니다');return}
-  const box=$('xres');const pw=await needPw();if(!pw)return;
-  box.innerHTML='<p class="small">찾는 중…</p>';
-  let j;try{j=await api('POST',{action:'ysearch',pw,q});localStorage.setItem(LSPW,pw)}catch(x){box.innerHTML=`<p class="small" style="color:var(--bad)">${esc(x.message||x)}</p>`;return}
-  const its=j.items||[];
-  box.innerHTML=its.length?its.map(x=>`<div class="er"><span><b>${esc(x.n)}</b> <span class="small">${esc(x.s)} · ${esc(x.ex)}</span>${MAP[x.s]?' <span class="small">(목록에 있음)</span>':''}</span><button type="button" class="btn sm pri" data-xs="${esc(x.s)}">담기</button></div>`).join(''):'<p class="small">검색 결과가 없습니다. 티커를 정확히 넣어 보세요 (예: ASML, SAP.DE, 2330.TW).</p>';
+  const box=$('xres');
+  /* 먼저 목록(한글명·종목코드·티커)에서 찾는다. Yahoo는 한글 이름을 모르고 영문명으로만 돌려주므로,
+     삼성전자·005930처럼 목록에 있는 종목은 여기서 한글명으로 바로 담게 한다 */
+  const sv=V.q;V.q=q;const loc=filtered().slice(0,8);V.q=sv;
+  const locH=loc.length?`<p class="small" style="margin:4px 0">목록에 있는 종목 (한글명)</p>`+loc.map(x=>`<div class="er"><span><b>${esc(x.n)}</b> <span class="small">${esc(code(x))} · ${MKN[x.mk]}${x.et?' ETF':''}</span> ${txb(x)}</span><button type="button" class="btn sm pri" data-xs="${esc(x.s)}">담기</button></div>`).join(''):'';
+  if(loc.length){box.innerHTML=locH;if(loc.some(x=>norm(x.n)===norm(q)||norm(x.c)===norm(q)||norm(x.s)===norm(q)))return}
+  const pw=await needPw();if(!pw)return;
+  box.innerHTML=locH+'<p class="small">Yahoo에서 찾는 중…</p>';
+  let j;try{j=await api('POST',{action:'ysearch',pw,q});localStorage.setItem(LSPW,pw)}catch(x){box.innerHTML=locH+`<p class="small" style="color:var(--bad)">Yahoo 검색 실패: ${esc(x.message||x)}</p>`;return}
+  const its=(j.items||[]).filter(x=>!loc.some(l=>l.s===x.s));
+  box.innerHTML=locH+(its.length&&loc.length?'<p class="small" style="margin:8px 0 4px">Yahoo 검색 결과 (영문명)</p>':'')+(its.length?its.map(x=>`<div class="er"><span><b>${esc(MAP[x.s]?MAP[x.s].n:x.n)}</b> <span class="small">${esc(x.s)} · ${esc(x.ex)}</span>${MAP[x.s]?' <span class="small">(목록에 있음)</span>':''}</span><button type="button" class="btn sm pri" data-xs="${esc(x.s)}">담기</button></div>`).join(''):(loc.length?'':'<p class="small">검색 결과가 없습니다. 티커를 정확히 넣어 보세요 (예: ASML, SAP.DE, 2330.TW).</p>'));
 };
 $('xq').onkeydown=e=>{if(e.key==='Enter')$('bXq').click()};
 async function quoteExt(s){
