@@ -67,11 +67,11 @@ def minus_months(d, m):
 
 
 def calc_returns(bars):
-    """bars: [(date, close)] ascending. Returns dict of % (2 decimals) or None."""
+    """bars: [(date, close)] ascending. Returns dict of % (4 decimals, the page rounds for display once) or None."""
     if len(bars) < 2:
         return {}
     T, pt = bars[-1]
-    out = {"1D": round((pt / bars[-2][1] - 1) * 100, 2)}
+    out = {"1D": round((pt / bars[-2][1] - 1) * 100, 4)}
     dates = [b[0] for b in bars]
     import bisect
     for k, months, days in PERIODS:
@@ -80,7 +80,7 @@ def calc_returns(bars):
             out[k] = None
             continue
         i = bisect.bisect_right(dates, tgt) - 1
-        out[k] = round((pt / bars[i][1] - 1) * 100, 2)
+        out[k] = round((pt / bars[i][1] - 1) * 100, 4)
     return out
 
 
