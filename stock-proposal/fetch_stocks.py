@@ -11,8 +11,12 @@ Return definition (the page uses the same one for tickers looked up on demand, s
   1W = 7 calendar days, 1M/3M/6M/12M/2Y/3Y = calendar months (day clamped to month end).
   Base = last close on or before T - period. Not enough history -> null. Price return in local currency.
 
-Universe: every listed stock and ETF in the US, China (Shanghai/Shenzhen), Japan and Korea, plus the top Hong Kong
-stocks. Tax type per item ("tx", shown on the proposal):
+Universe: every listed stock in the US, China (Shanghai/Shenzhen), Japan and Korea, every Korea-listed ETF and
+every US-listed ETF (Nasdaq Trader symbol directory, English names), plus the top Hong Kong stocks. Naver's world
+lists carry no ETFs; Japanese/Chinese ETFs are reached through the page's ticker search.
+Yahoo allows only a few thousand chart calls per run before HTTP 429, so returns/charts are computed here for a
+"core" set (top of each list by market cap / AUM + CORE_US_ETF); every other item has q=1 and the page fetches its
+5y closes through the Apps Script quote action when the item is added, using the same return rules. Tax type per item ("tx", shown on the proposal):
   o = 해외주식 양도소득세 (any foreign-currency listing)
   k = 국내 비과세 (Korean stocks; Korea-listed ETFs of the domestic-equity type: tab 1·2, no futures/leverage/inverse,
       covered call, bond, mixed or rate products in the name)
@@ -46,6 +50,15 @@ WORLD = [("NASDAQ", "US", 0), ("NYSE", "US", 0), ("AMEX", "US", 0), ("TOKYO", "J
          ("SHANGHAI", "CN", 0), ("SHENZHEN", "CN", 0), ("HONG_KONG", "HK", 200)]
 DOMESTIC = [("KOSPI", 0), ("KOSDAQ", 0)]
 NSHARD = 64
+# how many from the top of each list get returns/charts here (the rest: q=1, fetched by the page on demand)
+CORE = {"NASDAQ": 550, "NYSE": 500, "AMEX": 30, "TOKYO": 450, "SHANGHAI": 250, "SHENZHEN": 250, "HONG_KONG": 200,
+        "KOSPI": 450, "KOSDAQ": 250, "KRETF": 550}
+CORE_US_ETF = ("SPY IVV VOO VTI QQQ QQQM SPLG RSP DIA IWM IJH IJR VB VO VBR MGK IWB IWD IWF ITOT SCHB SCHX SCHG SCHD "
+               "SCHA VUG VTV VIG VYM DGRO DGRW NOBL COWZ MTUM QUAL USMV SPYG SPYV XLK XLF XLE XLV XLY XLP XLI XLU XLB "
+               "XLRE XLC SMH SOXX VGT IGV CIBR BOTZ AIQ ARKK XBI IBB KRE KBE ITA URA LIT TAN ICLN VNQ GLD IAU SLV GDX "
+               "USO TLT IEF SHY BIL SGOV SHV USFR GOVT AGG BND BNDX LQD VCIT VCSH HYG JNK EMB TIP MUB JEPI JEPQ QYLD "
+               "VEA VWO IEFA IEMG EFA EEM VXUS IXUS FXI KWEB MCHI EWJ EWY INDA EWT IBIT FBTC ETHA TQQQ SQQQ SOXL SOXS "
+               "UPRO SPXL TMF TSLL NVDL").split()
 LEV_INV_RE = re.compile(r"레버리지|인버스|곱버스|\b[23]X\b|\(2X\)|2X|울트라", re.I)
 # Korea-listed ETFs that are not plain domestic-equity funds even when Naver files them under tab 1/2
 KR_TAXED_RE = re.compile(r"선물|채권|국채|국고채|회사채|커버드콜|프리미엄|타겟위클리|혼합|TDF|TRF|금리|KOFR|CD|머니마켓|단기|원유|골드|금현물|달러|엔화|미국|글로벌|중국|일본|인도|베트남|S&P|나스닥|합성", re.I)
@@ -167,7 +180,8 @@ def world_list(h, ex, mk, n):
             code = r.get("symbolCode") or (r.get("reutersCode") or "").split(".")[0]
             ind = r.get("industryCodeType") or {}
             exn = r.get("stockExchangeType") or {}
-            out.append({"s": yahoo_symbol(mk, code, r.get("reutersCode")), "c": code, "rc": r.get("reutersCode"),
+            out.append({"core": len(out) < CORE.get(ex, 0),
+                        "s": yahoo_symbol(mk, code, r.get("reutersCode")), "c": code, "rc": r.get("reutersCode"),
                         "n": r.get("stockName") or r.get("stockNameEng"), "e": r.get("stockNameEng") or "",
                         "mk": mk, "ex": exn.get("nameKor") or exn.get("name") or ex,
                         "sec": ind.get("industryGroupKor") or ind.get("name") or "",
@@ -193,7 +207,8 @@ def domestic_list(h, mkt, n):
                 continue
             code = r.get("itemCode") or r.get("reutersCode")
             ind = r.get("industryCodeType") or {}
-            out.append({"s": code + (".KS" if mkt == "KOSPI" else ".KQ"), "c": code, "n": r.get("stockName"),
+            out.append({"core": len(out) < CORE.get(mkt, 0),
+                        "s": code + (".KS" if mkt == "KOSPI" else ".KQ"), "c": code, "n": r.get("stockName"),
                         "e": r.get("stockNameEng") or "", "mk": "KR", "ex": "코스피" if mkt == "KOSPI" else "코스닥",
                         "sec": ind.get("industryGroupKor") or "", "mc": num(r.get("marketValue")),
                         "mch": r.get("marketValueHangeul") or "", "nv": naver_close(r), "tx": "k"})
@@ -239,6 +254,9 @@ def kr_etf_list(h, session):
         out.append({"s": code + ".KS", "c": code, "n": name, "e": "", "mk": "KR", "ex": "코스피", "et": 1,
                     "sec": TAB_NAME.get(tab, "기타"), "mc": aum, "mch": hangeul_won(aum),
                     "nv": nv, "tx": tx, **({"lv": 1} if lv else {})})
+    out.sort(key=lambda x: -(x["mc"] or 0))
+    for k, x in enumerate(out):
+        x["core"] = k < CORE["KRETF"]
     log("KR ETF", len(out), "by tax", cnt)
     for tx in ("k", "f"):
         log("  e.g.", tx, " / ".join(x["n"] for x in out if x["tx"] == tx)[:400])
@@ -250,14 +268,24 @@ class Yahoo:
     def __init__(self):
         self.s = curl_cffi_session()
         self.fail = 0
+        self.pause_until = 0.0
+        self.n429 = 0
 
     def chart(self, sym):
-        for attempt in range(3):
+        for attempt in range(6):
+            while time.time() < self.pause_until:
+                time.sleep(1)
             try:
                 r = self.s.get("https://query1.finance.yahoo.com/v8/finance/chart/%s" % sym,
                                params={"range": "5y", "interval": "1d", "includePrePost": "false"}, timeout=25)
                 if r.status_code == 404:
                     return None
+                if r.status_code == 429:   # rate limited: every worker waits, then this symbol is retried
+                    self.n429 += 1
+                    self.pause_until = max(self.pause_until, time.time() + 45)
+                    if self.n429 <= 5 or self.n429 % 20 == 0:
+                        log("yahoo 429 (#%d), pausing" % self.n429)
+                    continue
                 if r.status_code != 200:
                     raise RuntimeError("HTTP %s" % r.status_code)
                 res = ((r.json().get("chart") or {}).get("result") or [None])[0]
@@ -284,7 +312,7 @@ class Yahoo:
                 cur = meta.get("currency") or ""
                 return {"bars": bars, "cur": cur, "name": meta.get("longName") or meta.get("shortName") or ""}
             except Exception as e:  # noqa
-                if attempt == 2:
+                if attempt == 5:
                     self.fail += 1
                     if self.fail <= 10:
                         log("yahoo fail", sym, str(e)[:100])
@@ -331,6 +359,37 @@ def enrich(y, it):
     return it, {"d0": sp[0][0].isoformat() if sp else None, "c": [float("%.4g" % c) for _, c in sp]}
 
 
+def us_etf_list(h):
+    """Every US-listed ETF from the Nasdaq Trader symbol directory (pipe-delimited, all US exchanges)."""
+    out, seen = [], set()
+    try:
+        txt = h.get("https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt", {"User-Agent": UA}, as_json=False, timeout=40)
+        rows = [ln.split("|") for ln in txt.splitlines()]
+        hd = rows[0]
+        ix = {k: hd.index(k) for k in ("Symbol", "Security Name", "Listing Exchange", "ETF", "Test Issue")}
+        exn = {"P": "NYSE Arca", "Q": "나스닥", "N": "뉴욕", "Z": "Cboe BZX", "A": "NYSE American", "V": "IEX"}
+        for r in rows[1:]:
+            if len(r) < len(hd) or r[ix["ETF"]] != "Y" or r[ix["Test Issue"]] != "N":
+                continue
+            sym = r[ix["Symbol"]].strip().replace(".", "-").replace("$", "-P")
+            if not sym or sym in seen:
+                continue
+            seen.add(sym)
+            out.append({"s": sym, "c": sym, "n": r[ix["Security Name"]].strip(), "e": "", "mk": "US",
+                        "ex": exn.get(r[ix["Listing Exchange"]], "미국"), "sec": "ETF", "mc": None, "mch": "",
+                        "tx": "o", "et": 1, "core": sym in CORE_US_ETF})
+    except Exception as e:  # noqa
+        log("US ETF list FAIL", str(e)[:200])
+    for sym in CORE_US_ETF:      # the core list must exist even if the directory failed
+        if sym not in seen:
+            out.append({"s": sym, "c": sym, "n": sym, "e": "", "mk": "US", "ex": "미국", "sec": "ETF", "mc": None,
+                        "mch": "", "tx": "o", "et": 1, "core": True})
+    order = {s: i for i, s in enumerate(CORE_US_ETF)}
+    out.sort(key=lambda x: (order.get(x["s"], 10 ** 6), x["s"]))
+    log("US ETF", len(out), "core", sum(1 for x in out if x["core"]))
+    return out
+
+
 def bucket(sym):
     return sum(ord(ch) for ch in sym) % NSHARD
 
@@ -365,6 +424,8 @@ def main():
             lst += part[:a.limit] if a.limit else part
         except Exception as e:  # noqa
             log("list FAIL KR ETF", str(e)[:200])
+        part = us_etf_list(h)
+        lst += [x for x in part if x["core"]][:a.limit] if a.limit else part
         seen, uniq = set(), []
         for it in lst:
             if it["s"] and it["s"] not in seen:
@@ -373,14 +434,26 @@ def main():
         log("universe", len(uniq))
 
         y = Yahoo()
-        stocks, spark = [], {}
-        with ThreadPoolExecutor(10) as pool:
-            for it, sp in pool.map(lambda x: enrich(y, x), uniq):
+        core = [x for x in uniq if x.get("core")]
+        log("core (returns computed here)", len(core), "| on demand", len(uniq) - len(core))
+        got, spark = {}, {}
+        with ThreadPoolExecutor(5) as pool:
+            for it, sp in pool.map(lambda x: enrich(y, x), core):
                 if sp is None:
                     continue
-                stocks.append(it)
+                got[it["s"]] = it
                 spark[it["s"]] = sp
-        log("with prices", len(stocks), "/", len(uniq), "| yahoo fails", y.fail, "| naver fixes", FIX)
+        log("with prices", len(got), "/", len(core), "| yahoo fails", y.fail, "| 429s", y.n429, "| naver fixes", FIX)
+        stocks = []
+        for it in uniq:
+            if it["s"] in got:
+                stocks.append(got[it["s"]])
+            else:   # listed but not priced here: the page fetches it when the item is added
+                it.pop("nv", None)
+                it["q"] = 1
+                stocks.append(it)
+        for it in stocks:
+            it.pop("core", None)
 
         idx = []
         NVI = {"^KS11": "KOSPI", "^KQ11": "KOSDAQ"}
@@ -397,15 +470,15 @@ def main():
                 idx.append(it)
         log("indices", len(idx), [(i["n"], i["d"], i["r"].get("1M")) for i in idx])
 
-        if len(stocks) < (500 if a.limit else 8000):
-            raise RuntimeError("too few stocks: %d" % len(stocks))
+        if len(got) < (300 if a.limit else 2500):
+            raise RuntimeError("too few priced items: %d" % len(got))
         for it in stocks:
             it.pop("rc", None)
             if it.get("e") == it.get("n"):
                 it["e"] = ""
-        meta = {"updated": now.strftime("%Y-%m-%d %H:%M"), "n": len(stocks),
+        meta = {"updated": now.strftime("%Y-%m-%d %H:%M"), "n": len(stocks), "priced": len(got),
                 "sources": "네이버 증권(종목 목록·한글명·업종), Yahoo Finance(일별 종가)",
-                "byMk": {mk: max((s["d"] for s in stocks if s["mk"] == mk), default=None) for mk in ("US", "JP", "CN", "HK", "KR")}}
+                "byMk": {mk: max((s["d"] for s in stocks if s["mk"] == mk and s.get("d")), default=None) for mk in ("US", "JP", "CN", "HK", "KR")}}
         with open(os.path.join(a.out, "stocks.json"), "w", encoding="utf-8") as f:
             json.dump({"meta": meta, "stocks": stocks}, f, ensure_ascii=False, separators=(",", ":"))
         os.makedirs(os.path.join(a.out, "spark"), exist_ok=True)
