@@ -1,14 +1,15 @@
 name: Update BIG VOICES CHECK
 
 # big-voices/ collector: Naver blog RSS + official blog feeds + Truth Social (Trump).
-# Runs every hour at :17 (GitHub's free scheduler may skip some slots; the next hour catches up).
+# Runs at :17 and :47 every hour. GitHub's free scheduler drops many slots (observed Dec 2026:
+# one run every 3-7 hours with a single slot), so two slots an hour give it more chances.
 # Output is force-pushed as one commit to the orphan branch "big-voices-data";
 # the page reads it from raw.githubusercontent.com. The previous data.json is merged in,
 # so a source that fails keeps its last good posts.
 
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17,47 * * * *'
   push:
     branches: [main]
     paths:

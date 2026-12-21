@@ -221,11 +221,57 @@ def fetch_page(src, prev_by_id, now):
             date, first = "", "init"     # already there when we started watching: date unknown
         else:
             date, first = now, now       # appeared since the last run
-        out.append({"src": src["id"], "id": link, "link": link, "title": cut(title, 140),
-                    "date": date, "seen": first, "text": ""})
+        it = {"src": src["id"], "id": link, "link": link, "title": cut(title, 140),
+              "date": date, "seen": first, "text": ""}
+        for k in ("pd", "pdt"):          # page-date lookup state carried over
+            if old and k in old:
+                it[k] = old[k]
+        if old and old.get("pd"):
+            it["date"] = old["date"]
+        out.append(it)
     if not out:
         raise ValueError("no article links found")
+    fill_page_dates(out)
     return out
+
+MONTHS = {m: i + 1 for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july",
+                                           "august", "september", "october", "november", "december"])}
+
+def page_date(doc):
+    """Publication date written on an article page -> 'YYYY-MM-DD' (or '')."""
+    m = (re.search(r'<time[^>]*date[tT]ime="[^"0-9]*(\d{4}-\d{2}-\d{2})', doc)
+         or re.search(r'(?:article:published_time|datePublished)["\']?\s*(?:content=|:)\s*["\'](\d{4}-\d{2}-\d{2})', doc))
+    if m:
+        return m.group(1)
+    mdy = r"(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}),? (20\d\d)"
+    # a memo signs off with the date in its own paragraph (<p>April 9, 2026</p>): take the last such line
+    alone = list(re.finditer(r"<p>\s*" + mdy + r"\s*</p>", doc))
+    m = (alone[-1] if alone else None) or re.search(mdy, doc)
+    if m:
+        return f"{int(m.group(3)):04d}-{MONTHS[m.group(1).lower()]:02d}-{int(m.group(2)):02d}"
+    return ""
+
+def fill_page_dates(items, limit=40):
+    """Open each not-yet-dated article once and take the date printed on it.
+    A date-only value ('YYYY-MM-DD') sorts correctly and shows no clock time on the page."""
+    done = 0
+    for it in items:
+        if it.get("pd") or it.get("pdt", 0) >= 3 or done >= limit:
+            continue
+        done += 1
+        try:
+            _, raw = get(it["link"], timeout=20, accept="text/html")
+            d = page_date(raw.decode("utf-8", "replace"))
+        except Exception as e:
+            d = ""
+            log(f"  date lookup failed {it['link']}: {type(e).__name__}")
+        if d:
+            it["date"], it["pd"] = d, 1
+            it.pop("pdt", None)
+        else:
+            it["pdt"] = it.get("pdt", 0) + 1
+        time.sleep(0.5)
+    log(f"  page dates: looked up {done}, dated {sum(1 for x in items if x.get('pd'))}/{len(items)}")
 
 # ---------- X (Twitter) - needs a paid X API token; skipped without one ----------
 def fetch_x(src):
