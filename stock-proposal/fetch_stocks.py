@@ -238,6 +238,10 @@ def enrich(y, it):
         if nd > bars[-1][0]:
             bars.append((nd, nc))
             FIX["append"] += 1
+        elif nd == bars[-1][0] and abs(nc / bars[-1][1] - 1) > 0.15:
+            log("close mismatch >15%, dropped", it["s"], nd, "yahoo", bars[-1][1], "naver", nc)
+            FIX["drop"] = FIX.get("drop", 0) + 1
+            return it, None    # likely a split/corporate action not yet in one source: do not mix
         elif nd == bars[-1][0] and abs(nc / bars[-1][1] - 1) > 0.003:
             if FIX["replace"] < 15:
                 log("close differs", it["s"], nd, "yahoo", bars[-1][1], "naver", nc)
