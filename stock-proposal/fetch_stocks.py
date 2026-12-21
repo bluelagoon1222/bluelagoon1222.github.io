@@ -255,13 +255,14 @@ def enrich(y, it):
     it.update({"cur": js["cur"], "p": round(bars[-1][1], 4), "d": T.isoformat(), "r": calc_returns(bars),
                "since": bars[0][0].isoformat()})
     if nv and nv[0] == T and nv[2] is not None and nv[1] - nv[2] > 0:
-        # 1D from the exchange's own previous close (Yahoo can miss a session in between)
+        # Diagnostics only: Naver's change uses the exchange reference price (ex-dividend adjusted), so on
+        # ex-dividend days it differs from the raw price return used here (e.g. 600519.SS, PCAR 2026-12-18).
+        # A large gap on a non-dividend day would point to a session missing in Yahoo.
         r1 = round((nv[2] / (nv[1] - nv[2])) * 100, 4)
         if abs(r1 - it["r"]["1D"]) > 0.05:
             FIX["1d"] = FIX.get("1d", 0) + 1
-            if FIX["1d"] <= 10:
-                log("1D differs", it["s"], "yahoo", it["r"]["1D"], "naver", r1)
-        it["r"]["1D"] = r1
+            if FIX["1d"] <= 15:
+                log("1D differs (kept yahoo)", it["s"], "yahoo", it["r"]["1D"], "naver", r1)
     sp = weekly(bars, T)
     return it, {"d0": sp[0][0].isoformat() if sp else None, "c": [float("%.4g" % c) for _, c in sp]}
 
