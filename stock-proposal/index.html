@@ -299,6 +299,8 @@ header.top h1{margin-left:34px}   /* 왼쪽 위 의견함 버튼(🙋) 자리 */
 .nw ol{margin:6px 0 0;padding-left:22px;font-size:.8rem;color:var(--sub);line-height:1.55}
 .nw ol a{color:var(--navy)}
 .nw .rt8{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.8rem;color:#33404c}
+#pv.edit [data-ed]{outline:2px dashed var(--or);outline-offset:3px;border-radius:4px;cursor:text;min-height:1.2em}
+#pv.edit [data-ed]:focus{outline:3px solid var(--or);background:rgba(245,130,32,.10)}
 /* proposal pages */
 .rtab{width:100%;border-collapse:collapse;font-size:15px}
 .rtab th{background:var(--navy);color:#fff;font-weight:700;padding:8px 6px;font-size:13px;text-align:right}
@@ -405,6 +407,10 @@ header.top h1{margin-left:34px}   /* 왼쪽 위 의견함 버튼(🙋) 자리 */
   <div class="card" id="nwCard">
     <div class="row" style="justify-content:space-between"><b>종목별 추천 사유 (뉴스 AI 정리)</b><button class="btn sm pri" type="button" id="bNwAll">비어 있는 종목 모두 불러오기</button></div>
     <p class="small" style="margin:6px 0 10px">구글 뉴스 최근 30일 기사 제목(한국어·영어)만 근거로 씁니다. 기사 제목에 없는 숫자가 들어간 문장은 자동으로 빠집니다. 한 줄 = 한 항목.</p>
+    <div class="alert bad" id="nwAlert" hidden><b>추천 사유를 불러오지 못했습니다: 구글 Apps Script가 아직 옛 버전입니다.</b><br>
+      ① <a href="https://github.com/bluelagoon1222/bluelagoon1222.github.io/blob/main/etf-proposal/apps-script.gs" target="_blank" rel="noopener">새 코드 열기</a> → 📋[Copy raw file]<br>
+      ② <a href="https://script.google.com/home/my" target="_blank" rel="noopener">Apps Script 내 프로젝트</a>에서 연금 ETF 제안서 프로젝트 열기 → Code.gs 전체 지우고 붙여넣기 → 저장<br>
+      ③ [배포] → [배포 관리] → ✏️ → 버전 [새 버전] → [배포] (새 배포 X) → 이 화면에서 [다시 불러오기]</div>
     <div id="nwList"></div>
   </div>
   <div class="card">
@@ -440,6 +446,8 @@ header.top h1{margin-left:34px}   /* 왼쪽 위 의견함 버튼(🙋) 자리 */
     <div style="margin-top:10px"><label class="lb" for="iBr">지점·연락처 (선택, 이 기기에만 기억)</label><input type="text" id="iBr" placeholder="예) 강남WM센터 02-000-0000" autocomplete="off"></div>
   </div>
   <div class="card">
+    <div class="row" style="margin-bottom:10px"><button type="button" class="btn nav" id="bEd">✏️ 미리보기에서 직접 고치기</button></div>
+    <p class="small" id="edHint" hidden style="margin:-4px 0 10px;background:#FFF4E0;border-radius:8px;padding:8px 10px">아래 미리보기에서 <b>점선 테두리 글자</b>를 눌러 바로 고치세요: 표지 제목·시황 코멘트·한 줄 요약·상승 근거·하락 리스크·맺음말. 상승 근거·리스크는 줄 끝에서 Enter = 항목 추가, 줄을 다 지우면 항목 삭제. 고친 내용은 자동 저장되고 4단계에도 반영됩니다. 수익률·종가 숫자는 데이터라 고칠 수 없습니다. 다 고치면 위 버튼을 눌러 글자 크기를 다시 맞춘 뒤 PDF를 만드세요.</p>
     <div class="row" id="outRow">
       <button class="btn pri" type="button" id="oPdf">PDF 저장</button>
       <button class="btn two" type="button" id="oImg">🖼 사진으로 저장<small>페이지별 사진 1장</small></button>
@@ -764,17 +772,20 @@ async function fetchNews(k,fresh){
     Object.assign(S.items[cur],{up,dn,one:j.one||'',src,nd:j.nd,nn:j.n});delete NWST[it.s];persist();
     if(S.step===4)repaintNw(cur);
     if(j.dropped)toast(`${x.n}: 기사 제목에 없는 숫자 등으로 ${j.dropped}개 문장을 뺐습니다`,3500);
-  }catch(e){NWST[it.s]='err:'+(e.message||e);const cur=S.items.findIndex(z=>z.s===it.s);if(S.step===4&&cur>=0)repaintNw(cur)}
+  }catch(e){const msg=String(e.message||e);
+    if(/unknown action|bad request|응답을 읽지 못했습니다|Failed to fetch/i.test(msg)){NWST[it.s]='err:Apps Script 새 버전 배포가 필요합니다';OLDAPI=true;nwAlert()}
+    else NWST[it.s]='err:'+msg;const cur=S.items.findIndex(z=>z.s===it.s);if(S.step===4&&cur>=0)repaintNw(cur)}
 }
-let NWQ=false;
+let NWQ=false,OLDAPI=false,NWASKED=false;
+function nwAlert(){const b=$('nwAlert');if(!b)return;b.hidden=!OLDAPI;}
 async function autoNews(all){
   if(NWQ||!SHARE_API||!S.items.length)return;
   const todo=S.items.map((it,k)=>[it,k]).filter(([it])=>!it.nd&&!NWST[it.s]);
   if(!todo.length)return;
-  if(!localStorage.getItem(LSPW)&&!all)return;   // 비밀번호를 아직 안 넣었으면 [모두 불러오기]를 누를 때 묻는다
+  if(!localStorage.getItem(LSPW)&&!all){if(NWASKED)return;NWASKED=true}   // 비밀번호는 이 화면에서 한 번만 자동으로 묻는다(취소하면 [모두 불러오기]로 다시)
   NWQ=true;try{for(const [it] of todo){const k=S.items.indexOf(it);if(k>=0)await fetchNews(k)}}finally{NWQ=false}
 }
-$('bNwAll').onclick=()=>{for(const it of S.items)if(!it.nd&&(NWST[it.s]||'').startsWith('err:'))delete NWST[it.s];autoNews(true)};
+$('bNwAll').onclick=()=>{OLDAPI=false;nwAlert();for(const it of S.items)if(!it.nd&&(NWST[it.s]||'').startsWith('err:'))delete NWST[it.s];autoNews(true)};
 $('nwList').addEventListener('input',e=>{const t=e.target,d=t.dataset;
   if(d.one!=null)S.items[+d.one].one=t.value;
   else if(d.up!=null)S.items[+d.up].up=t.value.split('\n').map(s=>s.trim()).filter(Boolean);
@@ -800,6 +811,7 @@ async function r5(){if($('outMsg'))$('outMsg').hidden=true;if(!D){$('pv').innerH
   if(S.step===5)buildPreview();
 }
 $('cPaper').onclick=e=>{const b=e.target.closest('[data-pp]');if(!b)return;localStorage.setItem(LSPP,b.dataset.pp);document.querySelectorAll('#cPaper .chip').forEach(x=>x.classList.toggle('on',x===b))};
+$('bEd').onclick=()=>{EDIT=!EDIT;buildPreview();if(EDIT)toast('점선 테두리 글자를 눌러 고치세요',3000)};
 $('cLayout').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;S.layout=b.dataset.l;persist();r5()};
 $('iClient').oninput=e=>{OUT.client=e.target.value;schedPv()};
 $('iPb').oninput=e=>{OUT.pb=e.target.value;savePB();schedPv()};
@@ -844,7 +856,7 @@ function pages(){
   const st=wstat(),withW=S.useW&&!st.err;
   // 1 cover
   out.push(`<div class="pg ${L()} cv"><div class="band" style="top:0"></div><div class="br">MIRAE ASSET<i>|</i>WM</div>
-    <div style="position:absolute;left:56px;right:56px;${m?'top:480px':'top:180px'}"><div class="kick">GLOBAL EQUITY IDEAS</div><h1>${esc(S.title||'주식 종목 제안').replace(/\n/g,'<br>')}</h1>
+    <div style="position:absolute;left:56px;right:56px;${m?'top:480px':'top:180px'}"><div class="kick">GLOBAL EQUITY IDEAS</div><h1 data-ed="title">${esc(S.title||'주식 종목 제안').replace(/\n/g,'<br>')}</h1>
     <div style="margin-top:22px;font-size:${m?22:19}px;color:#dce8f5;line-height:1.6">${its.slice(0,8).map(i=>esc(get(i.s).n)).join(' · ')}${its.length>8?` 외 ${its.length-8}종목`:''}</div></div>
     <div class="who" style="position:absolute;left:56px;right:56px;bottom:${m?'110px':'70px'}">${OUT.client?`<b>${esc(OUT.client)} 고객님</b><br>`:''}${esc(today())}${pbFull()?` · 담당 ${esc(pbFull())}`:''}${OUT.br?`<br>${esc(OUT.br)}`:''}</div>
     <div class="band" style="bottom:0"></div></div>`);
@@ -853,7 +865,7 @@ function pages(){
   const ix=S.mt!==false&&MKT?(MKT.indices||[]):[];
   if(ix.length||cms.length){
     const tb=ix.length?`<div class="mt"><div class="mth">주요 지수 기간별 수익률 <span>(현지통화, 지수별 마지막 종가 기준)</span></div><table class="ix"><tr><th>지수</th><th>1W</th><th>1M</th><th>3M</th><th>12M</th></tr>${ix.map(i=>`<tr><td>${esc(i.n)}<small>${esc(dDot(i.d))} 종가</small></td>${['1W','1M','3M','1Y'].map(k=>`<td class="${cls(i.r[k])}">${pct(i.r[k])}</td>`).join('')}</tr>`).join('')}</table></div>`:'';
-    const sec=(lab,ps,c)=>ps.length?`<div class="ms ${c||''}"><div class="msl">${lab}</div>${ps.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`:'';
+    const sec=(lab,ps,c)=>ps.length?`<div class="ms ${c||''}"><div class="msl">${lab}</div><div data-ed="cmt">${ps.map(p=>`<p>${esc(p)}</p>`).join('')}</div></div>`:'';
     const long=cms.join('').length>(m?700:380)&&tb;
     out.push(frame(`<div class="mk"><div class="ttl"><small>MARKET VIEW</small>시장 점검</div>${m?`${tb}${long?'':sec('시황 코멘트',cms,'cmt')}`:`<div style="display:grid;grid-template-columns:${tb&&!long?'500px 1fr':'1fr'};gap:30px;align-items:start">${tb?`<div>${tb}</div>`:''}${long?'':`<div>${sec('시황 코멘트',cms,'cmt')}</div>`}</div>`}</div>`));
     if(long)out.push(frame(`<div class="mk"><div class="ttl"><small>MARKET VIEW</small>시장 점검 <span class="pgno">(2/2)</span></div>${sec('시황 코멘트',cms,'cmt big')}</div>`));
@@ -879,7 +891,7 @@ function pages(){
   its.forEach((it,k)=>out.push(frame(detail(it,k),'sdp')));
   // last
   const cl=S.close.split(/\n+/).map(s=>s.trim()).filter(Boolean);
-  out.push(frame(`<div class="close" style="position:relative;height:100%"><div class="ttl"><small>CLOSING</small>맺음말</div>${cl.map(p=>`<p>${esc(p)}</p>`).join('')}
+  out.push(frame(`<div class="close" style="position:relative;height:100%"><div class="ttl"><small>CLOSING</small>맺음말</div><div data-ed="close">${cl.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
     <div class="sign"><div>${pbFull()?`<b>${esc(pbFull())}</b>`:'<b>담당자</b>'}${OUT.br?`<br><span style="font-size:16px;color:#4b5762">${esc(OUT.br)}</span>`:''}</div><div style="font-size:14px;color:#6b7682">${esc(today())}</div></div>
     <div class="disc">${disclaimer()}</div></div>`));
   return out;
@@ -896,19 +908,34 @@ function detail(it,k){
   const r8=`<div class="r8">${PER.map(k=>`<div><small>${PLB[k]}</small><b class="${cls(r[k])}">${pct(r[k])}</b></div>`).join('')}</div>`;
   const ch=chartSvg(it.s,m?648:520,m?250:190);
   const chart=ch?`<div class="ch"><div class="cl">최근 3년 주가 (주간 종가, ${esc(x.cur||'')})</div>${ch}</div>`:'';
-  const one=it.one?`<div class="one">${esc(it.one)}</div>`:'';
-  const bx=(c,t,a)=>a.length?`<div class="bx ${c}"><div class="bt">${t}</div><ul>${a.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:'';
+  const ki=S.items.indexOf(it);
+  const one=it.one||EDIT?`<div class="one" data-ed="one:${ki}">${esc(it.one||'')}</div>`:'';
+  const bx=(c,t,a,f)=>a.length||EDIT?`<div class="bx ${c}"><div class="bt">${t}</div><ul data-ed="${f}:${ki}">${(a.length?a:['']).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:'';
   const srcs=src.length?`<div class="srcs"><b>출처 (최근 30일 뉴스 · AI 정리 ${esc(dDot(it.nd))})</b>${src.map((s,i)=>`<div>[${i+1}] ${esc(dDot(s.d))} ${esc(s.m)} · ${esc(s.t)}</div>`).join('')}</div>`:'';
-  const right=`${one}${bx('u','▲ 상승 근거',up)}${bx('d','▼ 하락 리스크',dn)}${srcs}`;
+  const right=`${one}${bx('u','▲ 상승 근거',up,'up')}${bx('d','▼ 하락 리스크',dn,'dn')}${srcs}`;
   return m?`<div class="sd">${hh}${px}${r8}${chart}${right}</div>`:`<div class="sdc"><div class="sd">${hh}${px}${r8}${chart}</div><div class="sd">${right||'<p class="note">추천 사유가 없습니다.</p>'}</div></div>`;
 }
 function fitPages(root){
   root.querySelectorAll('.pg .bd>.fit').forEach(f=>{f.style.transform='';f.style.width='';const bd=f.parentElement,h=bd.clientHeight,c=f.scrollHeight;
     if(c>h+1){const k=Math.max(.62,h/c);f.style.transformOrigin='top left';f.style.transform=`scale(${k})`;f.style.width=`${100/k}%`}});
 }
+/* ---- 5단계: 미리보기에서 직접 고치기 (제목·시황 코멘트·한 줄 요약·상승 근거·하락 리스크·맺음말) */
+let EDIT=false;
+function edRead(el){const k=el.dataset.ed;
+  const lines=el.tagName==='UL'?[...el.querySelectorAll('li')].map(x=>x.innerText.replace(/\s+/g,' ').trim()).filter(Boolean):el.innerText.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  if(k==='title')S.title=lines.join(' ');
+  else if(k==='cmt'){S.cmtMode='own';S.cmt=lines.join('\n');localStorage.setItem(LSC,S.cmt)}
+  else if(k==='close')S.close=lines.join('\n');
+  else{const [f,i]=k.split(':'),it=S.items[+i];if(!it)return;if(f==='one')it.one=lines.join(' ');else it[f]=lines}
+  persist();
+}
+function edApply(){const pv=$('pv');pv.classList.toggle('edit',EDIT);pv.querySelectorAll('[data-ed]').forEach(el=>{if(EDIT){el.contentEditable='true';el.spellcheck=false}else el.removeAttribute('contenteditable')});
+  $('bEd').classList.toggle('pri',EDIT);$('bEd').classList.toggle('nav',!EDIT);$('bEd').textContent=EDIT?'✔ 고치기 끝내기 (글자 크기 다시 맞춤)':'✏️ 미리보기에서 직접 고치기';$('edHint').hidden=!EDIT}
+$('pv').addEventListener('input',e=>{const el=e.target.closest('[data-ed]');if(el&&EDIT)edRead(el)});
+$('pv').addEventListener('paste',e=>{if(!EDIT||!e.target.closest('[data-ed]'))return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))});
 function buildPreview(){
   const ps=pages();const pv=$('pv');
-  pv.innerHTML=ps.join('');fitPages(pv);
+  pv.innerHTML=ps.join('');fitPages(pv);edApply();
   const all=pv.querySelectorAll('.pg');all.forEach((p,i)=>{const n=p.querySelector('.pn');if(n)n.textContent=`${i+1} / ${all.length}`});
   const w=L()==='m'?720:1280,h=L()==='m'?1280:720,avail=pv.clientWidth-24,s=Math.min(1,avail/w);
   all.forEach(p=>{p.style.transform=`scale(${s})`;p.style.marginBottom=`${12-(h*(1-s))}px`});
@@ -931,7 +958,7 @@ async function pageCanvases(){
   await loadLib();if(document.fonts)await document.fonts.ready;
   const W=L()==='m'?720:1280,H=L()==='m'?1280:720;
   const box=document.createElement('div');box.style.cssText=`position:fixed;left:0;top:0;width:${W}px;z-index:-9999;pointer-events:none`;
-  box.innerHTML=pages().join('');document.body.appendChild(box);fitPages(box);
+  const e0=EDIT;EDIT=false;box.innerHTML=pages().join('');EDIT=e0;document.body.appendChild(box);fitPages(box);
   const pgs=[...box.querySelectorAll('.pg')];pgs.forEach((p,i)=>{const n=p.querySelector('.pn');if(n)n.textContent=`${i+1} / ${pgs.length}`});
   const h2c={scale:2,useCORS:true,backgroundColor:'#ffffff',width:W,height:H,windowWidth:W,windowHeight:H,scrollX:0,scrollY:0,x:0,y:0};
   try{const out=[];for(const pg of pgs)out.push(await html2pdf().set({margin:0,html2canvas:h2c,jsPDF:{unit:'px',format:[W,H],orientation:W>H?'landscape':'portrait',hotfixes:['px_scaling']}}).from(pg).toCanvas().get('canvas'));return {W,H,canvases:out}}
