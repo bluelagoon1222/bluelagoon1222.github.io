@@ -152,3 +152,5 @@ function init(){
 window.SJFeedback={open:open,close:close,name:siteName};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+/* 공용 '새로고침' 버튼도 같이 붙임 (tour.js 없는 페이지 대비, 중복 로드 방지) */
+(function(){try{if(window.SJRefresh||document.getElementById('sjrf-js'))return;var s=document.createElement('script');s.id='sjrf-js';s.src='/refresh/refresh.js?v=1';s.async=true;(document.head||document.documentElement).appendChild(s)}catch(e){}})();

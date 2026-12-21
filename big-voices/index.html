@@ -395,5 +395,6 @@ fetch(RAW + "?t=" + Date.now()).then(r => r.json()).then(d => {
   render(); renderStatus();
 }).catch(() => { $("list").innerHTML = `<div class="empty">자료를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>`; });
 </script>
+<!-- 새로고침 --><script id="sjrf-js" src="/refresh/refresh.js?v=1" defer></script>
 </body>
 </html>
