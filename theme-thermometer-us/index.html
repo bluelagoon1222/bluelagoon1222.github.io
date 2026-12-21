@@ -34,12 +34,13 @@ h2.sec small{font-size:15px;color:var(--sub);font-weight:400;margin-left:8px}
 .card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 2px 0 #EEF0F3}
 /* overall */
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:stretch}
-.gauge{width:100%;height:360px}
-.gauge.sm{height:230px}
-.gauge.md{height:270px}
-.gauge.xs{height:165px}
-.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
-.duo .gt{font-size:15px;font-weight:800;color:var(--navy);text-align:center;margin-top:4px}
+.gauge{width:100%;aspect-ratio:1.42/1;max-height:290px}
+.gauge.xs{aspect-ratio:1.36/1}
+/* 좌우 게이지 높이 맞춤: 제목·게이지·단계 3줄을 두 칸이 같은 줄 높이로 공유(subgrid) */
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:8px}
+.duo>div{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-content:start;min-width:0}
+@supports not (grid-template-rows:subgrid){.duo .gt{min-height:3.1em}.bcard .duo .gt{min-height:1.7em}}
+.duo .gt{font-size:15px;font-weight:800;color:var(--navy);text-align:center;margin-top:4px;align-self:end}
 .duo .gt small{display:block;font-size:12.5px;font-weight:600;color:var(--sub)}
 .bcard .duo .gt{font-size:13.5px}
 .bcard .duo .st{font-size:16px}
@@ -53,6 +54,7 @@ h2.sec small{font-size:15px;color:var(--sub);font-weight:400;margin-left:8px}
 .stage .act{display:inline-block;margin-top:6px;font-size:18px;font-weight:800;padding:6px 16px;border-radius:999px;color:#fff}
 .ago{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
 .ago div{background:var(--band);border-radius:10px;padding:6px 14px;text-align:center;min-width:92px}
+.nowtag{font-size:.85em;color:var(--orange-ink);margin-left:4px;white-space:nowrap}
 .ago span{display:block;font-size:13.5px;color:var(--sub)}
 .ago b{font-size:20px}
 .side h3{margin:0 0 8px;font-size:19px;color:var(--navy)}
@@ -100,6 +102,7 @@ tr.now td:first-child{box-shadow:inset 4px 0 0 var(--orange)}
 /* components */
 #ct{min-width:760px}
 .bar{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--z1) 0 25%,var(--z2) 25% 50%,var(--z3) 50% 75%,var(--z4) 75% 90%,var(--z5) 90%);min-width:140px}
+.pos{min-width:170px}
 .bar i{position:absolute;top:-4px;width:4px;height:20px;background:var(--ink);border-radius:2px;margin-left:-2px}
 td.nm{text-align:left;white-space:normal;min-width:220px}
 td.nm b{font-size:16px}
@@ -127,10 +130,6 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
   #ct .hm{display:none}
   #ct{min-width:0}
   .bar{min-width:90px}
-  .gauge{height:300px}
-  .gauge.sm{height:190px}
-  .gauge.md{height:200px}
-  .gauge.xs{height:150px}
   .bcard{padding:10px 8px 12px}
   .bcard .t{font-size:17px}
   .bcard .st{font-size:16px}
@@ -139,12 +138,52 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
   .trend{height:320px}
   h2.sec{font-size:20px}
 }
+/* 휴대폰: 테마 카드 1열, 머리글 정리, 표가 화면 안에 들어오게 */
+@media (max-width:640px){
+  html,body{font-size:15.5px}
+  header.top{padding:16px 0 14px}
+  .hd{flex-wrap:wrap;gap:10px 12px;align-items:center}
+  .hd .htxt{order:2;flex:1 1 100%;min-width:0}
+  header.top h1{font-size:25px}
+  header.top h1 .en{font-size:14.5px}
+  header.top p{font-size:14px;line-height:1.55}
+  .meta2{font-size:13px;gap:2px 12px}
+  .lead{font-size:14.5px;padding:10px 12px}
+  h2.sec{font-size:19px;margin-top:22px}
+  h2.sec small{display:block;margin:4px 0 0;font-size:13.5px;line-height:1.5}
+  .card{padding:14px 12px}
+  .bk{grid-template-columns:minmax(0,1fr)}
+  .bcard{padding:12px 12px 14px}
+  .bcard .t{font-size:19px}
+  .bcard .duo .gt{font-size:14.5px}
+  .bcard .duo .st{font-size:17px}
+  .rets{grid-template-columns:repeat(4,1fr)}
+  .ago{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ago div{min-width:0;padding:6px 6px}
+  .ago div:last-child{grid-column:1 / -1}
+  .duo .gt small{font-size:12px}
+  .stage2 .nm{font-size:21px}
+  .why .r{grid-template-columns:72px 1fr auto;font-size:13.5px}
+  .side h3{font-size:16.5px}
+  th,td{padding:7px 4px}
+  td{font-size:14px}th{font-size:12.5px}
+  td.nm{min-width:0}
+  td.nm b{font-size:14.5px}
+  td.nm span{font-size:12.5px}
+  .pos{min-width:0}
+  .bar{min-width:64px}
+  #mt td.tk b{font-size:15px}
+  #mt td.tk span{display:block;margin:0;font-size:12px;white-space:normal;max-width:130px}
+  #mt{min-width:560px}
+  .trend{height:340px}
+  details.ex{padding:10px 12px;font-size:14.5px}
+}
 </style>
 </head>
 <body>
 <header class="top"><div class="cw hd">
   <a class="home" href="https://bluelagoon1222.github.io/" title="SJ Market Desk 홈" aria-label="SJ Market Desk 홈">🏠</a>
-  <div>
+  <div class="htxt">
     <h1>US Theme Thermometer <span class="en">미국 테마 온도계</span></h1>
     <p>빅테크 · 데이터센터 · 밈 · 적자기업 · 코인 · 원전 · 배터리ESS · 중국ADR 8개 테마를 두 게이지로 매일 봅니다. 공포·탐욕(CNN 지수 방식, 지금 시장 심리)과 매수·매도 타이밍(백테스트로 검증한 향후 60거래일 신호)</p>
     <div class="meta2" id="asof"><span>불러오는 중…</span></div>
@@ -159,9 +198,9 @@ footer{margin-top:30px;padding:20px 0 34px;background:var(--band);font-size:14px
     <div class="hero">
       <div class="card">
         <div class="duo">
-          <div><div class="gt">공포·탐욕 <small id="fgSrc">CNN 공포·탐욕지수</small></div><div id="gFg" class="gauge md"></div>
+          <div><div class="gt">공포·탐욕 <small id="fgSrc">CNN 공포·탐욕지수</small></div><div id="gFg" class="gauge"></div>
             <div class="stage2"><div class="nm" id="fgStage"></div></div></div>
-          <div><div class="gt">매수·매도 타이밍 <small>향후 60거래일 신호 · 2거래일 전 지표</small></div><div id="gAll" class="gauge md"></div>
+          <div><div class="gt">매수·매도 타이밍 <small>향후 60거래일 신호 · 2거래일 전 지표</small></div><div id="gAll" class="gauge"></div>
             <div class="stage2"><div class="nm" id="allStage"></div><span class="act" id="allAct"></span><div class="wt" id="allRank"></div></div></div>
         </div>
         <div class="ago" id="allAgo"></div>
@@ -248,24 +287,33 @@ const charts = [];
 const WN = {vix:"VIX",vixterm:"VIX기간구조",spyhigh:"S&P고점",ffr2y:"2년물−기준금리",y2chg:"2년물 변화",realchg:"실질금리",dxychg:"달러",liqchg:"유동성"};
 let D, OPEN = null;
 
+const drawers = [];
+// 게이지 크기를 실제 칸 너비에서 계산 → 좌우 게이지의 반원 크기·위치·숫자 높이가 항상 같다
 function gauge(el, v, small, fg, size) {
   const cf = fg ? fgcol : zcol, stops = fg ? [.25,.45,.55,.75,1] : [.25,.40,.55,.65,1];
-  const sm = small || size==="xs";
+  const xs = small || size==="xs";
   const c = echarts.init(el); charts.push(c);
-  c.setOption({series:[{type:"gauge",startAngle:180,endAngle:0,min:0,max:100,splitNumber:4,radius:sm?"100%":"98%",center:["50%",sm?"70%":"66%"],
-    axisLine:{lineStyle:{width:size==="xs"?13:sm?18:24,color:stops.map((s,i)=>[s,ZC[i]])}},
-    pointer:{length:"62%",width:sm?5:8,itemStyle:{color:"#1B2230"}},anchor:{show:true,size:sm?10:15,itemStyle:{color:"#1B2230"}},
-    axisTick:{show:false},splitLine:{show:false},
-    axisLabel:{show:!sm,distance:-50,color:"#5B6475",fontSize:14,fontSize:12,formatter:x=>[0,25,50,75,100].includes(x)?x:""},
-    title:{show:false},
-    detail:{valueAnimation:true,offsetCenter:[0,sm?"30%":"28%"],fontSize:size==="xs"?26:sm?34:44,fontWeight:800,color:cf(v),formatter:x=>Math.round(x)},
-    data:[{value:v}]}]});
+  const draw = () => {
+    const W = el.clientWidth, H = el.clientHeight;
+    const lab = !xs && W >= 230, pad = lab ? 26 : 6;
+    const r = Math.max(30, Math.min(W/2 - pad, (H - pad - 4) / 1.5));
+    const fs = Math.max(22, Math.min(46, Math.round(r * 0.40))), lw = Math.max(11, Math.round(r*0.17));
+    c.setOption({series:[{type:"gauge",startAngle:180,endAngle:0,min:0,max:100,splitNumber:4,radius:r,center:[W/2, pad + r],
+      axisLine:{lineStyle:{width:lw,color:stops.map((s,i)=>[s,ZC[i]])}},
+      pointer:{length:"62%",width:Math.max(5, Math.round(r*0.06)),itemStyle:{color:"#1B2230"}},anchor:{show:true,size:Math.max(9, Math.round(r*0.11)),itemStyle:{color:"#1B2230"}},
+      axisTick:{show:false},splitLine:{show:false},
+      axisLabel:{show:lab,distance:-(lw+14),color:"#5B6475",fontSize:12,formatter:x=>[25,50,75].includes(x)?x:""},
+      title:{show:false},
+      detail:{valueAnimation:true,offsetCenter:[0, Math.round(r*0.06 + fs*0.62)],fontSize:fs,fontWeight:800,color:cf(v),formatter:x=>Math.round(x)},
+      data:[{value:v}]}]});
+  };
+  draw(); drawers.push(() => { c.resize(); draw(); });
 }
 
 function statsTable(stats, cur, label, fg) {
   const b = fg ? fgBucket(cur) : bucketOf(cur);
   return `<tr><th class="l">점수 구간</th><th>평균</th><th>중앙값</th><th>상승확률</th><th>관측일</th></tr>` +
-    stats.map((s,i) => `<tr class="${i===b?"now":""}"><td class="l"><span class="chip" style="background:${ZC[i]}"></span>${s.b}${i===b?" ◀ 지금":""}</td><td>${pct(s.mean)}</td><td>${pct(s.med)}</td><td>${num(s.hit)}%</td><td>${s.n.toLocaleString()}</td></tr>`).join("");
+    stats.map((s,i) => `<tr class="${i===b?"now":""}"><td class="l"><span class="chip" style="background:${ZC[i]}"></span>${s.b}${i===b?'<span class="nowtag">◀ 지금</span>':""}</td><td>${pct(s.mean)}</td><td>${pct(s.med)}</td><td>${num(s.hit)}%</td><td>${s.n.toLocaleString()}</td></tr>`).join("");
 }
 
 function render() {
@@ -298,8 +346,8 @@ function render() {
     return `<div class="card bcard" role="button" tabindex="0" aria-pressed="false" data-i="${i}">
       <div class="t">${esc(b.name)}</div><div class="e">${esc(b.en)} · ${b.members.length}종목</div>${b.badge?`<div class="badge">${esc(b.badge)}</div>`:""}
       <div class="duo">
-        <div><div class="gt">공포·탐욕</div><div class="gauge xs" id="f${i}"></div><div class="st" style="color:${fgcol(b.fg)}">${esc(b.fgStage)}</div></div>
-        <div><div class="gt">매수·매도 타이밍</div><div class="gauge xs" id="g${i}"></div><div class="st" style="color:${stcol(b.stage,b.score)}">${esc(b.stage)}</div><div class="ac">${esc(b.action)}</div><div class="wt">환경 순위 ${num(b.rank)}</div></div>
+        <div><div class="gt">공포·탐욕</div><div class="gauge xs" id="f${i}"></div><div><div class="st" style="color:${fgcol(b.fg)}">${esc(b.fgStage)}</div></div></div>
+        <div><div class="gt">매수·매도 타이밍</div><div class="gauge xs" id="g${i}"></div><div><div class="st" style="color:${stcol(b.stage,b.score)}">${esc(b.stage)}</div><div class="ac">${esc(b.action)}</div><div class="wt">환경 순위 ${num(b.rank)}</div></div></div>
       </div>
       <div class="dd">52주 고점 대비 <b>${pct(b.dd,1)}</b></div>
       ${b.weights?`<div class="wt">주요 지표 ${Object.entries(b.weights).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([c,v])=>`${WN[c]||c} ${v}%`).join(" · ")}</div>`:""}
@@ -313,7 +361,7 @@ function render() {
     el.addEventListener("click", go); el.addEventListener("keydown", e => { if (e.key==="Enter"||e.key===" ") { e.preventDefault(); go(); } });
   });
 
-  document.getElementById("ct").innerHTML = `<tr><th class="l">지표</th><th>반영값</th><th class="hm">20일 전</th><th class="l hm">점수↑ 방향</th><th class="l" style="min-width:170px">위치 (3년 백분위)</th><th>점수</th></tr>` +
+  document.getElementById("ct").innerHTML = `<tr><th class="l">지표</th><th>반영값</th><th class="hm">20일 전</th><th class="l hm">점수↑ 방향</th><th class="l pos">위치 (3년 백분위)</th><th>점수</th></tr>` +
     D.components.map(c => `<tr><td class="nm"><b>${esc(c.name)}</b><span>${esc(c.note)}</span></td>
       <td>${fmtc(c.value,c.unit)}</td><td class="hm">${fmtc(c.prev20,c.unit)}</td><td class="l hm">${esc(c.dir)}</td>
       <td class="l"><div class="bar"><i style="left:${c.pctl}%"></i></div></td><td><b style="color:${zcol(c.pctl)}">${num(c.pctl)}</b></td></tr>`).join("");
@@ -328,7 +376,7 @@ function render() {
     series:Object.keys(names).filter(k => H[k]).map((k,j) => ({name:names[k],type:"line",data:H[k],showSymbol:false,smooth:false,
       lineStyle:{width:k==="ALL"||k==="FG_ALL"?3.5:1.8,color:cols[k],type:k==="FG_ALL"?"dashed":"solid"},itemStyle:{color:cols[k]},
       markArea:j?undefined:{silent:true,data:[[{yAxis:0,itemStyle:{color:"rgba(30,142,62,.10)"}},{yAxis:25}],[{yAxis:65,itemStyle:{color:"rgba(198,40,40,.10)"}},{yAxis:100}]]}}))});
-  window.addEventListener("resize", () => charts.forEach(c => c.resize()));
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { charts.forEach(c => c.resize()); drawers.forEach(f => f()); }, 120); });
 }
 function fmtc(v,u){ if (v==null) return "-"; const d = u==="bp"?0:2; return (u&&v>0?"+":"") + v.toFixed(d) + (u==="bp"?"bp":u); }
 
