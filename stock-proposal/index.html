@@ -335,6 +335,10 @@ header.top h1{margin-left:34px}   /* 왼쪽 위 의견함 버튼(🙋) 자리 */
 .sd .r8 b{font-size:17px;font-weight:900}
 .sd .ch{border:1px solid var(--line);border-radius:10px;padding:6px 8px 2px;background:#fff}
 .sd .ch .cl{font-size:12px;font-weight:800;color:var(--navy);margin:0 0 2px 2px}
+.sd .ef{border:1.5px solid #c9d6e4;border-radius:12px;padding:9px 14px;background:#f7fafd}.sd .ef .bt{font-weight:900;color:var(--navy);font-size:14px;margin-bottom:4px}.sd .ef p{margin:0 0 6px;font-size:13.5px;line-height:1.55;word-break:keep-all}
+.sd .ef .mt{font-size:12px;color:#4b5762;line-height:1.5}.sd .ef .hd{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-size:12.5px}.sd .ef .hd i{font-style:normal;color:#8a95a1;margin-right:3px}.sd .ef .hd b{color:var(--navy)}
+.pg.m .sd .ef .bt{font-size:18px}.pg.m .sd .ef p{font-size:17px}.pg.m .sd .ef .mt{font-size:14.5px}.pg.m .sd .ef .hd{font-size:15px}
+.nw .efp{font-size:.8rem;color:#44505c;background:var(--soft);border-radius:8px;padding:6px 10px;margin:6px 0}
 .sd .one{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14.5px;line-height:1.55;font-weight:600;word-break:keep-all}
 .sd .bx{border-radius:12px;padding:9px 14px 8px;border:1.5px solid}
 .sd .bx.u{border-color:#F2B8B5;background:#FFF6F5}.sd .bx.d{border-color:#B7CDF3;background:#F4F8FF}
@@ -527,6 +531,15 @@ function taxOf(x){
 }
 const txb=(x,c)=>{const t=taxOf(x);return t?`<span class="tx ${t.t}${c?' '+c:''}">${TXN[t.t]}</span>`:''};
 const etb=x=>x&&x.et?' <span class="etb">ETF</span>':'';
+/* 국내 ETF 특징: 연금 ETF 제안서 수집기(etf-proposal-data/etf.json)의 운용사·기초지수·총보수·순자산·분배수익률·보유 상위·설명 */
+const f2=v=>v==null||isNaN(v)?'-':(Math.round(v*100)/100).toFixed(2);
+const aumTxt=v=>v==null?'-':v>=10000?(Math.round(v/1000)/10).toFixed(1)+'조원':Math.round(v).toLocaleString('ko-KR')+'억원';
+function etfBox(x){const e=x&&x.ei;if(!e)return'';
+  const tops=e.top||[],hasW=tops.some(t=>t[1]!=null);
+  const lab=hasW?'보유 상위':(e.te?'보유 상위 (추정 순서)':'주요 보유종목 (비중 미공시)');
+  return `<div class="ef"><div class="bt">ETF 특징</div>${e.pt?`<p>${esc(e.pt)}</p>`:''}
+    <div class="mt">${e.m?'운용 '+esc(e.m)+' · ':''}기초지수 ${esc(e.idx||'-')} · 총보수 연 ${e.fee!=null?(+e.fee.toFixed(4))+'%':'-'} · 순자산 ${aumTxt(e.aum)}${e.dy?` · 분배수익률(최근 1년) ${f2(e.dy)}%`:''}${e.rd?` (${esc(dDot(e.rd))} 기준)`:''}</div>
+    ${tops.length?`<div class="hd"><span style="color:#6b7682">${lab}</span>${tops.map((t,i)=>`<span><i>${i+1}</i>${esc(t[0])}${t[1]!=null?` <b>${(Math.round(t[1]*10)/10).toFixed(1)}%</b>`:''}</span>`).join('')}</div>`:''}</div>`}
 const acc4=a=>`<div class="acc4">${a.map((y,i)=>`<div class="${SYC[y]}"><b>${y}</b>${ACCN[i]}</div>`).join('')}</div>`;
 const prc=x=>{if(x.p==null)return'-';const v=x.p,d=v>=1000?0:v>=100?1:2;return v.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d})+' '+(x.cur||'')};
 
@@ -799,6 +812,7 @@ function nwCard(it,k){
   const stt=st==='run'?'<span class="stt run">⏳ 뉴스 읽는 중…</span>':st.startsWith('err:')?`<span class="stt bad">${esc(st.slice(4))}</span>`:it.nd?`<span class="stt ok">AI 정리 ${esc(dDot(it.nd))} · 기사 ${it.nn||'-'}건 중 ${it.src.length}건 인용</span>`:'<span class="stt">아직 불러오지 않음</span>';
   return `<div class="nw" data-k="${k}"><div class="h"><span class="nm">${k+1}. ${esc(x.n)} <span class="small">${esc(code(x))}</span></span>${stt}<button type="button" class="btn sm" data-nw="${k}" ${st==='run'?'disabled':''}>${it.nd?'다시 불러오기':'불러오기'}</button></div>
     <div class="rt8">${rts(x)}</div>
+    ${x.ei&&x.ei.pt?`<div class="efp"><b>ETF 특징</b> (제안서에 운용사·지수·보수·보유종목과 함께 자동으로 들어갑니다) · ${esc(x.ei.pt)}</div>`:''}
     <label class="lb" for="one${k}">최근 흐름 한 줄 요약</label><input type="text" id="one${k}" data-one="${k}" value="${esc(it.one||'')}" maxlength="160">
     <label class="lb lbu" for="up${k}">▲ 상승 근거</label><textarea id="up${k}" data-up="${k}">${esc((it.up||[]).join('\n'))}</textarea>
     <label class="lb lbd" for="dn${k}">▼ 하락 리스크</label><textarea id="dn${k}" data-dn="${k}">${esc((it.dn||[]).join('\n'))}</textarea>
@@ -971,7 +985,7 @@ function taxPage(part,first,pn){
 }
 const retNote=()=>'수익률 = 현지통화 기준 주가 수익률(배당 미포함). 1D는 직전 거래일 대비, 1W는 7일 전, 1M~3Y는 해당 개월 전 같은 날짜(휴장일이면 그 직전 거래일) 종가 대비. 상장 기간이 짧으면 \'-\'. 배당락일에는 HTS 등락률(배당락 조정 기준가 대비)과 1D가 다를 수 있음. 자료: Yahoo Finance 일별 종가, 최근 종가는 네이버 증권(거래소 종가)으로 확인.';
 function disclaimer(){
-  return `본 자료는 고객의 이해를 돕기 위한 참고자료이며 특정 종목의 매수·매도 권유나 수익 보장을 의미하지 않습니다. 주식은 예금자보호법에 따라 보호되지 않으며 투자 결과에 따라 원금 손실이 발생할 수 있습니다. 해외주식은 환율 변동에 따라 원화 환산 수익률이 달라질 수 있습니다. 세금·계좌 표시는 ${TAX_ASOF} 현행 세법 기준의 일반적인 안내이며 개인 상황에 따라 달라질 수 있습니다. 수익률은 종목별 표시된 날짜의 종가 기준 현지통화 주가 수익률(배당 미포함)이며 과거 수익률이 미래 수익률을 보장하지 않습니다. 상승 근거·하락 리스크 문장은 최근 30일 뉴스 기사 제목을 AI가 요약한 초안을 담당자가 검토한 것으로, [번호]는 출처 기사입니다. 투자 결정 전 원문 기사와 공시를 확인하시기 바랍니다.`;
+  return `본 자료는 고객의 이해를 돕기 위한 참고자료이며 특정 종목의 매수·매도 권유나 수익 보장을 의미하지 않습니다. 주식은 예금자보호법에 따라 보호되지 않으며 투자 결과에 따라 원금 손실이 발생할 수 있습니다. 해외주식은 환율 변동에 따라 원화 환산 수익률이 달라질 수 있습니다. 세금·계좌 표시는 ${TAX_ASOF} 현행 세법 기준의 일반적인 안내이며 개인 상황에 따라 달라질 수 있습니다. 수익률은 종목별 표시된 날짜의 종가 기준 현지통화 주가 수익률(배당 미포함)이며 과거 수익률이 미래 수익률을 보장하지 않습니다. ETF 특징은 운용사 설명과 AI 정리 문장(숫자 제외)이며 보수·순자산은 표시된 기준일 값입니다. 상승 근거·하락 리스크 문장은 최근 30일 뉴스 기사 제목을 AI가 요약한 초안을 담당자가 검토한 것으로, [번호]는 출처 기사입니다. 투자 결정 전 원문 기사와 공시를 확인하시기 바랍니다.`;
 }
 function detail(it,k){
   const x=get(it.s),r=x.r||{},m=L()==='m';
@@ -987,7 +1001,7 @@ function detail(it,k){
   const one=it.one||EDIT?`<div class="one" data-ed="one:${ki}">${esc(it.one||'')}</div>`:'';
   const bx=(c,t,a,f)=>a.length||EDIT?`<div class="bx ${c}"><div class="bt">${t}</div><ul data-ed="${f}:${ki}">${(a.length?a:['']).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:'';
   const srcs=src.length?`<div class="srcs"><b>출처 (최근 30일 뉴스 · AI 정리 ${esc(dDot(it.nd))})</b>${src.map((s,i)=>`<div>[${i+1}] ${esc(dDot(s.d))} ${esc(s.m)} · ${esc(s.t)}</div>`).join('')}</div>`:'';
-  const right=`${one}${bx('u','▲ 상승 근거',up,'up')}${bx('d','▼ 하락 리스크',dn,'dn')}${srcs}`;
+  const right=`${etfBox(x)}${one}${bx('u','▲ 상승 근거',up,'up')}${bx('d','▼ 하락 리스크',dn,'dn')}${srcs}`;
   return m?`<div class="sd">${hh}${txr}${px}${r8}${chart}${right}</div>`:`<div class="sdc"><div class="sd">${hh}${txr}${px}${r8}${chart}</div><div class="sd">${right||'<p class="note">추천 사유가 없습니다.</p>'}</div></div>`;
 }
 function fitPages(root){

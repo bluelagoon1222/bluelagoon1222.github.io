@@ -52,7 +52,7 @@ DOMESTIC = [("KOSPI", 0), ("KOSDAQ", 0)]
 NSHARD = 64
 # how many from the top of each list get returns/charts here (the rest: q=1, fetched by the page on demand)
 CORE = {"NASDAQ": 550, "NYSE": 500, "AMEX": 30, "TOKYO": 450, "SHANGHAI": 250, "SHENZHEN": 250, "HONG_KONG": 200,
-        "KOSPI": 450, "KOSDAQ": 250, "KRETF": 550}
+        "KOSPI": 450, "KOSDAQ": 250, "KRETF": 5000}   # every Korea-listed ETF is priced here
 CORE_US_ETF = ("SPY IVV VOO VTI QQQ QQQM SPLG RSP DIA IWM IJH IJR VB VO VBR MGK IWB IWD IWF ITOT SCHB SCHX SCHG SCHD "
                "SCHA VUG VTV VIG VYM DGRO DGRW NOBL COWZ MTUM QUAL USMV SPYG SPYV XLK XLF XLE XLV XLY XLP XLI XLU XLB "
                "XLRE XLC SMH SOXX VGT IGV CIBR BOTZ AIQ ARKK XBI IBB KRE KBE ITA URA LIT TAN ICLN VNQ GLD IAU SLV GDX "
@@ -236,6 +236,31 @@ def hangeul_won(eok):
     return "%d조원" % jo if jo else "{:,}억원".format(rest)
 
 
+def etf_profiles(h):
+    """Profiles from the 연금 ETF 제안서 collector (etf-proposal-data/etf.json, refreshed weekdays 16:40 KST):
+    운용사·기초지수·총보수·순자산(억원)·분배수익률·상장일·보유 상위 5·설명(AI 코멘트 or 운용사 설명).
+    That collector drops leverage/inverse ETFs, so those get no profile."""
+    try:
+        js = h.get("https://raw.githubusercontent.com/%s/etf-proposal-data/etf.json"
+                   % os.environ.get("GITHUB_REPOSITORY", "bluelagoon1222/bluelagoon1222.github.io"), {"User-Agent": UA}, timeout=40)
+    except Exception as e:  # noqa
+        log("ETF profiles FAIL", str(e)[:200])
+        return {}
+    asof = (js.get("meta") or {}).get("asof") or ""
+    out = {}
+    for e in js.get("etfs") or []:
+        pt, ptk = (e.get("ai") or "").strip(), "ai"
+        if not pt:
+            pt, ptk = (e.get("sum") or "").strip(), "sum"
+        top = [[t[0], t[1]] for t in (e.get("top") or [])[:5] if t and t[0]]
+        out[e["c"]] = {k: v for k, v in {"m": e.get("mf") or e.get("m"), "idx": e.get("idx"), "fee": e.get("fee"),
+                                         "aum": e.get("aum"), "dy": e.get("dy"), "lst": e.get("lst"), "top": top,
+                                         "te": 1 if e.get("top_est") else None, "pt": pt, "ptk": ptk if pt else None,
+                                         "rd": e.get("rd") or asof}.items() if v not in (None, "", [])}
+    log("ETF profiles", len(out), "asof", asof)
+    return out
+
+
 def kr_etf_list(h, session):
     js = h.get("https://finance.naver.com/api/sise/etfItemList.nhn", NV)
     items = (js.get("result") or {}).get("etfItemList") or []
@@ -254,6 +279,11 @@ def kr_etf_list(h, session):
         out.append({"s": code + ".KS", "c": code, "n": name, "e": "", "mk": "KR", "ex": "코스피", "et": 1,
                     "sec": TAB_NAME.get(tab, "기타"), "mc": aum, "mch": hangeul_won(aum),
                     "nv": nv, "tx": tx, **({"lv": 1} if lv else {})})
+    prof = etf_profiles(h)
+    for x in out:
+        if x["c"] in prof:
+            x["ei"] = prof[x["c"]]
+    log("KR ETF with profile", sum(1 for x in out if "ei" in x), "/", len(out))
     out.sort(key=lambda x: -(x["mc"] or 0))
     for k, x in enumerate(out):
         x["core"] = k < CORE["KRETF"]
