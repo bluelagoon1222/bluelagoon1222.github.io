@@ -83,6 +83,9 @@ h2{font-size:1.3125rem;margin:4px 0 6px;color:var(--navy);letter-spacing:-.02em}
 .tbtn b{display:block;font-size:1.25rem;color:var(--navy)}
 .tbtn span{font-size:0.875rem;color:var(--sub)}
 .tbtn.on{border-color:var(--or);background:#fff8f2;box-shadow:0 0 0 3px #fde3cc}
+.tbtn{transition:transform .08s,border-color .15s,background .15s,box-shadow .15s;cursor:pointer}
+.tbtn:active{transform:scale(.97);border-color:var(--or);background:#fff1e4}
+.tbtn.hint{animation:tbh 1.5s}@keyframes tbh{0%,60%{box-shadow:0 0 0 4px var(--or)}100%{box-shadow:none}}
 label.lb,.lb{display:block;font-weight:700;font-size:0.875rem;margin:0 0 6px}
 input[type=text],input[type=search],input[type=password],textarea,select{width:100%;border:1px solid #c9d1da;border-radius:8px;padding:10px 12px;background:#fff;font-size:0.9375rem}
 textarea{min-height:110px;resize:vertical;line-height:1.6}
@@ -436,7 +439,7 @@ const DEF_CLOSE='오늘 제안드린 포트폴리오는 장기 연금 운용을 
 const OLD_CLOSE='오늘 제안드린 포트폴리오는 최근 국내외 시장 흐름과 금리·환율 여건을 두루 살펴';
 const DEF_CMT_LABEL='2026년 12월 회사 월간 시황';
 const DEF_CMT="- 미국은 불확실한 시장 환경 속에서도 기업이익의 성장세가 유지되는 가운데, 엔비디아 젠슨 황 CEO의 복귀로 엔비디아의 경영 불확실성이 완화되었으나 AI투자에 대한 우려가 완전히 해소된 것은 아니라는 판단임. 고금리 장기화에 따른 자금조달 부담과 AI 투자수익성에 대한 우려는 여전히 남아 있음. 따라서 자체 이익 창출력을 가진 미국 대형기업 및 기술주 외 헬스케어, 필수소비재 등 다양한 업종으로 분산하여 시장 변동성에 대응할 필요가 있음.\n- 한국은 반도체 중심의 이익 개선은 긍정적이나, 높은 업종 집중도와 글로벌 AI 투자심리 변화에 따른 외국인 수급 변동성에 유의할 필요가 있음. 반도체 업황과 기업이익 전망을 지속적으로 점검하는 한편, 변동성 관리가 필요한 시점으로 판단됨.\n- 유럽은 상대적으로 낮은 AI 산업 의존도에 힘입어 최근 시장 조정 국면에서 상대적으로 양호한 흐름을 보였으나 경기 둔화와 재정 부담으로 중장기 상승 여력은 제한적일 것으로 보고 있음. 중국은 미국 첨단산업 규제 강화와 내수 회복 지연, 제한적인 정책 부양 여력으로 선별적 접근이 필요함. 일본은 금융, 산업재 등 비 AI업종의 이익 성장이 시장 하방을 지지할 수 있으나, 통화정책 정상화와 확장 재정에 따른 장기금리 상승 부담이 존재함.\n- 채권은 미국과 한국의 통화정책 및 경기 여건을 구분하여 접근할 필요가 있음. 미국은 인플레이션과 통화긴축 우려가 지속되고 있어, 당분간 단기채 중심의 투자전략이 유효할 것으로 판단됨. 반면 한국은 반도체 수출 호조에도 불구하고, 내수 회복이 제한적인 가운데 금리 안정 가능성을 고려하여 듀레이션을 시장 중립 수준까지 확대하는 전략을 검토할 필요가 있음.";
-const blank=()=>({type:null,title:'',market:'',outlook:'',cmt:localStorage.getItem('etfp-cmt')||'',cmtMode:'def',mt:true,close:DEF_CLOSE,items:[],useW:true,layout:'m',step:1,max:1,id:null});
+const blank=()=>({how:'',type:null,title:'',market:'',outlook:'',cmt:localStorage.getItem('etfp-cmt')||'',cmtMode:'def',mt:true,close:DEF_CLOSE,items:[],useW:true,layout:'m',step:1,max:1,id:null});
 let S=blank();
 try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&o.items)S=Object.assign(blank(),o);if((S.close||'').startsWith(OLD_CLOSE))S.close=DEF_CLOSE}catch(e){}
 const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
@@ -502,11 +505,13 @@ function render(){
 
 /* ====================================================================== step 1 */
 function r1(){
+  howUI();
   document.querySelectorAll('#typeBtns .tbtn').forEach(b=>b.classList.toggle('on',b.dataset.t===S.type));
   $('curInfo').textContent=S.items.length?`작성 중: ${S.title||'(제목 없음)'} · ETF ${S.items.length}개`:'';
   renderSaved();
 }
-$('bPick1').onclick=()=>{$('typeLb').scrollIntoView({behavior:'smooth',block:'center'});$('typeBtns').classList.add('flash');setTimeout(()=>$('typeBtns').classList.remove('flash'),1600);toast('계좌 유형을 고르면 ETF 목록이 열립니다',3000)};
+function howUI(){$('bPhoto1').classList.toggle('on',S.how==='photo');$('bPick1').classList.toggle('on',S.how==='pick')}
+$('bPick1').onclick=()=>{S.how='pick';persist();howUI();$('typeLb').scrollIntoView({behavior:'smooth',block:'center'});if(!S.type)document.querySelectorAll('#typeBtns .tbtn').forEach(b=>{b.classList.remove('hint');void b.offsetWidth;b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),1600)});toast('계좌 유형을 고르면 ETF 목록이 열립니다',3000)};
 $('typeBtns').onclick=e=>{
   const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
   if(S.type!==t&&S.items.length){
@@ -514,7 +519,8 @@ $('typeBtns').onclick=e=>{
     if(bad.length){S.items=S.items.filter(it=>!bad.includes(it));toast(`${t==='dc'?'퇴직연금':'연금저축'}에서 매수할 수 없는 ${bad.length}개를 뺐습니다: ${bad.map(it=>MAP[it.c].n).slice(0,3).join(', ')}${bad.length>3?' 외':''}`,5000)}
   }
   S.type=t;if(!S.title)S.title=t==='dc'?'퇴직연금(DC·IRP) ETF 포트폴리오 제안':'연금저축 ETF 포트폴리오 제안';
-  persist();go(2);
+  document.querySelectorAll('#typeBtns .tbtn').forEach(x=>{x.classList.remove('hint');x.classList.toggle('on',x===b)});
+  persist();setTimeout(()=>{if(S.step===1&&S.type===t)go(2)},250);
 };
 
 /* ====================================================================== step 2 */
@@ -580,7 +586,7 @@ const photoStart=async boxId=>{OCRBOX=boxId;
   $('fPhoto').value='';$('fPhoto').click();
 };
 $('bPhoto').onclick=()=>photoStart('ocrBox');
-$('bPhoto1').onclick=()=>photoStart('ocrBox1');
+$('bPhoto1').onclick=()=>{S.how='photo';persist();howUI();photoStart('ocrBox1')};
 function shrink(file,max){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.85).split(',')[1])};im.onerror=()=>no(new Error('사진을 읽지 못했습니다'));im.src=u})}
 function matchEtf(x){
   const code=String(x.code||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
