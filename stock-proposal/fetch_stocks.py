@@ -1,8 +1,9 @@
-"""주식 종목 제안서 메이커 (stock-proposal/) data collector.
+"""주식/ETF 제안서 메이커 (stock-proposal/) data collector.
 
 Sources
   Naver worldstock  api.stock.naver.com/stock/exchange/{EX}/marketValue   US·JP·CN·HK lists by market cap, Korean names, sector
   Naver domestic    m.stock.naver.com/api/stocks/marketValue/{KOSPI|KOSDAQ} Korean lists by market cap
+  Naver ETF list    finance.naver.com/api/sise/etfItemList.nhn            every Korea-listed ETF with its type tab
   Yahoo Finance     query1.finance.yahoo.com/v8/finance/chart/{sym}         5y daily closes (split-adjusted, no dividends)
 
 Return definition (the page uses the same one for tickers looked up on demand, see index.html calcR()):
@@ -10,8 +11,16 @@ Return definition (the page uses the same one for tickers looked up on demand, s
   1W = 7 calendar days, 1M/3M/6M/12M/2Y/3Y = calendar months (day clamped to month end).
   Base = last close on or before T - period. Not enough history -> null. Price return in local currency.
 
-Output (--out): stocks.json (list + returns), spark.json (weekly closes for 3y charts), market.json (indices),
-status.json, log.txt
+Universe: every listed stock and ETF in the US, China (Shanghai/Shenzhen), Japan and Korea, plus the top Hong Kong
+stocks. Tax type per item ("tx", shown on the proposal):
+  o = 해외주식 양도소득세 (any foreign-currency listing)
+  k = 국내 비과세 (Korean stocks; Korea-listed ETFs of the domestic-equity type: tab 1·2, no futures/leverage/inverse,
+      covered call, bond, mixed or rate products in the name)
+  f = 금융소득세(배당소득세 15.4%) (every other Korea-listed ETF, incl. leverage/inverse, which also get lv=1)
+Covered-call and other borderline domestic ETFs are put in "f" on purpose (the conservative side).
+
+Output (--out): stocks.json (list + returns), spark/NN.json (weekly closes for 3y charts, 64 shards by
+bucket(symbol) = sum of UTF-16 code units % 64, same function in index.html), market.json (indices), status.json, log.txt
 """
 import argparse
 import calendar
@@ -32,9 +41,15 @@ NV = {"User-Agent": UA, "Accept": "application/json, text/plain, */*", "Accept-L
       "Referer": "https://m.stock.naver.com/"}
 
 # exchange key, market group, how many by market cap
-WORLD = [("NASDAQ", "US", 350), ("NYSE", "US", 350), ("AMEX", "US", 20), ("TOKYO", "JP", 300),
-         ("SHANGHAI", "CN", 150), ("SHENZHEN", "CN", 150), ("HONG_KONG", "HK", 200)]
-DOMESTIC = [("KOSPI", 300), ("KOSDAQ", 150)]
+# n = 0 -> the whole list. Hong Kong stays a top-200 list (stocks only): the brief is US / CN / JP / KR.
+WORLD = [("NASDAQ", "US", 0), ("NYSE", "US", 0), ("AMEX", "US", 0), ("TOKYO", "JP", 0),
+         ("SHANGHAI", "CN", 0), ("SHENZHEN", "CN", 0), ("HONG_KONG", "HK", 200)]
+DOMESTIC = [("KOSPI", 0), ("KOSDAQ", 0)]
+NSHARD = 64
+LEV_INV_RE = re.compile(r"레버리지|인버스|곱버스|\b[23]X\b|\(2X\)|2X|울트라", re.I)
+# Korea-listed ETFs that are not plain domestic-equity funds even when Naver files them under tab 1/2
+KR_TAXED_RE = re.compile(r"선물|채권|국채|국고채|회사채|커버드콜|프리미엄|타겟위클리|혼합|TDF|TRF|금리|KOFR|CD|머니마켓|단기|원유|골드|금현물|달러|엔화|미국|글로벌|중국|일본|인도|베트남|S&P|나스닥|합성", re.I)
+TAB_NAME = {1: "국내주식형", 2: "국내 업종·테마", 3: "국내 파생", 4: "해외주식형", 5: "원자재", 6: "채권형", 7: "기타"}
 INDICES = [("S&P 500", "^GSPC", "US"), ("나스닥 종합", "^IXIC", "US"), ("닛케이 225", "^N225", "JP"),
            ("상해종합", "000001.SS", "CN"), ("항셍", "^HSI", "HK"), ("코스피", "^KS11", "KR"), ("코스닥", "^KQ11", "KR")]
 PERIODS = [("1W", 0, 7), ("1M", 1, 0), ("3M", 3, 0), ("6M", 6, 0), ("1Y", 12, 0), ("2Y", 24, 0), ("3Y", 36, 0)]
@@ -131,17 +146,21 @@ def yahoo_symbol(mk, code, reuters):
 
 def world_list(h, ex, mk, n):
     out, page = [], 1
-    while len(out) < n and page <= 10:
+    kinds = {}
+    while (not n or len(out) < n) and page <= 120:
         js = h.get("https://api.stock.naver.com/stock/exchange/%s/marketValue" % ex, NV,
                    params={"page": page, "pageSize": 100})
         rows = js.get("stocks") or []
-        if page == 1 and rows:
-            log(ex, "sample keys:", sorted(rows[0].keys()))
-            log(ex, "sample:", json.dumps({k: rows[0].get(k) for k in list(rows[0].keys())[:40]}, ensure_ascii=False)[:1500])
+        if page == 1:
+            log(ex, "totalCount", js.get("totalCount"))
         if not rows:
             break
         for r in rows:
-            if str(r.get("stockEndType") or "stock").lower() not in ("stock", ""):
+            kind = str(r.get("stockEndType") or "stock").lower()
+            kinds[kind] = kinds.get(kind, 0) + 1
+            if kind not in ("stock", "etf", ""):
+                continue
+            if kind == "etf" and mk == "HK":
                 continue
             if mk == "HK" and num(r.get("accumulatedTradingVolume")) is None:
                 continue     # HK-listed copies of US stocks (e.g. 4338.HK Microsoft) that do not trade
@@ -153,19 +172,20 @@ def world_list(h, ex, mk, n):
                         "mk": mk, "ex": exn.get("nameKor") or exn.get("name") or ex,
                         "sec": ind.get("industryGroupKor") or ind.get("name") or "",
                         "mc": num(r.get("marketValue")), "mch": r.get("marketValueHangeul") or r.get("marketValueKrwHangeul") or "",
-                        "nv": naver_close(r)})
+                        "nv": naver_close(r), "tx": "o", **({"et": 1} if kind == "etf" else {})})
         page += 1
-    return out[:n]
+    log(ex, "kinds", kinds)
+    return out[:n] if n else out
 
 
 def domestic_list(h, mkt, n):
     out, page = [], 1
-    while len(out) < n and page <= 10:
+    while (not n or len(out) < n) and page <= 60:
         js = h.get("https://m.stock.naver.com/api/stocks/marketValue/%s" % mkt, NV,
                    params={"page": page, "pageSize": 100})
         rows = js.get("stocks") or []
-        if page == 1 and rows:
-            log(mkt, "sample:", json.dumps(rows[0], ensure_ascii=False)[:1200])
+        if page == 1:
+            log(mkt, "totalCount", js.get("totalCount"))
         if not rows:
             break
         for r in rows:
@@ -176,9 +196,53 @@ def domestic_list(h, mkt, n):
             out.append({"s": code + (".KS" if mkt == "KOSPI" else ".KQ"), "c": code, "n": r.get("stockName"),
                         "e": r.get("stockNameEng") or "", "mk": "KR", "ex": "코스피" if mkt == "KOSPI" else "코스닥",
                         "sec": ind.get("industryGroupKor") or "", "mc": num(r.get("marketValue")),
-                        "mch": r.get("marketValueHangeul") or "", "nv": naver_close(r)})
+                        "mch": r.get("marketValueHangeul") or "", "nv": naver_close(r), "tx": "k"})
         page += 1
-    return out[:n]
+    return out[:n] if n else out
+
+
+def kr_etf_tax(name, tab):
+    """-> (tx, lv). 국내주식형(비과세) only for tab 1/2 without futures, leverage/inverse, covered call, bond, mixed,
+    rate or foreign words in the name; everything else is taxed as dividend income (conservative on borderline)."""
+    if LEV_INV_RE.search(name):
+        return "f", 1
+    if tab in (1, 2) and not KR_TAXED_RE.search(name):
+        return "k", 0
+    return "f", 0
+
+
+def hangeul_won(eok):
+    """marketSum (억원) -> '1조 2,345억원' (the same style as Naver's marketValueHangeul for stocks)"""
+    if not eok:
+        return ""
+    jo, rest = divmod(int(round(eok)), 10000)
+    if jo and rest:
+        return "%d조 %s억원" % (jo, "{:,}".format(rest))
+    return "%d조원" % jo if jo else "{:,}억원".format(rest)
+
+
+def kr_etf_list(h, session):
+    js = h.get("https://finance.naver.com/api/sise/etfItemList.nhn", NV)
+    items = (js.get("result") or {}).get("etfItemList") or []
+    out, cnt = [], {}
+    for i in items:
+        code, name = i.get("itemcode"), (i.get("itemname") or "").strip()
+        if not code or not name:
+            continue
+        tab = i.get("etfTabCode")
+        tx, lv = kr_etf_tax(name, tab)
+        cnt[tx] = cnt.get(tx, 0) + 1
+        aum = num(i.get("marketSum"))
+        nv = None
+        if session and num(i.get("nowVal")):
+            nv = (session, num(i.get("nowVal")), None)   # Naver ETF list price = close of the finished KRX session
+        out.append({"s": code + ".KS", "c": code, "n": name, "e": "", "mk": "KR", "ex": "코스피", "et": 1,
+                    "sec": TAB_NAME.get(tab, "기타"), "mc": aum, "mch": hangeul_won(aum),
+                    "nv": nv, "tx": tx, **({"lv": 1} if lv else {})})
+    log("KR ETF", len(out), "by tax", cnt)
+    for tx in ("k", "f"):
+        log("  e.g.", tx, " / ".join(x["n"] for x in out if x["tx"] == tx)[:400])
+    return out
 
 
 # ------------------------------------------------------------------ yahoo
@@ -267,6 +331,10 @@ def enrich(y, it):
     return it, {"d0": sp[0][0].isoformat() if sp else None, "c": [float("%.4g" % c) for _, c in sp]}
 
 
+def bucket(sym):
+    return sum(ord(ch) for ch in sym) % NSHARD
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="out")
@@ -291,6 +359,12 @@ def main():
                 lst += part
             except Exception as e:  # noqa
                 log("list FAIL", mkt, str(e)[:200])
+        try:   # KRX session date for the ETF list price (the list itself has no timestamp)
+            ks = naver_close(h.get("https://m.stock.naver.com/api/index/KOSPI/basic", NV))
+            part = kr_etf_list(h, ks[0] if ks else None)
+            lst += part[:a.limit] if a.limit else part
+        except Exception as e:  # noqa
+            log("list FAIL KR ETF", str(e)[:200])
         seen, uniq = set(), []
         for it in lst:
             if it["s"] and it["s"] not in seen:
@@ -300,7 +374,7 @@ def main():
 
         y = Yahoo()
         stocks, spark = [], {}
-        with ThreadPoolExecutor(6) as pool:
+        with ThreadPoolExecutor(10) as pool:
             for it, sp in pool.map(lambda x: enrich(y, x), uniq):
                 if sp is None:
                     continue
@@ -323,17 +397,26 @@ def main():
                 idx.append(it)
         log("indices", len(idx), [(i["n"], i["d"], i["r"].get("1M")) for i in idx])
 
-        if len(stocks) < 500:
+        if len(stocks) < (500 if a.limit else 8000):
             raise RuntimeError("too few stocks: %d" % len(stocks))
         for it in stocks:
             it.pop("rc", None)
+            if it.get("e") == it.get("n"):
+                it["e"] = ""
         meta = {"updated": now.strftime("%Y-%m-%d %H:%M"), "n": len(stocks),
                 "sources": "네이버 증권(종목 목록·한글명·업종), Yahoo Finance(일별 종가)",
                 "byMk": {mk: max((s["d"] for s in stocks if s["mk"] == mk), default=None) for mk in ("US", "JP", "CN", "HK", "KR")}}
         with open(os.path.join(a.out, "stocks.json"), "w", encoding="utf-8") as f:
             json.dump({"meta": meta, "stocks": stocks}, f, ensure_ascii=False, separators=(",", ":"))
-        with open(os.path.join(a.out, "spark.json"), "w", encoding="utf-8") as f:
-            json.dump(spark, f, ensure_ascii=False, separators=(",", ":"))
+        os.makedirs(os.path.join(a.out, "spark"), exist_ok=True)
+        shards = [{} for _ in range(NSHARD)]
+        for sym, sp in spark.items():
+            shards[bucket(sym)][sym] = sp
+        for i, sh in enumerate(shards):
+            with open(os.path.join(a.out, "spark", "%02d.json" % i), "w", encoding="utf-8") as f:
+                json.dump(sh, f, ensure_ascii=False, separators=(",", ":"))
+        log("by market", {mk: sum(1 for x in stocks if x["mk"] == mk) for mk in ("US", "JP", "CN", "HK", "KR")},
+            "| ETF", sum(1 for x in stocks if x.get("et")), "| tax", {t: sum(1 for x in stocks if x.get("tx") == t) for t in "okf"})
         with open(os.path.join(a.out, "market.json"), "w", encoding="utf-8") as f:
             json.dump({"meta": meta, "indices": idx}, f, ensure_ascii=False, separators=(",", ":"))
         with open(os.path.join(a.out, "status.json"), "w", encoding="utf-8") as f:
