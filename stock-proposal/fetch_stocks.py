@@ -105,9 +105,13 @@ def naver_close(r):
     """(date, close) of the last finished session per Naver, or None while the market is open."""
     if str(r.get("marketStatus") or "").upper() != "CLOSE":
         return None
-    d, c = str(r.get("localTradedAt") or "")[:10], num(r.get("closePrice"))
+    d, c, ch = str(r.get("localTradedAt") or "")[:10], num(r.get("closePrice")), num(r.get("compareToPreviousClosePrice"))
+    if ch is not None and str((r.get("compareToPreviousPrice") or {}).get("name") or "").upper() in ("FALLING", "LOWER_LIMIT"):
+        ch = -abs(ch)     # Naver sends the change unsigned in some lists; the direction is in compareToPreviousPrice
+    elif ch is not None and str((r.get("compareToPreviousPrice") or {}).get("name") or "").upper() in ("RISING", "UPPER_LIMIT"):
+        ch = abs(ch)
     try:
-        return (dt.date.fromisoformat(d), c) if c and c > 0 else None
+        return (dt.date.fromisoformat(d), c, ch) if c and c > 0 else None
     except ValueError:
         return None
 
@@ -234,7 +238,7 @@ def enrich(y, it):
     bars = js["bars"]
     nv = it.pop("nv", None)
     if nv:   # Naver = exchange close of the last finished session; Yahoo sometimes lags a day (KRX) or differs
-        nd, nc = nv
+        nd, nc, nch = nv
         if nd > bars[-1][0]:
             bars.append((nd, nc))
             FIX["append"] += 1
@@ -250,6 +254,14 @@ def enrich(y, it):
     T = bars[-1][0]
     it.update({"cur": js["cur"], "p": round(bars[-1][1], 4), "d": T.isoformat(), "r": calc_returns(bars),
                "since": bars[0][0].isoformat()})
+    if nv and nv[0] == T and nv[2] is not None and nv[1] - nv[2] > 0:
+        # 1D from the exchange's own previous close (Yahoo can miss a session in between)
+        r1 = round((nv[2] / (nv[1] - nv[2])) * 100, 4)
+        if abs(r1 - it["r"]["1D"]) > 0.05:
+            FIX["1d"] = FIX.get("1d", 0) + 1
+            if FIX["1d"] <= 10:
+                log("1D differs", it["s"], "yahoo", it["r"]["1D"], "naver", r1)
+        it["r"]["1D"] = r1
     sp = weekly(bars, T)
     return it, {"d0": sp[0][0].isoformat() if sp else None, "c": [float("%.4g" % c) for _, c in sp]}
 
