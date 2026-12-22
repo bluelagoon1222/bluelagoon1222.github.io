@@ -548,8 +548,10 @@ const DEF_CLOSE='오늘 제안드린 종목은 최근 실적·업황 뉴스와 �
 const DEF_CMT_LABEL='2026년 12월 회사 월간 시황';
 const DEF_CMT="- 미국은 불확실한 시장 환경 속에서도 기업이익의 성장세가 유지되는 가운데, 엔비디아 젠슨 황 CEO의 복귀로 엔비디아의 경영 불확실성이 완화되었으나 AI투자에 대한 우려가 완전히 해소된 것은 아니라는 판단임. 고금리 장기화에 따른 자금조달 부담과 AI 투자수익성에 대한 우려는 여전히 남아 있음. 따라서 자체 이익 창출력을 가진 미국 대형기업 및 기술주 외 헬스케어, 필수소비재 등 다양한 업종으로 분산하여 시장 변동성에 대응할 필요가 있음.\n- 한국은 반도체 중심의 이익 개선은 긍정적이나, 높은 업종 집중도와 글로벌 AI 투자심리 변화에 따른 외국인 수급 변동성에 유의할 필요가 있음. 반도체 업황과 기업이익 전망을 지속적으로 점검하는 한편, 변동성 관리가 필요한 시점으로 판단됨.\n- 유럽은 상대적으로 낮은 AI 산업 의존도에 힘입어 최근 시장 조정 국면에서 상대적으로 양호한 흐름을 보였으나 경기 둔화와 재정 부담으로 중장기 상승 여력은 제한적일 것으로 보고 있음. 중국은 미국 첨단산업 규제 강화와 내수 회복 지연, 제한적인 정책 부양 여력으로 선별적 접근이 필요함. 일본은 금융, 산업재 등 비 AI업종의 이익 성장이 시장 하방을 지지할 수 있으나, 통화정책 정상화와 확장 재정에 따른 장기금리 상승 부담이 존재함.\n- 채권은 미국과 한국의 통화정책 및 경기 여건을 구분하여 접근할 필요가 있음. 미국은 인플레이션과 통화긴축 우려가 지속되고 있어, 당분간 단기채 중심의 투자전략이 유효할 것으로 판단됨. 반면 한국은 반도체 수출 호조에도 불구하고, 내수 회복이 제한적인 가운데 금리 안정 가능성을 고려하여 듀레이션을 시장 중립 수준까지 확대하는 전략을 검토할 필요가 있음.";
 const blank=()=>({title:'',cmt:localStorage.getItem(LSC)||'',cmtMode:'def',mt:true,close:DEF_CLOSE,items:[],useW:false,layout:'m',step:1,max:1,id:null});
+const TITLE0='국내외 주식/ETF 포트폴리오 제안서';
+const normT=t=>(!t||/^글로벌 주식(·ETF| 종목)? ?제안서?$/.test(t.trim()))?TITLE0:t;   // 예전 기본 제목은 새 기본 제목으로
 let S=blank();
-try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&o.items)S=Object.assign(blank(),o)}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&o.items){S=Object.assign(blank(),o);if(S.title)S.title=normT(S.title)}}catch(e){}
 const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 let D=null,MAP={},MKT=null,SPK=null,FAV=new Set(JSON.parse(localStorage.getItem(LSF)||'[]'));
 let EXT={};try{EXT=JSON.parse(localStorage.getItem(LSX)||'{}')}catch(e){}
@@ -634,7 +636,7 @@ function r1(){
   $('curInfo').textContent=S.items.length?`작성 중: ${S.title||'(제목 없음)'} · 종목 ${S.items.length}개`:'';
   renderSaved();
 }
-$('bPick1').onclick=()=>{if(!S.title)S.title='글로벌 주식·ETF 제안';persist();go(2);setTimeout(()=>$('q').focus(),100)};
+$('bPick1').onclick=()=>{if(!S.title)S.title=TITLE0;persist();go(2);setTimeout(()=>$('q').focus(),100)};
 
 /* ====================================================================== step 2 */
 const SORTS=[['mc','시가총액'],['1D','1D'],['1W','1W'],['1M','1M'],['3M','3M'],['6M','6M'],['1Y','12M'],['2Y','2Y'],['3Y','3Y']];
@@ -750,7 +752,7 @@ $('fPhoto').onchange=async e=>{
     ${miss.length?`<p class="small" style="margin:6px 0 0">목록에서 찾지 못한 항목(2단계 [목록에 없는 종목 찾기]로 담으세요): ${miss.map(x=>esc(x.name||x.code)).join(', ')}</p>`:''}
     <div class="row" style="margin-top:8px;gap:8px"><button type="button" class="btn sm pri" id="bOcrAdd">체크한 종목 담기</button><button type="button" class="btn sm" id="bOcrX">닫기</button></div></div>`;
   $('bOcrX').onclick=()=>{box.hidden=true};
-  $('bOcrAdd').onclick=()=>{const cs=[...box.querySelectorAll('input:checked')].map(i=>i.value);cs.forEach(addItem);if(!S.title)S.title='글로벌 주식·ETF 제안';persist();box.hidden=true;if(S.step===1){go(2)}else{renderList();render()}toast(`${cs.length}개 담았습니다 (총 ${S.items.length}개)`,3500)};
+  $('bOcrAdd').onclick=()=>{const cs=[...box.querySelectorAll('input:checked')].map(i=>i.value);cs.forEach(addItem);if(!S.title)S.title=TITLE0;persist();box.hidden=true;if(S.step===1){go(2)}else{renderList();render()}toast(`${cs.length}개 담았습니다 (총 ${S.items.length}개)`,3500)};
 };
 
 /* ====================================================================== step 3: weights */
@@ -910,9 +912,11 @@ $('iRank').onchange=e=>{OUT.rank=e.target.value;savePB();schedPv()};
 $('iBr').oninput=e=>{OUT.br=e.target.value;savePB();schedPv()};
 let pvT;const schedPv=()=>{clearTimeout(pvT);pvT=setTimeout(buildPreview,300)};
 const L=()=>S.layout==='p'?'p':'m';
-const asof=()=>{const ds=S.items.map(i=>get(i.s)).filter(Boolean).map(x=>x.d).sort();return ds.length?dDot(ds[ds.length-1]):today()};
+const asof=()=>{const by={};for(const i of S.items){const x=get(i.s);if(!x||!x.d)continue;const k=MKN[x.mk]||x.mk;if(!by[k]||x.d>by[k])by[k]=x.d}
+  const ks=Object.keys(by);if(!ks.length)return today();const u=[...new Set(ks.map(k=>by[k]))];
+  return u.length===1?dDot(u[0]):ks.map(k=>`${k} ${dDot(by[k])}`).join(' · ')};   // 시장마다 마지막 종가일이 다르면 나눠 표시
 function frame(body,extra){
-  return `<div class="pg ${L()} ${extra||''}"><div class="hd"><div class="br">MIRAE ASSET<i>|</i>WM</div><div class="tt">${esc(S.title||'주식·ETF 제안')}</div></div><div class="bd"><div class="fit">${body}</div></div><div class="ft"><span>미래에셋증권 · 주식·ETF 제안 · 종가 기준 ${esc(asof())}</span><span class="pn"></span></div></div>`;
+  return `<div class="pg ${L()} ${extra||''}"><div class="hd"><div class="br">MIRAE ASSET<i>|</i>WM</div><div class="tt">${esc(S.title||TITLE0)}</div></div><div class="bd"><div class="fit">${body}</div></div><div class="ft"><span>미래에셋증권 · 주식/ETF 포트폴리오 제안서 · 종가 기준 ${esc(asof())}</span><span class="pn"></span></div></div>`;
 }
 const PAL=['#043B72','#F58220','#2C6E91','#7E9FC3','#C0504D','#2E8B57','#6A4FB3','#B8860B','#1F9AA6','#84888B','#E0A458','#5B8C5A','#A2536B','#3D5A80','#9C7A3C','#4F6D7A'];
 function donutSvg(its,size){size=size||300;
@@ -963,9 +967,9 @@ function pages(){
   }
   // 3 summary
   const big=its.length>8;
-  const rows=its.map((it,k)=>{const x=get(it.s);return `<tr><td>${withW?`<span class="dot" style="background:${PAL[k%PAL.length]}"></span>`:''}${k+1}</td><td><b>${esc(x.n)}</b> ${txb(x,'sm')}<div style="font-size:12px;color:#6b7682">${esc(code(x))} · ${esc(exS(x.ex))}${x.et?' · ETF':''}</div></td><td>${MKN[x.mk]}${big?'':`<div style="font-size:12px;color:#6b7682">${esc(x.sec||'')}</div>`}</td>${withW?`<td class="r"><b>${f1(num(it.w))}%</b></td>`:''}</tr>`}).join('');
+  const rows=its.map((it,k)=>{const x=get(it.s);return `<tr><td>${withW?`<span class="dot" style="background:${PAL[k%PAL.length]}"></span>`:''}${k+1}</td><td><b>${esc(x.n)}</b><div style="font-size:12px;color:#6b7682">${esc(code(x))} · ${esc(exS(x.ex))}${x.et?' · ETF':''}</div></td><td>${MKN[x.mk]}${big?'':`<div style="font-size:12px;color:#6b7682">${esc(x.sec||'')}</div>`}</td><td>${txb(x,'sm')}</td>${withW?`<td class="r"><b>${f1(num(it.w))}%</b></td>`:''}</tr>`}).join('');
   const donut=withW?donutSvg(its,m?(big?270:330):300):'';
-  const tbl=`<table class="${big?'cmp':''}"><tr><th>#</th><th>종목</th><th>국가·업종</th>${withW?'<th class="r">비중</th>':''}</tr>${rows}${withW?`<tr class="tot"><td></td><td>합계</td><td></td><td class="r">${f1(st.tot)}%</td></tr>`:''}</table>`;
+  const tbl=`<table class="${big?'cmp':''}"><tr><th>#</th><th>종목</th><th>국가·업종</th><th>세금</th>${withW?'<th class="r">비중</th>':''}</tr>${rows}${withW?`<tr class="tot"><td></td><td>합계</td><td></td><td></td><td class="r">${f1(st.tot)}%</td></tr>`:''}</table>`;
   out.push(frame(`<div class="pt"><div class="ttl"><small>PORTFOLIO</small>제안 종목</div>
     ${m?`${donut?`<div class="dn m">${donut}</div>`:''}<div style="margin-top:14px">${tbl}</div>`
       :`<div style="display:grid;grid-template-columns:${donut?'340px 1fr':'1fr'};gap:36px;align-items:start;margin-top:6px">${donut?`<div class="dn">${donut}</div>`:''}<div>${tbl}</div></div>`}
@@ -1095,7 +1099,7 @@ async function canvasToImgs(canvases){
 }
 function summary(){
   const its=S.items.filter(i=>get(i.s));
-  return `[${S.title||'주식·ETF 제안'}]\n${OUT.client?OUT.client+' 고객님, ':''}주식·ETF 제안서를 보내드립니다.\n`+its.map(i=>`· ${get(i.s).n}${S.useW&&num(i.w)!=null?' '+f1(num(i.w))+'%':''}`).join('\n')+(pbFull()?`\n담당: ${pbFull()}`:'');
+  return `[${S.title||TITLE0}]\n${OUT.client?OUT.client+' 고객님, ':''}주식·ETF 제안서를 보내드립니다.\n`+its.map(i=>`· ${get(i.s).n}${S.useW&&num(i.w)!=null?' '+f1(num(i.w))+'%':''}`).join('\n')+(pbFull()?`\n담당: ${pbFull()}`:'');
 }
 let busy=false;
 async function withBusy(btn,fn){if(busy)return;busy=true;const t=btn.innerHTML;btn.textContent='만드는 중…';btn.disabled=true;try{await fn()}catch(e){if(e&&e.name!=='AbortError')toast('실패: '+(e.message||e),4000)}finally{busy=false;btn.innerHTML=t;btn.disabled=false}}
@@ -1148,7 +1152,7 @@ $('oImg').onclick=e=>outCheck()&&withBusy(e.currentTarget,async()=>{DIRH=await p
    휴대폰: 파일을 미리 만들어 두고, 보낼 곳을 누르는 순간 공유창(첨부된 채)을 띄운다(공유창은 터치 직후에만 열림).
    PC: 브라우저가 카카오톡·문자 앱에 파일을 직접 넘길 수 없어, 저장 후 안내(이메일은 Gmail 쓰기 창도 연다). */
 let SEND={fmt:'pdf',ready:null};
-const mailSubj=()=>S.title||'주식·ETF 제안';
+const mailSubj=()=>S.title||TITLE0;
 /* Gmail 쓰기 창 주소는 파일을 첨부할 수 없다(구글이 막아 둠). '&'는 Gmail이 &amp;로 보여 주는 경우가 있어 전각 ＆로 바꾼다 */
 const gmailUrl=()=>`https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(mailSubj().replace(/&/g,'＆'))}`;   // PC: 본문은 비워 둔다(사용자 요청)
 function sendPanel(){
@@ -1242,7 +1246,7 @@ async function renderSaved(){
   box.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.load){let p;if(SHARE_API){try{p=(await api('GET',null,{action:'get',id:b.dataset.load})).data}catch(x){toast('불러오지 못했습니다');return}}else p=(localList().find(x=>x.id===b.dataset.load)||{}).data;
       if(!p)return;
-      S=Object.assign(blank(),{title:p.title,mt:p.mt!==false,cmtMode:p.cmtMode||'def',close:p.close,useW:p.useW,layout:p.layout||'m',
+      S=Object.assign(blank(),{title:normT(p.title),mt:p.mt!==false,cmtMode:p.cmtMode||'def',close:p.close,useW:p.useW,layout:p.layout||'m',
         items:(p.items||[]).map(i=>({s:i.s,w:i.w,up:i.up||[],dn:i.dn||[],one:i.one||'',nd:i.nd||'',src:i.src||[],nn:null,q:i.q})),id:b.dataset.load,step:3,max:5});
       // 목록 밖 해외 종목은 시세를 다시 조회한다
       const ext=S.items.filter(i=>!MAP[i.s]&&!EXT[i.s]);
