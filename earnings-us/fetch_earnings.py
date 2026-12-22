@@ -264,6 +264,51 @@ def clean_summary(s):
     }
 
 
+# ------------------------------------------------------------------ number check
+VCHK = 1   # version of the number check below
+
+
+def _nums(txt):
+    return [n.replace(",", "") for n in re.findall(r"\d[\d,]*(?:\.\d+)?", txt or "")]
+
+
+def verify_numbers(summary, text):
+    """Mark every metric / segment / guidance line whose numbers are not all found in the filing text.
+    This only says the number appears in the source; a person should still read the source."""
+    flat = text.replace(",", "")
+    found = set(re.findall(r"\d+(?:\.\d+)?", flat))
+
+    def ok(*fields):
+        for f in fields:
+            for n in _nums(f):
+                if n not in found and n.rstrip("0").rstrip(".") not in found and n + "0" not in found:
+                    return False
+        return True
+    bad = 0
+    for key in ("metrics", "segments"):
+        for m in summary.get(key, []):
+            m["ok"] = ok(m.get("value", ""), m.get("chg", ""))
+            bad += not m["ok"]
+    gok = []
+    for g in summary.get("guidance", []):
+        gok.append(ok(g))
+        bad += not gok[-1]
+    summary["guidance_ok"] = gok
+    summary["unverified"] = bad
+    return summary
+
+
+def exhibit_text(rep):
+    parts, total = [], 0
+    for x in rep["exhibits"]:
+        t = html_text(get(x["url"], "text/html"))[:EX_MAX]
+        t = t[:max(0, TOTAL_MAX - total)]
+        total += len(t)
+        if t:
+            parts.append(f"==== {x['type']} {x['desc']}\n{t}")
+    return "\n\n".join(parts), total
+
+
 # ------------------------------------------------------------------ main
 def session_of(accepted):
     """EDGAR acceptanceDateTime is UTC (e.g. a 16:15 ET release shows 21:15Z)."""
@@ -341,6 +386,12 @@ def main():
         old = prev_reports.get(f["id"])
         if old and old.get("sv") == SV and old.get("status") == "ok":
             old.update({"ko": co["ko"], "sector": co["sector"], "name": co["name"]})
+            if old.get("vchk") != VCHK:
+                try:
+                    old["s"] = verify_numbers(old["s"], exhibit_text(old)[0])
+                    old["vchk"] = VCHK
+                except Exception as e:  # noqa
+                    DIAG["sec_errors"].append(f"{co['t']} number check: {str(e)[:120]}")
             reports.append(old)
             continue
         acc_nd = f["id"].replace("-", "")
@@ -363,15 +414,10 @@ def main():
                 pending += 1
                 reports.append(rep)
                 continue
-            parts, total = [], 0
-            for x in rep["exhibits"]:
-                t = html_text(get(x["url"], "text/html"))[:EX_MAX]
-                t = t[:max(0, TOTAL_MAX - total)]
-                total += len(t)
-                if t:
-                    parts.append(f"==== {x['type']} {x['desc']}\n{t}")
-            s = summarise(co, f, "\n\n".join(parts))
-            rep["s"] = clean_summary(s)
+            text, total = exhibit_text(rep)
+            s = summarise(co, f, text)
+            rep["s"] = verify_numbers(clean_summary(s), text)
+            rep["vchk"] = VCHK
             rep["status"] = "ok"
             rep["chars"] = total
             done += 1

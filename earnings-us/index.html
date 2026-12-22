@@ -64,7 +64,7 @@ table.m td.v{font-weight:800;color:var(--navy);white-space:nowrap}
 table.m td.c{white-space:nowrap;color:var(--ink)}
 table.m td.n{color:var(--sub);font-size:13.5px}
 .lab{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 6px;vertical-align:1px;margin-left:4px}
-.lab.j{background:var(--navy-soft);color:var(--navy)} .lab.a{background:var(--orange-soft);color:var(--orange-ink)} .lab.u{background:var(--neu-soft);color:var(--neu)}
+.lab.j{background:var(--navy-soft);color:var(--navy)} .lab.a{background:var(--orange-soft);color:var(--orange-ink)} .lab.u{background:var(--neu-soft);color:var(--neu)} .lab.w{background:#FFF1C2;color:#7A5300} .lab.ok{background:var(--pos-soft);color:var(--pos)}
 .more{display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 .card.open .more{display:block}
 .sec{margin:10px 0 0}
@@ -127,6 +127,7 @@ table.m td.n{color:var(--sub);font-size:13.5px}
     <h3>읽는 법</h3>
     <ul>
       <li><span class="lab j">잠정</span> 회사가 8-K로 발표한 수치예요. 감사 전 숫자라 이후 10-Q·10-K(분기·연간 보고서)에서 바뀔 수 있어요.</li>
+      <li><span class="lab ok">숫자 원문 일치</span> 표·가이던스의 숫자가 모두 공시 원문에 그대로 있는지 자동 대조한 결과예요. <span class="lab w">원문 대조 필요</span>가 붙은 숫자는 원문에서 찾지 못한 것이라 원문 링크로 확인해 주세요.</li>
       <li><span class="lab a">AI 요약</span> 공시 원문을 Google Gemini(AI, 인공지능)가 한국어로 요약한 내용이에요. 숫자와 인용은 반드시 원문 링크로 확인해 주세요.</li>
       <li><span class="lab a">AI 해석</span> 톤 판단과 ‘다음에 확인할 점’은 AI가 자료를 읽고 낸 의견이에요. 투자 권유가 아니에요.</li>
       <li><span class="lab u">미확인</span> 컨센서스(시장 예상치) 대비 서프라이즈 여부는 무료로 쓸 수 있는 공개 출처가 없어 넣지 않았어요.</li>
@@ -167,12 +168,16 @@ function filtered(ignoreTone){
 
 function metricsTable(s){
   if (!s.metrics || !s.metrics.length) return "";
-  const rows = s.metrics.map((m) => `<tr><td>${esc(m.name)}</td><td class="v">${esc(m.value)}</td><td class="c">${esc(m.chg)}</td><td class="n">${esc(m.note)}</td></tr>`).join("");
+  const rows = s.metrics.map((m) => `<tr><td>${esc(m.name)}${m.ok === false ? ' <span class="lab w">원문 대조 필요</span>' : ''}</td><td class="v">${esc(m.value)}</td><td class="c">${esc(m.chg)}</td><td class="n">${esc(m.note)}</td></tr>`).join("");
   return `<table class="m"><thead><tr><th>항목 <span class="lab j">잠정</span></th><th>수치</th><th>변화</th><th class="n">비고</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
-function list(title, arr, lab){
+function list(title, arr, lab, oks){
   if (!arr || !arr.length) return "";
-  return `<div class="sec"><h4>${title}${lab ? ` <span class="lab a">${lab}</span>` : ""}</h4><ul>${arr.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  return `<div class="sec"><h4>${title}${lab ? ` <span class="lab a">${lab}</span>` : ""}</h4><ul>${arr.map((x, i) => `<li>${esc(x)}${oks && oks[i] === false ? ' <span class="lab w">원문 대조 필요</span>' : ''}</li>`).join("")}</ul></div>`;
+}
+function checkBadge(s){
+  if (s.unverified == null) return "";
+  return s.unverified === 0 ? ' <span class="lab ok">숫자 원문 일치</span>' : ` <span class="lab w">숫자 ${s.unverified}개 원문 대조 필요</span>`;
 }
 function card(r){
   const s = r.s;
@@ -181,18 +186,18 @@ function card(r){
     .concat((r.exhibits||[]).map((x) => `<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.type)} ${esc(KIND[x.kind]||"")} ↗</a>`)).join("");
   let body;
   if (s && r.status === "ok") {
-    const seg = (s.segments && s.segments.length) ? `<div class="sec"><h4>사업부·지역 <span class="lab j">잠정</span></h4><ul>${s.segments.map((x) => `<li><b>${esc(x.name)}</b> ${esc(x.value)} ${x.chg ? "(" + esc(x.chg) + ")" : ""}</li>`).join("")}</ul></div>` : "";
+    const seg = (s.segments && s.segments.length) ? `<div class="sec"><h4>사업부·지역 <span class="lab j">잠정</span></h4><ul>${s.segments.map((x) => `<li><b>${esc(x.name)}</b> ${esc(x.value)} ${x.chg ? "(" + esc(x.chg) + ")" : ""}${x.ok === false ? ' <span class="lab w">원문 대조 필요</span>' : ''}</li>`).join("")}</ul></div>` : "";
     const quotes = (s.quotes||[]).map((x) => `<div class="q"><b>${esc(x.who || "경영진")}</b>${esc(x.ko)}</div>`).join("");
     const hasCall = (r.exhibits||[]).some((x) => x.kind === "transcript" || x.kind === "commentary");
     body = `
       <div class="hl">${esc(s.headline)} <span class="lab a">AI 요약</span></div>
-      <div class="per">${esc(s.period)}</div>
+      <div class="per">${esc(s.period)}${checkBadge(s)}</div>
       <div class="tr">톤 근거: ${esc(s.tone_reason)} <span class="lab a">AI 해석</span></div>
       ${metricsTable(s)}
       <button class="tog" type="button" aria-expanded="false">자세히 보기 ▾</button>
       <div class="more">
         ${list("핵심 포인트", s.points)}
-        ${list("가이던스(회사 전망)", s.guidance)}
+        ${list("가이던스(회사 전망)", s.guidance, "", s.guidance_ok)}
         ${seg}
         ${(s.call && s.call.length) ? list("콜·경영진 코멘트 자료에서", s.call) : (hasCall ? "" : `<div class="sec"><h4>컨퍼런스 콜</h4><div class="per">이번 공시에는 콜 스크립트·CFO 코멘터리가 없어요. 질의응답은 회사 IR(투자자 관계) 사이트의 다시듣기로 확인해 주세요. <span class="lab u">미확인</span></div></div>`)}
         ${quotes ? `<div class="sec"><h4>경영진 발언</h4>${quotes}</div>` : ""}
