@@ -38,11 +38,11 @@ import common  # noqa: E402
 HERE = Path(__file__).resolve().parent
 UNIVERSE = HERE / "universe.json"
 
-SV = 3                    # summary format version; bump to re-summarise everything
+SV = 4                    # summary format version; bump to re-summarise everything
 LOOKBACK_DAYS = 400       # keep filings this old
 FIRST_LOOKBACK = 130      # on an empty cache only filings this recent are collected
 KEEP_PER_CO = 5           # reports kept per company
-MAX_SUMMARIES = int(os.environ.get("MAX_SUMMARIES", "45"))   # Gemini calls per run (free tier)
+MAX_SUMMARIES = int(os.environ.get("MAX_SUMMARIES", "70"))   # Gemini calls per run (free tier)
 EX_MAX = 45000            # characters per exhibit sent to the model
 TOTAL_MAX = 90000         # characters per filing sent to the model
 REQ_GAP = 0.15            # SEC: max 10 requests/second
@@ -152,8 +152,10 @@ SYS = (
     "earnings materials filed with the SEC on Form 8-K (press release, and sometimes CFO commentary, a shareholder "
     "letter, prepared remarks or a call transcript). Write a faithful Korean summary using ONLY facts in the text. "
     "Never invent numbers, never compare with analyst consensus (it is not in the text), never give buy/sell advice. "
-    "Keep company names, product names and tickers in their usual form; numbers exactly as written (USD with $ and "
-    "B/M, percentages). If an English acronym appears in Korean text, add a short Korean gloss in parentheses the first "
+    "Keep company names, product names and tickers in their usual form. NUMBERS: copy every number exactly as the text "
+    "writes it, in its original unit ($63.61B, $820M, 40.8%, 20 bps). Never convert units (never write 억, 조 or a "
+    "different scale), never round, never calculate a number that is not in the text. Say 'vs guidance' or 'beat' only "
+    "if the text itself says so. If an English acronym appears in Korean text, add a short Korean gloss in parentheses the first "
     "time, e.g. EPS(주당순이익), YoY(전년 동기 대비), RPO(잔여이행의무). Plain, concise Korean, 해요체 is not needed: use "
     "short noun-ending statements (예: '매출 12% 증가, 데이터센터가 견인'). "
     "Return only JSON with this shape:\n"
@@ -213,6 +215,10 @@ def summarise(co, filing, text):
                 return out
             except urllib.error.HTTPError as e:
                 errs.append(f"{model} HTTP {e.code} {e.read()[:140]!r}")
+                if e.code in (404, 429) and model != models[-1]:
+                    note = f"{model} HTTP {e.code}: using the next model"
+                    if note not in DIAG["notes"]:
+                        DIAG["notes"].append(note)
                 if e.code in (500, 502, 503, 504) and attempt < 2:
                     time.sleep(20 * (attempt + 1))
                     continue
@@ -222,6 +228,9 @@ def summarise(co, filing, text):
                 break
             except (KeyError, IndexError, ValueError) as e:
                 errs.append(f"{model} bad output {str(e)[:80]}")
+                if attempt < 2:
+                    time.sleep(5)
+                    continue   # malformed JSON: ask again
                 break
     raise RuntimeError(" | ".join(errs)[-600:])
 
@@ -257,16 +266,15 @@ def clean_summary(s):
 
 # ------------------------------------------------------------------ main
 def session_of(accepted):
-    """acceptanceDateTime digits are US Eastern time (EDGAR labels them Z)."""
+    """EDGAR acceptanceDateTime is UTC (e.g. a 16:15 ET release shows 21:15Z)."""
     try:
-        t = dt.datetime.strptime(accepted[:16], "%Y-%m-%dT%H:%M")
+        t = dt.datetime.strptime(accepted[:16].replace(" ", "T"), "%Y-%m-%dT%H:%M").replace(tzinfo=dt.timezone.utc)
     except Exception:  # noqa
-        return "", ""
-    hm = t.hour * 60 + t.minute
+        return "", "", ""
+    et = t.astimezone(common.ET)
+    hm = et.hour * 60 + et.minute
     ses = "장 시작 전" if hm < 9 * 60 + 30 else ("장 마감 후" if hm >= 16 * 60 else "장중")
-    et = t.replace(tzinfo=common.ET)
-    kst = et.astimezone(common.KST)
-    return ses, kst.strftime("%Y-%m-%d %H:%M")
+    return ses, t.astimezone(common.KST).strftime("%Y-%m-%d %H:%M"), et.strftime("%Y-%m-%d %H:%M")
 
 
 def main():
@@ -337,9 +345,9 @@ def main():
             continue
         acc_nd = f["id"].replace("-", "")
         base = f"{ARCH}/{co['cik']}/{acc_nd}"
-        ses, kst = session_of(f["accepted"])
+        ses, kst, et = session_of(f["accepted"])
         rep = {"id": f["id"], "t": co["t"], "ko": co["ko"], "name": co["name"], "sector": co["sector"],
-               "filed": f["filed"], "accepted_et": f["accepted"][:16].replace("T", " "), "kst": kst, "session": ses,
+               "filed": f["filed"], "accepted_utc": f["accepted"][:16].replace("T", " "), "et": et, "kst": kst, "session": ses,
                "index": f"{base}/{f['id']}-index.htm", "exhibits": (old or {}).get("exhibits", []),
                "sv": SV, "status": "pending", "s": (old or {}).get("s")}
         try:
@@ -385,7 +393,11 @@ def main():
         if rid not in seen and r.get("filed", "0") >= keep_cut.isoformat():
             reports.append(r)
 
-    reports.sort(key=lambda r: (r.get("filed", ""), r.get("accepted_et", "")), reverse=True)
+    for r in reports:   # older cache rows stored the UTC time as accepted_et
+        if "accepted_et" in r:
+            r["accepted_utc"] = r.pop("accepted_et")
+        r["session"], r["kst"], r["et"] = session_of(r.get("accepted_utc", ""))
+    reports.sort(key=lambda r: (r.get("filed", ""), r.get("accepted_utc", "")), reverse=True)
     per = {}
     final = []
     for r in reports:
