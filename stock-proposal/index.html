@@ -534,10 +534,10 @@ const etb=x=>x&&x.et?' <span class="etb">ETF</span>':'';
 /* 국내 ETF 특징: 연금 ETF 제안서 수집기(etf-proposal-data/etf.json)의 운용사·기초지수·총보수·순자산·분배수익률·보유 상위·설명 */
 const f2=v=>v==null||isNaN(v)?'-':(Math.round(v*100)/100).toFixed(2);
 const aumTxt=v=>v==null?'-':v>=10000?(Math.round(v/1000)/10).toFixed(1)+'조원':Math.round(v).toLocaleString('ko-KR')+'억원';
-function etfBox(x){const e=x&&x.ei;if(!e)return'';
+function etfBox(x,noPt){const e=x&&x.ei;if(!e)return'';
   const tops=e.top||[],hasW=tops.some(t=>t[1]!=null);
   const lab=hasW?'보유 상위':(e.te?'보유 상위 (추정 순서)':'주요 보유종목 (비중 미공시)');
-  return `<div class="ef"><div class="bt">ETF 특징</div>${e.pt?`<p>${esc(e.pt)}</p>`:''}
+  return `<div class="ef"><div class="bt">ETF 특징</div>${e.pt&&!noPt?`<p>${esc(e.pt)}</p>`:''}
     <div class="mt">${e.m?'운용 '+esc(e.m)+' · ':''}기초지수 ${esc(e.idx||'-')} · 총보수 연 ${e.fee!=null?(+e.fee.toFixed(4))+'%':'-'} · 순자산 ${aumTxt(e.aum)}${e.dy?` · 분배수익률(최근 1년) ${f2(e.dy)}%`:''}${e.rd?` (${esc(dDot(e.rd))} 기준)`:''}</div>
     ${tops.length?`<div class="ehd"><span style="color:#6b7682">${lab}</span>${tops.map((t,i)=>`<span><i>${i+1}</i>${esc(t[0])}${t[1]!=null?` <b>${(Math.round(t[1]*10)/10).toFixed(1)}%</b>`:''}</span>`).join('')}</div>`:''}</div>`}
 const acc4=a=>`<div class="acc4">${a.map((y,i)=>`<div class="${SYC[y]}"><b>${y}</b>${ACCN[i]}</div>`).join('')}</div>`;
@@ -809,13 +809,13 @@ $('selList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d
 const NWST={};   // 이번 화면에서의 상태: s -> 'run' | 'err:메시지'
 function nwCard(it,k){
   const x=get(it.s);if(!x)return'';const st=NWST[it.s]||'';
-  const stt=st==='run'?'<span class="stt run">⏳ 뉴스 읽는 중…</span>':st.startsWith('err:')?`<span class="stt bad">${esc(st.slice(4))}</span>`:it.nd?`<span class="stt ok">AI 정리 ${esc(dDot(it.nd))} · 기사 ${it.nn||'-'}건 중 ${it.src.length}건 인용</span>`:'<span class="stt">아직 불러오지 않음</span>';
-  return `<div class="nw" data-k="${k}"><div class="h"><span class="nm">${k+1}. ${esc(x.n)} <span class="small">${esc(code(x))}</span></span>${stt}<button type="button" class="btn sm" data-nw="${k}" ${st==='run'?'disabled':''}>${it.nd?'다시 불러오기':'불러오기'}</button></div>
+  const stt=st==='run'?'<span class="stt run">⏳ 뉴스 읽는 중…</span>':st.startsWith('err:')?`<span class="stt bad">${esc(st.slice(4))}</span>`:it.basis==='etf'?`<span class="stt ok">ETF 정보로 채움 · 뉴스 아님${/기사가 거의 없/.test(it.why||'')?' (최근 30일 기사 부족)':''}</span>`:it.nd?`<span class="stt ok">AI 정리 ${esc(dDot(it.nd))} · 기사 ${it.nn||'-'}건 중 ${it.src.length}건 인용</span>`:'<span class="stt">아직 불러오지 않음</span>';
+  return `<div class="nw" data-k="${k}"><div class="h"><span class="nm">${k+1}. ${esc(x.n)} <span class="small">${esc(code(x))}</span></span>${stt}<button type="button" class="btn sm" data-nw="${k}" ${st==='run'?'disabled':''}>${it.nd?'뉴스 다시 불러오기':'뉴스 불러오기'}</button>${x.ei?`<button type="button" class="btn sm" data-ef="${k}">ETF 정보로 채우기</button>`:''}</div>
     <div class="rt8">${rts(x)}</div>
     ${x.ei&&x.ei.pt?`<div class="efp"><b>ETF 특징</b> (제안서에 운용사·지수·보수·보유종목과 함께 자동으로 들어갑니다) · ${esc(x.ei.pt)}</div>`:''}
     <label class="lb" for="one${k}">최근 흐름 한 줄 요약</label><input type="text" id="one${k}" data-one="${k}" value="${esc(it.one||'')}" maxlength="160">
-    <label class="lb lbu" for="up${k}">▲ 상승 근거</label><textarea id="up${k}" data-up="${k}">${esc((it.up||[]).join('\n'))}</textarea>
-    <label class="lb lbd" for="dn${k}">▼ 하락 리스크</label><textarea id="dn${k}" data-dn="${k}">${esc((it.dn||[]).join('\n'))}</textarea>
+    <label class="lb lbu" for="up${k}">${it.basis==='etf'?'▲ 투자 포인트 (ETF 정보 기반)':'▲ 상승 근거'}</label><textarea id="up${k}" data-up="${k}">${esc((it.up||[]).join('\n'))}</textarea>
+    <label class="lb lbd" for="dn${k}">${it.basis==='etf'?'▼ 유의할 점 (ETF 정보 기반)':'▼ 하락 리스크'}</label><textarea id="dn${k}" data-dn="${k}">${esc((it.dn||[]).join('\n'))}</textarea>
     ${it.src&&it.src.length?`<ol>${it.src.map(s=>`<li>${esc(dDot(s.d))} · ${esc(s.m)} · ${s.u&&/^https:\/\//.test(s.u)?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</li>`).join('')}</ol>`:''}</div>`;
 }
 function r4(){
@@ -824,6 +824,26 @@ function r4(){
   autoNews();
 }
 function repaintNw(k){const el=document.querySelector(`.nw[data-k="${k}"]`);if(el)el.outerHTML=nwCard(S.items[k],k)}
+/* 뉴스가 부족한 국내 ETF: 연금 ETF 제안서처럼 운용사 설명·ETF 데이터로 의견란을 채운다(AI·기사 아님, 숫자는 데이터 값 그대로).
+   제안서에는 '투자 포인트 / 유의할 점 (ETF 정보 기반)'으로 표시해 뉴스 근거와 구분한다 */
+function etfFill(x){const e=x.ei;if(!e)return null;
+  const tops=(e.top||[]).filter(t=>t[0]),bd=e.rd?` (${dDot(e.rd)} 기준)`:'',nm=x.n||'',pt=e.pt||'';
+  const one=(pt.match(/^.*?다\./)||[pt])[0].trim();
+  const up=[];
+  const won=a=>{a=Math.round(a);const jo=Math.floor(a/10000),ek=a%10000;return (jo?jo.toLocaleString('ko-KR')+'조 ':'')+(ek||!jo?ek.toLocaleString('ko-KR')+'억':'')+'원'};
+  if(e.idx||tops.length){const w=tops.some(t=>t[1]!=null);up.push(`${e.idx?e.idx+' 지수 추종':''}${e.idx&&tops.length?' · ':''}${tops.length?(w?'보유 상위 ':e.te?'보유 상위(추정 순서) ':'주요 보유(비중 미공시) ')+tops.slice(0,3).map(t=>t[0]+(t[1]!=null?` ${(+t[1]).toFixed(1)}%`:'')).join(', '):''}${bd}`)}
+  const fx=[e.fee!=null?`총보수 연 ${+e.fee.toFixed(4)}%`:'',e.aum!=null?`순자산 ${won(e.aum)}`:'',e.dy?`분배수익률(최근 1년) ${f2(e.dy)}%`:''].filter(Boolean);
+  if(fx.length)up.push(fx.join(' · ')+bd);
+  const dn=['기초지수가 내리면 ETF 가격도 함께 내려 원금 손실이 날 수 있습니다.'];
+  if(/환헤지[^.]{0,8}하지\s*않|환노출|환율 변동 위험에 노출/.test(pt))dn.push('환헤지를 하지 않아 환율 변동의 영향을 함께 받습니다.');
+  else if(/\(H\)/.test(nm))dn.push('환헤지 상품이라 환율 영향은 줄지만 헤지 비용이 생길 수 있습니다.');
+  if(x.lv)dn.push('레버리지·인버스 구조라 오래 보유하면 기초지수 수익률과 차이가 커질 수 있습니다.');
+  if(/커버드콜|프리미엄|타겟위클리/.test(nm))dn.push('커버드콜 구조라 상승장에서는 기초지수 상승을 일부만 따라갈 수 있습니다.');
+  if(/채권|국채|국고채|회사채/.test(nm))dn.push('금리가 오르면 채권 가격이 내려 손실이 날 수 있습니다.');
+  const t1=tops[0];if(t1&&t1[1]!=null&&t1[1]>=20)dn.push(`상위 종목 ${t1[0]} 비중이 ${(Math.round(t1[1]*10)/10).toFixed(1)}%로 커서 이 종목의 영향을 크게 받습니다${bd}.`);
+  else if(x.sec==='국내 업종·테마')dn.push('특정 업종·테마에 집중 투자해 시장 전체보다 변동성이 클 수 있습니다.');
+  return{one,up,dn,src:[],nd:today().replace(/\./g,'-'),basis:'etf',nn:0}}
+function applyEtfFill(k,why){const it=S.items[k],x=it&&get(it.s),f=x&&etfFill(x);if(!f)return false;Object.assign(it,f);it.why=why||'';delete NWST[it.s];persist();if(S.step===4)repaintNw(k);return true}
 async function fetchNews(k,fresh){
   const it=S.items[k],x=get(it.s);if(!it||!x||NWST[it.s]==='run')return;
   if(!SHARE_API){NWST[it.s]='err:Apps Script 연결 전';repaintNw(k);return}
@@ -836,12 +856,12 @@ async function fetchNews(k,fresh){
     const cite=a=>{const ns=[];for(const i of a.s||[]){if(!map.has(i)){map.set(i,src.length+1);src.push(j.src[i-1])}ns.push(map.get(i))}return a.t.replace(/\s*\[[\d,\s]+\]\s*$/,'')+' ['+[...new Set(ns)].join(',')+']'};
     const up=(j.up||[]).map(cite),dn=(j.dn||[]).map(cite);
     const cur=S.items.findIndex(z=>z.s===it.s);if(cur<0)return;
-    Object.assign(S.items[cur],{up,dn,one:j.one||'',src,nd:j.nd,nn:j.n});delete NWST[it.s];persist();
+    Object.assign(S.items[cur],{up,dn,one:j.one||'',src,nd:j.nd,nn:j.n,basis:'',why:''});delete NWST[it.s];persist();
     if(S.step===4)repaintNw(cur);
     if(j.dropped)toast(`${x.n}: 기사 제목에 없는 숫자 등으로 ${j.dropped}개 문장을 뺐습니다`,3500);
   }catch(e){const msg=String(e.message||e);
     if(/unknown action|bad request|응답을 읽지 못했습니다|Failed to fetch/i.test(msg)){NWST[it.s]='err:Apps Script 새 버전 배포가 필요합니다';OLDAPI=true;nwAlert()}
-    else NWST[it.s]='err:'+msg;const cur=S.items.findIndex(z=>z.s===it.s);if(S.step===4&&cur>=0)repaintNw(cur)}
+    else{const cur0=S.items.findIndex(z=>z.s===it.s);if(cur0>=0&&x.ei&&applyEtfFill(cur0,msg)){toast(`${x.n}: 뉴스가 부족해 ETF 정보로 채웠습니다`,3500);return}NWST[it.s]='err:'+msg}const cur=S.items.findIndex(z=>z.s===it.s);if(S.step===4&&cur>=0)repaintNw(cur)}
 }
 let NWQ=false,OLDAPI=false,NWASKED=false;
 function nwAlert(){const b=$('nwAlert');if(!b)return;b.hidden=!OLDAPI;}
@@ -858,7 +878,9 @@ $('nwList').addEventListener('input',e=>{const t=e.target,d=t.dataset;
   else if(d.up!=null)S.items[+d.up].up=t.value.split('\n').map(s=>s.trim()).filter(Boolean);
   else if(d.dn!=null)S.items[+d.dn].dn=t.value.split('\n').map(s=>s.trim()).filter(Boolean);
   else return;persist()});
-$('nwList').onclick=async e=>{const b=e.target.closest('[data-nw]');if(!b)return;const k=+b.dataset.nw,it=S.items[k];
+$('nwList').onclick=async e=>{const f=e.target.closest('[data-ef]');
+  if(f){const k=+f.dataset.ef,it=S.items[k];if((it.up||[]).length+(it.dn||[]).length&&!await askOk('지금 문장이 ETF 정보 기반 문장으로 바뀝니다. 계속할까요?',{ok:'바꾸기'}))return;applyEtfFill(k,'직접 선택');return}
+  const b=e.target.closest('[data-nw]');if(!b)return;const k=+b.dataset.nw,it=S.items[k];
   if(it.nd&&!await askOk('지금 고친 문장이 새로 불러온 AI 정리로 바뀝니다. 계속할까요?',{ok:'다시 불러오기'}))return;
   fetchNews(k,true)};
 $('iTitle').oninput=e=>{S.title=e.target.value;persist()};
@@ -1001,7 +1023,9 @@ function detail(it,k){
   const one=it.one||EDIT?`<div class="one" data-ed="one:${ki}">${esc(it.one||'')}</div>`:'';
   const bx=(c,t,a,f)=>a.length||EDIT?`<div class="bx ${c}"><div class="bt">${t}</div><ul data-ed="${f}:${ki}">${(a.length?a:['']).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:'';
   const srcs=src.length?`<div class="srcs"><b>출처 (최근 30일 뉴스 · AI 정리 ${esc(dDot(it.nd))})</b>${src.map((s,i)=>`<div>[${i+1}] ${esc(dDot(s.d))} ${esc(s.m)} · ${esc(s.t)}</div>`).join('')}</div>`:'';
-  const right=`${etfBox(x)}${one}${bx('u','▲ 상승 근거',up,'up')}${bx('d','▼ 하락 리스크',dn,'dn')}${srcs}`;
+  const eb=it.basis==='etf';
+  const srcE=eb?`<div class="srcs"><b>근거: ETF 정보</b> 운용사 설명·총보수·순자산·보유종목${x.ei&&x.ei.rd?` (${esc(dDot(x.ei.rd))} 기준)`:''}. 최근 30일 관련 뉴스가 부족해 뉴스 대신 상품 정보로 정리했습니다.</div>`:'';
+  const right=`${etfBox(x,eb)}${one}${bx('u',eb?'▲ 투자 포인트':'▲ 상승 근거',up,'up')}${bx('d',eb?'▼ 유의할 점':'▼ 하락 리스크',dn,'dn')}${srcs}${srcE}`;
   return m?`<div class="sd">${hh}${txr}${px}${r8}${chart}${right}</div>`:`<div class="sdc"><div class="sd">${hh}${txr}${px}${r8}${chart}</div><div class="sd">${right||'<p class="note">추천 사유가 없습니다.</p>'}</div></div>`;
 }
 function fitPages(root){
