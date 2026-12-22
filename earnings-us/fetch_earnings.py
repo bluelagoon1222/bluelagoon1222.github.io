@@ -41,7 +41,7 @@ UNIVERSE = HERE / "universe.json"
 SV = 4                    # summary format version; bump to re-summarise everything
 LOOKBACK_DAYS = 400       # keep filings this old
 FIRST_LOOKBACK = 130      # on an empty cache only filings this recent are collected
-KEEP_PER_CO = 5           # reports kept per company
+KEEP_PER_CO = 4           # reports kept per company (about one year)
 # The Gemini key is shared with big-voices (BIG VOICES CHECK), so this site stays well inside the free quota:
 MAX_SUMMARIES = int(os.environ.get("MAX_SUMMARIES", "25"))   # Gemini calls per run
 DAILY_MAX = 50            # Gemini calls per KST day (counted in data.json)
