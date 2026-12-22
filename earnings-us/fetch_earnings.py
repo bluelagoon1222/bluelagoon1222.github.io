@@ -166,12 +166,13 @@ SYS = (
     " \"headline\": \"한 줄 핵심 요약, 최대 60자\",\n"
     " \"tone\": \"긍정\" | \"중립\" | \"부정\",\n"
     " \"tone_reason\": \"톤 판단 근거 한 문장 (실적 대비 가이던스·경영진 표현 기준)\",\n"
-    " \"metrics\": [{\"name\": \"매출\", \"value\": \"$35.1B\", \"chg\": \"+94% YoY\", \"note\": \"\"}],\n"
+    " \"metrics\": [{\"name\": \"항목명\", \"value\": \"<원문 수치 그대로>\", \"chg\": \"<원문에 적힌 증감률, 없으면 빈 문자열>\", \"note\": \"\"}],\n"
     "   (3-6 items: revenue, EPS (GAAP and/or non-GAAP, say which), operating or net income, margin, and the key "
-    "segment or KPI. chg = change as written in the text, empty string if not given),\n"
+    "segment or KPI. value and chg must be copied from THIS filing's text; chg only when the text itself states the "
+    "change (e.g. 'up 12%'); if the text does not state it, chg is an empty string. Never compute a growth rate),\n"
     " \"guidance\": [\"다음 분기·연간 가이던스 문장, 수치 그대로\"] (empty list if none),\n"
     " \"points\": [\"핵심 포인트 3-5개, 각 80자 이내\"],\n"
-    " \"segments\": [{\"name\": \"사업부/지역\", \"value\": \"$..\", \"chg\": \"..\"}] (0-5 items),\n"
+    " \"segments\": [{\"name\": \"사업부/지역\", \"value\": \"<원문 수치 그대로>\", \"chg\": \"<원문에 적힌 증감률 또는 빈 문자열>\"}] (0-5 items, same rules),\n"
     " \"quotes\": [{\"who\": \"CEO 이름\", \"ko\": \"경영진 발언 한국어 번역 1-2문장\"}] (0-2 items),\n"
     " \"capital\": \"자사주 매입·배당 등 주주환원 한 줄, 없으면 빈 문자열\",\n"
     " \"call\": [\"자료에 콜(컨퍼런스 콜) 발언·질의응답이 있으면 핵심 2-4개, 없으면 빈 리스트\"],\n"
@@ -271,7 +272,7 @@ def clean_summary(s):
 
 
 # ------------------------------------------------------------------ number check
-VCHK = 1   # version of the number check below
+VCHK = 2   # version of the number check below
 
 
 def _nums(txt):
@@ -293,7 +294,10 @@ def verify_numbers(summary, text):
     bad = 0
     for key in ("metrics", "segments"):
         for m in summary.get(key, []):
-            m["ok"] = ok(m.get("value", ""), m.get("chg", ""))
+            if m.get("chg") and not ok(m["chg"]):
+                m["chg"] = ""          # a change rate the filing does not state is not shown
+                m["chg_dropped"] = True
+            m["ok"] = ok(m.get("value", ""))
             bad += not m["ok"]
     gok = []
     for g in summary.get("guidance", []):
@@ -396,7 +400,9 @@ def main():
     for co, f in found:
         seen.add(f["id"])
         old = prev_reports.get(f["id"])
-        if old and old.get("sv") == SV and old.get("status") == "ok":
+        redo = bool(old and old.get("status") == "ok" and (old.get("s") or {}).get("unverified")
+                    and old.get("tries", 1) < 2 and old.get("vchk") == VCHK)
+        if old and old.get("sv") == SV and old.get("status") == "ok" and not redo:
             old.update({"ko": co["ko"], "sector": co["sector"], "name": co["name"]})
             if old.get("vchk") != VCHK:
                 try:
@@ -412,7 +418,9 @@ def main():
         rep = {"id": f["id"], "t": co["t"], "ko": co["ko"], "name": co["name"], "sector": co["sector"],
                "filed": f["filed"], "accepted_utc": f["accepted"][:16].replace("T", " "), "et": et, "kst": kst, "session": ses,
                "index": f"{base}/{f['id']}-index.htm", "exhibits": (old or {}).get("exhibits", []),
-               "sv": SV, "status": "pending", "s": (old or {}).get("s")}
+               "sv": SV, "status": "pending", "s": (old or {}).get("s"), "tries": (old or {}).get("tries", 0)}
+        if redo:   # keep showing the first summary until the second one is in
+            rep.update({"status": "ok", "vchk": old.get("vchk"), "tries": old.get("tries", 1)})
         try:
             if not rep["exhibits"]:
                 rows = parse_index(get(rep["index"], "text/html"))
@@ -432,7 +440,10 @@ def main():
                 continue
             text, total = exhibit_text(rep)
             s = summarise(co, f, text)
-            rep["s"] = verify_numbers(clean_summary(s), text)
+            new = verify_numbers(clean_summary(s), text)
+            rep["tries"] = rep.get("tries", 0) + 1
+            if not redo or new["unverified"] <= (rep["s"] or {}).get("unverified", 99):
+                rep["s"] = new
             rep["vchk"] = VCHK
             rep["status"] = "ok"
             rep["chars"] = total

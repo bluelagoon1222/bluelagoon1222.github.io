@@ -127,7 +127,7 @@ table.m td.n{color:var(--sub);font-size:13.5px}
     <h3>읽는 법</h3>
     <ul>
       <li><span class="lab j">잠정</span> 회사가 8-K로 발표한 수치예요. 감사 전 숫자라 이후 10-Q·10-K(분기·연간 보고서)에서 바뀔 수 있어요.</li>
-      <li><span class="lab ok">숫자 원문 일치</span> 표·가이던스의 숫자가 모두 공시 원문에 그대로 있는지 자동 대조한 결과예요. <span class="lab w">원문 대조 필요</span>가 붙은 숫자는 원문에서 찾지 못한 것이라 원문 링크로 확인해 주세요.</li>
+      <li><span class="lab ok">숫자 원문 일치</span> 표·가이던스의 숫자가 모두 공시 원문에 그대로 있는지 자동 대조한 결과예요. <span class="lab w">원문 대조 필요</span>가 붙은 숫자는 원문에서 찾지 못한 것이라 원문 링크로 확인해 주세요. 원문에 없는 증감률은 ‘원문 미기재’로 숨겨요.</li>
       <li><span class="lab a">AI 요약</span> 공시 원문을 Google Gemini(AI, 인공지능)가 한국어로 요약한 내용이에요. 숫자와 인용은 반드시 원문 링크로 확인해 주세요.</li>
       <li><span class="lab a">AI 해석</span> 톤 판단과 ‘다음에 확인할 점’은 AI가 자료를 읽고 낸 의견이에요. 투자 권유가 아니에요.</li>
       <li><span class="lab u">미확인</span> 컨센서스(시장 예상치) 대비 서프라이즈 여부는 무료로 쓸 수 있는 공개 출처가 없어 넣지 않았어요.</li>
@@ -168,7 +168,7 @@ function filtered(ignoreTone){
 
 function metricsTable(s){
   if (!s.metrics || !s.metrics.length) return "";
-  const rows = s.metrics.map((m) => `<tr><td>${esc(m.name)}${m.ok === false ? ' <span class="lab w">원문 대조 필요</span>' : ''}</td><td class="v">${esc(m.value)}</td><td class="c">${esc(m.chg)}</td><td class="n">${esc(m.note)}</td></tr>`).join("");
+  const rows = s.metrics.map((m) => `<tr><td>${esc(m.name)}${m.ok === false ? ' <span class="lab w">원문 대조 필요</span>' : ''}</td><td class="v">${esc(m.value)}</td><td class="c">${m.chg ? esc(m.chg) : (m.chg_dropped ? '<span class="per" title="AI가 계산한 증감률이 공시 원문에 없어 숨겼어요">원문 미기재</span>' : '')}</td><td class="n">${esc(m.note)}</td></tr>`).join("");
   return `<table class="m"><thead><tr><th>항목 <span class="lab j">잠정</span></th><th>수치</th><th>변화</th><th class="n">비고</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 function list(title, arr, lab, oks){
