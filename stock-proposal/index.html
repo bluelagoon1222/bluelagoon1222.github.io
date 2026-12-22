@@ -336,8 +336,8 @@ header.top h1{margin-left:34px}   /* 왼쪽 위 의견함 버튼(🙋) 자리 */
 .sd .ch{border:1px solid var(--line);border-radius:10px;padding:6px 8px 2px;background:#fff}
 .sd .ch .cl{font-size:12px;font-weight:800;color:var(--navy);margin:0 0 2px 2px}
 .sd .ef{border:1.5px solid #c9d6e4;border-radius:12px;padding:9px 14px;background:#f7fafd}.sd .ef .bt{font-weight:900;color:var(--navy);font-size:14px;margin-bottom:4px}.sd .ef p{margin:0 0 6px;font-size:13.5px;line-height:1.55;word-break:keep-all}
-.sd .ef .mt{font-size:12px;color:#4b5762;line-height:1.5}.sd .ef .hd{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-size:12.5px}.sd .ef .hd i{font-style:normal;color:#8a95a1;margin-right:3px}.sd .ef .hd b{color:var(--navy)}
-.pg.m .sd .ef .bt{font-size:18px}.pg.m .sd .ef p{font-size:17px}.pg.m .sd .ef .mt{font-size:14.5px}.pg.m .sd .ef .hd{font-size:15px}
+.sd .ef .mt{font-size:12px;color:#4b5762;line-height:1.5}.sd .ef .ehd{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-size:12.5px}.sd .ef .ehd i{font-style:normal;color:#8a95a1;margin-right:3px}.sd .ef .ehd b{color:var(--navy)}
+.pg.m .sd .ef .bt{font-size:18px}.pg.m .sd .ef p{font-size:17px}.pg.m .sd .ef .mt{font-size:14.5px}.pg.m .sd .ef .ehd{font-size:15px}
 .nw .efp{font-size:.8rem;color:#44505c;background:var(--soft);border-radius:8px;padding:6px 10px;margin:6px 0}
 .sd .one{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14.5px;line-height:1.55;font-weight:600;word-break:keep-all}
 .sd .bx{border-radius:12px;padding:9px 14px 8px;border:1.5px solid}
@@ -539,7 +539,7 @@ function etfBox(x){const e=x&&x.ei;if(!e)return'';
   const lab=hasW?'보유 상위':(e.te?'보유 상위 (추정 순서)':'주요 보유종목 (비중 미공시)');
   return `<div class="ef"><div class="bt">ETF 특징</div>${e.pt?`<p>${esc(e.pt)}</p>`:''}
     <div class="mt">${e.m?'운용 '+esc(e.m)+' · ':''}기초지수 ${esc(e.idx||'-')} · 총보수 연 ${e.fee!=null?(+e.fee.toFixed(4))+'%':'-'} · 순자산 ${aumTxt(e.aum)}${e.dy?` · 분배수익률(최근 1년) ${f2(e.dy)}%`:''}${e.rd?` (${esc(dDot(e.rd))} 기준)`:''}</div>
-    ${tops.length?`<div class="hd"><span style="color:#6b7682">${lab}</span>${tops.map((t,i)=>`<span><i>${i+1}</i>${esc(t[0])}${t[1]!=null?` <b>${(Math.round(t[1]*10)/10).toFixed(1)}%</b>`:''}</span>`).join('')}</div>`:''}</div>`}
+    ${tops.length?`<div class="ehd"><span style="color:#6b7682">${lab}</span>${tops.map((t,i)=>`<span><i>${i+1}</i>${esc(t[0])}${t[1]!=null?` <b>${(Math.round(t[1]*10)/10).toFixed(1)}%</b>`:''}</span>`).join('')}</div>`:''}</div>`}
 const acc4=a=>`<div class="acc4">${a.map((y,i)=>`<div class="${SYC[y]}"><b>${y}</b>${ACCN[i]}</div>`).join('')}</div>`;
 const prc=x=>{if(x.p==null)return'-';const v=x.p,d=v>=1000?0:v>=100?1:2;return v.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d})+' '+(x.cur||'')};
 
@@ -671,7 +671,7 @@ function renderList(){
   const a=filtered(),sel=new Set(S.items.map(i=>i.s));
   $('listInfo').textContent=`${a.length.toLocaleString()}개 · 시가총액 상위 ${(D.meta.priced||0).toLocaleString()}개는 수익률 미리 계산, 나머지는 담을 때 계산 · ${V.q?'검색 결과':SORTS.find(s=>s[0]===V.sort)[1]+' 순'}${V.sort==='mc'&&!V.q?' (거래소별 시가총액 순위)':''} · 현지통화 주가 수익률(배당 제외)`;
   $('list').innerHTML=a.slice(0,V.n).map(x=>`<div class="it"><div><div class="nm">${esc(x.n)} <span class="small">${esc(code(x))}</span></div>
-      <div class="sub"><span class="mkb ${x.mk}">${MKN[x.mk]}</span>${etb(x)} ${txb(x)} ${esc(exS(x.ex))}${x.sec&&x.sec!=='ETF'?' · '+esc(x.sec):''}${x.mch?' · 시총 '+esc(x.mch):''}${x.r?` · ${esc(prc(x))} (${esc(dDot(x.d).slice(5))})`:''}</div>
+      <div class="sub"><span class="mkb ${x.mk}">${MKN[x.mk]}</span>${etb(x)} ${txb(x)} ${esc(exS(x.ex))}${x.sec&&x.sec!=='ETF'?' · '+esc(x.sec):''}${x.mch?(x.et?' · 순자산 ':' · 시총 ')+esc(x.mch):''}${x.r?` · ${esc(prc(x))} (${esc(dDot(x.d).slice(5))})`:''}</div>
       <div class="rts">${x.r?rts(x,V.sort):'<span>수익률·차트는 담을 때 불러옵니다</span>'}</div></div>
       <div class="act row"><button type="button" class="star${FAV.has(x.s)?' on':''}" data-fav="${esc(x.s)}" aria-label="즐겨찾기">★</button><button type="button" class="btn sm add${sel.has(x.s)?' on':''}" data-add="${esc(x.s)}">${sel.has(x.s)?'담김 ✓':'담기'}</button></div></div>`).join('')||`<p class="small">찾는 종목이 없습니다. 아래쪽이 아니라 위의 <b>[목록에 없는 종목 찾기]</b>에 티커나 영문명을 넣어 보세요.</p>`;
   $('bMore').hidden=a.length<=V.n;
@@ -990,7 +990,7 @@ function disclaimer(){
 function detail(it,k){
   const x=get(it.s),r=x.r||{},m=L()==='m';
   const up=(it.up||[]).filter(Boolean),dn=(it.dn||[]).filter(Boolean),src=it.src||[];
-  const hh=`<div class="hh"><div><div class="n">${k+1}. ${esc(x.n)}</div><div class="s">${esc(code(x))} · ${MKN[x.mk]} ${esc(exS(x.ex))}${x.sec?' · '+esc(x.sec):''}${x.mch?' · 시가총액 '+esc(x.mch):''}</div></div>${S.useW&&num(it.w)!=null?`<div class="w">제안 비중<b>${f1(num(it.w))}%</b></div>`:''}</div>`;
+  const hh=`<div class="hh"><div><div class="n">${k+1}. ${esc(x.n)}</div><div class="s">${esc(code(x))} · ${MKN[x.mk]} ${esc(exS(x.ex))}${x.sec?' · '+esc(x.sec):''}${x.mch?(x.et?' · 순자산 ':' · 시가총액 ')+esc(x.mch):''}</div></div>${S.useW&&num(it.w)!=null?`<div class="w">제안 비중<b>${f1(num(it.w))}%</b></div>`:''}</div>`;
   const tx=taxOf(x);
   const txr=tx?`<div class="txr">${txb(x)}${tx.acc?acc4(tx.acc):''}</div><div class="txw">${esc(tx.why)}</div>`:'';
   const px=`<div class="px">종가 <b>${esc(prc(x))}</b> <span>(${esc(dDot(x.d))})</span></div>`;
