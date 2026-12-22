@@ -42,9 +42,12 @@ SV = 4                    # summary format version; bump to re-summarise everyth
 LOOKBACK_DAYS = 400       # keep filings this old
 FIRST_LOOKBACK = 130      # on an empty cache only filings this recent are collected
 KEEP_PER_CO = 5           # reports kept per company
-MAX_SUMMARIES = int(os.environ.get("MAX_SUMMARIES", "70"))   # Gemini calls per run (free tier)
+# The Gemini key is shared with big-voices (BIG VOICES CHECK), so this site stays well inside the free quota:
+MAX_SUMMARIES = int(os.environ.get("MAX_SUMMARIES", "25"))   # Gemini calls per run
+DAILY_MAX = 50            # Gemini calls per KST day (counted in data.json)
+TIME_BUDGET = 22 * 60     # seconds of summarising per run; the job timeout is 40 minutes
 EX_MAX = 45000            # characters per exhibit sent to the model
-TOTAL_MAX = 90000         # characters per filing sent to the model
+TOTAL_MAX = 60000         # characters per filing sent to the model
 REQ_GAP = 0.15            # SEC: max 10 requests/second
 BOT = "SJEarningsBot/1.0"
 ARCH = "https://www.sec.gov/Archives/edgar/data"
@@ -181,6 +184,10 @@ class NoKey(Exception):
     pass
 
 
+class Quota(Exception):
+    """Gemini answered 429: stop calling it for the rest of this run (protects big-voices' share)."""
+
+
 def post_json(url, body, headers):
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "User-Agent": "earnings-us-bot", **headers})
@@ -222,9 +229,8 @@ def summarise(co, filing, text):
                 if e.code in (500, 502, 503, 504) and attempt < 2:
                     time.sleep(20 * (attempt + 1))
                     continue
-                if e.code == 429 and attempt == 0 and model == models[-1]:
-                    time.sleep(65)
-                    continue
+                if e.code == 429 and model == models[-1]:
+                    raise Quota(" | ".join(errs)[-300:])
                 break
             except (KeyError, IndexError, ValueError) as e:
                 errs.append(f"{model} bad output {str(e)[:80]}")
@@ -379,6 +385,12 @@ def main():
     log(f"companies {len(universe)} | Item 2.02 filings in window {len(found)} | cached {len(prev_reports)}")
     found.sort(key=lambda x: (x[1]["filed"], x[1]["accepted"]), reverse=True)
 
+    day = common.today_kst().isoformat()
+    st = prev.get("stats") or {}
+    used_today = st.get("day_count", 0) if st.get("day") == day else 0
+    budget = max(0, min(MAX_SUMMARIES, DAILY_MAX - used_today))
+    t0 = time.time()
+    stop_reason = ""
     reports, done, pending = [], 0, 0
     seen = set()
     for co, f in found:
@@ -410,7 +422,11 @@ def main():
                 rep["status"] = "noexhibit"
                 reports.append(rep)
                 continue
-            if done >= MAX_SUMMARIES:
+            if not stop_reason and done >= budget:
+                stop_reason = f"budget reached ({used_today + done} model calls today, per-run {MAX_SUMMARIES}, daily {DAILY_MAX})"
+            if not stop_reason and time.time() - t0 > TIME_BUDGET:
+                stop_reason = "time budget reached"
+            if stop_reason:
                 pending += 1
                 reports.append(rep)
                 continue
@@ -424,7 +440,10 @@ def main():
             log(f"  ok {co['t']} {f['filed']} ({total} chars, {rep['s']['model']})")
             time.sleep(4)
         except NoKey:
-            DIAG["notes"].append("GEMINI_API_KEY not set - summaries pending")
+            stop_reason = "GEMINI_API_KEY not set - summaries pending"
+            pending += 1
+        except Quota as e:
+            stop_reason = f"Gemini quota (429) - stopped for this run: {e}"
             pending += 1
         except Exception as e:  # noqa
             msg = f"{co['t']} {f['id']}: {str(e)[:300]}"
@@ -456,7 +475,8 @@ def main():
         "universe": [{k: c[k] for k in ("t", "ko", "sector", "cik", "name")} for c in universe],
         "reports": final,
         "stats": {"summarised_this_run": done, "pending": pending, "reports": len(final),
-                  "model": GEM_OK[0] if GEM_OK else ""},
+                  "model": GEM_OK[0] if GEM_OK else "", "day": day, "day_count": used_today + done,
+                  "stop": stop_reason},
         "diag": {k: v[:40] for k, v in DIAG.items()},
     }
     (Path(a.out) / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

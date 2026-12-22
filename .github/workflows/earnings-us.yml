@@ -7,7 +7,7 @@ name: Update US EARNINGS CHECK
 # because GitHub's free scheduler drops many slots. A run with no new filing takes under a minute.
 # Output is force-pushed as one commit to the orphan branch "earnings-us-data"; the page reads it
 # from raw.githubusercontent.com. Summaries are cached there, so each filing is summarised once.
-# Repository secret used: GEMINI_API_KEY (already set for big-voices).
+# Repository secret used: GEMINI_API_KEY (shared with big-voices; this collector caps itself at 25 calls a run, 50 a day, and stops at the first 429).
 
 on:
   schedule:
