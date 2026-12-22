@@ -474,6 +474,27 @@ def main():
                 got[it["s"]] = it
                 spark[it["s"]] = sp
         log("with prices", len(got), "/", len(core), "| yahoo fails", y.fail, "| 429s", y.n429, "| naver fixes", FIX)
+        # A run during a session (e.g. a push at 09:00 KST) can only see older closes: Yahoo lags KRX by a day and
+        # Naver gives no close while the market is open. Keep the previous run's numbers where they are newer.
+        kept = 0
+        try:
+            raw = "https://raw.githubusercontent.com/%s/stock-proposal-data/" % os.environ.get("GITHUB_REPOSITORY", "bluelagoon1222/bluelagoon1222.github.io")
+            prev = {x["s"]: x for x in h.get(raw + "stocks.json", {"User-Agent": UA}, timeout=60).get("stocks", []) if x.get("d")}
+            need = {s_: p_ for s_, p_ in prev.items() if s_ in got and p_["d"] > got[s_]["d"]}
+            shards = {}
+            for b in sorted({bucket(s_) for s_ in need}):
+                shards[b] = h.get(raw + "spark/%02d.json" % b, {"User-Agent": UA}, timeout=60)
+            for s_, p_ in need.items():
+                sp = shards.get(bucket(s_), {}).get(s_)
+                if not sp:
+                    continue
+                for k in ("cur", "p", "d", "r", "since"):
+                    got[s_][k] = p_.get(k)
+                spark[s_] = sp
+                kept += 1
+        except Exception as e:  # noqa
+            log("previous data not used:", str(e)[:150])
+        log("kept newer previous closes", kept)
         stocks = []
         for it in uniq:
             if it["s"] in got:
