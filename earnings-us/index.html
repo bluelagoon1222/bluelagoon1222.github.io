@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>US EARNINGS CHECK</title>
+<meta name="description" content="미국 주요 기업 실적발표와 경영진 코멘트를 SEC 공시 원문 기준 한국어로 요약">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230B2D5B'/><path d='M22 72V50M40 72V38M58 72V44M76 72V26' stroke='%23F37321' stroke-width='10' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="../etf-proposal/fonts/pretendard.css">
+<style>
+:root{
+  --orange:#F37321; --orange-soft:#FDE6D5; --orange-ink:#A3460B; --navy:#0B2D5B; --navy-soft:#DCE5F2;
+  --ink:#1B2230; --sub:#5B6475; --line:#E3E6EB; --band:#F4F6F9; --bg:#FFFFFF;
+  --pos:#1F6B3A; --pos-soft:#E3F2E8; --neg:#B3261E; --neg-soft:#FBE7E6; --neu:#5B6475; --neu-soft:#ECEEF2;
+  --font:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--band);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.6;
+  word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+header{background:var(--navy);color:#fff;padding:22px 0 18px;border-bottom:4px solid var(--orange)}
+header h1{margin:0;font-size:27px;font-weight:800;letter-spacing:.3px}
+header p{margin:4px 0 0;color:#C9D6EA;font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;font-size:13.5px;color:#C9D6EA}
+.meta b{color:#fff}
+.bar{position:sticky;top:0;z-index:5;background:var(--band);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row+.row{margin-top:8px}
+.tab{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;color:var(--sub);cursor:pointer;font-size:14.5px}
+.tab[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.chip{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:14px;font-weight:700;white-space:nowrap}
+.chip[aria-pressed="true"]{border-color:var(--orange);background:var(--orange-soft);color:var(--orange-ink)}
+.chip small{color:var(--sub);font-weight:600;margin-left:3px}
+.search{flex:1;min-width:180px;border:1.5px solid var(--line);border-radius:10px;padding:7px 12px;background:#fff}
+.focus{display:none;margin-top:8px;font-size:14.5px;background:#fff;border:1.5px solid var(--orange);border-radius:10px;padding:6px 10px}
+.focus.on{display:flex;align-items:center;gap:8px}
+.focus button{margin-left:auto;border:0;background:var(--navy);color:#fff;border-radius:8px;padding:3px 10px;font-weight:700;cursor:pointer}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi .l{font-size:13px;color:var(--sub);font-weight:700}
+.kpi .v{font-size:24px;font-weight:800;color:var(--navy);line-height:1.2}
+.kpi .v small{font-size:13px;color:var(--sub);font-weight:600}
+.day{margin:22px 0 8px;font-size:14px;font-weight:800;color:var(--navy)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.av{flex:none;min-width:46px;height:30px;padding:0 6px;border-radius:8px;display:grid;place-items:center;font-weight:900;color:#fff;font-size:13px;background:var(--navy)}
+.who{font-weight:800;color:var(--navy);font-size:17.5px;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.who:hover{text-decoration:underline}
+.who small{color:var(--sub);font-weight:600;font-size:13px;margin-left:6px}
+.time{margin-left:auto;font-size:13px;color:var(--sub);text-align:right;white-space:nowrap}
+.tone{display:inline-block;border-radius:999px;font-size:12.5px;font-weight:800;padding:2px 9px}
+.tone.p{background:var(--pos-soft);color:var(--pos)} .tone.n{background:var(--neg-soft);color:var(--neg)} .tone.m{background:var(--neu-soft);color:var(--neu)}
+.hl{margin:10px 0 2px;font-size:19px;font-weight:800;line-height:1.45}
+.per{font-size:13.5px;color:var(--sub)}
+.tr{margin:4px 0 0;font-size:14.5px;color:var(--sub)}
+table.m{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15.5px}
+table.m th{font-size:12.5px;color:var(--sub);font-weight:700;text-align:left;border-bottom:1.5px solid var(--line);padding:4px 6px}
+table.m td{border-bottom:1px solid var(--line);padding:6px 6px;vertical-align:top}
+table.m td.v{font-weight:800;color:var(--navy);white-space:nowrap}
+table.m td.c{white-space:nowrap;color:var(--ink)}
+table.m td.n{color:var(--sub);font-size:13.5px}
+.lab{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 6px;vertical-align:1px;margin-left:4px}
+.lab.j{background:var(--navy-soft);color:var(--navy)} .lab.a{background:var(--orange-soft);color:var(--orange-ink)} .lab.u{background:var(--neu-soft);color:var(--neu)}
+.more{display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.card.open .more{display:block}
+.sec{margin:10px 0 0}
+.sec h4{margin:0 0 4px;font-size:14px;color:var(--navy);font-weight:800}
+.sec ul{margin:0;padding-left:20px}
+.sec li{margin:2px 0}
+.q{margin:6px 0;padding:6px 10px;border-left:3px solid var(--orange);background:#FFF8F2;border-radius:0 8px 8px 0;font-size:15.5px}
+.q b{display:block;font-size:13px;color:var(--orange-ink)}
+.src{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px}
+.src a{color:var(--orange-ink);font-weight:800;text-decoration:none}
+.tog{margin-top:6px;border:0;background:none;padding:4px 0;font-size:14.5px;font-weight:800;color:var(--navy);cursor:pointer}
+.wait{background:#FFF4E6;color:#9A4A0B;border-radius:8px;padding:6px 10px;font-size:14.5px;margin-top:8px}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--sub);margin-top:16px}
+.notes{margin:26px 0 40px;font-size:14px;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.notes h3{margin:0 0 6px;font-size:15px;color:var(--navy)}
+.notes ul{margin:0;padding-left:20px}
+.notes li{margin:3px 0}
+@media (max-width:640px){
+  html,body{font-size:16px}
+  .strip{grid-template-columns:repeat(2,1fr)}
+  .time{margin-left:0;width:100%;text-align:left}
+  table.m td.n{display:none} table.m th.n{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>US EARNINGS CHECK</h1>
+    <p>미국 주요 기업 실적발표·경영진 코멘트를 SEC(미국 증권거래위원회) 공시 원문 기준 한국어로 요약</p>
+    <div class="meta"><span>갱신 <b id="upd">-</b> KST(한국시간)</span><span>대상 <b id="nco">-</b>개 기업</span><span>요약 <b id="nrep">-</b>건</span><span>출처 SEC EDGAR 8-K(수시공시) 실적 자료</span></div>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="row" id="period">
+      <button class="tab" data-d="7" aria-pressed="false">최근 7일</button>
+      <button class="tab" data-d="30" aria-pressed="true">최근 30일</button>
+      <button class="tab" data-d="90" aria-pressed="false">최근 90일</button>
+      <button class="tab" data-d="0" aria-pressed="false">전체</button>
+      <input class="search" id="q" type="search" placeholder="티커·기업명 검색 (예: NVDA, 엔비디아)" aria-label="티커 또는 기업명 검색">
+    </div>
+    <div class="row"><div class="chips" id="sectors"></div></div>
+    <div class="row"><div class="chips" id="tones"></div></div>
+    <div class="focus" id="focus"><span id="focusTxt"></span><button id="focusClr" type="button">전체 보기</button></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="strip">
+    <div class="kpi"><div class="l">발표 건수</div><div class="v" id="kAll">-</div></div>
+    <div class="kpi"><div class="l">긍정 톤</div><div class="v" id="kPos">-</div></div>
+    <div class="kpi"><div class="l">중립 톤</div><div class="v" id="kNeu">-</div></div>
+    <div class="kpi"><div class="l">부정 톤</div><div class="v" id="kNeg">-</div></div>
+  </div>
+  <div id="list"><div class="empty">불러오는 중…</div></div>
+
+  <section class="notes">
+    <h3>읽는 법</h3>
+    <ul>
+      <li><span class="lab j">잠정</span> 회사가 8-K로 발표한 수치예요. 감사 전 숫자라 이후 10-Q·10-K(분기·연간 보고서)에서 바뀔 수 있어요.</li>
+      <li><span class="lab a">AI 요약</span> 공시 원문을 Google Gemini(AI, 인공지능)가 한국어로 요약한 내용이에요. 숫자와 인용은 반드시 원문 링크로 확인해 주세요.</li>
+      <li><span class="lab a">AI 해석</span> 톤 판단과 ‘다음에 확인할 점’은 AI가 자료를 읽고 낸 의견이에요. 투자 권유가 아니에요.</li>
+      <li><span class="lab u">미확인</span> 컨센서스(시장 예상치) 대비 서프라이즈 여부는 무료로 쓸 수 있는 공개 출처가 없어 넣지 않았어요.</li>
+      <li>컨퍼런스 콜 질의응답 원문은 회사가 CFO(최고재무책임자) 코멘터리·주주서한·스크립트를 공시한 경우에만 요약에 들어가요. Motley Fool 등 스크립트 사이트는 약관상 자동 수집·요약이 금지돼 쓰지 않아요.</li>
+      <li>용어: EPS(주당순이익), YoY(전년 동기 대비), QoQ(전 분기 대비), GAAP(미국 일반회계기준), Non-GAAP(일회성 항목을 뺀 회사 기준 실적).</li>
+      <li>대상 기업은 미국 대형주 위주예요. TSMC·ASML처럼 미국 밖 기업은 8-K 대신 6-K로 공시해 빠져 있어요.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+const RAW = "https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/earnings-us-data/data.json";
+const S = { d: 30, sector: "전체", tone: "전체", q: "", focus: "" , data: null };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = (u) => /^https:\/\/(www\.)?sec\.gov\//.test(u || "") ? u : "#";
+const WD = ["일","월","화","수","목","금","토"];
+function dayLabel(s){ if(!s) return ""; const d = new Date(s.slice(0,10)+"T00:00:00"); return `${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`; }
+function kstDate(r){ return (r.kst || r.filed || "").slice(0,10); }
+function toneCls(t){ return t === "긍정" ? "p" : t === "부정" ? "n" : "m"; }
+const KIND = { release:"보도자료", commentary:"CFO 코멘터리·서한", supplement:"보충자료", transcript:"콜 스크립트" };
+
+function filtered(ignoreTone){
+  const rs = (S.data && S.data.reports) || [];
+  const now = new Date();
+  const q = S.q.trim().toLowerCase();
+  return rs.filter((r) => {
+    if (S.focus) { if (r.t !== S.focus) return false; }
+    else {
+      if (S.d) { const age = (now - new Date(kstDate(r)+"T00:00:00+09:00")) / 864e5; if (age > S.d) return false; }
+      if (S.sector !== "전체" && r.sector !== S.sector) return false;
+      if (q && !(r.t.toLowerCase().includes(q) || (r.ko||"").toLowerCase().includes(q) || (r.name||"").toLowerCase().includes(q))) return false;
+    }
+    if (!ignoreTone && S.tone !== "전체") { if (!r.s || r.s.tone !== S.tone) return false; }
+    return true;
+  });
+}
+
+function metricsTable(s){
+  if (!s.metrics || !s.metrics.length) return "";
+  const rows = s.metrics.map((m) => `<tr><td>${esc(m.name)}</td><td class="v">${esc(m.value)}</td><td class="c">${esc(m.chg)}</td><td class="n">${esc(m.note)}</td></tr>`).join("");
+  return `<table class="m"><thead><tr><th>항목 <span class="lab j">잠정</span></th><th>수치</th><th>변화</th><th class="n">비고</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function list(title, arr, lab){
+  if (!arr || !arr.length) return "";
+  return `<div class="sec"><h4>${title}${lab ? ` <span class="lab a">${lab}</span>` : ""}</h4><ul>${arr.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+}
+function card(r){
+  const s = r.s;
+  const when = r.kst ? `${r.kst.slice(5,16).replace("-", "/")} KST${r.session ? " · " + esc(r.session) : ""}` : esc(r.filed);
+  const src = [`<a href="${esc(safeUrl(r.index))}" target="_blank" rel="noopener">8-K 공시 원문 ↗</a>`]
+    .concat((r.exhibits||[]).map((x) => `<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.type)} ${esc(KIND[x.kind]||"")} ↗</a>`)).join("");
+  let body;
+  if (s && r.status === "ok") {
+    const seg = (s.segments && s.segments.length) ? `<div class="sec"><h4>사업부·지역 <span class="lab j">잠정</span></h4><ul>${s.segments.map((x) => `<li><b>${esc(x.name)}</b> ${esc(x.value)} ${x.chg ? "(" + esc(x.chg) + ")" : ""}</li>`).join("")}</ul></div>` : "";
+    const quotes = (s.quotes||[]).map((x) => `<div class="q"><b>${esc(x.who || "경영진")}</b>${esc(x.ko)}</div>`).join("");
+    const hasCall = (r.exhibits||[]).some((x) => x.kind === "transcript" || x.kind === "commentary");
+    body = `
+      <div class="hl">${esc(s.headline)} <span class="lab a">AI 요약</span></div>
+      <div class="per">${esc(s.period)}</div>
+      <div class="tr">톤 근거: ${esc(s.tone_reason)} <span class="lab a">AI 해석</span></div>
+      ${metricsTable(s)}
+      <button class="tog" type="button" aria-expanded="false">자세히 보기 ▾</button>
+      <div class="more">
+        ${list("핵심 포인트", s.points)}
+        ${list("가이던스(회사 전망)", s.guidance)}
+        ${seg}
+        ${(s.call && s.call.length) ? list("콜·경영진 코멘트 자료에서", s.call) : (hasCall ? "" : `<div class="sec"><h4>컨퍼런스 콜</h4><div class="per">이번 공시에는 콜 스크립트·CFO 코멘터리가 없어요. 질의응답은 회사 IR(투자자 관계) 사이트의 다시듣기로 확인해 주세요. <span class="lab u">미확인</span></div></div>`)}
+        ${quotes ? `<div class="sec"><h4>경영진 발언</h4>${quotes}</div>` : ""}
+        ${s.capital ? `<div class="sec"><h4>주주환원</h4><div>${esc(s.capital)}</div></div>` : ""}
+        ${list("다음에 확인할 점", s.watch, "AI 해석")}
+      </div>`;
+  } else {
+    const why = r.status === "noexhibit" ? "이 공시에는 첨부 실적자료(EX-99)가 없어요." : "한국어 요약을 준비 중이에요. 다음 갱신 때 채워져요.";
+    body = `<div class="wait">${why}</div>`;
+  }
+  const tone = s && r.status === "ok" ? `<span class="tone ${toneCls(s.tone)}">${esc(s.tone)}</span>` : "";
+  return `<article class="card" data-id="${esc(r.id)}">
+    <div class="top"><span class="av">${esc(r.t)}</span>
+      <button class="who" type="button" data-t="${esc(r.t)}">${esc(r.ko)}<small>${esc(r.t)} · ${esc(r.sector)}</small></button>
+      ${tone}<span class="time">${when}</span></div>
+    ${body}
+    <div class="src">${src}</div>
+  </article>`;
+}
+
+function render(){
+  const all = filtered(true), rs = filtered(false);
+  const cnt = (t) => all.filter((r) => r.s && r.status === "ok" && r.s.tone === t).length;
+  $("kAll").innerHTML = `${all.length}<small> 건</small>`;
+  $("kPos").innerHTML = `${cnt("긍정")}<small> 건</small>`;
+  $("kNeu").innerHTML = `${cnt("중립")}<small> 건</small>`;
+  $("kNeg").innerHTML = `${cnt("부정")}<small> 건</small>`;
+  $("focus").classList.toggle("on", !!S.focus);
+  if (S.focus) { const r0 = (S.data.reports||[]).find((r) => r.t === S.focus); $("focusTxt").textContent = `${r0 ? r0.ko : ""} ${S.focus} 최근 발표 모아 보기`; }
+  if (!rs.length) { $("list").innerHTML = `<div class="empty">조건에 맞는 실적발표가 없어요. 기간을 늘리거나 필터를 풀어 보세요.</div>`; return; }
+  let html = "", last = "";
+  rs.forEach((r) => { const d = kstDate(r); if (d !== last) { html += `<div class="day">${dayLabel(d)}</div>`; last = d; } html += card(r); });
+  $("list").innerHTML = html;
+}
+
+function chips(){
+  const rs = (S.data && S.data.reports) || [];
+  const secs = ["전체"].concat([...new Set(((S.data && S.data.universe) || []).map((c) => c.sector))]);
+  $("sectors").innerHTML = secs.map((x) => `<button class="chip" data-sec="${esc(x)}" aria-pressed="${x === S.sector}">${esc(x)}</button>`).join("");
+  $("tones").innerHTML = ["전체","긍정","중립","부정"].map((x) => `<button class="chip" data-tone="${x}" aria-pressed="${x === S.tone}">${x === "전체" ? "톤 전체" : x + " 톤"}</button>`).join("");
+}
+
+document.addEventListener("click", (e) => {
+  const tab = e.target.closest(".tab");
+  if (tab) { S.d = +tab.dataset.d; document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-pressed", b === tab)); render(); return; }
+  const sec = e.target.closest("[data-sec]");
+  if (sec) { S.sector = sec.dataset.sec; chips(); render(); return; }
+  const tn = e.target.closest("[data-tone]");
+  if (tn) { S.tone = tn.dataset.tone; chips(); render(); return; }
+  const who = e.target.closest(".who");
+  if (who) { S.focus = who.dataset.t; render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  const tog = e.target.closest(".tog");
+  if (tog) { const c = tog.closest(".card"); const o = c.classList.toggle("open"); tog.setAttribute("aria-expanded", o); tog.textContent = o ? "접기 ▴" : "자세히 보기 ▾"; return; }
+});
+$("focusClr").addEventListener("click", () => { S.focus = ""; render(); });
+$("q").addEventListener("input", (e) => { S.q = e.target.value; render(); });
+
+fetch(RAW + "?t=" + Date.now()).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+  S.data = d;
+  $("upd").textContent = d.updated || "-";
+  $("nco").textContent = (d.universe || []).length;
+  $("nrep").textContent = (d.reports || []).filter((r) => r.status === "ok").length;
+  chips(); render();
+}).catch(() => { $("list").innerHTML = `<div class="empty">데이터를 아직 불러오지 못했어요. 첫 수집이 끝나면 표시돼요.</div>`; });
+</script>
+<!-- 의견함 --><script id="sjfb-js" src="/feedback/feedback.js?v=4" defer></script>
+<!-- 새로고침 --><script id="sjrf-js" src="/refresh/refresh.js?v=5" defer></script>
+<!-- today visits --><script src="/visits.js?v=2" defer></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+name: Update US EARNINGS CHECK
+
+# earnings-us/ collector (page not linked from the hub yet; under review).
+# Reads SEC EDGAR 8-K Item 2.02 filings (earnings releases and their EX-99 exhibits) for the
+# companies in earnings-us/universe.json and writes Korean summaries with the free Gemini API tier.
+# Every 2 hours, plus extra weekday slots after the US close (21:55 / 22:55 UTC = 06:55 / 07:55 KST),
+# because GitHub's free scheduler drops many slots. A run with no new filing takes under a minute.
+# Output is force-pushed as one commit to the orphan branch "earnings-us-data"; the page reads it
+# from raw.githubusercontent.com. Summaries are cached there, so each filing is summarised once.
+# Repository secret used: GEMINI_API_KEY (already set for big-voices).
+
+on:
+  schedule:
+    - cron: '25 */2 * * *'
+    - cron: '55 21,22 * * 1-5'
+  push:
+    branches: [main]
+    paths:
+      - 'earnings-us/fetch_earnings.py'
+      - 'earnings-us/universe.json'
+      - '.github/workflows/earnings-us.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: earnings-us
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore previous data
+        run: |
+          mkdir -p cache
+          git fetch --depth 1 origin earnings-us-data || true
+          git show FETCH_HEAD:data.json > cache/data.json 2>/dev/null || rm -f cache/data.json
+          ls -la cache
+      - name: Collect
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python -u earnings-us/fetch_earnings.py --out out --prev cache/data.json
+      - name: Publish to earnings-us-data branch
+        if: always() && hashFiles('out/data.json') != ''
+        run: |
+          cd out
+          git init -q -b earnings-us-data
+          git config user.name "earnings-us-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "earnings $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" earnings-us-data
