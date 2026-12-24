@@ -110,7 +110,11 @@ footer p{margin:4px 0}
 #side .gname{padding:16px 20px 6px;font-size:13px;color:var(--side-sub)}
 #side a.on{border-left-color:var(--orange);background:var(--side-hover);color:#fff;font-weight:700}
 #side .bottom{margin-top:auto;border-top:1px solid var(--side-hover);padding:6px 0}
-#side .topacts{margin-top:0;border-top:0;border-bottom:1px solid var(--side-hover);padding:2px 0 6px}
+#side .topacts{margin-top:0;border-top:0;border-bottom:1px solid var(--side-hover);padding:6px 0 6px;position:sticky;top:0;z-index:3;background:var(--side)}
+/* 2026-12-24: '이거 고쳐줘'가 눈에 안 띈다는 의견 → 주황 버튼 + 메뉴를 내려도 위에 고정(sticky) */
+#side #sFb{margin:4px 10px 2px;width:calc(100% - 20px);padding:9px 12px;border-radius:10px;border-left:0;background:var(--orange);color:#fff;font-weight:800;font-size:15px}
+#side #sFb:hover,#side #sFb:focus-visible{background:#ff8a3d;color:#fff}
+body.mini #side #sFb{margin:4px 6px;width:calc(100% - 12px);padding:9px 0;justify-content:center}
 #side .bottom a,#side .bottom button{font-size:14px;color:var(--side-sub)}
 body.mini #side{width:66px;flex-basis:66px}
 body.mini #side .lbl,body.mini #side .gname{display:none}
@@ -507,8 +511,8 @@ const HOME_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 $("side").innerHTML =
   `<a class="homebtn" href="#" title="홈으로">${HOME_SVG}<span class="lbl"><span class="sj">SJ</span> Market Desk</span></a>` +
   `<div class="bottom topacts">
-     <button type="button" id="sRf" title="이 사이트를 최신으로 다시 불러오기"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></span><span class="lbl">새로고침</span></button>
      <button type="button" id="sFb" title="이거 고쳐줘: 이 사이트 의견 보내기"><span class="ico" aria-hidden="true">🙋</span><span class="lbl">이거 고쳐줘</span></button>
+     <button type="button" id="sRf" title="이 사이트를 최신으로 다시 불러오기"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></span><span class="lbl">새로고침</span></button>
    </div>` +
   GROUPS.map(g =>
     `<div class="gname">${esc(g.title)}</div><div class="gsep"></div>` +
