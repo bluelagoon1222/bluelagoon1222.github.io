@@ -1,0 +1,74 @@
+[    2s] NASDAQ totalCount 3962
+[   27s] NASDAQ kinds {'stock': 3962}
+[   27s] list NASDAQ 3962
+[   28s] NYSE totalCount 2749
+[   45s] NYSE kinds {'stock': 2749}
+[   45s] list NYSE 2749
+[   46s] AMEX totalCount 330
+[   48s] AMEX kinds {'stock': 330}
+[   48s] list AMEX 330
+[   49s] TOKYO totalCount 3978
+[   73s] TOKYO kinds {'stock': 3978}
+[   73s] list TOKYO 3978
+[   74s] SHANGHAI totalCount 1869
+[   85s] SHANGHAI kinds {'stock': 1869}
+[   85s] list SHANGHAI 1869
+[   86s] SHENZHEN totalCount 2201
+[  100s] SHENZHEN kinds {'stock': 2201}
+[  100s] list SHENZHEN 2201
+[  100s] HONG_KONG totalCount 2839
+[  102s] HONG_KONG kinds {'stock': 300}
+[  102s] list HONG_KONG 200
+[  103s] KOSPI totalCount 2504
+[  119s] list KOSPI 936
+[  120s] KOSDAQ totalCount 1841
+[  131s] list KOSDAQ 1841
+[  134s] ETF profiles 1104 asof 2026-12-23
+[  134s] KR ETF with profile 1104 / 1206
+[  134s] KR ETF 1206 by tax {'k': 390, 'f': 816}
+[  134s]   e.g. k KODEX 200 / TIGER 200 / TIGER 반도체TOP10 / KODEX 200TR / KODEX 코스닥150 / SOL AI반도체TOP2플러스 / KODEX 반도체 / RISE 200 / TIGER MSCI Korea TR / KODEX AI반도체TOP2플러스 / KODEX AI전력핵심설비 / HANARO Fn K-반도체 / PLUS 고배당주 / KODEX 삼성그룹 / KODEX MSCI Korea TR / TIGER 200 IT / KODEX 2차전지산업 / TIGER 리츠부동산인프라 / KIWOOM 200TR / TIGER 코리아TOP10 / TIGER 코스닥150 / ACE 200 / PLUS 200 / KODEX 코스피 / KODEX 로봇액티브 / SOL AI반도체소부장 / SOL 조선T
+[  134s]   e.g. f TIGER 미국S&P500 / KODEX 머니마켓액티브 / TIGER 미국나스닥100 / KODEX 미국S&P500 / KODEX 미국나스닥100 / KODEX CD금리액티브(합성) / KODEX 200타겟위클리커버드콜 / TIGER 미국필라델피아반도체나스닥 / TIGER 미국배당다우존스 / TIGER 머니마켓액티브 / ACE 미국S&P500 / KODEX KOFR금리액티브(합성) / KODEX 레버리지 / TIGER CD금리투자KIS(합성) / TIGER 미국테크TOP10 INDXX / ACE 미국나스닥100 / RISE 삼성전자SK하이닉스채권혼합50 / ACE KRX금현물 / KODEX 코스닥150레버리지 / RISE 머니마켓액티브 / KODEX 종합채권(AA-이상)액티브 / KODEX CD1년금리플러스
+[  137s] US ETF 5886 core 121
+[  137s] universe 25148
+[  137s] core (returns computed here) 4257 | on demand 20891
+[  142s] 1D differs (kept yahoo) STRC yahoo 0.3047 naver 0.4577
+[  144s] 1D differs (kept yahoo) LUMN yahoo -2.4254 naver -2.6071
+[  146s] 1D differs (kept yahoo) PM yahoo 0.2719 naver 1.1521
+[  148s] 1D differs (kept yahoo) RCL yahoo -0.0549 naver 0.4317
+[  150s] 1D differs (kept yahoo) HUM yahoo 0.0805 naver 0.2858
+[  165s] 1D differs (kept yahoo) 601800.SS yahoo -1.7188 naver -0.317
+[  166s] 1D differs (kept yahoo) 600256.SS yahoo -3.1138 naver -0.6143
+[  167s] close mismatch >15%, dropped 302132.SZ 2026-12-25 yahoo 72.18000030517578 naver 54.1
+[  168s] 1D differs (kept yahoo) 000617.SZ yahoo 0.0 naver 0.8237
+[  171s] 1D differs (kept yahoo) 0700.HK yahoo -0.4992 naver -0.4437
+[  171s] 1D differs (kept yahoo) 0939.HK yahoo 0.7729 naver 0.9662
+[  171s] 1D differs (kept yahoo) 9988.HK yahoo -0.2385 naver -0.1193
+[  171s] 1D differs (kept yahoo) 0005.HK yahoo 0.4065 naver 0.3252
+[  171s] 1D differs (kept yahoo) 0883.HK yahoo -1.0879 naver -1.2693
+[  171s] 1D differs (kept yahoo) 1299.HK yahoo 0.0684 naver 0.2053
+[  171s] 1D differs (kept yahoo) 1810.HK yahoo 2.1053 naver 2.3482
+[  171s] close differs 1398.HK 2026-12-24 yahoo 7.980000019073486 naver 8.01
+[  171s] close differs 3988.HK 2026-12-24 yahoo 6.079999923706055 naver 6.12
+[  171s] close differs 3328.HK 2026-12-24 yahoo 8.694999694824219 naver 8.795
+[  171s] close differs 2259.HK 2026-12-24 yahoo 113.5999984741211 naver 114.1
+[  171s] close differs 1288.HK 2026-12-24 yahoo 6.994999885559082 naver 7.02
+[  172s] close differs 6810.HK 2026-12-24 yahoo 299.20001220703125 naver 302.6
+[  172s] close differs 1658.HK 2026-12-24 yahoo 5.534999847412109 naver 5.555
+[  172s] close differs 2359.HK 2026-12-24 yahoo 201.8000030517578 naver 202.6
+[  172s] close differs 1928.HK 2026-12-24 yahoo 9.59000015258789 naver 9.62
+[  172s] close differs 9868.HK 2026-12-24 yahoo 38.36000061035156 naver 38.48
+[  172s] close differs 2601.HK 2026-12-24 yahoo 26.420000076293945 naver 26.54
+[  172s] close differs 2097.HK 2026-12-24 yahoo 190.0 naver 189.2
+[  173s] close differs 1768.HK 2026-12-24 yahoo 299.0 naver 300.6
+[  173s] close differs 2723.HK 2026-12-24 yahoo 71.55000305175781 naver 71.95
+[  173s] close differs 2638.HK 2026-12-24 yahoo 6.215000152587891 naver 6.24
+[  179s] close mismatch >15%, dropped 011810.KS 2026-12-24 yahoo 410465.125 naver 18360.0
+[  180s] yahoo 429 (#1), pausing
+[  225s] yahoo 429 (#2), pausing
+[  281s] yahoo 429 (#3), pausing
+[  326s] yahoo 429 (#4), pausing
+[  382s] with prices 4238 / 4257 | yahoo fails 0 | 429s 4 | naver fixes {'append': 2, 'replace': 365, '1d': 378, 'drop': 2}
+[  384s] kept newer previous closes 0
+[  386s] indices 7 [('S&P 500', '2026-12-24', 3.1917), ('나스닥 종합', '2026-12-24', 6.1247), ('닛케이 225', '2026-12-25', 5.6715), ('상해종합', '2026-12-25', 2.3376), ('항셍', '2026-12-24', 2.1502), ('코스피', '2026-12-24', 4.8022), ('코스닥', '2026-12-24', 10.7151)]
+[  386s] by market {'US': 12917, 'JP': 3978, 'CN': 4070, 'HK': 200, 'KR': 3983} | ETF 7082 | tax {'o': 21165, 'k': 3167, 'f': 816}
+[  386s] done
