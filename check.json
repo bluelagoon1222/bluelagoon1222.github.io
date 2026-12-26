@@ -1,0 +1,23 @@
+{
+ "KODEX200_3y": {
+  "from": "2023-12-27",
+  "to": "2026-12-24",
+  "ours_pct": 152.89,
+  "yahoo_pct": 141.62,
+  "price_only_pct": 141.61
+ },
+ "KODEX200_5y": {
+  "from": "2021-12-27",
+  "to": "2026-12-24",
+  "ours_pct": 146.65,
+  "yahoo_pct": 124.73,
+  "price_only_pct": 125.06
+ },
+ "KODEX200_10y": {
+  "from": "2016-12-26",
+  "to": "2026-12-24",
+  "ours_pct": 368.72,
+  "yahoo_pct": 279.4,
+  "price_only_pct": 280.02
+ }
+}
