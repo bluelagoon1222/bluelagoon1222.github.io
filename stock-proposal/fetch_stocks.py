@@ -59,7 +59,7 @@ CORE_US_ETF = ("SPY IVV VOO VTI QQQ QQQM SPLG RSP DIA IWM IJH IJR VB VO VBR MGK 
                "USO TLT IEF SHY BIL SGOV SHV USFR GOVT AGG BND BNDX LQD VCIT VCSH HYG JNK EMB TIP MUB JEPI JEPQ QYLD "
                "VEA VWO IEFA IEMG EFA EEM VXUS IXUS FXI KWEB MCHI EWJ EWY INDA EWT IBIT FBTC ETHA TQQQ SQQQ SOXL SOXS "
                "UPRO SPXL TMF TSLL NVDL").split()
-LEV_INV_RE = re.compile(r"레버리지|인버스|곱버스|\b[23]X\b|\(2X\)|2X|울트라", re.I)
+LEV_INV_RE = re.compile(r"레버리지|인버스|곱버스|\b[23]X\b|\(2X\)|2X|울트라(?!선물)", re.I)   # 국채울트라선물 = 기초자산 이름, 레버리지 아님
 # Korea-listed ETFs that are not plain domestic-equity funds even when Naver files them under tab 1/2
 KR_TAXED_RE = re.compile(r"선물|채권|국채|국고채|회사채|커버드콜|프리미엄|타겟위클리|혼합|TDF|TRF|금리|KOFR|CD|머니마켓|단기|원유|골드|금현물|달러|엔화|미국|글로벌|중국|일본|인도|베트남|S&P|나스닥|합성", re.I)
 TAB_NAME = {1: "국내주식형", 2: "국내 업종·테마", 3: "국내 파생", 4: "해외주식형", 5: "원자재", 6: "채권형", 7: "기타"}
@@ -238,7 +238,7 @@ def hangeul_won(eok):
 
 def etf_profiles(h):
     """Profiles from the 연금 ETF 제안서 collector (etf-proposal-data/etf.json, refreshed weekdays 16:40 KST):
-    운용사·기초지수·총보수·순자산(억원)·분배수익률·상장일·보유 상위 5·설명(AI 코멘트 or 운용사 설명).
+    운용사·기초지수·총보수·순자산(억원)·분배수익률·상장일·보유 상위 5·설명(AI 코멘트 or 운용사 설명)·퇴직연금 판정(dc).
     That collector drops leverage/inverse ETFs, so those get no profile."""
     try:
         js = h.get("https://raw.githubusercontent.com/%s/etf-proposal-data/etf.json"
@@ -247,6 +247,7 @@ def etf_profiles(h):
         log("ETF profiles FAIL", str(e)[:200])
         return {}
     asof = (js.get("meta") or {}).get("asof") or ""
+    has_dc = bool((js.get("meta") or {}).get("dcRule"))   # data written before 2026-12-26 marks futures ETFs as buyable in IRP
     out = {}
     for e in js.get("etfs") or []:
         pt, ptk = (e.get("ai") or "").strip(), "ai"
@@ -256,6 +257,7 @@ def etf_profiles(h):
         out[e["c"]] = {k: v for k, v in {"m": e.get("mf") or e.get("m"), "idx": e.get("idx"), "fee": e.get("fee"),
                                          "aum": e.get("aum"), "dy": e.get("dy"), "lst": e.get("lst"), "top": top,
                                          "te": 1 if e.get("top_est") else None, "pt": pt, "ptk": ptk if pt else None,
+                                         "dc": e.get("dc") if has_dc else None,
                                          "rd": e.get("rd") or asof}.items() if v not in (None, "", [])}
     log("ETF profiles", len(out), "asof", asof)
     return out

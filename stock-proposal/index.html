@@ -523,15 +523,19 @@ const ACCN=['종합계좌','ISA','연금저축','IRP'];
 const ACL=`<div class="acl"><span><i class="g">◎</i>가장 유리</span><span><i class="o">○</i>가능</span><span><i class="w">△</i>가능하나 세금상 불리</span><span><i class="x">✕</i>매수 불가</span><span>(세금만 비교, 세액공제 제외)</span></div>`;
 const SYC={'◎':'g','○':'o','△':'w','✕':'x'};
 const SAFE_RE=/채권|국채|국고채|회사채|금리|KOFR|SOFR|CD|머니마켓|단기채|통안/i;
+/* 국내상장 ETF의 IRP(퇴직연금) 구분: no 매수 불가 · risk 위험자산 70% 한도 · safe 100%. 연금 ETF 제안서 수집기의 판정(ei.dc)을 그대로 쓰고,
+   판정이 없는 종목만 이름으로 정한다(선물형은 불가, 합성·하이일드 채권·금리형은 보수적으로 70%) */
+const irpOf=x=>(x.ei&&x.ei.dc)||(/선물/.test(x.n)&&!/합성/.test(x.n)?'no':SAFE_RE.test(x.n)&&!/합성|하이일드/.test(x.n)?'safe':'risk');
 function taxOf(x){
   if(!x)return null;
   let t=x.tx;if(!t)t=x.cur&&x.cur!=='KRW'?'o':'u';
   if(t==='u')return{t,acc:null,why:'목록 밖에서 찾은 원화 종목이라 세금 유형을 자동으로 정하지 못했습니다. 상품 설명서로 확인해 주세요.'};
   if(t==='o')return{t,acc:['◎','✕','✕','✕'],why:'외화 종목 · 종합계좌(해외주식)에서만 매수 가능 · 연 250만원 넘는 매매차익에 22% 분리과세'};
   if(t==='k'&&!x.et)return{t,acc:['◎','○','✕','✕'],why:'국내 상장주식 · 매매차익 비과세(대주주 제외), 배당 15.4% · ISA는 배당 비과세 한도 활용 가능 · 연금저축·IRP는 개별주식 매수 불가'};
-  if(t==='k')return{t,acc:['◎','○','△','△'],why:'국내주식형 ETF · 종합계좌에서 이미 매매차익 비과세 · 연금계좌에선 인출 때 연금소득세(3.3~5.5%) 대상이 되어 세금 측면 불리'};
+  const irp=irpOf(x),noIrp=irp==='no'?' · 퇴직연금 편입이 제한된 ETF라 IRP 매수 불가(연금저축은 가능)':'';
+  if(t==='k')return{t,acc:['◎','○','△',noIrp?'✕':'△'],why:'국내주식형 ETF · 종합계좌에서 이미 매매차익 비과세 · 연금계좌에선 인출 때 연금소득세(3.3~5.5%) 대상이 되어 세금 측면 불리'+noIrp};
   if(x.lv)return{t,acc:['○','○','✕','✕'],why:'레버리지·인버스 ETF · 매매차익·분배금 15.4% 과세 · 연금저축·IRP 매수 불가'};
-  return{t,acc:['△','◎','◎','◎'],why:`국내상장 ETF${x.sec?'('+x.sec+')':''} · 종합계좌는 매매차익·분배금 모두 15.4%·금융소득 합산 → ISA(순이익 200만원 비과세, 초과 9.9%)·연금계좌(과세이연, 연금 수령 때 3.3~5.5%)가 유리${SAFE_RE.test(x.n)?'':' · IRP는 위험자산 70% 한도 안에서'}`};
+  return{t,acc:['△','◎','◎',noIrp?'✕':'◎'],why:`국내상장 ETF${x.sec?'('+x.sec+')':''} · 종합계좌는 매매차익·분배금 모두 15.4%·금융소득 합산 → ISA(순이익 200만원 비과세, 초과 9.9%)·${noIrp?'연금저축':'연금계좌'}(과세이연, 연금 수령 때 3.3~5.5%)${noIrp?'이':'가'} 유리${noIrp||(irp==='risk'?' · IRP는 위험자산 70% 한도 안에서':'')}`};
 }
 const txb=(x,c)=>{const t=taxOf(x);return t?`<span class="tx ${t.t}${c?' '+c:''}">${TXN[t.t]}</span>`:''};
 const etb=x=>x&&x.et?' <span class="etb">ETF</span>':'';
@@ -1011,7 +1015,7 @@ function taxPage(part,first,pn){
   return `<div class="txg"><div class="ttl"><small>TAX &amp; ACCOUNT</small>세금·계좌 안내${pn}</div>${boxes}
     <table><tr><th style="text-align:left">제안 종목</th><th>세금 유형</th>${ACCN.map(n=>`<th>${n}</th>`).join('')}</tr>${rows}</table>
     <div class="lg"><span class="acl" style="display:inline-flex;font-size:inherit;margin:0"><span><i class="g">◎</i>가장 유리</span><span><i class="o">○</i>가능</span><span><i class="w">△</i>가능하나 세금상 불리</span><span><i class="x">✕</i>매수 불가</span></span> &nbsp;(세금만 따진 비교, 연금 납입 세액공제는 제외)</div>
-    ${first?`<div class="nt">ISA(개인종합자산관리계좌): 순이익 200만원(서민형·농어민형 400만원)까지 비과세, 넘는 부분 9.9% 분리과세 · 연금저축·IRP(개인형 퇴직연금): 인출 때까지 과세이연, 연금으로 받을 때 3.3~5.5% · IRP는 위험자산 70% 한도, 개별주식·레버리지·인버스 ETF 매수 불가 · 국내 커버드콜 등 일부 ETF는 보수적으로 금융소득세로 표시했으니 운용사 과세 기준을 확인하십시오 · 2027년 1월부터 국내주식 이자·배당 비과세 '생산적금융 ISA' 신설 예정(대상 상품은 시행 후 확인)<br>세법 기준일 ${TAX_ASOF} · 대주주 여부, 금융소득 규모 등 개인 상황에 따라 세금이 달라질 수 있으니 세무 전문가와 상담하시기 바랍니다.</div>`:''}</div>`;
+    ${first?`<div class="nt">ISA(개인종합자산관리계좌): 순이익 200만원(서민형·농어민형 400만원)까지 비과세, 넘는 부분 9.9% 분리과세 · 연금저축·IRP(개인형 퇴직연금): 인출 때까지 과세이연, 연금으로 받을 때 3.3~5.5% · IRP는 위험자산 70% 한도, 개별주식·레버리지·인버스·선물형 ETF 매수 불가 · 국내 커버드콜 등 일부 ETF는 보수적으로 금융소득세로 표시했으니 운용사 과세 기준을 확인하십시오 · 2027년 1월부터 국내주식 이자·배당 비과세 '생산적금융 ISA' 신설 예정(대상 상품은 시행 후 확인)<br>세법 기준일 ${TAX_ASOF} · 대주주 여부, 금융소득 규모 등 개인 상황에 따라 세금이 달라질 수 있으니 세무 전문가와 상담하시기 바랍니다.</div>`:''}</div>`;
 }
 const retNote=()=>'수익률 = 현지통화 기준 주가 수익률(배당 미포함). 1D는 직전 거래일 대비, 1W는 7일 전, 1M~3Y는 해당 개월 전 같은 날짜(휴장일이면 그 직전 거래일) 종가 대비. 상장 기간이 짧으면 \'-\'. 배당락일에는 HTS 등락률(배당락 조정 기준가 대비)과 1D가 다를 수 있음. 자료: Yahoo Finance 일별 종가, 최근 종가는 네이버 증권(거래소 종가)으로 확인.';
 function disclaimer(){
