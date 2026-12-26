@@ -91,7 +91,7 @@ input[type=text],input[type=search],input[type=password],textarea,select{width:1
 textarea{min-height:110px;resize:vertical;line-height:1.6}
 .small{font-size:0.8125rem;color:var(--sub)}
 .badge{display:inline-block;border-radius:6px;padding:1px 7px;font-size:0.75rem;font-weight:800;white-space:nowrap;vertical-align:middle}
-.b-risk{background:#FFE8D9;color:var(--risk)}.b-safe{background:#E1EEFF;color:var(--safe)}.b-cls{background:var(--soft);color:#44505c}
+.b-risk{background:#FFE8D9;color:var(--risk)}.b-safe{background:#E1EEFF;color:var(--safe)}.b-cls{background:var(--soft);color:#44505c}.b-no{background:#FDECEC;color:#8E1C1C}
 .list{border-top:1px solid var(--line)}
 .it{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:10px 2px;border-bottom:1px solid var(--line);align-items:center}
 .it .nm{font-weight:800;font-size:0.9375rem}
@@ -467,8 +467,10 @@ async function loadData(){
 }
 const eligible=e=>S.type==='dc'?(e.dc==='safe'||e.dc==='risk'):S.type==='ps'?e.ps!=='no':true;
 const isRisk=e=>S.type==='dc'&&e&&e.dc==='risk';
+const acctNm=()=>S.type==='dc'?'DC·IRP':'연금저축';
 function badge(e,full){
   if(!e)return'';
+  if(!eligible(e))return `<span class="badge b-no">${full?acctNm()+' 매수 불가':'매수 불가'}</span>`;
   if(S.type==='dc'){
     if(e.dc==='safe')return `<span class="badge b-safe">${full?'100% 투자 가능 (안전자산)':'100% 가능'}</span>`;
     if(e.dc==='risk')return `<span class="badge b-risk">${full?'70% 한도 (위험자산)':'70% 한도'}</span>`;
@@ -532,6 +534,7 @@ const SAFE100='퇴직연금 100%';
 const CLS=['전체',SAFE100,'국내주식','해외주식','채권','금리형','채권혼합','TDF','커버드콜','리츠','원자재','기타'];
 function mgrs(){const c={};for(const e of D.etfs)if(eligible(e)&&e.m)c[e.m]=(c[e.m]||0)+(e.aum||0);return Object.keys(c).sort((a,b)=>c[b]-c[a])}
 const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
+const hit=(e,q)=>norm(e.c).startsWith(q)||norm(e.n).includes(q)||norm(e.idx).includes(q);
 function filtered(){
   const q=norm(V.q);
   let a=D.etfs.filter(eligible);
@@ -539,13 +542,13 @@ function filtered(){
   if(V.cls===SAFE100)a=a.filter(e=>e.dc==='safe');
   else if(V.cls!=='전체')a=a.filter(e=>(e.cls||'기타')===V.cls||(V.cls==='기타'&&!CLS.includes(e.cls)));
   if(V.mgr!=='전체')a=a.filter(e=>e.m===V.mgr);
-  if(q)a=a.filter(e=>e.c.startsWith(q)||norm(e.n).includes(q)||norm(e.idx).includes(q));
+  if(q)a=a.filter(e=>hit(e,q));
   const k=SKEY[V.sort];
   return a.slice().sort((x,y)=>{const u=k(x),v=k(y);return (v==null?-1e18:v)-(u==null?-1e18:u)});
 }
 function r2s(){
   $('s2lead').innerHTML=S.type==='dc'
-    ?'DC·IRP에서 매수할 수 있는 ETF만 보입니다. <span class="badge b-risk">70% 한도</span> = 위험자산, <span class="badge b-safe">100% 가능</span> = 안전자산'
+    ?'DC·IRP에서 매수할 수 있는 ETF만 보입니다. <span class="badge b-risk">70% 한도</span> = 위험자산, <span class="badge b-safe">100% 가능</span> = 안전자산. 골드선물·국채선물 같은 선물형 ETF는 퇴직연금에서 매수할 수 없어 빠져 있습니다.'
     :'연금저축에서 매수할 수 있는 ETF만 보입니다.';
   $('cSort').innerHTML=SORTS.map(([k,n])=>`<button type="button" class="chip${V.sort===k?' on':''}" data-k="${k}">${n}</button>`).join('');
   $('cCls').innerHTML=CLS.map(c=>`<button type="button" class="chip${V.cls===c?' on':''}${c===SAFE100?' c100':''}" data-c="${c}">${c===SAFE100?'✔ 퇴직연금 100% 편입':c}</button>`).join('')+`<button type="button" class="chip${V.fav?' on':''}" data-fav="1">★ 즐겨찾기</button>`;
@@ -556,8 +559,8 @@ function r2s(){
 }
 function renderList(){
   const a=filtered(),sel=new Set(S.items.map(i=>i.c));
-  const sk=V.sort;
-  $('listInfo').textContent=`${a.length.toLocaleString()}개 · ${SORTS.find(s=>s[0]===sk)[1]} 순${D.meta&&D.meta.asof?' · 수익률 기준일 '+D.meta.asof:''}`;
+  const sk=V.sort,q=norm(V.q),hid=q?D.etfs.filter(e=>!eligible(e)&&hit(e,q)):[];   // 검색했는데 이 계좌에서 살 수 없어 숨긴 ETF
+  $('listInfo').textContent=`${a.length.toLocaleString()}개 · ${SORTS.find(s=>s[0]===sk)[1]} 순${D.meta&&D.meta.asof?' · 수익률 기준일 '+D.meta.asof:''}${hid.length?` · ${acctNm()} 매수 불가라 숨긴 ETF ${hid.length}개: ${hid.slice(0,3).map(e=>e.n).join(', ')}${hid.length>3?' 외':''}`:''}`;
   $('list').innerHTML=a.slice(0,V.n).map(e=>{
     const r=e.r||{};
     return `<div class="it"><div><div class="nm">${esc(e.n)} <span class="small">${e.c}</span></div>
@@ -623,21 +626,25 @@ $('fPhoto').onchange=async e=>{
 /* ====================================================================== step 3: weights + 70% rule */
 function wstat(){
   const its=S.items.filter(i=>MAP[i.c]);
-  if(!S.useW)return{err:'',its};
+  // 이 계좌에서 살 수 없는 ETF(DC·IRP의 선물형 등)가 담겨 있으면 비중보다 먼저 막는다. 안전자산으로 세지 않는다
+  const bad=its.filter(i=>!eligible(MAP[i.c]));
+  const badErr=bad.length?`${acctNm()}에서 매수할 수 없는 ETF ${bad.length}개를 제거해 주세요: ${bad.slice(0,2).map(i=>MAP[i.c].n).join(', ')}${bad.length>2?' 외':''}`:'';
+  if(!S.useW)return{err:badErr,its,bad};
   let tot=0,risk=0,safe=0,miss=0;
-  for(const i of its){const w=num(i.w);if(w==null){miss++;continue}tot+=w;if(isRisk(MAP[i.c]))risk+=w;else safe+=w}
+  for(const i of its){const w=num(i.w);if(w==null){miss++;continue}tot+=w;if(isRisk(MAP[i.c]))risk+=w;else if(eligible(MAP[i.c]))safe+=w}
   tot=r2(tot);risk=r2(risk);safe=r2(safe);
   let err='';
   if(miss)err=`비중이 비어 있는 ETF가 ${miss}개 있습니다`;
   else if(Math.abs(tot-100)>0.001)err=`비중 합계가 ${f1(tot)}%입니다 (100%로 맞춰 주세요)`;
   if(S.type==='dc'&&risk>LIMIT+0.001)err=`위험자산이 ${f1(risk)}%로 70% 한도를 ${f1(risk-LIMIT)}%p 넘었습니다`;
-  return{err,tot,risk,safe,miss,its};
+  if(badErr)err=badErr;
+  return{err,tot,risk,safe,miss,its,bad};
 }
 function num(v){if(v===''||v==null)return null;const n=parseFloat(String(v).replace(/[^0-9.]/g,''));return isNaN(n)?null:n}
 function adviceText(st){
   const ex=r2(st.risk-LIMIT);
   const risks=S.items.filter(i=>isRisk(MAP[i.c])&&num(i.w)>0).sort((a,b)=>num(b.w)-num(a.w));
-  const safes=S.items.filter(i=>MAP[i.c]&&!isRisk(MAP[i.c])).sort((a,b)=>(num(b.w)||0)-(num(a.w)||0));
+  const safes=S.items.filter(i=>MAP[i.c]&&eligible(MAP[i.c])&&!isRisk(MAP[i.c])).sort((a,b)=>(num(b.w)||0)-(num(a.w)||0));
   let left=ex;const cuts=[];
   for(const i of risks){if(left<=0)break;const c=Math.min(num(i.w),left);cuts.push([i,c]);left=r2(left-c)}
   const cutTxt=cuts.map(([i,c])=>`<b>${esc(MAP[i.c].n)}</b> ${f1(num(i.w))}% → ${f1(num(i.w)-c)}%`).join(', ');
@@ -668,13 +675,14 @@ function livePanel(){
   if(dc){const rk=st.risk||0;h+=`<div class="sec"><div class="t">위험자산 한도 (DC·IRP 70%)</div>
     <div class="bar"><i style="width:${Math.min(100,rk)}%;background:${rk>LIMIT?'var(--bad)':'var(--risk)'}"></i><div class="lim"></div></div>
     <div class="ln"><span style="color:var(--risk)">위험자산 <b>${f1(rk)}%</b></span><span style="color:var(--safe)">안전자산 <b>${f1(st.safe||0)}%</b></span></div></div>`}
-  const msg=st.miss?`비중이 빈 ETF ${st.miss}개`:(dc&&(st.risk||0)>LIMIT)?`위험자산 ${f1(st.risk-LIMIT)}%p 초과 → 위쪽 [자동 조정]`:Math.abs(left)>0.001?(left>0?`${f1(left)}%p 더 넣어 100% 맞추기`:`${f1(-left)}%p 줄이기`):'다음 단계로 넘어갈 수 있습니다';
-  h+=`<div class="st ${!st.err?'ok':(dc&&(st.risk||0)>LIMIT)||left<0?'bad':'warn'}">${!st.err?'✔ ':''}${esc(msg)}</div>`;
+  const nb=st.bad.length,msg=nb?`매수 불가 ETF ${nb}개 → 위쪽 [한 번에 제거]`:st.miss?`비중이 빈 ETF ${st.miss}개`:(dc&&(st.risk||0)>LIMIT)?`위험자산 ${f1(st.risk-LIMIT)}%p 초과 → 위쪽 [자동 조정]`:Math.abs(left)>0.001?(left>0?`${f1(left)}%p 더 넣어 100% 맞추기`:`${f1(-left)}%p 줄이기`):'다음 단계로 넘어갈 수 있습니다';
+  h+=`<div class="st ${!st.err?'ok':nb||(dc&&(st.risk||0)>LIMIT)||left<0?'bad':'warn'}">${!st.err?'✔ ':''}${esc(msg)}</div>`;
   wp.innerHTML=h;
 }
 function r3(){
   $('wOn').classList.toggle('on',S.useW);$('wOff').classList.toggle('on',!S.useW);$('bEqual').hidden=!S.useW;
-  const st=wstat();let h='';
+  const st=wstat(),nb=st.bad.length;let h='';
+  if(nb)h+=`<div class="alert bad"><b>${acctNm()}에서 매수할 수 없는 ETF ${nb}개가 담겨 있습니다.</b> 제거해야 다음 단계로 넘어갈 수 있습니다.<br>${st.bad.map(i=>`· ${esc(MAP[i.c].n)}`).join('<br>')}<div class="row" style="margin-top:8px"><button type="button" class="btn sm pri" id="bBad">한 번에 제거</button></div></div>`;
   if(S.useW){
     if(S.type==='dc'){
       const rp=Math.min(100,st.risk||0);
@@ -683,10 +691,11 @@ function r3(){
       if(st.risk>LIMIT){const a=adviceText(st);h+=`<div class="alert bad"><b>위험자산 ${f1(st.risk)}% · 70% 한도를 ${f1(st.risk-LIMIT)}%p 초과했습니다.</b> 다음 단계로 넘어갈 수 없습니다.<br>${a.html}<div class="row" style="margin-top:8px"><button type="button" class="btn sm pri" id="bFix">자동 조정</button></div></div>`}
       else if(!st.err)h+=`<div class="alert ok">위험자산 ${f1(st.risk)}%로 70% 한도 안입니다.</div>`;
     }else h+=`<div class="sum"><span>합계 ${f1(st.tot)}%</span></div>`;
-    if(st.err&&!(S.type==='dc'&&st.risk>LIMIT))h+=`<div class="alert warn">${esc(st.err)}</div>`;
+    if(st.err&&!nb&&!(S.type==='dc'&&st.risk>LIMIT))h+=`<div class="alert warn">${esc(st.err)}</div>`;
   }else h+=`<div class="alert warn">비중 없이 작성합니다. 제안서에는 '비중 미기재'로 표시되고 70% 계산은 하지 않습니다.</div>`;
   $('riskBox').innerHTML=h;
   const fx=$('bFix');if(fx)fx.onclick=autoFix;
+  const bx=$('bBad');if(bx)bx.onclick=()=>{S.items=S.items.filter(i=>!MAP[i.c]||eligible(MAP[i.c]));persist();render();toast(`매수할 수 없는 ETF ${nb}개를 뺐습니다. 비중 합계를 다시 맞춰 주세요`,4000)};
   $('selList').innerHTML=S.items.map((it,k)=>{const e=MAP[it.c];if(!e)return `<div class="sel"><div class="h"><span class="nm">${it.c} (데이터 없음)</span><button type="button" class="ib del" data-del="${k}">제거</button></div></div>`;
     return `<div class="sel"><div class="h"><span class="nm">${k+1}. ${esc(e.n)} <span class="small">${e.c}</span> ${badge(e,true)}</span>
       ${S.useW?`<span class="w"><input type="text" inputmode="decimal" data-w="${k}" value="${it.w??''}" aria-label="${esc(e.n)} 비중">%</span>`:''}
@@ -1059,8 +1068,8 @@ async function renderSaved(){
   box.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.load){let p;if(SHARE_API){try{p=(await api('GET',null,{action:'get',id:b.dataset.load})).data}catch(x){toast('불러오지 못했습니다');return}}else p=(localList().find(x=>x.id===b.dataset.load)||{}).data;
       if(!p)return;S=Object.assign(blank(),{type:p.type,title:p.title,market:p.market,outlook:p.outlook||'',mt:p.mt!==false,cmtMode:p.cmtMode||'def',close:p.close,useW:p.useW,layout:p.layout||'m',items:p.items||[],id:b.dataset.load,step:3,max:5});
-      const gone=S.items.filter(i=>!MAP[i.c]||!eligible(MAP[i.c]));if(gone.length){S.items=S.items.filter(i=>!gone.includes(i));toast(`${gone.length}개 ETF는 현재 목록에 없어 뺐습니다`,4000)}
-      persist();render();toast('불러왔습니다. 고칠 부분을 수정하세요');}
+      const gone=S.items.filter(i=>!MAP[i.c]);if(gone.length)S.items=S.items.filter(i=>!gone.includes(i));   // 매수 불가로 바뀐 ETF는 남겨 두고 3단계에서 안내한다
+      persist();render();gone.length?toast(`불러왔습니다. 현재 목록에 없는 ETF ${gone.length}개는 뺐습니다: ${gone.map(i=>i.c).join(', ')}`,5000):toast('불러왔습니다. 고칠 부분을 수정하세요');}
     if(b.dataset.rm){const id=b.dataset.rm,ttl=b.closest('.sv').querySelector('b').textContent;
       if(!await askOk(`"${ttl}" 제안서를 공용 목록에서 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`,{ok:'삭제',danger:true}))return;
       b.disabled=true;b.textContent='삭제 중…';
@@ -1091,7 +1100,7 @@ const LST='etfp-tour2';
 const TOURS={
  1:[
  {sel:'#howBtns',k:'시작',h:'① ETF 담는 방법 고르기',p:'두 가지 방법이 있습니다.',ul:['📷 사진으로 담기: 잔고·관심종목 화면 사진을 올리면 ETF를 읽어 한 번에 담습니다. 고객명·계좌번호는 가리고 올려 주세요.','✋ 직접 골라 담기: 목록에서 수익률·거래량 순으로 보거나 검색해서 담습니다.']},
- {sel:'#typeBtns',k:'계좌',h:'② 계좌 유형 선택',p:'유형을 고르면 그 계좌에서 살 수 없는 ETF가 자동으로 빠집니다.',ul:['DC(확정기여형)·IRP(개인형 퇴직연금): 위험자산 70% 한도를 자동으로 계산합니다.','연금저축: 위험자산 한도가 없습니다.','레버리지·인버스는 모든 유형에서 제외됩니다.']},
+ {sel:'#typeBtns',k:'계좌',h:'② 계좌 유형 선택',p:'유형을 고르면 그 계좌에서 살 수 없는 ETF가 자동으로 빠집니다.',ul:['DC(확정기여형)·IRP(개인형 퇴직연금): 위험자산 70% 한도를 자동으로 계산하고, 퇴직연금에서 살 수 없는 선물형 ETF를 뺍니다.','연금저축: 위험자산 한도가 없습니다.','레버리지·인버스는 모든 유형에서 제외됩니다.']},
  {sel:'#steps',k:'흐름',h:'5단계로 완성됩니다',p:'위 단계 표시를 눌러 지나온 단계로 돌아갈 수 있습니다. 각 단계에 처음 들어가면 그 단계의 사용법이 나옵니다.',ul:['2 ETF 고르기','3 비중·순서','4 내용 편집','5 최종 제안서 (PDF·카카오톡·문자·메일)']},
  {sel:'#bNew',k:'초기화',h:'처음부터 다시',p:'담은 ETF, 사진 인식 결과, 계좌 유형, 비중, 편집 내용을 모두 지우고 첫 화면으로 돌아갑니다. 담당자 이름·직책은 남습니다.'},
  {sel:'#savedCard',k:'불러오기',h:'저장된 제안서 불러오기',p:'팀 공용 목록에 저장한 제안서를 불러와 고칠 수 있습니다. 고객명과 PB(담당자) 이름은 저장되지 않습니다.'},

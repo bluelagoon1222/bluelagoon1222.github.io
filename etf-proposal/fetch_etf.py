@@ -13,13 +13,14 @@ Sources (public, login-free; the same endpoints ActiveETF-Check has used since 2
   Google Gemini  (optional, GEMINI_API_KEY)                        2-sentence feature comment per ETF, NO numbers
 
 Pension eligibility (계좌 유형별 매수 가능 여부) is decided here, see classify():
-  - leverage / inverse                         -> dropped from the output entirely (all account types)
-  - derivatives > 40% of assets, '선물', '합성' -> not buyable in DC/IRP (근로자퇴직급여 보장법 시행령: 파생상품
-                                                  위험평가액 40% 초과 상품 편입 금지); still buyable in 연금저축
-  - bond / bond-mixed (equity <= 50%) / TDF    -> DC/IRP safe asset (100%)
-  - everything else                            -> DC/IRP risky asset (70% cap)
-  - anything we cannot decide                  -> DC/IRP 'unk' (the page hides it, conservative)
-  overrides.json (repo) wins over the rules.
+  - leverage / inverse                      -> dropped from the output entirely (all account types)
+  - '선물' in the name, not '합성'           -> not buyable in DC/IRP (파생상품 위험평가액 40% 초과 펀드 편입 금지);
+                                               still buyable in 연금저축
+  - '합성' (synthetic)                      -> exempt from that 40% limit, so buyable; safe or risky by asset class
+  - bond / bond-mixed (equity <= 50%) / TDF -> DC/IRP safe asset (100%)
+  - synthetic rate ETFs (CD, KOFR, SOFR)    -> 100% or 70% depending on the manager, the name cannot tell -> risky
+  - everything else                         -> DC/IRP risky asset (70% cap)
+  overrides.json (repo) wins over the rules: published values of the managers / 키움증권, checked 2026-12-26.
 
 Writes into --out: etf.json (page data), comments.json + tickers.json (caches), status.json, log.txt
 """
@@ -47,7 +48,10 @@ STARTED = time.time()
 DEADLINE = 38 * 60
 LOG = []
 
-LEV_INV_RE = re.compile(r"레버리지|인버스|곱버스|\b[23]X\b|\(2X\)|2X|울트라", re.I)
+# 울트라(?!선물): "미국30년국채울트라선물"의 울트라는 레버리지가 아니라 기초자산(Ultra T-Bond 선물) 이름
+LEV_INV_RE = re.compile(r"레버리지|인버스|곱버스|\b[23]X\b|\(2X\)|2X|울트라(?!선물)", re.I)
+# 퇴직연금 판정 기준일. etf.json meta.dcRule 로 나가고, stock-proposal 수집기는 이 값이 있는 데이터의 dc만 가져다 쓴다
+DC_RULE = "2026-12-26"
 CASH_RE = re.compile(r"현금|예금|설정현금|원화|예치금|외화|^달러$|\bCASH\b|\bMMF\b|콜론|\bRP\b|레포", re.I)
 DERIV_RE = re.compile(r"선물|옵션|스왑|선물환|FUTURE|OPTION|SWAP|\d{4}년\s?\d{1,2}월물|^F\s?\d{6}|^[CP]\s?\d{6}", re.I)
 BAN_RE = re.compile(r"추천|유망|보장|확실|반드시|무조건|대박|강력|매수하|매수를")
@@ -92,9 +96,12 @@ EQ_IN_BOND_TAB = re.compile(r"S&P|나스닥|주식|배당|200|리츠")
 
 def classify(name, tab, nv, mix):
     """-> (asset class label, dc, dc_reason, ps). dc: safe | risk | no | unk ; ps: ok | no
-    퇴직연금 규정: 레버리지·인버스만 투자 불가(수집 단계에서 이미 전부 제외). 지수추종 선물·합성 ETF는 위험자산으로 편입 가능.
-    안전자산 = 채권형(투자적격) · 채권혼합형 · 적격 TDF · CD금리/KOFR/SOFR/머니마켓 등 금리형(합성 포함) · 국채선물.
-    애매하면 위험자산(70% 한도)으로 보수적으로 둔다. 예외는 overrides.json 으로 보정."""
+    퇴직연금(DC·IRP) 규정. 2026-12-26 운용사 공식 표기와 대조했다.
+    매수 불가 = 레버리지·인버스(수집 단계에서 이미 제외)와 선물형 ETF(파생상품 위험평가액 40% 초과). 국채선물도 마찬가지다.
+    합성 ETF는 40% 제한의 예외라 편입할 수 있다. 연금저축은 선물형·합성 모두 가능.
+    안전자산 = 채권형(투자적격) · 채권혼합형 · 적격 TDF · 머니마켓 등 실물 금리형.
+    합성 금리형(CD·KOFR·SOFR)은 운용사마다 100%와 70%로 갈려 이름으로 정할 수 없다.
+    애매하면 위험자산(70% 한도)으로 보수적으로 둔다. 운용사 공식 값이 규칙과 다른 종목은 overrides.json 으로 보정."""
     up = name.upper()
     if "TDF" in up or "TRF" in up:
         cls = "TDF"
@@ -118,6 +125,8 @@ def classify(name, tab, nv, mix):
             cls = "해외주식" if re.search(r"미국|글로벌|S&P|나스닥", up) else "기타"
 
     ps = "ok"
+    if "선물" in name and "합성" not in name:
+        return cls, "no", "선물형 ETF · 퇴직연금 규정상 DC·IRP 매수 불가(연금저축은 가능)", ps
     if cls == "TDF":
         if "적격" in name:
             return cls, "safe", "적격 TDF(안전자산)", ps
@@ -125,7 +134,9 @@ def classify(name, tab, nv, mix):
     if cls == "채권혼합":
         return cls, "safe", "채권혼합형(안전자산)", ps
     if cls == "금리형":
-        return cls, "safe", "CD금리·KOFR·SOFR·머니마켓 등 금리형(안전자산)", ps
+        if "합성" in name:
+            return cls, "risk", "합성 금리형 · 운용사 표기 미확인(보수적으로 위험자산)", ps
+        return cls, "safe", "머니마켓 등 금리형(안전자산)", ps
     if cls == "채권":
         if "하이일드" in name:
             return cls, "risk", "하이일드(투기등급) 채권(위험자산)", ps
@@ -537,18 +548,17 @@ def main():
                       "mix": {k2: round(v, 1) for k2, v in mix.items() if v},
                       "dy": num((nv.get("dividend") or {}).get("dividendYieldTtm")),
                       "_top": top_rows(nv), "_sum": nv.get("etfSummary") or ""})
-            e["cls"], e["dc"], e["why"], e["ps"] = classify(e["n"], e["tab"], nv, mix)
         elif c in prev_etfs:
             p = prev_etfs[c]
-            for key in ("m", "mf", "idx", "fee", "lst", "r", "rd", "mix", "dy", "cls", "dc", "why", "ps", "top", "top_est", "sum"):
+            for key in ("m", "mf", "idx", "fee", "lst", "r", "rd", "mix", "dy", "top", "top_est", "sum"):
                 if key in p:
                     e[key] = p[key]
             e["_top"] = [{"n": t[0], "w": t[1], "sh": None, "code": ""} for t in p.get("top", [])]
             e["_sum"] = p.get("sum", "")
             e["stale"] = p.get("rd") or True
             n_stale += 1
-        else:
-            e["cls"], e["dc"], e["why"], e["ps"] = classify(e["n"], e["tab"], None, {})
+        # 분석을 못 받은 종목도 매번 새로 판정한다 (이전 데이터의 판정을 물려받으면 고친 규칙이 적용되지 않는다)
+        e["cls"], e["dc"], e["why"], e["ps"] = classify(e["n"], e["tab"], nv, e.get("mix") or {})
     log("analysis ok:", n_ok, "| carried forward:", n_stale, "| calls:", h.calls)
 
     try:
@@ -579,7 +589,7 @@ def main():
              "dc": {k: sum(1 for e in out if e.get("dc") == k) for k in ("safe", "risk", "no", "unk")},
              "seconds": round(time.time() - STARTED), "http_calls": h.calls}
     meta = {"asof": perf_date or today.isoformat(), "priceDate": today.isoformat(),
-            "generated": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"), "stats": stats,
+            "generated": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"), "stats": stats, "dcRule": DC_RULE,
             "sources": "네이버 금융(ETF 시세·분석·구성종목), Yahoo Finance(해외 보유종목 가격), Google Gemini(특징 문장)",
             "units": {"aum": "억원", "amt": "백만원", "vol": "주", "r": "%", "fee": "%/년"}}
     save(os.path.join(a.out, "etf.json"), {"meta": meta, "etfs": out})
