@@ -1,0 +1,89 @@
+name: Update US LEADERS CHECK
+
+# leaders-us/ data builder (page not linked from the hub yet; under review).
+# Ranks the 11 S&P 500 sectors, then lists leading stocks inside each sector.
+# Prices: Alpaca Market Data (free Basic plan, SIP daily bars). Constituents: Wikipedia S&P 500 list.
+# Repository secrets: ALPACA_DATA_KEY, ALPACA_DATA_SECRET (own names, so finviz-us is not affected).
+# Without them the run writes a "waiting for key" file and exits in seconds.
+# Runs after the US close: 22:30 UTC Mon-Fri = 07:30 KST Tue-Sat, plus backup slots because GitHub's
+# free scheduler often drops cron runs. Each run exits early when data.json already holds the latest close.
+# Output is force-pushed as one commit to the orphan branch "leaders-us-data"; the page reads it from
+# raw.githubusercontent.com, so the main branch gets no extra commits.
+
+on:
+  schedule:
+    - cron: '30 22 * * 1-5'
+    - cron: '10 23 * * 1-5'
+    - cron: '45 0 * * 2-6'
+    - cron: '35 2 * * 2-6'
+    - cron: '20 4 * * 2-6'
+  push:
+    branches: [main]
+    paths:
+      - 'leaders-us/fetch_leaders.py'
+      - '.github/workflows/leaders-us.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: leaders-us
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore previous data
+        run: |
+          mkdir -p cache
+          git fetch --depth 1 origin leaders-us-data || true
+          git show FETCH_HEAD:data.json > cache/data.json 2>/dev/null || rm -f cache/data.json
+          ls -la cache
+      - name: Skip if data is already current
+        id: fresh
+        if: github.event_name == 'schedule'
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime as dt
+          from zoneinfo import ZoneInfo
+          now = dt.datetime.now(ZoneInfo("America/New_York"))
+          d = now.date() if now.hour * 60 + now.minute >= 16 * 60 + 20 else now.date() - dt.timedelta(days=1)
+          while d.weekday() >= 5:
+              d -= dt.timedelta(days=1)
+          cur = ""
+          try:
+              j = json.load(open("cache/data.json"))
+              cur = j.get("as_of", "") if j.get("status") == "ok" else ""
+          except Exception:
+              pass
+          skip = cur >= d.isoformat()
+          print("expected", d, "have", cur, "skip", skip)
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"skip={'true' if skip else 'false'}\n")
+          PY
+      - uses: actions/setup-python@v5
+        if: steps.fresh.outputs.skip != 'true'
+        with:
+          python-version: '3.11'
+      - name: Install
+        if: steps.fresh.outputs.skip != 'true'
+        run: pip install -q pandas lxml requests
+      - name: Build
+        if: steps.fresh.outputs.skip != 'true'
+        env:
+          ALPACA_DATA_KEY: ${{ secrets.ALPACA_DATA_KEY }}
+          ALPACA_DATA_SECRET: ${{ secrets.ALPACA_DATA_SECRET }}
+        run: python -u leaders-us/fetch_leaders.py --out out --prev cache/data.json
+      - name: Publish to leaders-us-data branch
+        if: steps.fresh.outputs.skip != 'true' && hashFiles('out/data.json') != ''
+        run: |
+          cd out
+          git init -q -b leaders-us-data
+          git config user.name "leaders-us-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "leaders $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" leaders-us-data

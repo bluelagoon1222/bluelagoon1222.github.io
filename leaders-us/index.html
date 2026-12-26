@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>미국 주도섹터 CHECK</title>
+<style>
+*{box-sizing:border-box}
+:root{--orange:#F37321;--orange-ink:#A3460B;--navy:#0B2D5B;--navy-soft:#DCE5F2;--ink:#1B2230;--sub:#5B6475;
+  --line:#E3E6EB;--band:#F4F6F9;--hover:#F3F6FB;--up:#D6202A;--dn:#1D5FD1;
+  --font:"Nanum Gothic","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;word-break:keep-all;-webkit-text-size-adjust:100%}
+a{color:var(--navy)}
+.cw{max-width:1280px;margin:0 auto;padding:0 16px}
+header.top{background:var(--navy);color:#fff;padding:22px 0 18px;border-bottom:4px solid var(--orange)}
+.hd{display:flex;gap:14px;align-items:flex-start}
+.home{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.12);text-decoration:none;font-size:21px;margin-top:3px}
+.home:hover{background:rgba(255,255,255,.22)}
+h1{margin:0;font-size:32px;font-weight:800;line-height:1.25}
+h1 .en{font-size:17px;font-weight:700;color:var(--orange);margin-left:8px;vertical-align:4px}
+header p{margin:5px 0 0;color:#C9D6EA;font-size:16px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:9px;font-size:14px;color:#C9D6EA}
+.meta b{color:#fff}
+main{padding:14px 0 30px}
+h2{font-size:22px;color:var(--navy);margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--navy)}
+h2 small{font-size:14.5px;color:var(--sub);font-weight:400;margin-left:8px}
+.lead{margin:4px 0 12px;padding:12px 16px;background:var(--band);border-left:4px solid var(--navy);border-radius:6px;font-size:15.5px;line-height:1.65}
+.lead b{color:var(--navy)}
+.tops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 4px}
+.tcard{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;background:#fff}
+.tcard:hover{background:var(--hover)}
+.tcard .no{display:inline-block;background:var(--orange);color:#fff;font-weight:800;border-radius:8px;padding:0 9px;font-size:15px}
+.tcard .nm{font-size:21px;font-weight:800;color:var(--navy);margin:6px 0 2px}
+.tcard .sm{font-size:14px;color:var(--sub)}
+.tcard .sc{font-size:28px;font-weight:800}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:var(--band);color:var(--navy);font-size:13.5px;font-weight:800;position:sticky;top:0}
+td{font-size:15px}
+th.l,td.l{text-align:left}
+tbody tr{cursor:default}
+#secT tbody tr{cursor:pointer}
+#secT tbody tr:hover{background:var(--hover)}
+tr.sel td{background:#FFF3EA}
+tr.sel td:first-child{box-shadow:inset 4px 0 0 var(--orange)}
+tr.top3 td.rk{color:var(--orange-ink);font-weight:800}
+.up{color:var(--up)}.dn{color:var(--dn)}.na{color:#9AA1AD}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:1px}
+.tag.nh{background:#FFF6EF;color:var(--orange-ink);border:1px solid #F7C9A8}
+.tag.ok{background:#E8F3EA;color:#1E6B34;border:1px solid #B7DDBF}
+.tag.no{background:#F1F2F4;color:#6B7280;border:1px solid #DDE0E5}
+.sym{font-weight:800;color:var(--navy)}
+.nmc{color:var(--sub);font-size:13.5px}
+.note{color:var(--sub);font-size:14px;line-height:1.6;margin:8px 0 0}
+.crit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h3{margin:0 0 8px;color:var(--navy);font-size:18px}
+.card ol,.card ul{margin:0;padding-left:20px;line-height:1.7;font-size:15px}
+.wait{border:2px dashed var(--orange);border-radius:14px;padding:22px;margin-top:18px;background:#FFFBF7}
+.wait h3{margin:0 0 6px;color:var(--orange-ink)}
+.warn{margin:10px 0 0;padding:10px 14px;border-radius:8px;background:#FFF6EF;color:var(--orange-ink);font-size:14.5px}
+.rkchg{font-size:12.5px;margin-left:3px}
+@media (max-width:760px){h1{font-size:25px}.tops,.crit{grid-template-columns:1fr}td{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="cw hd">
+  <a class="home" href="/" aria-label="SJ Market Desk 홈">🏠</a>
+  <div>
+    <h1>미국 주도섹터 CHECK<span class="en">US LEADERS</span></h1>
+    <p>섹터를 먼저 고르고, 그 섹터 안의 주도주를 찾습니다 · S&amp;P 500 기준</p>
+    <div class="meta" id="meta">불러오는 중…</div>
+  </div>
+</div></header>
+
+<main class="cw">
+  <div id="app"></div>
+
+  <h2>판별 기준 <small>점수는 이 사이트의 계산식이며 공식 지수가 아닙니다</small></h2>
+  <div class="crit">
+    <div class="card">
+      <h3>① 주도섹터 (11개 섹터 중 상위 3개)</h3>
+      <ol>
+        <li><b>상대강도</b>: 섹터 ETF(상장지수펀드) 수익률 − S&amp;P 500(SPY) 수익률. 1개월 20%, 3개월 40%, 6개월 40% 가중</li>
+        <li><b>참여도</b>: 섹터 구성종목 중 50일 이동평균선 위에 있는 종목 비율</li>
+        <li><b>신고가 근접</b>: 52주 최고가 대비 -5% 이내 종목 비율</li>
+      </ol>
+      <p class="note">세 항목의 섹터 간 순위를 0~100점으로 바꿔 평균합니다. 1개월 = 21거래일, 3개월 = 63, 6개월 = 126.</p>
+    </div>
+    <div class="card">
+      <h3>② 주도주 (섹터별 최대 10개)</h3>
+      <ol>
+        <li><b>RS(상대강도) 점수 1~99</b>: 3·6·9·12개월 수익률을 40·20·20·20% 가중해 S&amp;P 500 전체에서 백분위로 매김 (99 = 최상위)</li>
+        <li><b>52주 최고가 대비 -15% 이내</b></li>
+        <li><b>이동평균 정배열</b>: 종가 &gt; 50일선 &gt; 200일선</li>
+      </ol>
+      <p class="note">세 조건을 모두 통과한 종목을 RS 점수 순으로 보여줍니다. 52주 최고가는 장중 고가 기준, 신고가 표시는 당일 고가가 직전 251거래일 고가 이상일 때입니다.</p>
+    </div>
+  </div>
+
+  <h2>데이터 출처</h2>
+  <ul class="note" style="padding-left:20px">
+    <li><b>시세</b>: Alpaca Market Data, SIP(미국 전 거래소 통합시세) 일봉, 액면분할 반영·배당 미반영 가격수익률</li>
+    <li><b>종목·섹터 분류</b>: 위키백과 "List of S&amp;P 500 companies"의 GICS(국제산업분류) 섹터·세부업종 (CC BY-SA)</li>
+    <li><b>섹터 ETF</b>: XLK·XLF·XLV·XLY·XLC·XLI·XLP·XLE·XLU·XLRE·XLB 시세로 상대강도 계산</li>
+    <li>미국장 마감 후 화~토 07:30(한국시간)경 하루 1회 갱신. 투자 권유가 아닌 개인 참고 자료입니다.</li>
+  </ul>
+</main>
+
+<script>
+const DATA_URL = "https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/leaders-us-data/data.json";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function pct(x, d=1){ if(x==null) return '<span class="na">–</span>'; const v=x*100; const c=v>0?"up":v<0?"dn":""; return `<span class="${c}">${v>0?"+":""}${v.toFixed(d)}%</span>`; }
+function pp(x, d=1){ if(x==null) return '<span class="na">–</span>'; const v=x*100; const c=v>0?"up":v<0?"dn":""; return `<span class="${c}">${v>0?"+":""}${v.toFixed(d)}%p</span>`; }
+function ratio(x){ return x==null ? '<span class="na">–</span>' : (x*100).toFixed(0)+"%"; }
+function num(x, d=2){ return x==null ? '<span class="na">–</span>' : Number(x).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function chg(now, before){
+  if(before==null) return "";
+  const d = before - now;
+  if(d>0) return `<span class="rkchg up">▲${d}</span>`;
+  if(d<0) return `<span class="rkchg dn">▼${-d}</span>`;
+  return `<span class="rkchg na">-</span>`;
+}
+let D, SEL;
+
+function renderWait(){
+  $("#meta").innerHTML = "데이터 연결 대기 중";
+  $("#app").innerHTML = `<div class="wait"><h3>시세 데이터 키 등록을 기다리고 있어요</h3>
+  <p class="note" style="margin:0">Alpaca 무료 계정의 API 키를 저장소 Secret(ALPACA_DATA_KEY, ALPACA_DATA_SECRET)으로 등록하면 다음 갱신부터 섹터 순위와 주도주가 표시됩니다.</p></div>`;
+}
+
+function render(){
+  const s = D.spy || {};
+  $("#meta").innerHTML = `<span>기준일(미국 종가) <b>${esc(D.as_of)}</b></span><span>갱신 <b>${esc(D.generated_kst)} KST</b></span>
+    <span>S&amp;P 500(SPY) 1개월 ${pct(s.r1m)} · 3개월 ${pct(s.r3m)} · 6개월 ${pct(s.r6m)}</span>
+    <span>계산 종목 <b>${D.counts.priced}</b>/${D.counts.universe}</span>`;
+  const top = D.sectors.slice(0,3);
+  let h = "";
+  if (D.warning) h += `<div class="warn">${esc(D.warning)}</div>`;
+  h += `<h2>오늘의 주도섹터 <small>카드를 누르면 아래에 주도주가 나옵니다</small></h2>
+  <div class="lead"><b>결론</b>: 상위 3개 섹터는 ${top.map(x=>`<b>${esc(x.ko)}</b>(${esc(x.etf)})`).join(", ")}입니다.
+  S&amp;P 500 전체에서 조건을 모두 통과한 주도주는 <b>${D.counts.leaders}</b>개, 오늘 52주 신고가 종목은 <b>${D.counts.new_highs}</b>개입니다.</div>
+  <div class="tops">${top.map(x=>`<div class="tcard" data-sec="${esc(x.sector)}">
+     <span class="no">${x.rank}위</span> <span class="sm">1주 전 ${x.rank_1w ?? "–"}위 · 1개월 전 ${x.rank_1m ?? "–"}위</span>
+     <div class="nm">${esc(x.ko)} <span class="sm">${esc(x.etf)}</span></div>
+     <div><span class="sc">${x.score ?? "–"}</span><span class="sm"> 점</span></div>
+     <div class="sm">3개월 초과수익 ${pp(x.ex3m)} · 50일선 위 ${ratio(x.above50)} · 고가 -5% 이내 ${ratio(x.near)}</div>
+   </div>`).join("")}</div>`;
+
+  h += `<h2>섹터 순위 <small>행을 누르면 해당 섹터의 주도주로 이동</small></h2>
+  <div class="scroll"><table id="secT"><thead><tr>
+    <th>순위</th><th class="l">섹터</th><th>점수</th><th>1개월<br>초과수익</th><th>3개월<br>초과수익</th><th>6개월<br>초과수익</th>
+    <th>50일선 위<br>종목 비율</th><th>고가 -5%<br>이내 비율</th><th>오늘<br>신고가</th><th>ETF 종가</th><th>ETF 3개월</th><th class="l">ETF 추세</th><th>주도주</th>
+  </tr></thead><tbody>${D.sectors.map(x=>`<tr data-sec="${esc(x.sector)}" class="${x.rank<=3?"top3":""}">
+    <td class="rk">${x.rank}${chg(x.rank,x.rank_1w)}</td>
+    <td class="l"><b>${esc(x.ko)}</b> <span class="nmc">${esc(x.etf)} · ${x.n}종목</span></td>
+    <td><b>${x.score ?? "–"}</b></td><td>${pp(x.ex1m)}</td><td>${pp(x.ex3m)}</td><td>${pp(x.ex6m)}</td>
+    <td>${ratio(x.above50)}</td><td>${ratio(x.near)}</td><td>${x.new_highs}</td>
+    <td>${num(x.etf_close)}</td><td>${pct(x.r3m)}</td>
+    <td class="l">${x.etf_above50?'<span class="tag ok">50일선 위</span>':'<span class="tag no">50일선 아래</span>'}${x.etf_50over200?'<span class="tag ok">정배열</span>':''}</td>
+    <td>${x.n_leaders}</td></tr>`).join("")}</tbody></table></div>
+  <p class="note">순위 옆 ▲▼는 1주(5거래일) 전 순위 대비 변화. 초과수익 = 섹터 ETF 수익률 − SPY 수익률(%p).</p>
+  <div id="detail"></div>`;
+  $("#app").innerHTML = h;
+  document.querySelectorAll("[data-sec]").forEach(el => el.addEventListener("click", () => select(el.dataset.sec, true)));
+  select(SEL || top[0].sector, false);
+}
+
+function select(sec, scroll){
+  SEL = sec;
+  const x = D.sectors.find(z => z.sector === sec); if(!x) return;
+  document.querySelectorAll("#secT tbody tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.sec === sec));
+  let h = `<h2>${esc(x.ko)} 주도주 <small>${x.rank}위 섹터 · 조건 통과 ${x.n_leaders}개 중 RS 상위 ${x.leaders.length}개</small></h2>`;
+  if (!x.leaders.length) {
+    h += `<div class="lead">이 섹터에는 세 조건(RS·고가 -15% 이내·정배열)을 모두 통과한 종목이 없습니다.</div>`;
+  } else {
+    h += `<div class="scroll"><table><thead><tr><th>#</th><th class="l">종목</th><th class="l">세부업종</th><th>종가($)</th><th>RS</th>
+      <th>1개월</th><th>3개월</th><th>6개월</th><th>52주 고가 대비</th><th>52주 고가($)</th><th>50일선($)</th><th>200일선($)</th></tr></thead><tbody>
+      ${x.leaders.map((m,i)=>`<tr><td>${i+1}</td>
+        <td class="l"><span class="sym">${esc(m.s)}</span>${m.nh?'<span class="tag nh">신고가</span>':''}<br><span class="nmc">${esc(m.n)}</span></td>
+        <td class="l nmc">${esc(m.sub)}</td><td>${num(m.c)}</td><td><b>${m.rs}</b></td>
+        <td>${pct(m.r1m)}</td><td>${pct(m.r3m)}</td><td>${pct(m.r6m)}</td><td>${pct(m.fh)}</td>
+        <td>${num(m.hi)}</td><td>${num(m.ma50)}</td><td>${num(m.ma200)}</td></tr>`).join("")}
+      </tbody></table></div>`;
+  }
+  if (x.subs.length) {
+    h += `<h2 style="font-size:19px">${esc(x.ko)} 세부업종 <small>3종목 이상 업종, 3개월 수익률 중앙값 순</small></h2>
+    <div class="scroll"><table><thead><tr><th class="l">세부업종(GICS)</th><th>종목 수</th><th>3개월 수익률<br>중앙값</th><th>고가 -5%<br>이내 비율</th><th>주도주 수</th></tr></thead><tbody>
+    ${x.subs.map(u=>`<tr><td class="l">${esc(u.sub)}</td><td>${u.n}</td><td>${pct(u.med_r3m)}</td><td>${ratio(u.near)}</td><td>${u.lead}</td></tr>`).join("")}
+    </tbody></table></div>`;
+  }
+  $("#detail").innerHTML = h;
+  if (scroll) $("#detail").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+(async () => {
+  try {
+    D = await fetch(DATA_URL + "?t=" + Date.now()).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
+  } catch(e) { renderWait(); return; }
+  if (D.status !== "ok") { renderWait(); return; }
+  render();
+})();
+</script>
+</body>
+</html>
