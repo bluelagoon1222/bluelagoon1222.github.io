@@ -12,7 +12,7 @@ Sources
 Every figure on the page is computed here from those bars. Nothing is estimated except where the
 page says so (scores are our own formula, not an official index).
 
-Usage: python fetch_leaders.py --out out --prev cache/data.json
+Usage: python fetch_leaders.py --out out --prev cache/data.json  (first keyed run 2026-12-26)
 """
 import argparse
 import datetime as dt
