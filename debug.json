@@ -1,0 +1,375 @@
+{
+ "split_fixes": {
+  "CAN": [
+   {
+    "date": "2026-12-04",
+    "factor": 24.9237
+   },
+   {
+    "filled_days": [
+     "2026-12-02",
+     "2026-12-03"
+    ]
+   }
+  ],
+  "GNS": [
+   {
+    "date": "2026-11-20",
+    "factor": 10.0336
+   },
+   {
+    "filled_days": [
+     "2026-11-19"
+    ]
+   }
+  ],
+  "SLNH": [
+   {
+    "date": "2026-12-24",
+    "last_close": [
+     0.3400000035762787,
+     0.3351
+    ]
+   }
+  ],
+  "URG": [
+   {
+    "date": "2026-10-12",
+    "factor": 0.9109
+   },
+   {
+    "date": "2026-10-09",
+    "factor": 1.0943
+   },
+   {
+    "date": "2026-12-24",
+    "last_close": [
+     0.4000000059604645,
+     0.3955
+    ]
+   }
+  ],
+  "EU": [
+   {
+    "date": "2026-12-24",
+    "last_close": [
+     0.41999998688697815,
+     0.4155
+    ]
+   }
+  ],
+  "WWR": [
+   {
+    "date": "2026-12-24",
+    "last_close": [
+     0.33000001311302185,
+     0.3279
+    ]
+   }
+  ],
+  "CGC": [
+   {
+    "date": "2026-10-12",
+    "factor": 0.9166
+   },
+   {
+    "date": "2026-10-09",
+    "factor": 1.0915
+   }
+  ]
+ },
+ "excluded": [
+  {
+   "t": "LMFA",
+   "why": "Yahoo 시세 없음(상장폐지·티커변경 가능)"
+  },
+  {
+   "t": "DGHI",
+   "why": "Yahoo 시세 없음(상장폐지·티커변경 가능)"
+  },
+  {
+   "t": "BTCM",
+   "why": "Yahoo 시세 없음(상장폐지·티커변경 가능)"
+  },
+  {
+   "t": "SAI",
+   "why": "Yahoo 시세 없음(상장폐지·티커변경 가능)"
+  },
+  {
+   "t": "CIFR",
+   "why": "가격 $6.89 > $5"
+  },
+  {
+   "t": "WULF",
+   "why": "가격 $10.68 > $5"
+  },
+  {
+   "t": "ALTS",
+   "why": "Yahoo 시세 없음(상장폐지·티커변경 가능)"
+  },
+  {
+   "t": "NXTT",
+   "why": "가격 $5.87 > $5"
+  },
+  {
+   "t": "ASST",
+   "why": "가격 $12.15 > $5"
+  },
+  {
+   "t": "FGNX",
+   "why": "가격 $7.8 > $5"
+  },
+  {
+   "t": "BMNR",
+   "why": "가격 $13.7 > $5"
+  },
+  {
+   "t": "QUBT",
+   "why": "가격 $5.54 > $5"
+  },
+  {
+   "t": "ONDS",
+   "why": "가격 $5.17 > $5"
+  },
+  {
+   "t": "BLNK",
+   "why": "가격 $6.33 > $5"
+  },
+  {
+   "t": "CHPT",
+   "why": "가격 $12.75 > $5"
+  },
+  {
+   "t": "FCEL",
+   "why": "가격 $6.105 > $5"
+  },
+  {
+   "t": "VXRT",
+   "why": "정규 거래소 아님(OTC Markets OTCQX)"
+  },
+  {
+   "t": "SAVA",
+   "why": "Yahoo 시세 없음(상장폐지·티커변경 가능)"
+  },
+  {
+   "t": "ATAI",
+   "why": "가격 $7.35 > $5"
+  },
+  {
+   "t": "BB",
+   "why": "가격 $13.06 > $5"
+  },
+  {
+   "t": "BYND",
+   "why": "가격 $6.37 > $5"
+  },
+  {
+   "t": "BARK",
+   "why": "가격 $9.49 > $5"
+  },
+  {
+   "t": "FUBO",
+   "why": "가격 $5.75 > $5"
+  },
+  {
+   "t": "HYMC",
+   "why": "가격 $17.11 > $5"
+  },
+  {
+   "t": "PTON",
+   "why": "가격 $5.75 > $5"
+  },
+  {
+   "t": "LU",
+   "why": "가격 $8.09 > $5"
+  },
+  {
+   "t": "BITF",
+   "why": "시세·일봉 없음(상장폐지·티커변경 가능)"
+  },
+  {
+   "t": "GREE",
+   "why": "시세·일봉 없음(상장폐지·티커변경 가능)"
+  },
+  {
+   "t": "SOS",
+   "why": "시세·일봉 없음(상장폐지·티커변경 가능)"
+  },
+  {
+   "t": "ANY",
+   "why": "시세·일봉 없음(상장폐지·티커변경 가능)"
+  },
+  {
+   "t": "MIGI",
+   "why": "시세·일봉 없음(상장폐지·티커변경 가능)"
+  },
+  {
+   "t": "ARBK",
+   "why": "20일 평균 거래대금 $0.02M < $0.3M"
+  },
+  {
+   "t": "NCTY",
+   "why": "20일 평균 거래대금 $0.16M < $0.3M"
+  },
+  {
+   "t": "BTOG",
+   "why": "시세·일봉 없음(상장폐지·티커변경 가능)"
+  },
+  {
+   "t": "BTCS",
+   "why": "20일 평균 거래대금 $0.29M < $0.3M"
+  },
+  {
+   "t": "ETHZ",
+   "why": "시세·일봉 없음(상장폐지·티커변경 가능)"
+  },
+  {
+   "t": "GAME",
+   "why": "20일 평균 거래대금 $0.16M < $0.3M"
+  },
+  {
+   "t": "MOGO",
+   "why": "시세·일봉 없음(상장폐지·티커변경 가능)"
+  },
+  {
+   "t": "BTM",
+   "why": "시세·일봉 없음(상장폐지·티커변경 가능)"
+  },
+  {
+   "t": "SUIG",
+   "why": "20일 평균 거래대금 $0.24M < $0.3M"
+  },
+  {
+   "t": "TAOX",
+   "why": "20일 평균 거래대금 $0.21M < $0.3M"
+  },
+  {
+   "t": "SQNS",
+   "why": "20일 평균 거래대금 $0.29M < $0.3M"
+  },
+  {
+   "t": "GFAI",
+   "why": "20일 평균 거래대금 $0.03M < $0.3M"
+  },
+  {
+   "t": "CENN",
+   "why": "20일 평균 거래대금 $0.25M < $0.3M"
+  },
+  {
+   "t": "REE",
+   "why": "시세·일봉 없음(상장폐지·티커변경 가능)"
+  },
+  {
+   "t": "DFLI",
+   "why": "20일 평균 거래대금 $0.07M < $0.3M"
+  },
+  {
+   "t": "WWR",
+   "why": "20일 평균 거래대금 $0.26M < $0.3M"
+  },
+  {
+   "t": "MAXN",
+   "why": "시세·일봉 없음(상장폐지·티커변경 가능)"
+  },
+  {
+   "t": "HTOO",
+   "why": "20일 평균 거래대금 $0.01M < $0.3M"
+  },
+  {
+   "t": "CETY",
+   "why": "20일 평균 거래대금 $0.04M < $0.3M"
+  },
+  {
+   "t": "CTXR",
+   "why": "20일 평균 거래대금 $0.09M < $0.3M"
+  },
+  {
+   "t": "KOSS",
+   "why": "20일 평균 거래대금 $0.10M < $0.3M"
+  },
+  {
+   "t": "NIU",
+   "why": "20일 평균 거래대금 $0.12M < $0.3M"
+  },
+  {
+   "t": "UXIN",
+   "why": "20일 평균 거래대금 $0.10M < $0.3M"
+  },
+  {
+   "t": "QD",
+   "why": "시세·일봉 없음(상장폐지·티커변경 가능)"
+  }
+ ],
+ "reddit_top": [
+  "SPY",
+  "VOO",
+  "NVDA",
+  "AMD",
+  "AGI",
+  "IT",
+  "DTE",
+  "VTI",
+  "QQQ",
+  "MSTR",
+  "ES",
+  "GOOG",
+  "PANW",
+  "SPCX",
+  "HP",
+  "GOOGL",
+  "IBM",
+  "IP",
+  "META",
+  "AAPL",
+  "TSLA",
+  "ET",
+  "SCHD",
+  "YOU",
+  "API",
+  "AMZN",
+  "VXUS",
+  "VT",
+  "MSFT",
+  "ICE"
+ ],
+ "sample_quote": {
+  "language": "en-US",
+  "region": "US",
+  "quoteType": "EQUITY",
+  "typeDisp": "Equity",
+  "quoteSourceName": "Delayed Quote",
+  "triggerable": true,
+  "customPriceAlertConfidence": "HIGH",
+  "currency": "USD",
+  "exchange": "NCM",
+  "tradeable": false,
+  "cryptoTradeable": false,
+  "regularMarketChangePercent": 6.00601,
+  "fulldayChangePercent": 6.00601,
+  "fulldayPrice": 0.5648,
+  "regularMarketPrice": 0.5648,
+  "regularMarketVolume": 16094686,
+  "regularMarketPreviousClose": 0.5328,
+  "fullExchangeName": "NasdaqCM",
+  "averageDailyVolume10Day": 17687880,
+  "sharesOutstanding": 361075850,
+  "impliedSharesOutstanding": 361075850,
+  "marketState": "CLOSED",
+  "longName": "Bit Digital, Inc.",
+  "regularMarketTime": 1798135201,
+  "exchangeTimezoneName": "America/New_York",
+  "exchangeTimezoneShortName": "EST",
+  "gmtOffSetMilliseconds": -18000000,
+  "market": "us_market",
+  "esgPopulated": false,
+  "shortName": "Bit Digital, Inc.",
+  "marketCap": 203935648,
+  "sourceInterval": 15,
+  "exchangeDataDelayedBy": 15,
+  "hasPrePostMarketData": true,
+  "firstTradeDateMilliseconds": 1521552600000,
+  "priceHint": 4,
+  "symbol": "BTBT",
+  "isCMEFuture": false
+ }
+}
