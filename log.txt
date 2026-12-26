@@ -1,0 +1,30 @@
+[mer] 메르 (naver)
+  ok 50 fetched, 69 kept
+[tosoha] 농구천재 (naver)
+  ok 50 fetched, 52 kept
+[trump] 트럼프 (truth)
+  truth source ok: trumpstruth.org RSS (100)
+  ok 100 fetched, 207 kept
+[sama] 샘 올트먼 (rss)
+  ok 30 fetched, 30 kept
+[dario] 다리오 아모데이 (page)
+  page 31375 bytes, 13 links, 7 match link_re; sample ['/essay/the-adolescence-of-technology', '/essay/machines-of-loving-grace', '/post/we-must-pace-the-frontier-part-2']
+  page dates: looked up 0, dated 7/7
+  ok 7 fetched, 7 kept
+[musk] 일론 머스크 (x)
+  pending: X API key not registered (X blocks free automated reading)
+[ackman] 빌 애크먼 (x)
+  pending: X API key not registered (X blocks free automated reading)
+[bessent] 스콧 베선트 (x)
+  pending: X API key not registered (X blocks free automated reading)
+[nvidia] 엔비디아 (rss)
+  ok 20 fetched, 20 kept
+[marks] 하워드 막스 (page)
+  page 133666 bytes, 132 links, 37 match link_re; sample ['/insights/memo/a-layman-thinks-about-ai', '/insights/memo/shall-we-repeal-the-laws-of-economics---part-iii', '/insights/memo/whats-going-on-in-private-credit']
+  page dates: looked up 0, dated 37/37
+  ok 37 fetched, 37 kept
+[dalio] 레이 달리오 (x)
+  pending: X API key not registered (X blocks free automated reading)
+  article bodies read: 1 of 1
+  gemini model ok: gemini-flash-lite-latest
+translation: 1 new, 0 left for next run
