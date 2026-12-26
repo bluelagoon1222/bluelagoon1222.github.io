@@ -140,9 +140,9 @@ function render(){
   const top = D.sectors.slice(0,3);
   let h = "";
   if (D.warning) h += `<div class="warn">${esc(D.warning)}</div>`;
-  h += `<h2>오늘의 주도섹터 <small>카드를 누르면 아래에 주도주가 나옵니다</small></h2>
+  h += `<h2>주도섹터 TOP 3 <small>카드를 누르면 아래에 주도주가 나옵니다</small></h2>
   <div class="lead"><b>결론</b>: 상위 3개 섹터는 ${top.map(x=>`<b>${esc(x.ko)}</b>(${esc(x.etf)})`).join(", ")}입니다.
-  S&amp;P 500 전체에서 조건을 모두 통과한 주도주는 <b>${D.counts.leaders}</b>개, 오늘 52주 신고가 종목은 <b>${D.counts.new_highs}</b>개입니다.</div>
+  S&amp;P 500 전체에서 조건을 모두 통과한 주도주는 <b>${D.counts.leaders}</b>개, 기준일 52주 신고가 종목은 <b>${D.counts.new_highs}</b>개입니다.</div>
   <div class="tops">${top.map(x=>`<div class="tcard" data-sec="${esc(x.sector)}">
      <span class="no">${x.rank}위</span> <span class="sm">1주 전 ${x.rank_1w ?? "–"}위 · 1개월 전 ${x.rank_1m ?? "–"}위</span>
      <div class="nm">${esc(x.ko)} <span class="sm">${esc(x.etf)}</span></div>
@@ -153,7 +153,7 @@ function render(){
   h += `<h2>섹터 순위 <small>행을 누르면 해당 섹터의 주도주로 이동</small></h2>
   <div class="scroll"><table id="secT"><thead><tr>
     <th>순위</th><th class="l">섹터</th><th>점수</th><th>1개월<br>초과수익</th><th>3개월<br>초과수익</th><th>6개월<br>초과수익</th>
-    <th>50일선 위<br>종목 비율</th><th>고가 -5%<br>이내 비율</th><th>오늘<br>신고가</th><th>ETF 종가</th><th>ETF 3개월</th><th class="l">ETF 추세</th><th>주도주</th>
+    <th>50일선 위<br>종목 비율</th><th>고가 -5%<br>이내 비율</th><th>기준일<br>신고가</th><th>ETF 종가</th><th>ETF 3개월</th><th class="l">ETF 추세</th><th>주도주</th>
   </tr></thead><tbody>${D.sectors.map(x=>`<tr data-sec="${esc(x.sector)}" class="${x.rank<=3?"top3":""}">
     <td class="rk">${x.rank}${chg(x.rank,x.rank_1w)}</td>
     <td class="l"><b>${esc(x.ko)}</b> <span class="nmc">${esc(x.etf)} · ${x.n}종목</span></td>
