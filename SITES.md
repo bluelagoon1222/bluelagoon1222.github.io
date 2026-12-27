@@ -1,0 +1,106 @@
+# SJ Market Desk 사이트 대장
+
+허브: https://bluelagoon1222.github.io/ · 작업 규칙은 [CLAUDE.md](CLAUDE.md)
+기준일 2026-12-27. 사이트를 추가·이동·연결할 때 이 표를 같이 고칩니다.
+
+## 1. 허브에 연결된 사이트 (31개: 별도 저장소 22 · 허브 폴더 9)
+
+### 매크로·시장 개관
+
+| 사이트 | 위치 | 자동 갱신 | 주소 |
+|---|---|---|---|
+| 📨 미래에셋 텔레그램 시황 CHECK | 별도 저장소 `Market-Brief-Korea` | 06~24시 10분 간격 | https://bluelagoon1222.github.io/Market-Brief-Korea/ |
+| 📣 BIG VOICES CHECK | 허브 폴더 `big-voices/` | 매시간 | https://bluelagoon1222.github.io/big-voices/ |
+| 🌐 MACRO CHART CHECK | 별도 저장소 `Fred-Macro-Desk` | 매일 07:00 · 평일 18:30 | https://bluelagoon1222.github.io/Fred-Macro-Desk/ |
+| 🗺️ 한국 히트맵 | 별도 저장소 `Finviz-Korea` | 장중 30분 간격 | https://bluelagoon1222.github.io/Finviz-Korea/ |
+| 🗽 미국주식 AFTER, 데이마켓 가격 CHECK | 허브 폴더 `finviz-us/` | 15분 간격 | https://bluelagoon1222.github.io/finviz-us/ |
+| 🌡️ 공포·탐욕 CHECK | 별도 저장소 `FearGreed-Korea` | 매일 | https://bluelagoon1222.github.io/FearGreed-Korea/ |
+| 🧭 US Theme Thermometer | 허브 폴더 `theme-thermometer-us/` | 화~토 07:20 | https://bluelagoon1222.github.io/theme-thermometer-us/ |
+| 📅 MARKET CALENDAR CHECK | 별도 저장소 `Market-Calendar-Korea` | 평일 07:40 · 17:50 | https://bluelagoon1222.github.io/Market-Calendar-Korea/ |
+
+### 한국 수급·공시
+
+| 사이트 | 위치 | 자동 갱신 | 주소 |
+|---|---|---|---|
+| 💼 사모펀드 수급 CHECK | 별도 저장소 `Samo-Flow-Korea` | 매일 (전일 기준) | https://bluelagoon1222.github.io/Samo-Flow-Korea/ |
+| 📉 신용·대차 CHECK | 별도 저장소 `Credit-Loan-Korea` | 평일 19:00 · 07:20 | https://bluelagoon1222.github.io/Credit-Loan-Korea/ |
+| 🕵️ 내부자 매매 CHECK | 별도 저장소 `Insider-Korea` | 매일 | https://bluelagoon1222.github.io/Insider-Korea/ |
+| ♻️ 자사주 CHECK | 별도 저장소 `Buyback-Korea` | 평일 08:30 · 19:30 | https://bluelagoon1222.github.io/Buyback-Korea/ |
+| 🎟️ 공모주 CHECK | 허브 폴더 `ipo-korea/` | 평일 08:30 · 18:30 | https://bluelagoon1222.github.io/ipo-korea/ |
+| ⚖️ 지수 정기변경 CHECK | 별도 저장소 `Index-Rebalance-Korea` | 평일 08:20 · 18:40 | https://bluelagoon1222.github.io/Index-Rebalance-Korea/ |
+
+### 미국 수급·포지션
+
+| 사이트 | 위치 | 자동 갱신 | 주소 |
+|---|---|---|---|
+| 🏆 미국 주도섹터 CHECK | 허브 폴더 `leaders-us/` | 화~토 07:30 | https://bluelagoon1222.github.io/leaders-us/ |
+| 🔍 GURU 포트폴리오 | 별도 저장소 `Guru-Check-US` | 평일 06:30 | https://bluelagoon1222.github.io/Guru-Check-US/ |
+| 📈 US ACTIVE ETF | 별도 저장소 `US-Active-ETF` | 평일 06:30 · 22:00 | https://bluelagoon1222.github.io/US-Active-ETF/ |
+| 🩳 SHORT SQUEEZE US | 별도 저장소 `Short-Squeeze-US` | 화~토 08:30 | https://bluelagoon1222.github.io/Short-Squeeze-US/ |
+| 💬 REDDIT ISSUE KOREA | 별도 저장소 `Reddit-Issue-Korea` | 매일 07:10 외 하루 3회 | https://bluelagoon1222.github.io/Reddit-Issue-Korea/ |
+| 🚀 미국 meme 주식정보 check | 허브 폴더 `meme-us/` | 화~토 07:10 | https://bluelagoon1222.github.io/meme-us/ |
+
+### AI 테마
+
+| 사이트 | 위치 | 자동 갱신 | 주소 |
+|---|---|---|---|
+| 🧱 AI 백로그 레이더 | 별도 저장소 `AI-Backlog-Radar` | 평일 06:30 | https://bluelagoon1222.github.io/AI-Backlog-Radar/ |
+| 🪙 AI TOKEN CHECK | 별도 저장소 `AI-Token-Check` | 매일 07:00 | https://bluelagoon1222.github.io/AI-Token-Check/ |
+| 🧠 AI MODEL MAP | 별도 저장소 `AI-Model-Map` | 매일 06:00 | https://bluelagoon1222.github.io/AI-Model-Map/ |
+| 💾 MEMORY PRICE CHECK | 별도 저장소 `Memory-Price-Desk` | 평일 19:40 · 매일 07:00 | https://bluelagoon1222.github.io/Memory-Price-Desk/ |
+| 🚨 AI 거품 경고등 | 별도 저장소 `AI-Bubble-Check` | 화~토 08:00 | https://bluelagoon1222.github.io/AI-Bubble-Check/ |
+
+### 상품·고객 자산
+
+| 사이트 | 위치 | 자동 갱신 | 주소 |
+|---|---|---|---|
+| 📊 액티브 ETF CHECK | 별도 저장소 `ActiveETF-Check` | 평일 08:50 외 | https://bluelagoon1222.github.io/ActiveETF-Check/ |
+| 🎯 MIRAE ELS/ELT CHECK | 별도 저장소 `MIRAE-ELS-CHECK` | 매일 배치 | https://bluelagoon1222.github.io/MIRAE-ELS-CHECK/ |
+| 💰 ETF 분배금 플래너 | 별도 저장소 `ETF-Dividend-Korea` | 평일 08:00 | https://bluelagoon1222.github.io/ETF-Dividend-Korea/ |
+| 🗂️ 연금 ETF 포트폴리오 제안서 | 허브 폴더 `etf-proposal/` | 평일 16:40 | https://bluelagoon1222.github.io/etf-proposal/ |
+| 🌏 세금까지 보는 주식·ETF 제안서 | 허브 폴더 `stock-proposal/` | 평일 07:00 · 17:30 | https://bluelagoon1222.github.io/stock-proposal/ |
+| 🧮 적립식 투자 플래너 | 허브 폴더 `dca-planner/` | 평일 07:40 · 16:50 | https://bluelagoon1222.github.io/dca-planner/ |
+
+## 2. 허브 목록에 없는 폴더 (이 저장소 안)
+
+| 폴더 | 용도 | 상태 |
+|---|---|---|
+| `earnings-us/` | US EARNINGS CHECK (미국 실적발표·컨콜 한국어 요약) | 검수 대기, 운영자 요청 시 허브 연결 |
+| `proposal-maker/` | 고객 제안서 생성 페이지 | 완성 전까지 숨김 |
+| `seminar-desk/` | VIP 세미나 준비 도구 | 숨김(직원용) |
+| `feedback/` | 전 사이트 의견함 (Apps Script 연동, `admin.html`) | 공통 |
+| `refresh/` · `tour/` · `icons/` · `visits.js` · `sw.js` · `manifest.json` · `install.html` | 새로고침·사용법 투어·아이콘·방문 집계·PWA(설치형 웹앱) | 공통 |
+| `common.py` · `.github/actions/` | 수집 공통 함수 · 공통 Actions(setup-py, publish-data-branch, check-fresh) | 공통 |
+
+## 3. 허브에 넣지 않는 저장소
+
+| 저장소 | 이유 |
+|---|---|
+| `Nasdaq-DCA-Sim` | 나스닥 적립매수 시뮬레이터. 운영자 결정으로 허브 제외 (Pages 운영 중) |
+| `whisky-hunt-kr` | 개인용, 투자 사이트 아님 |
+| `KOREA-FINVIZ` · `Acttive-ETF---Check` · `Korea-Insider` · `NASDAQ-DCA` | 초기 시도로 남은 빈(또는 거의 빈) 저장소. Pages 꺼짐. 실제 사이트는 `Finviz-Korea` · `ActiveETF-Check` · `Insider-Korea` · `Nasdaq-DCA-Sim` |
+
+## 4. Secret 이름 (값은 적지 않음)
+
+같은 키를 여러 저장소에 따로 등록해 둔 경우가 있습니다. 키를 새로 받으면 아래 저장소를 모두 바꿔야 합니다.
+
+| Secret 이름 | 쓰는 곳 |
+|---|---|
+| `GEMINI_API_KEY` | 허브(big-voices · earnings-us · etf-proposal · meme-us) · Market-Brief-Korea · Reddit-Issue-Korea |
+| `OPENROUTER_API_KEY` | AI-Token-Check · Reddit-Issue-Korea |
+| `ANTHROPIC_API_KEY` · `X_BEARER_TOKEN` | 허브 big-voices |
+| `ALPACA_KEY_ID` · `ALPACA_SECRET` · `ALPACA_DATA_KEY` · `ALPACA_DATA_SECRET` | 허브 leaders-us |
+| `DART_API_KEY` | Buyback-Korea · Insider-Korea · Market-Calendar-Korea |
+| `SEC_USER_AGENT` | AI-Backlog-Radar · Guru-Check-US · Short-Squeeze-US |
+| `DATA_GO_KR_KEY` | Credit-Loan-Korea · ETF-Dividend-Korea |
+| `KRX_ID` · `KRX_PW` | Credit-Loan-Korea · Samo-Flow-Korea |
+| `ECOS_API_KEY` | Fred-Macro-Desk |
+| `KSD_API_KEY` · `KSD_ENDPOINT` | MIRAE-ELS-CHECK |
+| `AA_API_KEY` | AI-Token-Check |
+| 텔레그램 관련 | Market-Brief-Korea |
+
+## 5. 문서 현황
+
+- 작업 규칙: 이 저장소 `CLAUDE.md` 하나 (다른 저장소에는 없음)
+- 구조 메모 `PROJECT_NOTES.md`: Finviz-Korea · ActiveETF-Check
+- `README.md`: 별도 저장소 대부분 (AI-Token-Check · Market-Calendar-Korea 없음)
