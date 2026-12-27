@@ -1,6 +1,7 @@
 # SJ Market Desk — Claude 작업 규칙
 
 이 저장소(bluelagoon1222.github.io)는 SJ Market Desk 허브입니다. 어느 Claude(채팅·프로젝트·Claude Code·Duet)로 작업하든 **이 문서를 먼저 읽고**, 사이트별 위치·갱신 시각·Secret 이름은 [SITES.md](SITES.md)를 봅니다.
+작업 요청 창구는 Claude Duet의 sj-market-desk 채널 하나입니다(2026-12-27 운영자 결정). 새 사이트·수정 요청은 그 채널에서 시작하고, 다른 Claude 프로젝트에는 새 작업을 열지 않습니다.
 결정이 새로 생기면 이 문서나 SITES.md에 한 줄 추가합니다. 이전 Claude 프로젝트(KOREA FINVIZ 사이트 운영, ACTIVE ETF 사이트 운영)의 지침을 여기로 모았습니다 (2026-12-27).
 
 ## 1. 운영자와 답하는 방식
