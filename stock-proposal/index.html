@@ -83,6 +83,7 @@ h2{font-size:1.3125rem;margin:4px 0 6px;color:var(--navy);letter-spacing:-.02em}
 .tbtn b{display:block;font-size:1.25rem;color:var(--navy)}
 .tbtn span{font-size:0.875rem;color:var(--sub)}
 .tbtn .recby{display:inline-block;vertical-align:middle;margin:2px 0;padding:2px 10px;border-radius:14px;background:var(--navy);color:#fff;font-size:.8125rem;font-weight:800;font-style:normal;line-height:1.5}
+.tbtn .recnote{display:block;margin-top:6px;font-size:.75rem;line-height:1.5;color:var(--sub);word-break:keep-all}
 .tbtn.on{border-color:var(--or);background:#fff8f2;box-shadow:0 0 0 3px #fde3cc}
 label.lb,.lb{display:block;font-weight:700;font-size:0.875rem;margin:0 0 6px}
 input[type=text],input[type=search],input[type=password],textarea,select{width:100%;border:1px solid #c9d1da;border-radius:8px;padding:10px 12px;background:#fff;font-size:0.9375rem}
@@ -424,7 +425,7 @@ header.top h1{margin-left:34px}   /* 왼쪽 위 의견함 버튼(🙋) 자리 */
   <div class="big2 big3" id="howBtns">
     <button type="button" class="tbtn" id="bPhoto1"><b>📷 사진으로 담기</b><span>잔고·관심종목 화면 사진에서 종목을 읽어 한 번에 담기</span></button>
     <button type="button" class="tbtn" id="bPick1"><b>✋ 직접 골라 담기</b><span>한글명·티커로 검색하거나 수익률 순으로 보고 고르기</span></button>
-    <button type="button" class="tbtn" id="bAuto1"><b>⚙️ 자동 구성 <em class="recby">Claude Opus 5.6 추천</em></b><span>투자 기간과 위험도(투자성향·연령·주식 비중)로 종목과 비중 채우기</span></button>
+    <button type="button" class="tbtn" id="bAuto1"><b>⚙️ 자동 구성 <em class="recby">Claude Opus 5.6 추천</em></b><span>투자 기간과 위험도(투자성향·연령·주식 비중)로 종목과 비중 채우기</span><small class="recnote">고르는 규칙은 Claude Opus 5.6이 과거 가격 자료로 시험해 정했습니다. 버튼을 누를 때 AI가 새로 고르는 것은 아닙니다.</small></button>
   </div>
   <div id="ocrBox1" hidden></div>
   <div id="autoBox" hidden>
