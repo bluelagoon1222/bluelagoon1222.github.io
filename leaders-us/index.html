@@ -61,6 +61,11 @@ tr.top3 td.rk{color:var(--orange-ink);font-weight:800}
 .wait h3{margin:0 0 6px;color:var(--orange-ink)}
 .warn{margin:10px 0 0;padding:10px 14px;border-radius:8px;background:#FFF6EF;color:var(--orange-ink);font-size:14.5px}
 .rkchg{font-size:12.5px;margin-left:3px}
+h3.mh{font-size:18px;color:var(--navy);margin:20px 0 8px}
+table.mt td{white-space:normal;font-size:14.5px;line-height:1.55;vertical-align:top}
+table.mt td:first-child{white-space:nowrap;font-weight:700;color:var(--navy)}
+ol.steps{margin:10px 0 0;padding-left:22px;line-height:1.75;font-size:15px}
+.mcs{color:var(--orange-ink);font-weight:800}
 @media (max-width:760px){h1{font-size:25px}.tops,.crit{grid-template-columns:1fr}td{font-size:14px}}
 </style>
 </head>
@@ -77,34 +82,81 @@ tr.top3 td.rk{color:var(--orange-ink);font-weight:800}
 <main class="cw">
   <div id="app"></div>
 
-  <h2>판별 기준 <small>점수는 이 사이트의 계산식이며 공식 지수가 아닙니다</small></h2>
-  <div class="crit">
-    <div class="card">
-      <h3>① 주도섹터 (11개 섹터 중 상위 3개)</h3>
-      <ol>
-        <li><b>상대강도</b>: 섹터 ETF(상장지수펀드) 수익률 − S&amp;P 500(SPY) 수익률. 1개월 20%, 3개월 40%, 6개월 40% 가중</li>
-        <li><b>참여도</b>: 섹터 구성종목 중 50일 이동평균선 위에 있는 종목 비율</li>
-        <li><b>신고가 근접</b>: 52주 최고가 대비 -5% 이내 종목 비율</li>
-      </ol>
-      <p class="note">세 항목의 섹터 간 순위를 0~100점으로 바꿔 평균합니다. 1개월 = 21거래일, 3개월 = 63, 6개월 = 126.</p>
-    </div>
-    <div class="card">
-      <h3>② 주도주 (섹터별 최대 10개)</h3>
-      <ol>
-        <li><b>RS(상대강도) 점수 1~99</b>: 3·6·9·12개월 수익률을 40·20·20·20% 가중해 S&amp;P 500 전체에서 백분위로 매김 (99 = 최상위)</li>
-        <li><b>52주 최고가 대비 -15% 이내</b></li>
-        <li><b>이동평균 정배열</b>: 종가 &gt; 50일선 &gt; 200일선</li>
-      </ol>
-      <p class="note">세 조건을 모두 통과한 종목을 RS 점수 순으로 보여줍니다. 52주 최고가는 장중 고가 기준, 신고가 표시는 당일 고가가 직전 251거래일 고가 이상일 때입니다.</p>
-    </div>
-  </div>
+  <h2 id="method">주도주 순위 산정 방법 <small>현재 계산 코드를 그대로 옮긴 설명 · 점수는 이 사이트 자체 계산식이며 공식 지수가 아닙니다</small></h2>
+  <div class="lead"><b>요약</b>: 2단계로 고릅니다. <b>① 섹터</b>: 11개 섹터를 상대강도·참여도·신고가 근접 3개 지표의 순위로 0~100점을 매겨 상위 3개를 주도섹터로 봅니다.
+  <b>② 종목</b>: 각 섹터 안에서 <b>52주 고가 -15% 이내</b>이면서 <b>종가 &gt; 50일선 &gt; 200일선</b>인 종목을 <b>RS(Relative Strength, 상대강도) 점수</b>가 높은 순으로 최대 10개 보여줍니다. 시가총액·거래량은 순위에 쓰지 않습니다.</div>
+
+  <h3 class="mh">0. 공통 기준</h3>
+  <div class="scroll"><table class="mt"><thead><tr><th class="l">항목</th><th class="l">내용</th></tr></thead><tbody>
+    <tr><td class="l">대상</td><td class="l">S&amp;P 500 구성종목 (위키백과 목록을 갱신할 때마다 새로 읽음) + 섹터 ETF(상장지수펀드) 11개 + SPY</td></tr>
+    <tr><td class="l">가격</td><td class="l">일봉 종가, 액면분할 반영, 배당 미반영 (가격 수익률)</td></tr>
+    <tr><td class="l">기간</td><td class="l">1개월 = 21거래일, 3개월 = 63, 6개월 = 126, 9개월 = 189, 12개월 = 252</td></tr>
+    <tr><td class="l">수익률</td><td class="l">기준일 종가 ÷ N거래일 전 종가 − 1</td></tr>
+    <tr><td class="l">기준일</td><td class="l">SPY의 최신 일봉 날짜. 그날 시세가 없는 종목(거래정지 등)은 모든 계산에서 빠짐</td></tr>
+    <tr><td class="l">이동평균</td><td class="l">최근 50·200거래일 종가의 단순평균 (50일선·200일선)</td></tr>
+    <tr><td class="l">52주 고가</td><td class="l">최근 252거래일(기준일 포함) 장중 고가의 최댓값</td></tr>
+  </tbody></table></div>
+
+  <h3 class="mh">1단계. 주도섹터 점수 (11개 섹터 → 상위 3개)</h3>
+  <div class="scroll"><table class="mt"><thead><tr><th class="l">지표</th><th class="l">계산</th><th class="l">대상 종목</th></tr></thead><tbody>
+    <tr><td class="l"><b>A. 상대강도</b></td><td class="l">0.2 × 1개월 초과수익 + 0.4 × 3개월 초과수익 + 0.4 × 6개월 초과수익<br><span class="nmc">초과수익 = 섹터 ETF 수익률 − SPY 수익률 (%p)</span></td><td class="l">섹터 ETF (XLK·XLF 등)</td></tr>
+    <tr><td class="l"><b>B. 참여도</b></td><td class="l">종가가 50일선 위에 있는 종목 비율</td><td class="l">시세 50거래일 이상인 구성종목</td></tr>
+    <tr><td class="l"><b>C. 신고가 근접</b></td><td class="l">종가 ≥ 52주 고가 × 0.95 (고가 대비 -5% 이내) 종목 비율</td><td class="l">시세 252거래일 이상인 구성종목</td></tr>
+  </tbody></table></div>
+  <ol class="steps">
+    <li>11개 섹터를 A·B·C 지표별로 값이 큰 순서대로 1~11위를 매깁니다. 값이 같으면 같은 순위(높은 쪽)를 줍니다.</li>
+    <li>지표별 환산점수 = (11 − 순위) ÷ 10 → 1위 1.0, 11위 0.</li>
+    <li><b>섹터 점수 = 세 환산점수의 평균 × 100</b> (소수 첫째 자리 반올림). 세 지표의 비중은 각각 1/3로 같습니다.</li>
+    <li>점수가 높은 순으로 섹터 순위를 정합니다. 점수가 같으면 A(상대강도) 값이 큰 섹터가 위입니다.</li>
+    <li>상위 3개가 <b>주도섹터</b>입니다. "1주 전·1개월 전 순위"는 마지막 5거래일·21거래일을 빼고 같은 계산을 다시 한 결과입니다.</li>
+  </ol>
+  <p class="note">점수는 섹터끼리 비교한 상대 순위라서, 시장 전체가 약할 때도 상위 3개는 항상 나옵니다. 섹터 ETF는 시가총액 가중이라 A는 대형주 영향이 크고, B·C는 종목 수 기준이라 고르게 오른 섹터에 유리합니다.</p>
+
+  <h3 class="mh">2단계. 종목 RS 점수 (1~99)</h3>
+  <div class="scroll"><table class="mt"><thead><tr><th class="l">단계</th><th class="l">계산</th></tr></thead><tbody>
+    <tr><td class="l">RS 원점수</td><td class="l">0.4 × 3개월 수익률 + 0.2 × 6개월 + 0.2 × 9개월 + 0.2 × 12개월</td></tr>
+    <tr><td class="l">RS 점수</td><td class="l">S&amp;P 500 전체(12개월 시세가 있는 종목) 안에서의 백분위<br><span class="nmc">= ⌊ (원점수가 나보다 낮은 종목 수 ÷ (비교 종목 수 − 1)) × 98 ⌋ + 1, 1~99로 제한. 99 = 최상위</span></td></tr>
+    <tr><td class="l">구간별 실질 비중 <span class="tag no">추정</span></td><td class="l">최근 3개월이 네 구간에 모두 들어가 가장 큽니다. 근사치로 최근 0~3개월 1.0 · 3~6개월 0.6 · 6~9개월 0.4 · 9~12개월 0.2</td></tr>
+    <tr><td class="l">제외</td><td class="l">시세가 252거래일 미만인 신규 상장·분할 신설 종목은 RS가 없어 주도주 후보에서 빠집니다</td></tr>
+  </tbody></table></div>
+
+  <h3 class="mh">3단계. 주도주 조건과 순위</h3>
+  <div class="scroll"><table class="mt"><thead><tr><th class="l">조건 (모두 충족)</th><th class="l">기준</th></tr></thead><tbody>
+    <tr><td class="l">① RS 점수 있음</td><td class="l">12개월 시세 필요. <b>RS 최저 점수 기준은 없습니다</b> (RS는 순위를 매기는 데 씀)</td></tr>
+    <tr><td class="l">② 52주 고가 근접</td><td class="l">종가 ≥ 52주 고가 × 0.85 (고가 대비 -15% 이내)</td></tr>
+    <tr><td class="l">③ 이동평균 정배열</td><td class="l">종가 &gt; 50일선 &gt; 200일선 (시세 200거래일 이상 필요)</td></tr>
+  </tbody></table></div>
+  <ol class="steps">
+    <li>세 조건을 통과한 종목을 GICS(국제산업분류) 섹터별로 모읍니다. "조건 통과 N개"가 이 수입니다.</li>
+    <li>섹터 안에서 <b>RS 점수 내림차순</b>으로 줄 세웁니다. RS가 같으면 티커 알파벳 순입니다.</li>
+    <li>상위 10개를 표에 보여줍니다. 주도섹터 3개뿐 아니라 11개 섹터 모두 같은 방식이며, 섹터 표의 행을 누르면 볼 수 있습니다.</li>
+  </ol>
+
+  <h3 class="mh">그 밖의 표시</h3>
+  <div class="scroll"><table class="mt"><thead><tr><th class="l">항목</th><th class="l">기준</th></tr></thead><tbody>
+    <tr><td class="l">신고가 태그</td><td class="l">기준일 장중 고가 ≥ 직전 251거래일 장중 고가의 최댓값 (시세 252거래일 이상)</td></tr>
+    <tr><td class="l">ETF 추세</td><td class="l">"50일선 위" = ETF 종가 &gt; 50일선, "정배열" = 50일선 &gt; 200일선</td></tr>
+    <tr><td class="l">세부업종 표</td><td class="l">섹터 안에서 3종목 이상인 GICS 세부업종만, 3개월 수익률 중앙값 순 (짝수 개면 가운데 두 값 중 큰 값)</td></tr>
+    <tr><td class="l">시가총액 <span class="tag no">추정</span></td><td class="l">SEC(미국 증권거래위원회) 공시의 최근 발행주식수 × 기준일 종가. 아래 "시가총액 계산" 참고</td></tr>
+  </tbody></table></div>
+
+  <h3 class="mh">시가총액 계산</h3>
+  <div class="scroll"><table class="mt"><thead><tr><th class="l">항목</th><th class="l">내용</th></tr></thead><tbody>
+    <tr><td class="l">공식</td><td class="l">발행주식수 × 기준일 종가 (달러). 표 단위: 억 달러, 1조 달러 이상은 조 달러</td></tr>
+    <tr><td class="l">주식수 1순위</td><td class="l">최근 10-K(연간)·10-Q(분기) 보고서 표지의 발행주식수 (회사 전체 합계)</td></tr>
+    <tr><td class="l">교차검증</td><td class="l">최근 분기 가중평균 희석주식수와 20% 넘게 차이 나면 큰 값을 씀 (표지에 주식 종류 하나만 적힌 경우 보정). 이 경우와 표지 주식수가 없어 희석주식수를 쓴 경우 <b>*</b> 표시</td></tr>
+    <tr><td class="l">액면분할</td><td class="l">주식수 기준일 이후 분할이 있으면 분할 비율만큼 보정</td></tr>
+    <tr><td class="l">주식 종류가 여럿인 회사</td><td class="l">회사 전체 주식수 × 해당 티커 가격으로 근사 (예: GOOGL·GOOG는 같은 회사 전체 시총). 버크셔(BRK.B)는 A주 환산 주식수 × 1,500 × B주 가격</td></tr>
+    <tr><td class="l">한계</td><td class="l">주식수 기준일 이후의 자사주 매입·증자는 다음 공시 전까지 반영되지 않아, 거래소·지수회사 공식 시총과 조금 다를 수 있습니다. 주식수 기준일은 숫자에 마우스를 올리면 보입니다</td></tr>
+  </tbody></table></div>
 
   <h2>데이터 출처</h2>
   <ul class="note" style="padding-left:20px">
     <li><b>시세</b>: Alpaca Market Data, SIP(미국 전 거래소 통합시세) 일봉, 액면분할 반영·배당 미반영 가격수익률</li>
     <li><b>종목·섹터 분류</b>: 위키백과 "List of S&amp;P 500 companies"의 GICS(국제산업분류) 섹터·세부업종 (CC BY-SA)</li>
     <li><b>섹터 ETF</b>: XLK·XLF·XLV·XLY·XLC·XLI·XLP·XLE·XLU·XLRE·XLB 시세로 상대강도 계산</li>
-    <li>미국장 마감 후 화~토 07:30(한국시간)경 하루 1회 갱신. 투자 권유가 아닌 개인 참고 자료입니다.</li>
+    <li><b>발행주식수</b>: SEC EDGAR XBRL 공시 데이터 (주 1회 새로 받음)<span id="shinfo"></span></li>
+    <li>미국장 마감 후 화~토 07:30(한국시간)경 하루 1회 갱신. 공개 데이터를 정리한 참고 자료이며 투자 권유가 아닙니다.</li>
   </ul>
 </main>
 
@@ -116,6 +168,12 @@ function pct(x, d=1){ if(x==null) return '<span class="na">–</span>'; const v=
 function pp(x, d=1){ if(x==null) return '<span class="na">–</span>'; const v=x*100; const c=v>0?"up":v<0?"dn":""; return `<span class="${c}">${v>0?"+":""}${v.toFixed(d)}%p</span>`; }
 function ratio(x){ return x==null ? '<span class="na">–</span>' : (x*100).toFixed(0)+"%"; }
 function num(x, d=2){ return x==null ? '<span class="na">–</span>' : Number(x).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function mcap(m){
+  if(m.mc==null) return '<span class="na" title="SEC 주식수 미확인">–</span>';
+  const v = m.mc >= 10000 ? (m.mc/10000).toFixed(2)+"조" : Math.round(m.mc).toLocaleString("en-US")+"억";
+  const star = m.mcs && !/^cover/.test(m.mcs) ? '<span class="mcs">*</span>' : '';
+  return `<span title="주식수 기준일 ${esc(m.mcd)}">${v}</span>${star}`;
+}
 function chg(now, before){
   if(before==null) return "";
   const d = before - now;
@@ -176,14 +234,15 @@ function select(sec, scroll){
   if (!x.leaders.length) {
     h += `<div class="lead">이 섹터에는 세 조건(RS·고가 -15% 이내·정배열)을 모두 통과한 종목이 없습니다.</div>`;
   } else {
-    h += `<div class="scroll"><table><thead><tr><th>#</th><th class="l">종목</th><th class="l">세부업종</th><th>종가($)</th><th>RS</th>
+    h += `<div class="scroll"><table><thead><tr><th>#</th><th class="l">종목</th><th class="l">세부업종</th><th>종가($)</th><th>시가총액<br>(달러·추정)</th><th>RS</th>
       <th>1개월</th><th>3개월</th><th>6개월</th><th>52주 고가 대비</th><th>52주 고가($)</th><th>50일선($)</th><th>200일선($)</th></tr></thead><tbody>
       ${x.leaders.map((m,i)=>`<tr><td>${i+1}</td>
         <td class="l"><span class="sym">${esc(m.s)}</span>${m.nh?'<span class="tag nh">신고가</span>':''}<br><span class="nmc">${esc(m.n)}</span></td>
-        <td class="l nmc">${esc(m.sub)}</td><td>${num(m.c)}</td><td><b>${m.rs}</b></td>
+        <td class="l nmc">${esc(m.sub)}</td><td>${num(m.c)}</td><td>${mcap(m)}</td><td><b>${m.rs}</b></td>
         <td>${pct(m.r1m)}</td><td>${pct(m.r3m)}</td><td>${pct(m.r6m)}</td><td>${pct(m.fh)}</td>
         <td>${num(m.hi)}</td><td>${num(m.ma50)}</td><td>${num(m.ma200)}</td></tr>`).join("")}
-      </tbody></table></div>`;
+      </tbody></table></div>
+      <p class="note">시가총액(추정) = SEC 공시 최근 발행주식수 × 기준일 종가. 숫자에 마우스를 올리면 주식수 기준일이 보입니다. * = 표지 주식수 대신 희석주식수 사용. 순위 산정 방법은 <a href="#method">아래 설명</a> 참고.</p>`;
   }
   if (x.subs.length) {
     h += `<h2 style="font-size:19px">${esc(x.ko)} 세부업종 <small>3종목 이상 업종, 3개월 수익률 중앙값 순</small></h2>
@@ -201,6 +260,7 @@ function select(sec, scroll){
   } catch(e) { renderWait(); return; }
   if (D.status !== "ok") { renderWait(); return; }
   render();
+  if (D.shares_fetched) $("#shinfo").textContent = ` · 마지막 수신 ${D.shares_fetched}, 시총 계산 ${D.counts.mcap ?? "–"}/${D.counts.priced}종목`;
 })();
 </script>
 </body>

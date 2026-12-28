@@ -8,6 +8,8 @@ Sources
     split-adjusted. Free Basic plan; repository secrets ALPACA_DATA_KEY / ALPACA_DATA_SECRET.
     (Separate names from finviz-us's ALPACA_KEY_ID / ALPACA_SECRET so that site is not affected.)
   * Constituents and GICS sector / sub-industry: Wikipedia "List of S&P 500 companies" (CC BY-SA).
+  * Shares outstanding (for market cap): SEC EDGAR XBRL companyconcept API (public US government
+    data). Market cap = latest filed share count x as-of close (an estimate; see sec_shares()).
 
 Every figure on the page is computed here from those bars. Nothing is estimated except where the
 page says so (scores are our own formula, not an official index).
@@ -26,6 +28,9 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 import requests
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import common  # noqa: E402  (SEC User-Agent)
 
 UA = {"User-Agent": "SJMarketDesk-leaders/1.0 (https://bluelagoon1222.github.io; static site builder)"}
 ALPACA = "https://data.alpaca.markets/v2/stocks/bars"
@@ -50,6 +55,16 @@ NEAR_HIGH_SECTOR = -0.05     # within 5% of 52-week high (sector breadth)
 NEAR_HIGH_LEADER = -0.15     # within 15% of 52-week high (leader filter)
 TOP_SECTORS = 3
 TOP_LEADERS = 10
+
+SEC_BOT = "SJMarketDeskBot/1.0"
+SEC_CONCEPT = "https://data.sec.gov/api/xbrl/companyconcept/CIK{cik:010d}/{tax}/{tag}.json"
+SHARES_REFRESH_DAYS = 6      # share counts change quarterly; refetch the whole set weekly
+SHARES_MAX_AGE_DAYS = 400    # ignore share counts older than this
+SHARES_GAP = 0.20            # cover-page vs diluted-average gap that triggers the cross-check rule
+MCAP_MIN, MCAP_MAX = 1e9, 2.5e13   # sanity range for an S&P 500 member (USD)
+# Class-equivalent conversions where SEC reports shares in another class's units.
+# Berkshire reports average shares as Class A equivalents; 1 Class A = 1,500 Class B (charter).
+CLASS_FACTOR = {"BRK.B": (5e6, 1500)}   # symbol: (apply when shares below this, multiply by)
 
 
 def log(*a):
@@ -81,8 +96,8 @@ def load_universe():
 
 
 # ------------------------------------------------------------------ prices
-def fetch_bars(symbols, start, end, key, secret):
-    """Daily split-adjusted SIP bars -> {symbol: DataFrame(date,o,h,l,c,v)}."""
+def fetch_bars(symbols, start, end, key, secret, adjustment="split"):
+    """Daily SIP bars -> {symbol: DataFrame(date,o,h,l,c,v)} (split-adjusted unless adjustment="raw")."""
     hdr = {"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret, **UA}
     out = {}
     for i in range(0, len(symbols), 100):
@@ -90,7 +105,7 @@ def fetch_bars(symbols, start, end, key, secret):
         token = None
         while True:
             params = {"symbols": ",".join(chunk), "timeframe": "1Day", "start": start, "end": end,
-                      "feed": "sip", "adjustment": "split", "limit": 10000}
+                      "feed": "sip", "adjustment": adjustment, "limit": 10000}
             if token:
                 params["page_token"] = token
             for attempt in range(5):
@@ -115,6 +130,127 @@ def fetch_bars(symbols, start, end, key, secret):
         df = df.drop_duplicates("date").sort_values("date").reset_index(drop=True)
         frames[sym] = df[["date", "o", "h", "l", "c", "v"]]
     return frames
+
+
+# ------------------------------------------------------------------ shares outstanding (SEC EDGAR)
+def _concept_latest(cik, tax, tag, quarterly_only=False):
+    """Latest non-dimensional fact of an XBRL concept from 10-K/10-Q/20-F/40-F filings.
+
+    companyconcept returns only facts without a dimension (company totals), so a company that
+    reports shares only per share class gets 404 here and falls through to the next source.
+    Returns (value, end_date, form) or None.
+    """
+    url = SEC_CONCEPT.format(cik=cik, tax=tax, tag=tag)
+    for attempt in range(3):
+        try:
+            r = requests.get(url, headers=common.sec_headers(SEC_BOT), timeout=30)
+        except Exception:
+            time.sleep(2)
+            continue
+        if r.status_code == 404:
+            return None
+        if r.status_code == 429 or r.status_code >= 500:
+            time.sleep(3 * (attempt + 1))
+            continue
+        if r.status_code != 200:
+            return None
+        break
+    else:
+        return None
+    facts = (r.json().get("units") or {}).get("shares") or []
+    best = None
+    for f in facts:
+        form = str(f.get("form", ""))
+        if not form.startswith(("10-K", "10-Q", "20-F", "40-F")):
+            continue
+        if quarterly_only and f.get("start") and f.get("end"):
+            span = (dt.date.fromisoformat(f["end"]) - dt.date.fromisoformat(f["start"])).days
+            if span > 120:            # skip annual / year-to-date averages, keep the latest quarter
+                continue
+        v = f.get("val")
+        if not v or v <= 0:
+            continue
+        k = (f.get("end", ""), f.get("filed", ""))
+        if best is None or k > best[0]:
+            best = (k, float(v), f.get("end"), form)
+    return None if best is None else (best[1], best[2], best[3])
+
+
+def sec_shares(symbols, today):
+    """{symbol: {"sh": shares, "d": as-of date, "src": "cover"|"diluted"|"cover+diluted", "f": form}}.
+
+    Rule:
+      1. dei:EntityCommonStockSharesOutstanding = cover-page share count of the latest 10-K/10-Q
+         (company total, as of a date shortly before filing).
+      2. us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding of the latest quarter is fetched as a
+         cross-check. If the cover count is missing, or the two differ by more than 20%, the larger
+         one is used (a cover count that lists only one share class understates the company).
+    """
+    try:
+        tick = common.sec_tickers_by_ticker(SEC_BOT)
+    except Exception as e:
+        log("sec tickers failed:", repr(e))
+        tick = {}
+    if not tick:
+        return {}
+    out = {}
+    cutoff = (today - dt.timedelta(days=SHARES_MAX_AGE_DAYS)).isoformat()
+    for s in symbols:
+        t = tick.get(s.replace(".", "-").upper())
+        if not t:
+            continue
+        cik = t[0]
+        cover = _concept_latest(cik, "dei", "EntityCommonStockSharesOutstanding")
+        time.sleep(0.13)                      # SEC fair-access limit is 10 requests/second
+        dil = _concept_latest(cik, "us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding", True)
+        time.sleep(0.13)
+        cover = cover if cover and cover[1] and cover[1] >= cutoff else None
+        dil = dil if dil and dil[1] and dil[1] >= cutoff else None
+        if cover and dil and abs(cover[0] / dil[0] - 1) > SHARES_GAP:
+            pick, src = (cover, "cover") if cover[0] >= dil[0] else (dil, "diluted")
+            src = "cover+diluted" if src == "diluted" else src
+        elif cover:
+            pick, src = cover, "cover"
+        elif dil:
+            pick, src = dil, "diluted"
+        else:
+            continue
+        out[s] = {"sh": pick[0], "d": pick[1], "src": src, "f": pick[2]}
+    log(f"sec shares: {len(out)} / {len(symbols)}")
+    return out
+
+
+def market_caps(stocks, shares, raw_frames):
+    """Attach m["mcap"] (USD) to each stock: shares x as-of close, with splits after the share date.
+
+    Split factor = raw close / split-adjusted close on the share-count date (1 when no split since).
+    """
+    for s, m in stocks.items():
+        m["mcap"] = None
+        m["mcap_d"] = None
+        m["mcap_src"] = None
+        info = shares.get(s)
+        if not info:
+            continue
+        sh = info["sh"]
+        if s in CLASS_FACTOR and sh < CLASS_FACTOR[s][0]:
+            sh *= CLASS_FACTOR[s][1]
+        factor = 1.0
+        raw, adj = raw_frames.get(s), m.get("_df")
+        if raw is not None and adj is not None:
+            a = adj[adj["date"] <= info["d"]]
+            b = raw[raw["date"] <= info["d"]]
+            if len(a) and len(b) and a["date"].iloc[-1] == b["date"].iloc[-1] and a["c"].iloc[-1]:
+                f = b["c"].iloc[-1] / a["c"].iloc[-1]
+                if abs(f - 1) > 0.02:
+                    factor = f
+        cap = sh * factor * m["close"]
+        if not (MCAP_MIN <= cap <= MCAP_MAX):
+            log(f"mcap out of range, dropped: {s} {cap:.3g}")
+            continue
+        m["mcap"] = cap
+        m["mcap_d"] = info["d"]
+        m["mcap_src"] = info["src"] + (f" split x{factor:.4g}" if factor != 1.0 else "")
 
 
 # ------------------------------------------------------------------ metrics
@@ -302,9 +438,36 @@ def build(args):
         if m["date"] != as_of:
             stale.append(s)
             continue
-        m.update({"name": u["name"], "sector": u["sector"], "sub": u["sub"]})
+        m.update({"name": u["name"], "sector": u["sector"], "sub": u["sub"], "_df": frames[s]})
         stocks[s] = m
     rs = pct_rank_1_99({s: rs_raw(m) for s, m in stocks.items()})
+
+    # market cap: SEC share counts (cached, refreshed weekly) x as-of close
+    today = now_kst.date()
+    cache = (prev or {}).get("shares") or {}
+    cache_day = (prev or {}).get("shares_fetched", "")
+    need = [s for s in stocks if s not in cache]
+    stale_cache = not cache_day or (today - dt.date.fromisoformat(cache_day)).days >= SHARES_REFRESH_DAYS
+    if stale_cache or len(need) > 0:
+        todo = list(stocks) if stale_cache else need
+        got = sec_shares(todo, today)
+        if stale_cache and len(got) < 0.8 * len(todo) and cache:
+            log("sec refresh came back thin; keeping previous share counts")
+            got = {}
+        else:
+            cache = {k: v for k, v in cache.items() if k in stocks}
+            if stale_cache and got:
+                cache_day = today.isoformat()
+        cache.update(got)
+        if not cache_day and cache:
+            cache_day = today.isoformat()
+    raw_frames = {}
+    try:
+        raw_frames = fetch_bars(sorted(stocks), start, end, key, secret, adjustment="raw")
+    except Exception as e:
+        log("raw bars failed (split check skipped):", repr(e))
+    market_caps(stocks, cache, raw_frames)
+    log(f"mcap for {sum(1 for m in stocks.values() if m['mcap'])} / {len(stocks)}")
     for s, m in stocks.items():
         m["rs"] = rs.get(s)
         m["trend"] = (m["ma50"] is not None and m["ma200"] is not None
@@ -320,7 +483,9 @@ def build(args):
             return {"s": m["sym"], "n": m["name"], "sub": m["sub"], "c": r4(m["close"], 2),
                     "rs": m["rs"], "r1m": r4(m["r1m"]), "r3m": r4(m["r3m"]), "r6m": r4(m["r6m"]),
                     "fh": r4(m["from_hi"]), "hi": r4(m["hi52"], 2), "ma50": r4(m["ma50"], 2),
-                    "ma200": r4(m["ma200"], 2), "nh": m["new_high"], "tr": m["trend"]}
+                    "ma200": r4(m["ma200"], 2), "nh": m["new_high"], "tr": m["trend"],
+                    "mc": None if m["mcap"] is None else round(m["mcap"] / 1e8, 1),   # USD 100 million
+                    "mcd": m["mcap_d"], "mcs": m["mcap_src"]}
         # sub-industries with 3+ members
         subs = {}
         for m in mem:
@@ -356,22 +521,32 @@ def build(args):
     for s in [BENCH, "XLK", "XLE", "AAPL", "MSFT", "NVDA", "JPM", "XOM"]:
         if s in frames:
             check[s] = frames[s][["date", "c", "h"]].tail(3).values.tolist()
+    mcap_check = {s: [round(stocks[s]["mcap"] / 1e9, 2), stocks[s]["mcap_d"], stocks[s]["mcap_src"]]
+                  for s in ["AAPL", "MSFT", "NVDA", "GOOGL", "GOOG", "META", "BRK.B", "JPM", "XOM", "V", "WMT"]
+                  if s in stocks and stocks[s]["mcap"]}
 
     data = {
         "status": "ok",
         "as_of": as_of,
         "generated_kst": now_kst.strftime("%Y-%m-%d %H:%M"),
         "source": {"prices": "Alpaca Market Data v2, SIP daily bars, split-adjusted",
+                   "shares": "SEC EDGAR XBRL companyconcept (dei:EntityCommonStockSharesOutstanding, "
+                             "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding)",
                    "universe": "Wikipedia List of S&P 500 companies (CC BY-SA)", "universe_src": univ_src},
         "spy": {"close": r4(spy["close"], 2), "r1d": r4(spy["r1d"]), "r1m": r4(spy["r1m"]),
                 "r3m": r4(spy["r3m"]), "r6m": r4(spy["r6m"]), "r12m": r4(spy["r12m"])},
         "counts": {"universe": int(len(univ)), "priced": len(stocks), "stale": len(stale),
+                   "mcap": sum(1 for m in stocks.values() if m["mcap"]),
                    "leaders": sum(1 for m in stocks.values() if m["leader"]),
                    "new_highs": sum(1 for m in stocks.values() if m["new_high"])},
         "stale": stale[:40],
         "top": [s["sector"] for s in out_sectors[:TOP_SECTORS]],
         "sectors": out_sectors,
         "check": check,
+        "mcap_check": mcap_check,
+        "mcap_missing": sorted(s for s, m in stocks.items() if not m["mcap"]),
+        "shares": cache,
+        "shares_fetched": cache_day,
         "universe": univ[["symbol", "name", "sector", "sub"]].values.tolist(),
     }
     write(data)
