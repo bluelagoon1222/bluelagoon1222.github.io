@@ -486,7 +486,7 @@ body.wpo #wp{visibility:visible;transition:transform .28s ease,visibility 0s}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="art.js"></script>
-<script src="auto.js?v=2"></script>
+<script src="auto.js?v=3"></script>
 <script>
 'use strict';
 /* ====================================================================== settings */
@@ -508,6 +508,7 @@ const amtTxt=v=>v==null?'-':v>=100?comma(v/100)+'억원':comma(v)+'백만원';
 const r2=v=>Math.round(v*100)/100;
 function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||2600)}
 const today=()=>{const d=new Date();return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`};
+const when=t=>{const d=/T.*Z$/.test(t||'')?new Date(Date.parse(t)+324e5):null;return d&&!isNaN(d)?d.toISOString().slice(0,16).replace('T',' '):t||''};   // 공용 목록의 저장 시각(세계 표준시)을 한국 시각으로 적는다
 
 /* ====================================================================== state */
 const DEF_CLOSE='오늘 제안드린 포트폴리오는 장기 연금 운용을 기준으로 구성했습니다. 시장 상황과 고객님의 목표에 맞춰 정기적으로 점검하고, 필요할 때 비중 조정을 함께 상의드리겠습니다.\n궁금하신 점은 언제든 편하게 연락 주십시오.';
@@ -1402,7 +1403,7 @@ async function renderSaved(){
   let rows=[];
   if(SHARE_API){box.innerHTML='<p class="small">불러오는 중…</p>';try{rows=(await api('GET',null,{action:'list',_:Date.now()})).items||[]}catch(e){box.innerHTML='<p class="small">공용 목록을 불러오지 못했습니다.</p>';return}}
   else rows=localList();
-  box.innerHTML=rows.length?rows.map(r=>`<div class="sv"><div><b>${esc(r.title||'(제목 없음)')}</b><div class="small">${r.type==='dc'?'DC·IRP':'연금저축'} · ETF ${r.n}개 · ${esc(r.t||'')}</div></div><div class="row"><button type="button" class="btn sm pri" data-load="${esc(r.id)}">불러오기</button><button type="button" class="btn sm" data-rm="${esc(r.id)}">삭제</button></div></div>`).join(''):'<p class="small">저장된 제안서가 없습니다.</p>';
+  box.innerHTML=rows.length?rows.map(r=>`<div class="sv"><div><b>${esc(r.title||'(제목 없음)')}</b><div class="small">${r.type==='dc'?'DC·IRP':'연금저축'} · ETF ${r.n}개 · ${esc(when(r.t))}</div></div><div class="row"><button type="button" class="btn sm pri" data-load="${esc(r.id)}">불러오기</button><button type="button" class="btn sm" data-rm="${esc(r.id)}">삭제</button></div></div>`).join(''):'<p class="small">저장된 제안서가 없습니다.</p>';
   box.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.load){let p;if(SHARE_API){try{p=(await api('GET',null,{action:'get',id:b.dataset.load})).data}catch(x){toast('불러오지 못했습니다');return}}else p=(localList().find(x=>x.id===b.dataset.load)||{}).data;
       if(!p)return;S=Object.assign(blank(),{type:p.type,title:p.title,market:p.market,outlook:p.outlook||'',mt:p.mt!==false,cmtMode:p.cmtMode||'def',close:p.close,useW:p.useW,layout:p.layout||'m',items:p.items||[],id:b.dataset.load,step:3,max:5,auto:autoValid(p.auto)});if(S.auto){S.auto.ok='';S.how='auto';const q=S.auto.q;S.q={lv:q.lv??null,age:q.age??null,eq:q.eq??null,pd:q.pd,strict:q.lv==null||q.strict!==false,sat:q.sat,th:q.th}}

@@ -118,9 +118,10 @@ function weekly(j){
   for(let i=0;i<j.px.length;i++){
     if(i){d+=j.dd[i-1];tr*=(j.px[i]+(dv[i]||0))/j.px[i-1]}
     const fri=d+(11-(d+3)%7)%7,l=wk[wk.length-1];   // 그 주 금요일로 묶고 마지막 값만 남긴다
-    if(l&&l[0]===fri)l[1]=tr;else wk.push([fri,tr]);
+    if(l&&l[0]===fri){l[1]=tr;l[2]=d}else wk.push([fri,tr,d]);
   }
   const m=new Map();for(let i=1;i<wk.length;i++)m.set(wk[i][0],wk[i][1]/wk[i-1][1]-1);
+  m.day=new Map(wk.map(x=>[x[0],x[2]]));   // 금요일 → 그 주 마지막 거래일(금요일이 휴장일이면 다르다). 화면에 날짜를 적을 때 쓴다
   return m;
 }
 /* load(code) → 가격 자료. 자료가 없으면 {missing:true} 오류를 던진다 */
@@ -131,7 +132,7 @@ function book(load){
     if(!LOOK[c])return one(c);
     const L=await Promise.all(LOOK[c].map(([x])=>one(x))),m=new Map();
     for(const k of L[0].keys())if(L.every(z=>z.has(k)))m.set(k,LOOK[c].reduce((s,[,w],i)=>s+w*L[i].get(k),0));
-    return m;
+    m.day=L[0].day;return m;
   };
 }
 /* ---------- 변동성·최대 하락: 최근 156주 */
@@ -144,7 +145,8 @@ function measure(ws,R,now){
   const vol=Math.max(sd(p.slice(-52)),sd(p),Math.sqrt(q/A))*Math.sqrt(52)*100;   // 최근 1년·3년·최근 가중 가운데 가장 큰 값
   let e=1,hi=1,hd=ks[0]-7,mdd=0,d0=hd,d1=hd;
   p.forEach((r,i)=>{e*=1+r;if(e>hi){hi=e;hd=ks[i]}const x=e/hi-1;if(x<mdd){mdd=x;d0=hd;d1=ks[i]}});
-  return{n,vol,mdd:mdd*100,d0:ymd(d0),d1:ymd(d1),from:ymd(ks[0]-7),to:ymd(ks[n-1])};
+  const day=R[cs[0]].day,at=k=>ymd(day&&day.get(k)||k);
+  return{n,vol,mdd:mdd*100,d0:at(d0),d1:at(d1),from:at(ks[0]-7),to:at(ks[n-1])};
 }
 /* 5% 단위로 나눈다: 버림 뒤 남은 5%를 소수점이 큰 순서로 하나씩 */
 function round5(p,total){
