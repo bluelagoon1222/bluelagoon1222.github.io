@@ -88,7 +88,7 @@ input[type=text],input[type=search],input[type=password],textarea,select{width:1
 textarea{min-height:110px;resize:vertical;line-height:1.6}
 .small{font-size:0.8125rem;color:var(--sub)}
 .badge{display:inline-block;border-radius:6px;padding:1px 7px;font-size:0.75rem;font-weight:800;white-space:nowrap;vertical-align:middle}
-.b-risk{background:#FFE8D9;color:var(--risk)}.b-safe{background:#E1EEFF;color:var(--safe)}.b-cls{background:var(--soft);color:#44505c}
+.b-risk{background:#FFE8D9;color:var(--risk)}.b-safe{background:#E1EEFF;color:var(--safe)}.b-cls{background:var(--soft);color:#44505c}.b-no{background:#FDECEC;color:#8E1C1C}
 .list{border-top:1px solid var(--line)}
 .it{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:10px 2px;border-bottom:1px solid var(--line);align-items:center}
 .it .nm{font-weight:800;font-size:0.9375rem}
@@ -359,6 +359,56 @@ header.top h1{margin-left:34px}   /* 왼쪽 위 의견함 버튼(🙋) 자리 */
 .ix td{border-bottom:1px solid var(--line);padding:8px;text-align:right;font-weight:800}.ix td:first-child{text-align:left;font-weight:800;color:var(--navy)}
 .ix td small{display:block;font-size:11px;color:#8a95a1;font-weight:500}
 .pg.m .ix{font-size:18px}.pg.m .ix th{font-size:15px;padding:10px 8px}.pg.m .ix td{padding:12px 8px}
+/* 자동 구성: 고르는 화면과 결과 카드 (연금 ETF 제안서와 같은 모양) */
+.big2.big3{grid-template-columns:repeat(3,1fr)}
+.opts{display:grid;gap:8px}#lvBtns{grid-template-columns:repeat(6,1fr)}#pdBtns,#mkBtns{grid-template-columns:repeat(3,1fr)}#secBtns{grid-template-columns:repeat(2,1fr)}
+.opts button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px;text-align:left;min-height:48px}
+.opts b{display:block;font-size:1.0625rem;color:var(--navy);line-height:1.35}
+.opts span{display:block;font-size:.8125rem;color:var(--sub);line-height:1.5}
+.opts button.on{border-color:var(--or);background:#fff8f2;box-shadow:0 0 0 3px #fde3cc}
+.opts button:disabled{background:var(--soft);cursor:not-allowed}.opts button:disabled b{color:#8a949e}
+.sl{display:block;font-weight:700;font-size:.875rem;color:#33404c;margin:0 0 6px}
+.rkr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.rk{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 14px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;cursor:text}
+.rk b{font-size:1.0625rem;color:var(--navy)}.rk i{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:700}
+.rk input{width:76px;text-align:right;font-size:1.0625rem;font-weight:700}
+.rk small{grid-column:1/-1;font-size:.8125rem;color:var(--sub);line-height:1.5}
+.rk.on{border-color:var(--or);background:#fff8f2;box-shadow:0 0 0 3px #fde3cc}.rk.bad{border-color:var(--bad)}.rk.bad small{color:var(--bad);font-weight:700}
+.ckl{display:flex;gap:9px;align-items:flex-start;font-size:.9375rem;line-height:1.55;font-weight:600;cursor:pointer}
+.ckl input{width:20px;height:20px;margin:2px 0 0;flex:0 0 auto;accent-color:var(--navy)}
+#secBox .sl{margin-top:12px}
+.fx{background:#EAF2FB;border:1px solid #C5DAF0;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:.9062rem;line-height:1.55;color:#1d3a57}.fx b{color:var(--navy)}.fx .mv{display:flex;flex-wrap:wrap;gap:0 18px;white-space:nowrap}
+#autoCard{border:2px solid var(--navy)}
+#autoCard .t{font-weight:900;font-size:1.125rem;color:var(--navy)}
+.ak{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.ak div{background:var(--soft);border-radius:10px;padding:10px 12px}
+.ak small,.ak span{display:block;font-size:.8125rem;color:var(--sub);line-height:1.45}.ak small{font-weight:700}
+.ak b{display:block;font-size:1.375rem;font-weight:900;color:var(--navy);line-height:1.35;letter-spacing:-.02em}
+.ak .over b{color:var(--bad)}
+.aw{display:grid;grid-template-columns:1fr auto;gap:0 12px;border-top:1px solid var(--line);padding:8px 0;font-size:.9062rem;line-height:1.55}
+.aw b{color:var(--navy)}.aw .w{font-weight:900;color:var(--or);font-size:1.0625rem}.aw .y{grid-column:1/-1;color:#33404c}
+.aw .sw{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;font-size:.8125rem;color:var(--sub)}
+#autoBox details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}#autoBox summary{cursor:pointer;font-weight:700;font-size:.9062rem;color:var(--navy)}
+#autoBox details ul{margin:8px 0 0;padding-left:18px;font-size:.875rem;line-height:1.65;color:#33404c}
+@media (max-width:1000px){#lvBtns{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:640px){.big2.big3,#lvBtns,#pdBtns,#mkBtns,#secBtns,.rkr{grid-template-columns:1fr}.rk{grid-template-columns:1fr auto}.ak{grid-template-columns:1fr 1fr}#lvBtns button,#pdBtns button{display:flex;justify-content:space-between;align-items:center;gap:10px}#lvBtns span,#pdBtns span{text-align:right}}
+/* 제안서 '구성 근거' 페이지 */
+.ab{word-break:keep-all}
+.ab tr:first-child{background:var(--navy)}   /* 저장한 그림에서 머리글 칸 사이에 가는 틈이 보인다 */
+.ab .cond{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.ab .cond span{background:var(--navy);color:#fff;border-radius:999px;padding:4px 14px;font-weight:700;font-size:15px}.ab .cond i{font-style:normal;color:#b9cbe0;font-weight:600;margin-right:6px}
+.ab .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.ab .kv div{background:var(--soft);border-radius:10px;padding:10px 6px;text-align:center}
+.ab .kv small{display:block;font-size:12.5px;color:#5b6670;font-weight:700}.ab .kv b{display:block;font-size:22px;font-weight:900;color:var(--navy);line-height:1.35}.ab .kv em{display:block;font-style:normal;font-size:12px;color:#5b6670;line-height:1.4}
+.ab td.k{font-size:.86em;color:#4b5762;white-space:nowrap}
+.ab .how{font-weight:900;color:var(--navy);font-size:16px;margin:14px 0 4px}
+.ab ol{margin:0;padding-left:22px;font-size:14.5px;line-height:1.6}
+.ab .g2{display:grid;grid-template-columns:500px 1fr;gap:32px;align-items:start}
+.pg.p .pt.ab table{font-size:15px}.pg.p .pt.ab td{padding:4px 10px;line-height:1.45}.pg.p .pt.ab .note{line-height:1.45}
+.pg.m .pt.ab table{font-size:19px}.pg.m .pt.ab td{padding:6px 10px;line-height:1.42}.pg.m .pt.ab th{padding:9px 10px}
+.pg.m .ab .cond span{font-size:17px}.pg.m .ab .kv small{font-size:15px}.pg.m .ab .kv b{font-size:27px}.pg.m .ab .kv em{font-size:13.5px}
+.pg.p .pt.ab .many td{padding:3px 10px}.pg.m .pt.ab .many td{padding:4px 10px}.pg.m .pt.ab .many th{padding:7px 10px}
+.pg.m .ab .how{font-size:19px}.pg.m .ab ol{font-size:17px;line-height:1.45;padding-left:26px}.pg.m .pt.ab .note{font-size:14.5px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -369,12 +419,37 @@ header.top h1{margin-left:34px}   /* 왼쪽 위 의견함 버튼(🙋) 자리 */
 <!-- 1 -->
 <section id="s1">
   <div class="h2r"><h2>1. 시작하기</h2><button class="btn rst" type="button" id="bNew"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:4px"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg>초기화</button></div>
-  <p class="lead">종목을 담을 방법을 고르세요. 미국·일본·중국·홍콩·한국 시가총액 상위 종목은 한글 이름으로 바로 찾을 수 있고, 그 밖의 해외 종목은 티커로 찾습니다.</p>
-  <div class="big2" id="howBtns">
+  <p class="lead">종목을 담을 방법을 고르세요. 미국·일본·중국·홍콩·한국 시가총액 상위 종목은 한글 이름으로 바로 찾을 수 있고, 그 밖의 해외 종목은 티커로 찾습니다. 자동 구성은 투자 기간만 골라도 됩니다.</p>
+  <div class="big2 big3" id="howBtns">
     <button type="button" class="tbtn" id="bPhoto1"><b>📷 사진으로 담기</b><span>잔고·관심종목 화면 사진에서 종목을 읽어 한 번에 담기</span></button>
     <button type="button" class="tbtn" id="bPick1"><b>✋ 직접 골라 담기</b><span>한글명·티커로 검색하거나 수익률 순으로 보고 고르기</span></button>
+    <button type="button" class="tbtn" id="bAuto1"><b>⚙️ 자동 구성</b><span>투자 기간과 위험도(투자성향·연령·주식 비중)로 종목과 비중 채우기</span></button>
   </div>
   <div id="ocrBox1" hidden></div>
+  <div id="autoBox" hidden>
+    <span class="lb" id="lvLb" style="margin-top:16px">① 위험도 (선택 사항)</span>
+    <p class="small" style="margin:0 0 10px">아는 것만 넣으세요. 여러 개를 넣으면 주식 비중이 가장 낮은 쪽을 따릅니다. 모두 비워도 됩니다.</p>
+    <span class="sl" id="lvSl">고객의 등록 투자성향</span>
+    <div class="opts" id="lvBtns" role="group" aria-labelledby="lvSl"></div>
+    <p class="small" id="lvNote" style="margin:8px 0 0"></p>
+    <div class="rkr">
+      <label class="rk" id="rkAge"><b>연령</b><i><input type="text" inputmode="numeric" id="iAge" maxlength="4" autocomplete="off" aria-describedby="tAge">세</i><small id="tAge"></small></label>
+      <label class="rk" id="rkEq"><b>주식 비중</b><i><input type="text" inputmode="numeric" id="iEq" maxlength="4" autocomplete="off" aria-describedby="tEq">%</i><small id="tEq"></small></label>
+    </div>
+    <span class="lb" id="pdLb" style="margin-top:16px">② 투자 기간 (이 돈을 쓰기까지 남은 기간)</span>
+    <div class="opts" id="pdBtns" role="group" aria-labelledby="pdLb"></div>
+    <div id="mkNote" class="alert warn" hidden></div>
+    <div id="mkBox">
+      <span class="lb" id="mkLb" style="margin-top:16px">③ 시장</span>
+      <div class="opts" id="mkBtns" role="group" aria-labelledby="mkLb"></div>
+      <span class="lb" id="secLb" style="margin-top:16px">④ 업종 (선택 사항)</span>
+      <div class="opts" id="secBtns" role="group" aria-labelledby="secLb"></div>
+      <div id="secBox"></div>
+    </div>
+    <div class="row" style="margin-top:16px"><button type="button" class="btn pri" id="bAutoGo" style="min-height:48px;font-size:1rem">이 조건으로 구성하기</button><span class="small" id="autoHint" style="flex:1 1 220px"></span></div>
+    <div id="autoMsg" aria-live="polite"></div>
+    <details><summary>어떤 규칙으로 고르나요?</summary><ul id="autoRule"></ul></details>
+  </div>
   <div class="row" style="margin-top:12px"><span class="small" id="curInfo"></span></div>
   <div class="card" id="savedCard" style="margin-top:14px">
     <div class="row" style="justify-content:space-between"><b>저장된 제안서 불러오기</b><button class="btn sm" type="button" id="bReload">목록 새로고침</button></div>
@@ -408,6 +483,7 @@ header.top h1{margin-left:34px}   /* 왼쪽 위 의견함 버튼(🙋) 자리 */
 <section id="s3" hidden>
   <h2>3. 비중과 순서</h2>
   <p class="lead">비중을 % 로 입력하거나 비중 없이 만들 수 있습니다. ▲▼로 제안서에 나오는 순서를 바꿉니다.</p>
+  <div class="card" id="autoCard" hidden></div>
   <div class="card">
     <div class="row" id="wRow"><button type="button" class="chip" id="wOn">비중 입력</button><button type="button" class="chip" id="wOff">비중 없이 작성</button><button type="button" class="btn sm" id="bEqual">균등 배분</button></div>
     <div id="riskBox"></div>
@@ -491,6 +567,8 @@ header.top h1{margin-left:34px}   /* 왼쪽 위 의견함 버튼(🙋) 자리 */
 <div class="foot"><div class="wrap"><button class="btn" type="button" id="bPrev">← 이전</button><span class="hint" id="hint"></span><button class="btn pri" type="button" id="bNext">다음 →</button></div></div>
 <div id="dlg" hidden role="dialog" aria-modal="true"><div class="bx"><p id="dlgMsg"></p><input type="password" id="dlgIn" autocomplete="off" hidden><div class="bt"><button type="button" class="btn" id="dlgNo">취소</button><button type="button" class="btn pri" id="dlgOk">확인</button></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../etf-proposal/auto.js?v=2"></script>
+<script src="auto.js?v=1"></script>
 <script>
 'use strict';
 /* ====================================================================== settings */
@@ -555,11 +633,12 @@ const prc=x=>{if(x.p==null)return'-';const v=x.p,d=v>=1000?0:v>=100?1:2;return v
 const DEF_CLOSE='오늘 제안드린 종목은 최근 실적·업황 뉴스와 기간별 주가 흐름을 함께 살펴 골랐습니다. 개별 종목은 변동성이 큰 만큼 비중과 시점을 나누어 접근하시고, 시장 상황에 맞춰 정기적으로 점검해 드리겠습니다.\n궁금하신 점은 언제든 편하게 연락 주십시오.';
 const DEF_CMT_LABEL='2026년 12월 회사 월간 시황';
 const DEF_CMT="- 미국은 불확실한 시장 환경 속에서도 기업이익의 성장세가 유지되는 가운데, 엔비디아 젠슨 황 CEO의 복귀로 엔비디아의 경영 불확실성이 완화되었으나 AI투자에 대한 우려가 완전히 해소된 것은 아니라는 판단임. 고금리 장기화에 따른 자금조달 부담과 AI 투자수익성에 대한 우려는 여전히 남아 있음. 따라서 자체 이익 창출력을 가진 미국 대형기업 및 기술주 외 헬스케어, 필수소비재 등 다양한 업종으로 분산하여 시장 변동성에 대응할 필요가 있음.\n- 한국은 반도체 중심의 이익 개선은 긍정적이나, 높은 업종 집중도와 글로벌 AI 투자심리 변화에 따른 외국인 수급 변동성에 유의할 필요가 있음. 반도체 업황과 기업이익 전망을 지속적으로 점검하는 한편, 변동성 관리가 필요한 시점으로 판단됨.\n- 유럽은 상대적으로 낮은 AI 산업 의존도에 힘입어 최근 시장 조정 국면에서 상대적으로 양호한 흐름을 보였으나 경기 둔화와 재정 부담으로 중장기 상승 여력은 제한적일 것으로 보고 있음. 중국은 미국 첨단산업 규제 강화와 내수 회복 지연, 제한적인 정책 부양 여력으로 선별적 접근이 필요함. 일본은 금융, 산업재 등 비 AI업종의 이익 성장이 시장 하방을 지지할 수 있으나, 통화정책 정상화와 확장 재정에 따른 장기금리 상승 부담이 존재함.\n- 채권은 미국과 한국의 통화정책 및 경기 여건을 구분하여 접근할 필요가 있음. 미국은 인플레이션과 통화긴축 우려가 지속되고 있어, 당분간 단기채 중심의 투자전략이 유효할 것으로 판단됨. 반면 한국은 반도체 수출 호조에도 불구하고, 내수 회복이 제한적인 가운데 금리 안정 가능성을 고려하여 듀레이션을 시장 중립 수준까지 확대하는 전략을 검토할 필요가 있음.";
-const blank=()=>({title:'',cmt:localStorage.getItem(LSC)||'',cmtMode:'def',mt:true,close:DEF_CLOSE,items:[],useW:false,layout:'m',step:1,max:1,id:null});
+const blank=()=>({title:'',cmt:localStorage.getItem(LSC)||'',cmtMode:'def',mt:true,close:DEF_CLOSE,items:[],useW:false,layout:'m',step:1,max:1,id:null,how:'',q:{lv:null,age:null,eq:null,pd:null,mk:'both',sec:'auto',th:[]},auto:null});
 const TITLE0='국내외 주식/ETF 포트폴리오 제안서';
 const normT=t=>(!t||/^글로벌 주식(·ETF| 종목)? ?제안서?$/.test(t.trim()))?TITLE0:t;   // 예전 기본 제목은 새 기본 제목으로
 let S=blank();
 try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&o.items){S=Object.assign(blank(),o);if(S.title)S.title=normT(S.title)}}catch(e){}
+S.auto=autoValid(S.auto);S.q=Object.assign(blank().q,S.q);   // 자동 구성: q=고른 조건, auto=결과
 const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 let D=null,MAP={},MKT=null,SPK=null,FAV=new Set(JSON.parse(localStorage.getItem(LSF)||'[]'));
 let EXT={};try{EXT=JSON.parse(localStorage.getItem(LSX)||'{}')}catch(e){}
@@ -619,7 +698,7 @@ function paintSteps(){$('steps').innerHTML=NAMES.map((n,i)=>`<button type="butto
 $('steps').onclick=e=>{const b=e.target.closest('button[data-s]');if(b&&!b.disabled)go(+b.dataset.s)};
 function check(n){
   if(n>=3&&!S.items.length)return'종목을 하나 이상 담으세요';
-  if(n>=4){const w=wstat();if(w.err)return w.err}
+  if(n>=4){const w=wstat();if(w.err)return w.err;if(!autoOk())return'고객의 투자성향 확인에 체크해 주세요'}
   return'';
 }
 function go(n){
@@ -627,13 +706,16 @@ function go(n){
   S.step=n;S.max=Math.max(S.max,n);persist();render();window.scrollTo(0,0);
 }
 $('bPrev').onclick=()=>S.step>1&&go(S.step-1);
-$('bNext').onclick=()=>S.step<5&&go(S.step+1);
+$('bNext').onclick=()=>{if(S.step===1&&S.how==='auto'){S.auto&&autoSame()?go(3):autoRun();return}if(S.step<5)go(S.step+1)};
+function paintFoot(){
+  const au=S.step===1&&S.how==='auto',err=au?autoMiss():S.step<5?check(S.step+1):'';
+  $('bPrev').disabled=S.step===1;$('bNext').hidden=S.step===5;$('bNext').disabled=!!err;
+  $('hint').textContent=err||[au?'다음을 누르면 종목과 비중이 채워집니다':'담을 방법을 고르세요','담은 종목 '+S.items.length+'개','',"추천 사유 확인 후 다음",''][S.step-1];
+}
 function render(){
   paintSteps();
   for(let i=1;i<=5;i++)$('s'+i).hidden=S.step!==i;
-  $('bPrev').disabled=S.step===1;$('bNext').hidden=S.step===5;
-  const err=S.step<5?check(S.step+1):'';$('bNext').disabled=!!err;
-  $('hint').textContent=err||['담을 방법을 고르세요','담은 종목 '+S.items.length+'개','',"추천 사유 확인 후 다음",''][S.step-1];
+  paintFoot();
   if(S.step===1)r1();if(S.step===2)r2s();if(S.step===3)r3();if(S.step===4)r4();if(S.step===5)r5();
   livePanel();
   if(window.__tourReady&&S.step!==window.__lastStep){window.__lastStep=S.step;tourAuto()}
@@ -641,10 +723,12 @@ function render(){
 
 /* ====================================================================== step 1 */
 function r1(){
+  howUI();
   $('curInfo').textContent=S.items.length?`작성 중: ${S.title||'(제목 없음)'} · 종목 ${S.items.length}개`:'';
   renderSaved();
 }
-$('bPick1').onclick=()=>{if(!S.title)S.title=TITLE0;persist();go(2);setTimeout(()=>$('q').focus(),100)};
+function howUI(){for(const [id,k] of [['bPhoto1','photo'],['bPick1','pick'],['bAuto1','auto']])$(id).classList.toggle('on',S.how===k);autoUI()}
+$('bPick1').onclick=()=>{S.how='pick';autoOff();if(!S.title)S.title=TITLE0;persist();go(2);setTimeout(()=>$('q').focus(),100)};
 
 /* ====================================================================== step 2 */
 const SORTS=[['mc','시가총액'],['1D','1D'],['1W','1W'],['1M','1M'],['3M','3M'],['6M','6M'],['1Y','12M'],['2Y','2Y'],['3Y','3Y']];
@@ -690,7 +774,7 @@ $('cSort').onclick=e=>{const b=e.target.closest('[data-k]');if(b){V.sort=b.datas
 $('cMk').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fav)V.fav=!V.fav;else if(b.dataset.ty)V.ty=V.ty===b.dataset.ty?'ALL':b.dataset.ty;else V.mk=b.dataset.m;V.n=40;r2s()};
 let qT;$('q').oninput=e=>{clearTimeout(qT);qT=setTimeout(()=>{V.q=e.target.value;V.n=40;renderList()},150)};
 $('bMore').onclick=()=>{V.n+=40;renderList()};
-const addItem=s=>{if(!S.items.some(i=>i.s===s))S.items.push({s,w:null,up:[],dn:[],one:'',src:[],nd:''})};
+const newItem=s=>({s,w:null,up:[],dn:[],one:'',src:[],nd:''}),addItem=s=>{if(!S.items.some(i=>i.s===s))S.items.push(newItem(s))};
 $('list').onclick=e=>{
   const f=e.target.closest('[data-fav]');
   if(f&&f.classList.contains('star')){const c=f.dataset.fav;FAV.has(c)?FAV.delete(c):FAV.add(c);localStorage.setItem(LSF,JSON.stringify([...FAV]));f.classList.toggle('on');return}
@@ -737,7 +821,7 @@ const photoStart=async boxId=>{OCRBOX=boxId;
   $('fPhoto').value='';$('fPhoto').click();
 };
 $('bPhoto').onclick=()=>photoStart('ocrBox');
-$('bPhoto1').onclick=()=>photoStart('ocrBox1');
+$('bPhoto1').onclick=()=>{S.how='photo';autoOff();persist();howUI();paintFoot();photoStart('ocrBox1')};
 function shrink(file,max){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.85).split(',')[1])};im.onerror=()=>no(new Error('사진을 읽지 못했습니다'));im.src=u})}
 function matchStock(x){
   const c=String(x.code||'').toUpperCase().replace(/\s/g,'');
@@ -786,11 +870,12 @@ function livePanel(){
   let h=`<div class="t">비중 합계 (실시간)</div><div class="m1"><div class="big ${tc}">${f1(tot)}%<small> / 100%</small></div>
     <span class="small">${Math.abs(left)<0.001?'딱 맞습니다':left>0?`<b class="c-warn">${f1(left)}%p 남음</b>`:`<b class="c-bad">${f1(-left)}%p 초과</b>`} · 입력 ${filled}/${S.items.length}개</span></div>
     <div class="bar"><i style="width:${Math.min(100,tot)}%;background:${left<0?'var(--bad)':Math.abs(left)<0.001?'var(--ok)':'var(--or)'}"></i></div>`;
-  const msg=st.miss?`비중이 빈 종목 ${st.miss}개`:Math.abs(left)>0.001?(left>0?`${f1(left)}%p 더 넣어 100% 맞추기`:`${f1(-left)}%p 줄이기`):'다음 단계로 넘어갈 수 있습니다';
-  h+=`<div class="st ${!st.err?'ok':left<0?'bad':'warn'}">${!st.err?'✔ ':''}${esc(msg)}</div>`;
+  const msg=st.miss?`비중이 빈 종목 ${st.miss}개`:Math.abs(left)>0.001?(left>0?`${f1(left)}%p 더 넣어 100% 맞추기`:`${f1(-left)}%p 줄이기`):autoOk()?'다음 단계로 넘어갈 수 있습니다':'투자성향 확인에 체크해 주세요';
+  const ok=!st.err&&autoOk();h+=`<div class="st ${ok?'ok':left<0?'bad':'warn'}">${ok?'✔ ':''}${esc(msg)}</div>`;
   wp.innerHTML=h;
 }
 function r3(){
+  autoCard();
   $('wOn').classList.toggle('on',S.useW);$('wOff').classList.toggle('on',!S.useW);$('bEqual').hidden=!S.useW;
   const st=wstat();let h='';
   if(S.useW){h+=`<div class="sum"><span>합계 ${f1(st.tot)}%</span></div>`;if(st.err)h+=`<div class="alert warn">${esc(st.err)}</div>`}
@@ -814,6 +899,281 @@ $('selList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d
   else if(d.dn){const k=+d.dn;[S.items[k+1],S.items[k]]=[S.items[k],S.items[k+1]]}
   else if(d.del){S.items.splice(+d.del,1);saveExt()}
   persist();r3();render()};
+
+/* ====================================================================== 자동 구성 (규칙과 계산은 auto.js, 성향표와 ETF 위험등급은 ../etf-proposal/auto.js) */
+const AUTO_PX='https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/dca-planner-data/p/';   // ETF 가격과 환율(적립식 계산기와 같은 파일)
+const PX={};
+const autoLoad=c=>PX[c]||(PX[c]=(async()=>{
+  const ab=new AbortController(),t=setTimeout(()=>ab.abort(),20000);
+  try{const r=await fetch(AUTO_PX+encodeURIComponent(c)+'.json',{cache:'no-cache',signal:ab.signal});
+    if(r.status===404)throw Object.assign(new Error('가격 자료 없음'),{missing:true});
+    if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
+  finally{clearTimeout(t)}})().catch(e=>{delete PX[c];throw e}));
+/* 규칙 파일에 넘길 자료. 주간 종가 묶음을 하나라도 못 받으면 멈춘다(빠진 회사를 건너뛰고 다른 회사를 고르지 않게) */
+const autoX=()=>{const b=D.meta&&D.meta.byMk||{};return{list:D.stocks,get,sparkOf,load:autoLoad,ref:[b.KR,b.US].filter(Boolean).sort().pop()||today().replace(/\./g,'-'),
+  spark:async l=>{await loadSpark(l);if(l.some(s=>!EXT[s]&&!SHD.has(bucket(s))))throw new Error('주간 종가를 받지 못했습니다')}}};
+/* 국내 ETF로만 된 구성은 연금 ETF 제안서와 같은 방법(분배금 포함 일별 가격)으로, 나머지는 주간 종가(배당 제외, 원화)로 계산한다 */
+const allEtf=l=>l.every(s=>{const x=get(s);return x&&x.et&&x.mk==='KR'});
+async function autoStat(ws){const l=Object.keys(ws);
+  if(allEtf(l)){const r=await SAUTO.A.stat(Object.fromEntries(l.map(s=>[get(s).c,ws[s]])),autoLoad);if(!r.miss)return{...r,div:true}}
+  return SAUTO.stat(ws,autoX())}
+function autoValid(a){const B=window.SAUTO,q=a&&a.q,n=v=>v==null||Number.isInteger(v)&&v>=0&&v<=100;
+  return B&&q&&(q.lv==null||B.A.LV[q.lv])&&B.A.PD[q.pd]&&n(q.age)&&n(q.eq)&&['both','kr','us'].includes(q.mk)&&Array.isArray(q.th)&&Array.isArray(a.base)&&a.role&&a.cand?a:null}
+const autoKey=l=>(l||S.items).map(i=>i.s+':'+num(i.w)).sort().join();
+const autoEdited=()=>!!S.auto&&autoKey()!==autoKey(S.auto.base);
+const autoOff=()=>{S.auto=null;syncClose()};
+/* 맺음말 기본 문구의 '뉴스와 주가 흐름을 살펴 골랐습니다'는 자동 구성에 맞지 않는다. 손대지 않은 기본 문구만 바꾼다 */
+const CLOSES=[DEF_CLOSE,DEF_CLOSE.replace(/^[^.]*\./,'오늘 제안드린 종목은 업종마다 시가총액이 큰 회사 가운데 지난 1년 주가가 덜 흔들린 곳을 중심으로 골랐습니다.'),
+  '오늘 제안드린 구성은 개별 종목 없이 ETF로만 담았습니다. 투자 기간과 시장 상황에 맞춰 정기적으로 점검해 드리겠습니다.\n궁금하신 점은 언제든 편하게 연락 주십시오.'];
+function syncClose(){if(CLOSES.includes(S.close))S.close=CLOSES[!S.auto?0:S.auto.mode==='etf'?2:1]}
+/* 이 구성이 맞는 가장 낮은 투자성향: 성향을 골랐으면 그 성향, 아니면 위험등급·주식 비중·변동성으로 본다. over = 성장형 기준도 넘음 */
+const autoNeed=()=>{const q=S.auto.q;if(q.lv!=null)return{lv:q.lv,over:false};const l=S.items.map(i=>i.s).filter(get),st=autoSt();return SAUTO.need(l.map(s=>SAUTO.grade(get(s))).filter(Boolean),autoEq(S.items.filter(i=>get(i.s))).v,st?st.vol:null)};
+const okKey=()=>today()+'/'+autoNeed().lv;
+const autoOk=()=>!S.auto||!D||S.auto.ok===okKey();   // 투자성향 확인은 그날, 그 성향에 대해서만 유효하다
+/* 1단계에서 고른 조건. 위험도(lv·age·eq)는 넣은 것만 쓴다 */
+const ageErr=()=>S.q.age!=null&&!(S.q.age>=1&&S.q.age<=99)?'연령은 1~99세로 넣어 주세요':'',eqErr=()=>S.q.eq>100?'주식 비중은 0~100%로 넣어 주세요':'';
+const autoQ=()=>{const q=S.q,lv=q.lv??null,z={lv,age:ageErr()?null:q.age??null,eq:q.eq==null||eqErr()?null:Math.round(q.eq/5)*5,pd:q.pd,mk:q.mk==='us'&&lv!=null&&lv<4?'both':q.mk,th:[]};if(q.sec==='pick'&&!SAUTO.why(z))z.th=secTh(z);return z};
+const secCan=(q,k)=>SAUTO.KEYS.includes(k)&&(k[0]==='K'?q.mk!=='us':SAUTO.usOk(q));   // 이 조건에서 고를 수 있는 업종인가
+const secTh=q=>(Array.isArray(S.q.th)?S.q.th:[]).filter(k=>secCan(q,k)).slice(0,SAUTO.THMAX);
+const secNm=k=>(k[0]==='K'?'국내 ':'미국 ')+k.slice(3);
+const autoSame=()=>!!S.auto&&JSON.stringify(autoQ())===JSON.stringify(S.auto.q);
+const autoMiss=()=>{if(!window.SAUTO)return'자동 구성 파일을 불러오지 못했습니다';const c=autoQ(),m=[c.pd==null&&'② 투자 기간',S.q.sec==='pick'&&!SAUTO.why(c)&&!c.th.length&&'④ 업종'].filter(Boolean);return ageErr()||eqErr()||(m.length?jo(m.join(', '),'을','를')+' 골라 주세요':'')};
+const MKT_K={both:'국내·미국',kr:'국내만',us:'미국만'};
+const rkTxt=q=>[q.lv!=null&&SAUTO.A.LV[q.lv].k,q.age!=null&&`연령 ${q.age}세`,q.eq!=null&&`주식 ${q.eq}% 지정`].filter(Boolean).join(' · ')||'위험도 정하지 않음';
+/* 앞말의 받침에 맞춰 조사를 붙인다 */
+const jo=(s,a,b)=>{const c=String(s).replace(/[)\s]+$/,'').slice(-1),n=c.charCodeAt(0);return s+((n>=0xAC00&&n<=0xD7A3?(n-0xAC00)%28>0:/[013678LMNRlmnr]/.test(c))?a:b)};
+const gTxt=g=>g===6?'6등급':g===1?'모든 등급':g+'~6등급';
+const names=(l,n=3)=>l.slice(0,n).map(i=>get(i.s).n).join(', ')+(l.length>n?` 외 ${l.length-n}개`:'');
+/* 주식 비중(ETF 구성은 금 포함): 혼합형은 안에 담은 비율로 환산한다. 비율을 모르는 ETF는 un에 따로 둔다 */
+function autoEq(its){let v=0;const un=[];for(const i of its){const x=SAUTO.eqOf(get(i.s));if(x==null)un.push(i);else v+=x*(num(i.w)||0)}return{v:r2(v),un}}
+const autoFee=its=>its.some(i=>!get(i.s).ei||get(i.s).ei.fee==null)?null:its.reduce((s,i)=>s+get(i.s).ei.fee*(num(i.w)||0)/100,0);
+
+/* ---- 1단계: 조건 고르기 */
+/* 개별 종목을 담지 않고 ETF로만 구성하는 까닭 */
+const whyTxt=(q,w)=>{const B=SAUTO,L=q.lv!=null&&B.A.LV[q.lv];return{pd:'투자 기간이 1년 이내면 개별 종목이 내렸을 때 회복을 기다릴 시간이 부족하기 때문입니다.',
+  lv:L&&`국내 주식은 2등급, 해외 주식은 1등급이라 ${L.k}에 맞는 등급(${gTxt(L.g)})이 아니기 때문입니다.`,low:`주식 비중이 ${B.MIN}%보다 작으면 여러 업종으로 나누어 담기 어렵기 때문입니다.`,
+  vol:L&&`이 조건으로 종목을 담으면 변동성이 ${L.k} 한도(연 ${L.vol}%)를 넘기 때문입니다.`}[w]||''};
+function autoUI(){
+  const on=S.how==='auto',B=window.SAUTO,q=S.q;$('autoBox').hidden=!on;if(!on)return;
+  if(!B){$('autoBox').innerHTML='<div class="alert bad">자동 구성 파일을 불러오지 못했습니다. 새로고침한 뒤 다시 눌러 주세요.</div>';return}
+  const A=B.A,c=autoQ(),free=c.lv==null,L=free?null:A.LV[c.lv],own=c.age!=null||c.eq!=null,w=B.why(c),top=B.reach(c);
+  const share=z=>{const v=B.reach(z);return B.why(z)?`ETF로만 구성<br>${v?`주식·금 ${free?'':'최대 '}${v}%`:'주식·금 없음'}`:`주식 ${free?'':'최대 '}${v}%`};
+  $('lvBtns').innerHTML=`<button type="button" data-lv="" class="${free?'on':''}" aria-pressed="${free}"><b>정하지 않음</b><span>${own?'아래에 넣은 값을 따름':`주식 ${B.base(c)}%`}<br>등급·변동성 제한 없음</span></button>`
+    +A.LV.map((l,i)=>`<button type="button" data-lv="${i}" class="${q.lv===i?'on':''}" aria-pressed="${q.lv===i}"><b>${l.k}</b><span>${i<3?'ETF로만 구성':`주식 최대 ${l.cap}%`}<br>변동성 연 ${l.vol}% 이내</span></button>`).join('');
+  $('lvNote').innerHTML=w==='lv'?`개별 종목은 국내 주식이 2등급, 해외 주식이 1등급이라 ${L.k}에 맞는 등급(${gTxt(L.g)})이 아닙니다. 종목 없이 ETF로만 구성합니다.`
+    :c.lv===3?`해외 주식은 1등급이라 성장추구형에 맞는 등급(${gTxt(L.g)})이 아닙니다. 미국은 국내에 상장된 S&amp;P500 ETF(2등급)로 담습니다.`
+    :!free||!top?'':w?`투자성향을 정하지 않으면 코스피200·S&amp;P500 ETF(2등급)를 담습니다. ${A.LV[B.need([2],top).lv].k} 이상인 고객에게 맞는 구성입니다.`
+    :B.usOk(c)?'투자성향을 정하지 않으면 등급과 변동성을 제한하지 않습니다. 미국 주식은 1등급이라 <b>성장형</b>인 고객에게 맞는 구성입니다.'
+    :'투자성향을 정하지 않으면 등급과 변동성을 제한하지 않습니다. 국내 주식은 2등급이라 성장추구형 이상인 고객에게 맞으며, 주식 비중이나 변동성이 크면 성장형으로 봅니다.';
+  $('pdBtns').innerHTML=A.PD.map((p,i)=>`<button type="button" data-pd="${i}" class="${q.pd===i?'on':''}" aria-pressed="${q.pd===i}"><b>${p.k}</b><span>${share({...c,pd:i})}</span></button>`).join('');
+  const field=(box,inp,tip,v,er,tx)=>{const i=$(inp);if(document.activeElement!==i)i.value=v??'';$(box).classList.toggle('on',v!=null&&!er);$(box).classList.toggle('bad',!!er);$(tip).textContent=er||tx};
+  field('rkAge','iAge','tAge',q.age,ageErr(),c.age==null?'100에서 나이를 뺀 비중까지 담습니다(널리 쓰는 경험칙)':`100-${c.age}=${100-c.age} → 주식 ${A.ageCap(c.age)}%까지`);
+  field('rkEq','iEq','tEq',q.eq,eqErr(),eqTx(c.eq));
+  $('mkBox').hidden=!!w;$('mkNote').hidden=!w||c.pd==null&&w!=='lv';$('mkNote').textContent=w?`개별 종목을 담지 않아 ③ 시장과 ④ 업종은 고르지 않습니다.${w==='lv'?'':' '+whyTxt(c,w)}`:'';
+  if(!w){
+    $('mkBtns').innerHTML=[['both','국내·미국 함께',c.lv===3?'국내는 종목, 미국은 S&P500 ETF':'국내와 미국 종목을 절반씩'],['kr','국내만','국내 종목만'],['us','미국만',c.lv===3?'해외 주식(1등급)은 성장추구형에 맞지 않음':'미국 종목만']]
+      .map(([k,t,x])=>`<button type="button" data-mk="${k}" class="${c.mk===k?'on':''}" aria-pressed="${c.mk===k}" ${k==='us'&&c.lv===3?'disabled':''}><b>${t}</b><span>${esc(x)}</span></button>`).join('');
+    secUI(c);
+  }
+  const er=autoMiss(),bg=$('bAutoGo');bg.disabled=!!er;bg.textContent=autoSame()?'이 조건으로 다시 구성하기':'이 조건으로 구성하기';
+  let h=er;
+  if(!er){h=(w?`ETF로만 구성 · ${top?`주식·금 ${free?'':'최대 '}${top}%`:'주식·금 없음'}`:`주식 ${free?'':'최대 '}${top}%(${autoWhy(c)})`)+(free?'':` · 변동성 연 ${L.vol}% 이내`);if(S.auto&&!autoSame())h+=' · 조건이 바뀌었습니다. 버튼을 눌러야 반영됩니다'}
+  $('autoHint').textContent=h;
+  $('autoRule').innerHTML=[`주식 비중: 투자성향은 ${A.GUIDE} 12쪽의 로보어드바이저 성향별 주식 비중(${A.LV.map(l=>l.cap).join('·')}%)을 일반 계좌에도 똑같이 쓰고, 연령은 100에서 나이를 뺀 값(최대 ${A.LV[4].cap}%), 직접 넣은 비중은 그 값을 상한으로 씁니다. 여러 개를 넣으면 가장 낮은 값을 따릅니다.`,
+    `위험도를 모두 비우면 담는 종목의 등급에 맞는 성향의 상한을 씁니다. 미국 주식(1등급)이 들어가면 성장형 ${A.LV[4].cap}%, 국내만이면 성장추구형 ${A.LV[3].cap}%입니다.`,
+    `투자 기간: 1년 이내는 개별 종목 없이 ETF로만(주식·금 최대 ${A.PD[0].cap}%), 1~3년은 주식을 최대 ${A.PD[1].cap}%로 낮춥니다. 이 도구가 정한 값입니다.`,
+    `위험등급: ${B.RISK_DOC}(${B.RISK_DAY} 확인)에서 국내 주식은 2등급, 해외 주식은 1등급입니다. 그래서 성장형만 미국 종목을 담고, 성장추구형은 미국을 ETF로 담으며, 위험중립형 이하는 ETF로만 구성합니다.`,
+    `업종: 나라마다 상장사 시가총액을 합쳐 큰 업종부터 한 종목씩 담습니다. 국내·미국 함께면 최대 5종목씩, 한 나라만이면 최대 ${B.MAXN}종목입니다. 직접 고른 업종은 먼저, 두 종목까지 담습니다.`,
+    `종목: 업종마다 시가총액이 큰 ${B.TOP}곳 가운데 지난 1년 주가(원화 기준)가 가장 덜 흔들린 곳을 고릅니다. 3년 넘게 거래된 회사만 봅니다. 국내 업종은 코스피200·코스닥150 업종표를 씁니다.`,
+    '최근 수익률은 고르는 기준에 쓰지 않습니다. 지난해 많이 오른 종목이 다음 해에도 더 오른다는 근거를 과거 자료에서 찾지 못했습니다.',
+    `비중: 종목은 1% 단위로 고르게 나누며 한 종목이 10%를 넘지 않습니다. 나머지는 단기채권·종합채권 ETF로 채웁니다. 이 도구가 정한 값입니다.`,
+    `변동성 한도: 투자성향을 골랐을 때만 연 ${A.LV.map(l=>l.vol).join('·')}%를 쓰고, 넘으면 주식 비중을 5%씩 낮춥니다. 이 도구가 정한 값입니다.`,
+    '변동성과 최대 하락은 지난 3년 주간 종가로 계산하며(배당 제외, 미국은 원화로 환산), 앞으로의 손실 한도가 아닙니다. 지금 큰 회사를 골라 과거를 계산하므로 실제로 겪었을 결과보다 좋게 보일 수 있습니다.',
+    'PB가 상담 전에 검토하는 초안입니다. 회사의 재무나 전망은 보지 않으니, 추천 사유와 고객의 다른 자산·목표에 맞춰 고쳐 쓰세요.'].map(x=>`<li>${esc(x)}</li>`).join('');
+}
+/* 업종 칸. 목록을 받았으면 나라마다 어떤 업종이 몇 종목 들어갈지도 보여 준다 */
+function secUI(c){
+  const B=SAUTO,pick=S.q.sec==='pick',P=D&&D.stocks.length?B.pool(D.stocks):null,n=B.split(c,B.cap(c)),line=t=>`<p class="small" style="margin:8px 0 0">${t}</p>`;
+  $('secBtns').innerHTML=[['auto','고르게 나누기','시가총액이 큰 업종부터 한 종목씩'],['pick','직접 고르기',`${B.THMAX}개까지. 고른 업종은 두 종목까지 담습니다`]]
+    .map(([k,t,x])=>`<button type="button" data-sec="${k}" class="${pick===(k==='pick')?'on':''}" aria-pressed="${pick===(k==='pick')}"><b>${t}</b><span>${x}</span></button>`).join('');
+  let h='';
+  if(pick){
+    for(const [m,t] of [['KR','국내 업종'],['US','미국 업종']]){const l=(P?P[m].map(s=>s.k):B.KEYS.filter(k=>k.startsWith(m))).filter(k=>secCan(c,k));
+      if(l.length)h+=`<span class="sl">${t}</span><div class="chips">${l.map(k=>`<button type="button" class="chip${c.th.includes(k)?' on':''}" data-th="${esc(k)}" aria-pressed="${c.th.includes(k)}">${esc(k.slice(3))}</button>`).join('')}</div>`}
+    if(c.mk==='both'&&!B.usOk(c))h+=line('미국은 S&amp;P500 ETF로 담아 업종을 따로 고르지 않습니다.');
+    if(P&&c.th.length)h+=`<div style="margin-top:12px">${c.th.map(k=>`<div class="aw"><div><b>${esc(secNm(k))}</b></div><div></div><div class="y">${P[k.slice(0,2)].find(s=>s.k===k).l.slice(0,B.TOP).map(x=>esc(x.n)).join(', ')} 가운데 지난 1년 동안 덜 흔들린 곳부터 담습니다.</div></div>`).join('')}</div>`;
+    h+=line('업종을 직접 고르면 시장 전체보다 크게 흔들릴 수 있습니다. 결과 화면에서 변동성을 확인해 주세요.');
+  }
+  if(P&&(!pick||c.th.length)){
+    const got=['KR','US'].map(m=>[m,n[m],B.seats(P,c.th,m,n[m])]).filter(x=>x[1]),out=c.th.filter(k=>!got.some(x=>x[2].some(s=>s[0]===k)));
+    h+=got.map(([m,k,l])=>line(`<b>${m==='KR'?'국내':'미국'} ${k}종목</b> · ${l.map(([s,z])=>esc(s.slice(3))+(z>1?` ${z}`:'')).join(', ')}`)).join('');
+    if(out.length)h+=line(`주식 비중이 작아 ${esc(jo(out.map(secNm).join(', '),'은','는'))} 들어가지 않습니다.`);
+  }
+  $('secBox').innerHTML=h;
+}
+const eqTx=v=>v==null?'직접 정할 때만 넣으세요':v!==S.q.eq?`5% 단위인 ${v}%로 맞춥니다`:v<SAUTO.MIN?`${SAUTO.MIN}%보다 작으면 ETF로만 구성합니다`:`주식 ${v}%까지${v>SAUTO.A.LV[4].cap?`. 성장형 기준 ${SAUTO.A.LV[4].cap}%보다 높습니다`:''}`;
+/* 주식 비중이 왜 이 값인지 한마디로 */
+function autoWhy(q){const B=SAUTO,A=B.A,b=B.by(q),n=[q.lv,q.age,q.eq].filter(x=>x!=null).length;
+  return{lv:q.lv!=null&&`${A.LV[q.lv].k} 상한`,age:`연령 ${q.age}세 기준`,eq:'직접 넣은 비중',mid:`${A.LV[q.mk==='kr'?3:4].k} 상한`,pd:`투자 기간 ${A.PD[q.pd].k} 상한`}[b]+(n>1&&b!=='pd'?', 가장 낮은 값':'')}
+$('bAuto1').onclick=()=>{S.how='auto';$('ocrBox1').hidden=true;persist();howUI();paintFoot();$('lvLb').scrollIntoView({behavior:'smooth',block:'center'})};
+const autoSet=()=>{$('autoMsg').innerHTML='';persist();autoUI();paintFoot()};
+$('lvBtns').onclick=e=>{const b=e.target.closest('[data-lv]');if(!b)return;const v=b.dataset.lv===''?null:+b.dataset.lv;S.q.lv=v;autoSet();$('lvBtns').children[v==null?0:v+1].focus({preventScroll:true})};
+$('pdBtns').onclick=e=>{const b=e.target.closest('[data-pd]');if(!b)return;S.q.pd=+b.dataset.pd;autoSet();$('pdBtns').children[S.q.pd].focus({preventScroll:true})};
+for(const [id,k] of [['iAge','age'],['iEq','eq']]){
+  $(id).oninput=e=>{const v=e.target.value.replace(/\D/g,'').slice(0,3);if(v!==e.target.value)e.target.value=v;S.q[k]=v===''?null:+v;autoSet()};
+  $(id).onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+}
+/* 칸에서 나가면 5% 단위로 맞춘 값으로 바꿔 적는다. 여기서 단추를 새로 그리면 바로 이어서 누른 클릭이 사라지므로 이 칸만 고친다 */
+$('iEq').onblur=()=>{if(!window.SAUTO)return;const v=autoQ().eq;if(v!=null&&v!==S.q.eq){S.q.eq=v;persist();$('iEq').value=v;$('tEq').textContent=eqTx(v)}};
+$('mkBtns').onclick=e=>{const b=e.target.closest('[data-mk]');if(!b||b.disabled)return;S.q.mk=b.dataset.mk;autoSet();$('mkBtns').querySelector(`[data-mk="${S.q.mk}"]`).focus({preventScroll:true})};
+$('secBtns').onclick=e=>{const b=e.target.closest('[data-sec]');if(!b)return;S.q.sec=b.dataset.sec;autoSet();$('secBtns').querySelector(`[data-sec="${S.q.sec}"]`).focus({preventScroll:true})};
+$('secBox').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;const k=b.dataset.th,l=autoQ().th;
+  if(l.includes(k))S.q.th=l.filter(x=>x!==k);else if(l.length>=SAUTO.THMAX){toast(`${SAUTO.THMAX}개까지 고를 수 있습니다. 다른 것을 먼저 빼 주세요`);return}else S.q.th=[...l,k];
+  autoSet();const n=$('secBox').querySelector(`[data-th="${k}"]`);if(n)n.focus({preventScroll:true})};
+$('bAutoGo').onclick=()=>autoRun();
+async function autoRun(){
+  const er=autoMiss();if(er){toast(er);return}
+  if(!D||!D.stocks.length){toast('종목 목록을 아직 불러오지 못했습니다. 잠시 후 다시 눌러 주세요',3500);return}
+  if(S.items.length&&(!S.auto||autoEdited())&&!await askOk(`담아 둔 종목 ${S.items.length}개와 비중을 지우고 새로 구성할까요?`,{ok:'새로 구성'}))return;
+  const q=autoQ(),k=JSON.stringify(q),ms=$('autoMsg');
+  await withBusy($('bAutoGo'),async()=>{
+    ms.innerHTML='<p class="small" style="margin:8px 0 0">지난 3년 주가를 받아 계산하고 있습니다. 몇 초 걸립니다.</p>';
+    let r;try{r=await SAUTO.plan(q,autoX())}
+    catch(e){console.error(e);ms.innerHTML=`<div class="alert bad">${e&&e.rule?esc(e.message)+'. 다른 조건을 골라 주세요.':'가격 자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'}</div>`;return}
+    ms.innerHTML='';
+    if(S.step!==1||S.how!=='auto'||JSON.stringify(autoQ())!==k)return;   // 기다리는 동안 조건이나 화면을 바꿨으면 버린다
+    const old=new Map(S.items.map(i=>[i.s,i]));   // 다시 구성해도 남는 종목의 추천 사유는 그대로 둔다
+    S.items=r.items.map(i=>({...newItem(i.s),...old.get(i.s),w:i.w}));S.useW=true;S.id=null;if(!S.title)S.title=TITLE0;saveExt();   // 불러온 제안서를 덮어쓰지 않게 새 제안서로 둔다
+    S.auto={q,mode:r.mode,why:r.why,base:r.items,role:r.role,cand:r.cand,st:r.st,ref:r.ref,out:r.out,key:autoKey(),day:today(),ok:'',pg:S.auto?S.auto.pg:true};syncClose();
+    persist();go(3);toast(`${S.auto.mode==='etf'?'ETF':'종목과 ETF'} ${S.items.length}개로 구성했습니다. 내용을 확인해 주세요`,3000)});
+}
+
+/* ---- 변동성·최대 하락 다시 계산: 비중을 바꿨거나 날짜가 지났을 때. 값이 바뀌면 true */
+const autoSt=()=>S.auto&&S.auto.key===autoKey()?S.auto.st:null;
+const autoStale=()=>!!S.auto&&!!D&&S.useW&&!!S.items.length&&!wstat().err&&!(S.auto.key===autoKey()&&S.auto.day===today());
+let autoJob=null,autoErr='',autoT;
+function autoSync(){
+  if(!autoStale())return Promise.resolve(false);
+  const a=S.auto,k=autoKey(),ws={};if(autoJob&&autoJob.k===k)return autoJob.p;
+  for(const i of S.items)if(get(i.s)&&num(i.w)>0)ws[i.s]=num(i.w);
+  const job={k};autoJob=job;
+  return job.p=Promise.all([autoStat(ws),a.ref&&!autoEdited()?autoStat(a.ref.ws):null]).then(([st,rf])=>{if(S.auto!==a||autoKey()!==k)return false;a.st=st;if(rf)a.ref.st=rf;a.key=k;a.day=today();autoErr='';persist();return true})
+    .catch(e=>{console.error(e);autoErr=k;return false}).finally(()=>{if(autoJob===job)autoJob=null});
+}
+/* ---- 숫자 네 칸: 3단계 카드와 제안서가 같이 쓴다 */
+function autoNums(its){
+  const a=S.auto,q=a.q,A=SAUTO.A,etf=a.mode==='etf',vl=q.lv==null?null:A.LV[q.lv].vol,cap=etf?A.cap(SAUTO.etfQ(q)):SAUTO.cap(q),nm=etf?'주식·금':'주식',eq=autoEq(its),st=autoSt(),ok=st&&st.vol!=null,hot=!!ok&&vl!=null&&st.vol>vl+1e-9,yr=ok&&st.n<150?`최근 ${f1(st.n/52)}년`:'최근 3년',d=s=>s.replace(/-/g,'.');
+  const stk=its.filter(i=>!get(i.s).et),mx=Math.max(0,...stk.map(i=>num(i.w)||0)),fee=stk.length?null:autoFee(its);
+  return{eq,st,ok,cap,nm,stk,overV:hot,overE:eq.v>cap+1e-9,
+    box:[[nm+' 비중',`${+f1(eq.v)}%`,`상한 ${cap}%`,eq.v>cap+1e-9],['변동성(연)',ok?f1(st.vol)+'%':'-',vl==null?'과거 가격 기준':`한도 ${vl}%`,hot],
+      [yr+' 최대 하락',ok?f1(st.mdd)+'%':'-',ok?(st.mdd<-.05?`${d(st.d0)}~<wbr>${d(st.d1).slice(st.d0.slice(0,4)===st.d1.slice(0,4)?5:0)}`:'거의 없음'):'',false],
+      stk.length?['한 종목 최대 비중',`${+f1(mx)}%`,`개별 종목 ${stk.length}개`,mx>10]:['평균 총보수(연)',fee==null?'-':f2(fee)+'%','비중대로 평균',false]]};
+}
+/* 대표지수 ETF만 담았을 때와 견준다. 비중을 직접 바꾸면 견줄 짝이 없어 숨긴다 */
+function idxFx(N,ed){
+  const f=S.auto.ref,r=f&&f.st;if(ed||!N.ok||!r||r.vol==null)return'';
+  const d=r2(+f1(N.st.vol)-+f1(r.vol)),ix=Object.keys(f.ws).filter(s=>get(s)&&SAUTO.eqOf(get(s))===1).map(s=>get(s).n);
+  return `<div class="fx"><b>대표지수 ETF만 담았을 때와 비교</b> · 주식 비중을 똑같이 두고 ${esc(jo(ix.join('·'),'으로','로'))} 담았을 때보다 지난 3년 동안 ${d<0?'덜 흔들렸습니다':d>0?'더 크게 흔들렸습니다':'흔들린 정도가 같았습니다'}.<span class="mv"><b>변동성 ${f1(r.vol)}% → ${f1(N.st.vol)}%</b><b>최대 하락 ${f1(r.mdd)}% → ${f1(N.st.mdd)}%</b></span><span class="small">지금 크고 덜 흔들린 회사를 골라 과거를 계산한 값이라, 실제로 겪었을 결과보다 좋게 보일 수 있습니다.</span></div>`;
+}
+/* 같은 업종의 다른 후보. 바꿔 담은 종목이면 원래 종목의 후보를 본다 */
+const candOf=s=>S.auto.cand[s]||Object.values(S.auto.cand).find(l=>l.includes(s))||[];
+const inBase=s=>S.auto.base.some(x=>x.s===s);
+/* 이 종목이나 ETF를 담은 까닭 */
+function pickTxt(i){
+  const a=S.auto,x=get(i.s),r=inBase(i.s)?a.role[i.s]:null,sm=t=>` <span class="small">${t}</span>`;
+  if(x.et){const R=SAUTO.A.ROLE[(r&&r.k)||(x.mk==='KR'?SAUTO.A.RO[x.c]:'')];return (R?esc(R.y)+'.':esc(x.sec&&x.sec!=='ETF'?x.sec+' ETF.':'ETF.'))+sm(r?`같은 종류(${esc(R.t)})에서 조건에 맞는 ETF 중 순자산이 가장 큽니다(${aumTxt(x.ei&&x.ei.aum)}).`:'직접 추가한 ETF입니다.')}
+  if(r&&r.g){const l=candOf(i.s);return `시가총액이 큰 ${l.length}곳(${l.map(s=>esc(get(s)?get(s).n:s)).join(', ')}) 가운데 지난 1년 주가가 ${r.n?'두 번째로':'가장'} 덜 흔들렸습니다.`}
+  return candOf(i.s).length?'같은 업종의 다른 종목으로 바꿔 담았습니다.':'직접 추가한 종목입니다.';
+}
+const isTiger=x=>/^미래에셋/.test((x.ei||{}).m||'');   // 회사의 계열 운용사가 굴리는 ETF
+const secLab=x=>{const g=SAUTO.sectorOf(x);return x.et?'':(x.mk==='KR'?'국내':MKN[x.mk]||'해외')+(g||x.sec?' '+(g||x.sec):'')};
+/* ---- 3단계: 결과 카드 */
+const KIND_URL='https://kind.krx.co.kr/investwarn/investattentwarnrisky.do?method=investattentwarnriskyMain',RISK_URL='https://securities.miraeasset.com/hku/hku4028/p01.do';
+function autoCard(){
+  const box=$('autoCard'),a=D&&S.auto;box.hidden=!a;if(!a){box.innerHTML='';return}
+  const B=SAUTO,A=B.A,q=a.q,etf=a.mode==='etf',free=q.lv==null,nd=autoNeed(),lv=A.LV[nd.lv],its=S.items.filter(i=>get(i.s)),w=wstat(),ed=autoEdited(),N=autoNums(its),g=i=>B.grade(get(i.s)),top=A.LV[4],dt=s=>s.replace(/-/g,'.');
+  const over=its.filter(i=>g(i)&&g(i)<lv.g),un=its.filter(i=>!g(i)),big=S.useW?N.stk.filter(i=>num(i.w)>10):[],tg=its.some(i=>isTiger(get(i.s)));
+  let h=`<div class="row" style="justify-content:space-between"><span class="t">⚙️ 자동 구성 결과${ed?' <span class="badge b-risk">직접 바꿈</span>':''}</span><span class="row"><button type="button" class="btn sm" data-a="cond">조건 바꾸기</button>${ed?'<button type="button" class="btn sm" data-a="reset">처음 구성으로</button>':''}</span></div>
+    <p class="small" style="margin:4px 0 0">${rkTxt(q)} · ${A.PD[q.pd].k}${etf?' · ETF로만 구성':' · '+MKT_K[q.mk]}${q.th.length?' · 고른 업종: '+esc(q.th.map(secNm).join(', ')):''}</p>`;
+  if(etf)h+=`<div class="alert warn">개별 종목 없이 ETF로만 구성했습니다. ${whyTxt(q,a.why)}</div>`;
+  if(!S.useW)h+=`<div class="alert warn">비중 없이 작성하면 변동성과 최대 하락을 계산할 수 없고, 제안서에 '구성 근거' 페이지도 들어가지 않습니다.</div>`;
+  else{
+    h+=`<div class="ak">${N.box.map(([t,v,s,o])=>`<div class="${o?'over':''}"><small>${t}</small><b>${v}</b><span>${s||'&nbsp;'}</span></div>`).join('')}</div>`;
+    if(!N.st)h+=w.err||!its.length?'<p class="small">비중 합계가 맞으면 변동성과 최대 하락을 다시 계산합니다.</p>':autoErr===autoKey()?'<div class="alert warn">가격 자료를 불러오지 못해 변동성과 최대 하락을 계산하지 못했습니다. <button type="button" class="btn sm" data-a="retry">다시 계산</button></div>':'<p class="small">바뀐 비중으로 다시 계산하고 있습니다.</p>';
+    else if(!N.ok)h+=`<div class="alert warn">${N.st.miss?`변동성과 최대 하락을 계산하지 못했습니다. 가격 자료가 없거나 원화·달러가 아닌 종목이 있습니다: ${esc(names(N.st.miss.filter(get).map(s=>({s}))))}`:'상장한 지 1년이 안 된 종목이 있어 변동성과 최대 하락을 계산하지 못했습니다.'}</div>`;
+    h+=idxFx(N,ed);
+    if(N.overE)h+=`<div class="alert bad">${N.nm} 비중이 이 조건의 상한 ${N.cap}%를 넘었습니다.</div>`;
+    if(N.overV)h+=`<div class="alert bad">변동성이 ${lv.k} 한도(연 ${lv.vol}%)를 넘었습니다. ${N.nm} 비중을 줄여 주세요.</div>`;
+    if(big.length)h+=`<div class="alert warn">한 종목이 10%를 넘습니다: ${esc(names(big))}. 한 회사에 쏠리지 않게 비중을 확인해 주세요.</div>`;
+    if(N.eq.un.length)h+=`<div class="alert warn">주식 비율을 알 수 없어 ${N.nm} 비중에서 뺀 ETF: ${esc(names(N.eq.un))}</div>`;
+  }
+  if(free&&its.length){const gs=its.map(g).filter(Boolean),hi=[N.eq.v>top.cap&&`${N.nm} 비중 ${+f1(N.eq.v)}%(기준 ${top.cap}%)`,N.ok&&N.st.vol>top.vol&&`변동성 연 ${f1(N.st.vol)}%(기준 ${top.vol}%)`].filter(Boolean);
+    h+=`<div class="alert warn">투자성향을 정하지 않은 구성입니다. ${gs.length?`가장 위험한 상품의 등급(${Math.min(...gs)}등급)과 `:''}${N.nm} 비중, 변동성으로 보면 <b>${lv.k}${nd.lv<4?' 이상':''}</b>인 고객에게 맞습니다. 고객의 성향이 이보다 낮으면 [조건 바꾸기]에서 투자성향을 골라 주세요.</div>`;
+    if(nd.over&&hi.length)h+=`<div class="alert bad">이 도구가 정한 성장형 기준보다 높습니다: ${hi.join(', ')}. 성장형 고객에게도 권할 수 있는지 확인해 주세요.</div>`}
+  if((a.out||[]).length&&!ed&&!etf)h+=`<div class="alert warn">${N.nm} 비중이 작아 넣지 못한 업종: ${esc(a.out.map(secNm).join(', '))}</div>`;
+  if(q.age>=65)h+='<div class="alert warn">65세 이상은 고령투자자입니다. 회사의 고령투자자 보호 절차를 확인해 주세요.</div>';
+  if(over.length)h+=`<div class="alert bad">${lv.k}에 맞는 등급(${gTxt(lv.g)})보다 위험한 상품 ${over.length}개: ${esc(over.map(i=>`${get(i.s).n}(${g(i)}등급)`).join(', '))}</div>`;
+  if(un.length)h+=`<div class="alert warn">위험등급을 확인하지 못한 ETF: ${esc(names(un))}. 운용사 자료에서 등급을 확인해 주세요.</div>`;
+  if(Date.now()-Date.parse(A.GD)>180*864e5)h+=`<div class="alert warn">위험등급을 확인한 지 6개월이 넘었습니다(${dt(A.GD)}). 등급이 바뀌었을 수 있으니 회사와 운용사 자료를 다시 확인해 주세요.</div>`;
+  h+=`<div style="margin:12px 0">${its.map(i=>{const x=get(i.s),k=S.items.indexOf(i),sw=x.et?[]:candOf(i.s).filter(s=>get(s)&&!S.items.some(z=>z.s===s)),sl=secLab(x);
+    return `<div class="aw"><div><b>${esc(x.n)}</b> <span class="badge ${g(i)&&g(i)<lv.g?'b-no':'b-cls'}">${g(i)?`위험등급 ${g(i)}`:'등급 미확인'}</span>${sl?` <span class="badge b-safe">${esc(sl)}</span>`:''}</div><div class="w">${S.useW&&num(i.w)!=null?num(i.w)+'%':''}</div>
+      <div class="y">${pickTxt(i)}</div>${sw.length?`<div class="sw">바꿔 담기 ${sw.map(s=>`<button type="button" class="btn sm" data-sw="${k}|${esc(s)}" aria-label="${esc(x.n)} 대신 ${esc(get(s).n)} 담기">${esc(get(s).n)}</button>`).join('')}</div>`:''}</div>`}).join('')}</div>
+    <label class="ckl"><input type="checkbox" id="ckAuto" ${autoOk()?'checked':''}><span>고객의 등록 투자성향이 ${lv.k}${nd.lv<4?'이거나 그보다 적극적인 유형임을':'임을'} 확인했습니다 <span style="color:var(--bad);white-space:nowrap">(필수)</span></span></label>
+    <label class="ckl" style="margin-top:8px"><input type="checkbox" id="ckPage" ${a.pg!==false?'checked':''}><span>제안서에 '구성 근거' 페이지 넣기</span></label>
+    <p class="small" style="margin:10px 0 0">상담 전에 PB가 검토하는 초안이며, 회사의 재무나 전망은 보지 않았습니다. ${N.ok?`변동성과 최대 하락은 ${dt(N.st.from)}~${dt(N.st.to)} 주간 가격(${N.st.div?'분배금 포함':'배당 제외, 미국은 원화로 환산'})으로 계산한 과거 값이며, 앞으로의 손실 한도가 아닙니다. `:''}${N.stk.length?`주식의 위험등급은 <a href="${RISK_URL}" target="_blank" rel="noopener">회사 위험도 분류표</a>(${B.RISK_DAY}), `:''}ETF의 위험등급은 운용사 공식 자료(${A.GDL})에서 확인했습니다.${tg?' TIGER ETF를 운용하는 미래에셋자산운용은 미래에셋증권의 계열회사입니다.':''}</p>
+    ${N.stk.some(i=>get(i.s).mk==='KR')?`<p class="small" style="margin:6px 0 0">국내 종목이 투자주의·경고·위험종목이나 관리종목으로 지정되면 1등급이 됩니다. 주문 전에 <a href="${KIND_URL}" target="_blank" rel="noopener">한국거래소 지정 현황</a>을 확인해 주세요.</p>`:''}`;
+  box.innerHTML=h;
+  if(autoStale()&&autoErr!==autoKey()){clearTimeout(autoT);autoT=setTimeout(()=>autoSync().then(()=>{if(S.step===3){autoCard();paintFoot();livePanel()}}),500)}
+}
+$('autoCard').onclick=e=>{const z=e.target.closest('[data-sw]');
+  if(z){const p=z.dataset.sw.indexOf('|'),k=+z.dataset.sw.slice(0,p),s=z.dataset.sw.slice(p+1),it=S.items[k];if(!it||!get(s))return;const was=get(it.s).n;S.items[k]={...newItem(s),w:it.w};persist();render();toast(`${was} 대신 ${jo(get(s).n,'을','를')} 담았습니다`);return}
+  const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.a;
+  if(k==='cond'){S.how='auto';go(1);setTimeout(()=>$('lvLb').scrollIntoView({behavior:'smooth',block:'center'}),60)}
+  else if(k==='retry'){autoErr='';autoCard()}
+  else if(k==='reset'){const old=new Map(S.items.map(i=>[i.s,i]));S.items=S.auto.base.map(i=>({...newItem(i.s),...old.get(i.s),w:i.w}));S.useW=true;persist();render();toast('처음 구성으로 되돌렸습니다')}};
+$('autoCard').onchange=e=>{const t=e.target;if(t.id==='ckAuto')S.auto.ok=t.checked?okKey():'';else if(t.id==='ckPage')S.auto.pg=t.checked;else return;persist();paintFoot();livePanel()};
+
+/* ---- 5단계: 제안서의 '구성 근거' 페이지 */
+/* 주식 비중을 그렇게 정한 이유. 넣은 기준 가운데 가장 낮은 것을 말하고, 기간 때문에 더 낮췄으면 그것도 말한다 */
+function autoBasis(q,N){
+  const B=SAUTO,A=B.A,L=q.lv!=null&&A.LV[q.lv],o={...q,pd:null},b=B.by(o),v=B.cap(o),cap=N.cap,low=cap<v,raw=100-q.age,robo=A.GUIDE+'의 로보어드바이저',cut=`투자 기간이 ${jo(A.PD[q.pd].k,'이라','라')} 낮췄습니다.`,L0=A.LV[q.mk==='kr'?3:4];
+  let t=`${N.nm} 비중은 최대 ${cap}%를 기준으로 했습니다. `;
+  if(b==='age')t+=`널리 쓰는 경험칙대로 100에서 나이(${q.age}세)를 `+(low?`빼면 ${raw}%이지만, ${cut}`:`뺀 ${raw===v?'값':`${raw}%를 ${raw>A.LV[4].cap?`이 도구의 최대치인 ${v}%로 낮춘`:'5% 단위로 내린'} 값`}이며, 알맞은 비중은 소득과 다른 자산에 따라 달라집니다.`);
+  else if(b==='mid')t+=low?cut:`${q.mk==='kr'?'국내':'미국'} 주식의 위험등급에 맞는 투자성향이 ${jo(L0.k,'이어서','여서')}, ${robo} ${L0.k} 주식 비중을 따랐습니다.`;
+  else{const src=b==='lv'?`${robo} ${L.k} 주식 비중`:'담당자가 정한 값';t+=low?`${jo(src,'은','는')} ${v}%이지만, ${cut}`:src+(b==='lv'?'을 따랐습니다.':'입니다.')}
+  if(L&&b!=='lv'&&!low)t+=` ${L.k} 기준 ${L.cap}%보다 낮습니다.`;
+  if(cap>A.LV[4].cap)t+=` ${robo} 성장형 주식 비중 ${A.LV[4].cap}%보다 높습니다.`;
+  return t;
+}
+function autoPage(its){
+  const a=S.auto,q=a.q,B=SAUTO,A=B.A,etf=a.mode==='etf',free=q.lv==null,nd=autoNeed(),lv=A.LV[nd.lv],m=L()==='m',ed=autoEdited(),N=autoNums(its),g=i=>B.grade(get(i.s)),dt=s=>s.replace(/-/g,'.'),nEtf=its.length-N.stk.length;
+  const over=its.filter(i=>g(i)&&g(i)<lv.g),un=its.filter(i=>!g(i)),kr=N.stk.some(i=>get(i.s).mk==='KR'),us=N.stk.some(i=>get(i.s).mk!=='KR'),usE=its.some(i=>(a.role[i.s]||{}).k==='us');
+  const kind=x=>{if(!x.et)return secLab(x);const R=A.ROLE[x.mk==='KR'?A.RO[x.c]:''];return R?R.t.replace(/\(.*\)$/,''):x.sec&&x.sec!=='ETF'?x.sec:'ETF'};
+  const rows=its.map(i=>{const x=get(i.s);return `<tr><td><b>${esc(x.n)}</b></td><td class="k">${esc(kind(x))}</td><td style="white-space:nowrap">${g(i)?g(i)+'등급':'미확인'}</td><td class="r"><b>${+f1(num(i.w))}%</b></td></tr>`}).join('');
+  const gs=its.map(g).filter(Boolean).sort((x,y)=>x-y),g0=gs[0],g1=gs[gs.length-1],bondW=+f1(100-N.eq.v);
+  const how=[!ed&&N.eq.v===0?`주식·금은 담지 않았습니다. ${q.lv===0?`${lv.k}에 맞는 위험등급은 ${gTxt(lv.g)}인데, 주식·금 ETF는 그보다 위험한 등급이기 때문입니다.`:B.by(q)==='eq'?'담당자가 주식 비중을 0%로 정했습니다.':`100에서 나이(${q.age}세)를 뺀 값이 5%보다 작기 때문입니다.`}`
+      :autoBasis(q,N)+(N.overE?` 현재 비중은 ${+f1(N.eq.v)}%로 이 기준보다 높습니다.`:''),
+    etf&&!N.stk.length?`개별 종목 없이 ETF로만 담았습니다. ${whyTxt(q,a.why)}`:'',
+    etf?`${ed?'처음 구성은 ':''}같은 종류의 ETF 가운데 상장 3년 이상, 순자산 500억원 이상인 것을 추려 순자산이 가장 큰 ETF${ed?'로 했습니다':'를 골랐습니다'}. 최근 수익률은 고르는 기준에 쓰지 않았습니다.`
+      :`${ed?'처음 구성은 ':''}${q.th.length?`담당자가 고른 업종(${q.th.filter(k=>!(a.out||[]).includes(k)).map(secNm).join(', ')})을 먼저 담고, 나머지는 `:q.mk==='both'?usE?'국내는 ':'국내와 미국에서 각각 ':''}시가총액이 큰 업종부터 한 종목씩 담았습니다.${usE?' 미국은 국내에 상장된 S&P500 ETF로 담았습니다.':''}`,
+    !etf&&`종목은 업종마다 시가총액이 큰 ${B.TOP}곳 가운데 지난 1년 주가가 덜 흔들린 곳으로 골랐습니다. 최근 수익률은 고르는 기준에 쓰지 않았습니다.`,
+    over.length?`${jo(names(over),'은','는')} ${lv.k}에 맞는 위험등급(${gTxt(lv.g)})보다 위험이 높은 상품입니다.`
+      :free?gs.length?`위험등급은 ${g0===g1?g0:g0+'~'+g1}등급${nd.lv>B.need(gs,0,null).lv?`(${B.RISK_DOC})이지만, ${N.nm} 비중과 변동성까지 보면 ${lv.k}${nd.lv<4?' 이상인':''} 투자성향에 맞는 구성입니다.`:`으로, ${lv.k}${nd.lv<4?' 이상인':''} 투자성향에 맞는 상품입니다(${B.RISK_DOC}).`}${nd.over?` 다만 ${[N.eq.v>A.LV[4].cap&&N.nm+' 비중',N.ok&&N.st.vol>A.LV[4].vol&&'변동성'].filter(Boolean).join('과 ')||'위험도'}이 이 자료를 만든 도구의 성장형 기준보다 높습니다.`:''}`:''
+      :q.lv===4?`성장형은 모든 위험등급의 상품을 담을 수 있습니다(${B.RISK_DOC}).`:`위험등급은 ${lv.k}에 맞는 ${gTxt(lv.g)}만 담았습니다(${B.RISK_DOC}).`,
+    (etf?'비중은 5% 단위로 나눴습니다.':`종목은 한 회사가 10%를 넘지 않게 고르게 나눴습니다${nEtf&&bondW>0&&!ed?`. 나머지 ${bondW}%는 채권 ETF로 채웠습니다.`:'.'}`)+(free?'':` 변동성은 연 ${lv.vol}%를 넘지 않게 맞췄습니다.`)+(ed?' 그 뒤 담당자가 종목이나 비중을 조정했습니다.':'')+(N.overV?` 현재 변동성은 연 ${f1(N.st.vol)}%로 한도보다 높습니다.`:'')].filter(Boolean);
+  if(un.length)how.push(`위험등급을 확인하지 못한 ETF: ${names(un)}`);
+  const note=[N.ok?`변동성은 1년 동안 값이 오르내리는 폭으로, 클수록 흔들림이 큽니다. 변동성과 최대 하락은 ${dt(N.st.from)}~${dt(N.st.to)} 주간 가격(${N.st.div?'분배금 포함, 자료: 네이버 금융·한국예탁결제원':`배당 제외${us?', 해외 주식은 원화로 환산':''}, 자료: Yahoo Finance·네이버 금융`})에 위 비중을 유지했다고 보고 계산한 과거 값이며, 앞으로의 수익이나 손실 한도가 아닙니다.`:'변동성과 최대 하락은 계산할 자료가 부족해 싣지 않았습니다.',
+    N.ok&&N.stk.length?'지금 시가총액이 큰 회사를 골라 과거를 계산했으므로 실제로 겪었을 결과보다 좋게 보일 수 있습니다.':'',
+    `위험등급은 1등급이 가장 위험합니다(${N.stk.length?'주식은 회사 분류표, ETF는 ':''}운용사 공식 자료, ${B.RISK_DAY} 확인).`,
+    kr?'국내 종목이 투자주의·경고·위험종목이나 관리종목으로 지정되면 1등급이 됩니다.':'',
+    its.some(i=>isTiger(get(i.s)))?'TIGER ETF를 운용하는 미래에셋자산운용은 미래에셋증권의 계열회사입니다.':''].filter(Boolean).join(' ');
+  const own=B.by({...q,lv:null,pd:null});   // 연령과 비중을 모두 넣었으면 낮은 쪽만 쓰이므로 그것만 적는다
+  const cond=`<div class="cond">${[!free&&['위험도',lv.k],own==='age'&&['연령',q.age+'세'],own==='eq'&&['목표',`주식 ${q.eq}%`],['투자 기간',A.PD[q.pd].k],!etf&&['시장',MKT_K[q.mk]],etf&&['구성','ETF로만']].filter(Boolean).map(([t,v])=>`<span><i>${t}</i>${v}</span>`).join('')}</div>`;
+  const kv=`<div class="kv">${N.box.map(([t,v,s])=>`<div><small>${t}</small><b>${v}</b><em>${s}</em></div>`).join('')}</div>`;
+  const tb=`<table${its.length>7?' class="many"':''}><tr><th>종목</th><th>${etf?'종류':'업종·종류'}</th><th>위험등급</th><th class="r">비중</th></tr>${rows}</table>`;
+  const ol=`<div class="how">이렇게 정했습니다</div><ol>${how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`,nt=`<p class="note" style="margin-top:12px">${esc(note)}</p>`;
+  return frame(`<div class="pt ab"><div class="ttl"><small>PORTFOLIO BASIS</small>구성 근거</div>${m?cond+kv+tb+ol+nt:`<div class="g2"><div>${cond}${kv}${ol}</div><div>${tb}${nt}</div></div>`}</div>`);
+}
 
 /* ====================================================================== step 4: 뉴스 기반 추천 사유 */
 const NWST={};   // 이번 화면에서의 상태: s -> 'run' | 'err:메시지'
@@ -974,14 +1334,15 @@ function pages(){
     if(long)out.push(frame(`<div class="mk"><div class="ttl"><small>MARKET VIEW</small>시장 점검 <span class="pgno">(2/2)</span></div>${sec('시황 코멘트',cms,'cmt big')}</div>`));
   }
   // 3 summary
-  const big=its.length>8;
-  const rows=its.map((it,k)=>{const x=get(it.s);return `<tr><td>${withW?`<span class="dot" style="background:${PAL[k%PAL.length]}"></span>`:''}${k+1}</td><td><b>${esc(x.n)}</b><div style="font-size:12px;color:#6b7682">${esc(code(x))} · ${esc(exS(x.ex))}${x.et?' · ETF':''}</div></td><td>${MKN[x.mk]}${big?'':`<div style="font-size:12px;color:#6b7682">${esc(x.sec||'')}</div>`}</td><td>${txb(x,'sm')}</td>${withW?`<td class="r"><b>${f1(num(it.w))}%</b></td>`:''}</tr>`}).join('');
+  const big=its.length>(m?7:6),one=big&&!m,sub=(t,z)=>`<${z?'span':'div'} style="font-size:12px;color:#6b7682">${t}</${z?'span':'div'}>`;   // 가로형은 종목이 많으면 글씨를 줄이지 않고 한 줄에 적는다
+  const rows=its.map((it,k)=>{const x=get(it.s);return `<tr><td style="white-space:nowrap">${withW?`<span class="dot" style="background:${PAL[k%PAL.length]}"></span>`:''}${k+1}</td><td><b>${esc(x.n)}</b> ${sub(`${esc(code(x))} · ${esc(exS(x.ex))}${x.et?' · ETF':''}`,one)}</td><td>${MKN[x.mk]} ${one?sub(esc(x.sec||''),1):big?'':sub(esc(x.sec||''))}</td><td>${txb(x,'sm')}</td>${withW?`<td class="r"><b>${f1(num(it.w))}%</b></td>`:''}</tr>`}).join('');
   const donut=withW?donutSvg(its,m?(big?270:330):300):'';
   const tbl=`<table class="${big?'cmp':''}"><tr><th>#</th><th>종목</th><th>국가·업종</th><th>세금</th>${withW?'<th class="r">비중</th>':''}</tr>${rows}${withW?`<tr class="tot"><td></td><td>합계</td><td></td><td></td><td class="r">${f1(st.tot)}%</td></tr>`:''}</table>`;
   out.push(frame(`<div class="pt"><div class="ttl"><small>PORTFOLIO</small>제안 종목</div>
     ${m?`${donut?`<div class="dn m">${donut}</div>`:''}<div style="margin-top:14px">${tbl}</div>`
       :`<div style="display:grid;grid-template-columns:${donut?'340px 1fr':'1fr'};gap:36px;align-items:start;margin-top:6px">${donut?`<div class="dn">${donut}</div>`:''}<div>${tbl}</div></div>`}
     <p class="note" style="margin-top:12px">업종: 네이버 증권 분류${its.some(i=>EXT[i.s])?' (목록 밖 해외 종목은 업종 미표기)':''}</p></div>`));
+  if(S.auto&&S.auto.pg!==false&&withW)out.push(autoPage(its));
   // 4 returns table (페이지당 최대 10종목)
   const per=Math.ceil(its.length/Math.ceil(its.length/10||1))||1;
   for(let i=0;i<its.length;i+=per){
@@ -1059,6 +1420,7 @@ function edApply(){const pv=$('pv');pv.classList.toggle('edit',EDIT);pv.querySel
 $('pv').addEventListener('input',e=>{const el=e.target.closest('[data-ed]');if(el&&EDIT)edRead(el)});
 $('pv').addEventListener('paste',e=>{if(!EDIT||!e.target.closest('[data-ed]'))return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))});
 function buildPreview(){
+  autoSync().then(ch=>{if(ch&&S.step===5)buildPreview()});   // 비중을 바꾼 직후면 계산이 끝난 뒤 한 번 더 그린다
   const ps=pages();const pv=$('pv');
   pv.innerHTML=ps.join('');fitPages(pv);edApply();
   const all=pv.querySelectorAll('.pg');all.forEach((p,i)=>{const n=p.querySelector('.pn');if(n)n.textContent=`${i+1} / ${all.length}`});
@@ -1081,6 +1443,7 @@ function loadLib(){if(window.html2pdf)return Promise.resolve();if(h2p)return h2p
 const fname=()=>`${OUT.client?OUT.client+'_':''}주식ETF제안_${today().replace(/\./g,'')}.pdf`;
 async function pageCanvases(){
   await loadLib();if(document.fonts)await document.fonts.ready;
+  await autoSync();
   const W=L()==='m'?720:1280,H=L()==='m'?1280:720;
   const box=document.createElement('div');box.style.cssText=`position:fixed;left:0;top:0;width:${W}px;z-index:-9999;pointer-events:none`;
   const e0=EDIT;EDIT=false;box.innerHTML=pages().join('');EDIT=e0;document.body.appendChild(box);fitPages(box);
@@ -1111,7 +1474,7 @@ function summary(){
 }
 let busy=false;
 async function withBusy(btn,fn){if(busy)return;busy=true;const t=btn.innerHTML;btn.textContent='만드는 중…';btn.disabled=true;try{await fn()}catch(e){if(e&&e.name!=='AbortError')toast('실패: '+(e.message||e),4000)}finally{busy=false;btn.innerHTML=t;btn.disabled=false}}
-function outCheck(){const w=wstat();if(w.err){toast(w.err);go(3);return false}return true}
+function outCheck(){const er=check(4);if(er){toast(er);go(3);return false}return true}
 const DEV=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'ios':/Android/i.test(navigator.userAgent)?'and':/Mac/i.test(navigator.platform)?'mac':'pc';
 const WHERE={
   ios:'아이폰·아이패드: <b>파일</b> 앱 → <b>다운로드</b> 폴더에 저장됩니다. Safari 주소창 옆 ⬇(다운로드) 표시를 눌러도 바로 열 수 있습니다.',
@@ -1210,7 +1573,8 @@ $('oSend').onclick=async()=>{if(!outCheck())return;freeOut();sendPanel();
 function payload(){
   // 저장 데이터에는 고객명·담당자·지점 칸이 아예 없다. 출처 기사 링크 주소는 길어서 빼고 제목·날짜·언론사만 남긴다
   return {v:1,kind:'stock',title:S.title,mt:S.mt!==false,cmtMode:S.cmtMode||'def',close:S.close,useW:S.useW,layout:S.layout,
-    items:S.items.map(i=>({s:i.s,w:i.w,up:i.up||[],dn:i.dn||[],one:i.one||'',nd:i.nd||'',src:(i.src||[]).map(x=>({t:x.t,d:x.d,m:x.m})),q:EXT[i.s]?{n:EXT[i.s].n,cur:EXT[i.s].cur}:null}))};
+    items:S.items.map(i=>({s:i.s,w:i.w,up:i.up||[],dn:i.dn||[],one:i.one||'',nd:i.nd||'',src:(i.src||[]).map(x=>({t:x.t,d:x.d,m:x.m})),q:EXT[i.s]?{n:EXT[i.s].n,cur:EXT[i.s].cur}:null})),
+    auto:SHARE_API?undefined:S.auto||undefined};   // 연령이 든 자동 구성 조건은 공용 목록으로 보내지 않는다. 이 기기에 저장할 때만 넣는다
 }
 function nameLeak(p){
   const names=[OUT.client,OUT.pb].map(s=>(s||'').replace(/\s*(PB|고객님|님)$/,'').trim()).filter(s=>s.length>=2);
@@ -1255,7 +1619,8 @@ async function renderSaved(){
     if(b.dataset.load){let p;if(SHARE_API){try{p=(await api('GET',null,{action:'get',id:b.dataset.load})).data}catch(x){toast('불러오지 못했습니다');return}}else p=(localList().find(x=>x.id===b.dataset.load)||{}).data;
       if(!p)return;
       S=Object.assign(blank(),{title:normT(p.title),mt:p.mt!==false,cmtMode:p.cmtMode||'def',close:p.close,useW:p.useW,layout:p.layout||'m',
-        items:(p.items||[]).map(i=>({s:i.s,w:i.w,up:i.up||[],dn:i.dn||[],one:i.one||'',nd:i.nd||'',src:i.src||[],nn:null,q:i.q})),id:b.dataset.load,step:3,max:5});
+        items:(p.items||[]).map(i=>({s:i.s,w:i.w,up:i.up||[],dn:i.dn||[],one:i.one||'',nd:i.nd||'',src:i.src||[],nn:null,q:i.q})),id:b.dataset.load,step:3,max:5,auto:autoValid(p.auto)});
+      if(S.auto){S.auto.ok='';S.how='auto';const q=S.auto.q;S.q={lv:q.lv??null,age:q.age??null,eq:q.eq??null,pd:q.pd,mk:q.mk,sec:q.th.length?'pick':'auto',th:q.th}}
       // 목록 밖 해외 종목은 시세를 다시 조회한다
       const ext=S.items.filter(i=>!MAP[i.s]&&!EXT[i.s]);
       for(const i of ext){try{await quoteExt(i.s)}catch(x){}}
@@ -1276,9 +1641,9 @@ async function renderSaved(){
 }
 $('bReload').onclick=renderSaved;
 $('bNew').onclick=async()=>{
-  if(!await askOk('처음 상태로 초기화할까요?\n\n담은 종목(사진으로 불러온 것 포함), 비중, 추천 사유·제목·코멘트 편집 내용, 고객명이 모두 지워집니다.\n(담당자 이름·직책·지점, 팀 비밀번호, 즐겨찾기는 이 기기에 그대로 남습니다.)',{ok:'초기화',danger:true}))return;
+  if(!await askOk('처음 상태로 초기화할까요?\n\n담은 종목(사진으로 불러온 것 포함), 자동 구성 조건, 비중, 추천 사유·제목·코멘트 편집 내용, 고객명이 모두 지워집니다.\n(담당자 이름·직책·지점, 팀 비밀번호, 즐겨찾기는 이 기기에 그대로 남습니다.)',{ok:'초기화',danger:true}))return;
   S=blank();OUT.client='';EXT={};saveExt();persist();
-  ['ocrBox','ocrBox1','xres'].forEach(id=>{const b=$(id);b.innerHTML='';if(id!=='xres')b.hidden=true});
+  ['ocrBox','ocrBox1','xres','autoMsg'].forEach(id=>{const b=$(id);if(!b)return;b.innerHTML='';if(id.startsWith('ocr'))b.hidden=true});
   ['q','xq','iClient','fPhoto'].forEach(id=>{const x=$(id);if(x)x.value=''});
   render();window.scrollTo(0,0);toast('처음 상태로 초기화했습니다')};
 
@@ -1289,9 +1654,10 @@ render();loadData();
 const LST='stkp-tour1';
 const TOURS={
  1:[
- {sel:'#howBtns',k:'시작',h:'종목 담는 방법 고르기',p:'두 가지 방법이 있습니다.',ul:['📷 사진으로 담기: 잔고·관심종목 화면 사진을 올리면 종목을 읽어 한 번에 담습니다. 고객명·계좌번호는 가리고 올려 주세요.','✋ 직접 골라 담기: 한글명·티커로 검색하거나 수익률 순으로 보고 담습니다.']},
+ {sel:'#howBtns',k:'시작',h:'종목 담는 방법 고르기',p:'세 가지 방법이 있습니다.',ul:['📷 사진으로 담기: 잔고·관심종목 화면 사진을 올리면 종목을 읽어 한 번에 담습니다. 고객명·계좌번호는 가리고 올려 주세요.','✋ 직접 골라 담기: 한글명·티커로 검색하거나 수익률 순으로 보고 담습니다.','⚙️ 자동 구성: 투자 기간만 골라도 정해진 규칙으로 종목과 비중을 채웁니다. 상담 전에 검토하는 초안입니다.']},
+ {sel:'#autoBox',k:'조건',h:'위험도(선택)와 투자 기간 고르기',p:'이 돈을 쓰기까지 남은 기간은 꼭 고르고, 위험도는 아는 것만 넣습니다.',ul:['위험도는 고객의 등록 투자성향, 연령, 주식 비중으로 정합니다. 여러 개를 넣으면 주식 비중이 가장 낮은 쪽을 따릅니다.','해외 주식은 1등급이라 성장형만, 국내 주식은 2등급이라 성장추구형부터 담습니다. 그보다 낮은 성향은 ETF로만 구성합니다.','시장과 업종은 그대로 두면 국내·미국의 큰 업종에 고르게 나눕니다. 업종은 4개까지 직접 고를 수도 있습니다.','[이 조건으로 구성하기]를 누르면 3단계에 종목과 비중이 채워집니다.','[어떤 규칙으로 고르나요?]를 누르면 규칙을 모두 볼 수 있습니다.']},
  {sel:'#steps',k:'흐름',h:'5단계로 완성됩니다',p:'위 단계 표시를 눌러 지나온 단계로 돌아갈 수 있습니다.',ul:['2 종목 고르기','3 비중·순서','4 추천 사유 (뉴스 AI 정리)','5 최종 제안서 (PDF·카카오톡·문자·메일)']},
- {sel:'#bNew',k:'초기화',h:'처음부터 다시',p:'담은 종목, 비중, 추천 사유 편집 내용을 모두 지우고 첫 화면으로 돌아갑니다. 담당자 이름·직책은 남습니다.'},
+ {sel:'#bNew',k:'초기화',h:'처음부터 다시',p:'담은 종목, 자동 구성 조건, 비중, 추천 사유 편집 내용을 모두 지우고 첫 화면으로 돌아갑니다. 담당자 이름·직책은 남습니다.'},
  {sel:'#savedCard',k:'불러오기',h:'저장된 제안서 불러오기',p:'팀 공용 목록에 저장한 제안서를 불러와 고칠 수 있습니다. 수익률은 불러온 날의 데이터로 다시 계산됩니다. 고객명과 담당자 이름은 저장되지 않습니다.'},
  {sel:'#bTour',k:'다시 보기',h:'사용법은 언제든 다시',p:'이 [? 사용법] 버튼을 누르면 지금 보고 있는 단계의 안내를 처음부터 다시 볼 수 있습니다.'}],
  2:[
@@ -1302,6 +1668,7 @@ const TOURS={
  {sel:'#list .it',k:'담기',h:'종목 담기',p:'[담기]를 누르면 제안서에 들어가고 [담김 ✓]로 바뀝니다. 다시 누르면 빠집니다.'},
  {sel:'#bNext',k:'진행',h:'다 담았으면 다음',p:'종목을 하나 이상 담으면 3단계(비중·순서)로 넘어갈 수 있습니다.'}],
  3:[
+ {sel:'#autoCard',k:'자동 구성',h:'자동 구성 결과 확인',p:'고른 조건, 과거 변동성과 최대 하락, 종목마다 고른 이유가 나옵니다.',ul:['고객의 등록 투자성향을 확인하고 체크해야 다음 단계로 넘어갑니다.','[바꿔 담기]의 이름을 누르면 같은 업종의 다른 종목으로 바뀌고 숫자를 다시 계산합니다.','[처음 구성으로]를 누르면 바꾸기 전으로 돌아갑니다.']},
  {sel:'#wRow',k:'비중',h:'비중 입력 방식',p:'비중을 넣을지 고릅니다.',ul:['비중 입력: 종목마다 %를 입력합니다 (합계 100%).','비중 없이 작성: 비중 칸과 원그래프가 빠집니다.','균등 배분: 담은 종목 수로 100%를 똑같이 나눕니다.']},
  {sel:'#selList .sel',k:'종목별',h:'종목별 입력칸',p:'숫자만 입력하면 됩니다.',ul:['▲▼: 제안서에 나오는 순서를 바꿉니다.','제거: 이 종목을 뺍니다.']},
  {sel:'#wp',k:'합계',h:'실시간 합계',p:'입력하는 동안 합계와 100%까지 남은 비중이 바로 바뀝니다.'},
@@ -1316,7 +1683,7 @@ const TOURS={
  {sel:'#cLayout',k:'형태',h:'출력 형태',p:'모바일 세로(9:16)는 카카오톡·문자로 보내 휴대폰에서 볼 때, PC 가로(16:9)는 화면으로 설명하거나 인쇄할 때 좋습니다.'},
  {sel:'#whoBox',k:'이름',h:'고객명 · 담당자',p:'고객명은 이번 출력에만 쓰이고 어디에도 저장되지 않습니다. 담당자 이름·직책·지점은 이 기기에만 기억됩니다.'},
  {sel:'#outRow',k:'보내기',h:'저장 · 보내기',p:'',ul:['PDF 저장: PDF 파일 1개를 저장합니다.','사진으로 저장: 1페이지당 JPG 1장씩 저장합니다.','📤 보내기: ① PDF/사진 선택 → ② 이메일·카카오톡·문자.','공용 목록에 저장: 팀원이 불러 쓸 수 있게 저장합니다 (고객명·담당자명 제외).']},
- {sel:'#pv',k:'미리보기',h:'미리보기',p:'표지 → 시장 점검 → 제안 종목(세금 박스) → 기간별 수익률 → 종목별 1쪽(세금 박스·계좌 4칸·수익률·3년 차트·상승 근거·리스크·출처) → 세금·계좌 안내 → 맺음말 순서입니다.'}]
+ {sel:'#pv',k:'미리보기',h:'미리보기',p:'표지 → 시장 점검 → 제안 종목(세금 박스) → 구성 근거(자동 구성일 때) → 기간별 수익률 → 종목별 1쪽(세금 박스·계좌 4칸·수익률·3년 차트·상승 근거·리스크·출처) → 세금·계좌 안내 → 맺음말 순서입니다.'}]
 };
 let TI=-1,TS=1;
 const tourCfg=()=>{try{return JSON.parse(localStorage.getItem(LST)||'{}')}catch(e){return{}}};
