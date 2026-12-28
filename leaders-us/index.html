@@ -143,8 +143,9 @@ ol.steps{margin:10px 0 0;padding-left:22px;line-height:1.75;font-size:15px}
   <h3 class="mh">시가총액 계산</h3>
   <div class="scroll"><table class="mt"><thead><tr><th class="l">항목</th><th class="l">내용</th></tr></thead><tbody>
     <tr><td class="l">공식</td><td class="l">발행주식수 × 기준일 종가 (달러). 표 단위: 억 달러, 1조 달러 이상은 조 달러</td></tr>
-    <tr><td class="l">주식수 1순위</td><td class="l">최근 10-K(연간)·10-Q(분기) 보고서 표지의 발행주식수 (회사 전체 합계)</td></tr>
-    <tr><td class="l">교차검증</td><td class="l">최근 분기 가중평균 희석주식수와 20% 넘게 차이 나면 큰 값을 씀 (표지에 주식 종류 하나만 적힌 경우 보정). 이 경우와 표지 주식수가 없어 희석주식수를 쓴 경우 <b>*</b> 표시</td></tr>
+    <tr><td class="l">주식수 1순위</td><td class="l">최근 10-K(연간)·10-Q(분기) 보고서 표지의 발행주식수 (회사 전체 합계). 없으면 재무상태표의 발행주식수</td></tr>
+    <tr><td class="l">교차검증</td><td class="l">최근 분기 가중평균 주식수(희석 우선, 없으면 기본)와 비교해 20% 넘게 차이 나면 큰 값을 씀 (주식 종류 하나만 적힌 경우 보정)</td></tr>
+    <tr><td class="l">대체값 <b>*</b></td><td class="l">주식 종류가 여럿이라 회사 합계 주식수가 공시 데이터에 따로 없으면 가중평균 주식수를 씀. 이 경우와 교차검증으로 바꾼 경우 숫자 옆에 <b>*</b> 표시. 셋 다 없으면 "–"(미확인)</td></tr>
     <tr><td class="l">액면분할</td><td class="l">주식수 기준일 이후 분할이 있으면 분할 비율만큼 보정</td></tr>
     <tr><td class="l">주식 종류가 여럿인 회사</td><td class="l">회사 전체 주식수 × 해당 티커 가격으로 근사 (예: GOOGL·GOOG는 같은 회사 전체 시총). 버크셔(BRK.B)는 A주 환산 주식수 × 1,500 × B주 가격</td></tr>
     <tr><td class="l">한계</td><td class="l">주식수 기준일 이후의 자사주 매입·증자는 다음 공시 전까지 반영되지 않아, 거래소·지수회사 공식 시총과 조금 다를 수 있습니다. 주식수 기준일은 숫자에 마우스를 올리면 보입니다</td></tr>
@@ -171,7 +172,7 @@ function num(x, d=2){ return x==null ? '<span class="na">–</span>' : Number(x)
 function mcap(m){
   if(m.mc==null) return '<span class="na" title="SEC 주식수 미확인">–</span>';
   const v = m.mc >= 10000 ? (m.mc/10000).toFixed(2)+"조" : Math.round(m.mc).toLocaleString("en-US")+"억";
-  const star = m.mcs && !/^cover/.test(m.mcs) ? '<span class="mcs">*</span>' : '';
+  const star = m.mcs && !/^(cover|balance)(\s|$)/.test(m.mcs) ? '<span class="mcs">*</span>' : '';
   return `<span title="주식수 기준일 ${esc(m.mcd)}">${v}</span>${star}`;
 }
 function chg(now, before){
@@ -242,7 +243,7 @@ function select(sec, scroll){
         <td>${pct(m.r1m)}</td><td>${pct(m.r3m)}</td><td>${pct(m.r6m)}</td><td>${pct(m.fh)}</td>
         <td>${num(m.hi)}</td><td>${num(m.ma50)}</td><td>${num(m.ma200)}</td></tr>`).join("")}
       </tbody></table></div>
-      <p class="note">시가총액(추정) = SEC 공시 최근 발행주식수 × 기준일 종가. 숫자에 마우스를 올리면 주식수 기준일이 보입니다. * = 표지 주식수 대신 희석주식수 사용. 순위 산정 방법은 <a href="#method">아래 설명</a> 참고.</p>`;
+      <p class="note">시가총액(추정) = SEC 공시 최근 발행주식수 × 기준일 종가. 숫자에 마우스를 올리면 주식수 기준일이 보입니다. * = 표지 주식수 대신 가중평균 주식수 사용, – = 주식수 미확인. 순위 산정 방법은 <a href="#method">아래 설명</a> 참고.</p>`;
   }
   if (x.subs.length) {
     h += `<h2 style="font-size:19px">${esc(x.ko)} 세부업종 <small>3종목 이상 업종, 3개월 수익률 중앙값 순</small></h2>

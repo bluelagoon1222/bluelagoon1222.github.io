@@ -58,6 +58,7 @@ TOP_LEADERS = 10
 
 SEC_BOT = "SJMarketDeskBot/1.0"
 SEC_CONCEPT = "https://data.sec.gov/api/xbrl/companyconcept/CIK{cik:010d}/{tax}/{tag}.json"
+SHARES_VERSION = 2           # bump when the share-count rule changes (forces a full refetch)
 SHARES_REFRESH_DAYS = 6      # share counts change quarterly; refetch the whole set weekly
 SHARES_MAX_AGE_DAYS = 400    # ignore share counts older than this
 SHARES_GAP = 0.20            # cover-page vs diluted-average gap that triggers the cross-check rule
@@ -177,14 +178,16 @@ def _concept_latest(cik, tax, tag, quarterly_only=False):
 
 
 def sec_shares(symbols, today):
-    """{symbol: {"sh": shares, "d": as-of date, "src": "cover"|"diluted"|"cover+diluted", "f": form}}.
+    """{symbol: {"sh": shares, "d": as-of date, "src": source label, "f": form}}.
 
     Rule:
-      1. dei:EntityCommonStockSharesOutstanding = cover-page share count of the latest 10-K/10-Q
-         (company total, as of a date shortly before filing).
-      2. us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding of the latest quarter is fetched as a
-         cross-check. If the cover count is missing, or the two differ by more than 20%, the larger
-         one is used (a cover count that lists only one share class understates the company).
+      1. Point-in-time count: dei:EntityCommonStockSharesOutstanding (cover page of the latest
+         10-K/10-Q, company total), else us-gaap:CommonStockSharesOutstanding (balance sheet).
+      2. Average count for the cross-check: us-gaap WeightedAverageNumberOfDilutedSharesOutstanding of
+         the latest quarter, else ...SharesOutstandingBasic, else the latest period of either.
+      3. If the point-in-time count is missing, use the average. If both exist and differ by more
+         than 20%, use the larger one (a count that lists only one share class understates the
+         company). Source label "cover", "balance", "diluted", "basic", or e.g. "cover>diluted".
     """
     try:
         tick = common.sec_tickers_by_ticker(SEC_BOT)
@@ -200,19 +203,33 @@ def sec_shares(symbols, today):
         if not t:
             continue
         cik = t[0]
-        cover = _concept_latest(cik, "dei", "EntityCommonStockSharesOutstanding")
-        time.sleep(0.13)                      # SEC fair-access limit is 10 requests/second
-        dil = _concept_latest(cik, "us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding", True)
-        time.sleep(0.13)
-        cover = cover if cover and cover[1] and cover[1] >= cutoff else None
-        dil = dil if dil and dil[1] and dil[1] >= cutoff else None
-        if cover and dil and abs(cover[0] / dil[0] - 1) > SHARES_GAP:
-            pick, src = (cover, "cover") if cover[0] >= dil[0] else (dil, "diluted")
-            src = "cover+diluted" if src == "diluted" else src
-        elif cover:
-            pick, src = cover, "cover"
-        elif dil:
-            pick, src = dil, "diluted"
+
+        def get(tax, tag, q=False):
+            v = _concept_latest(cik, tax, tag, q)
+            time.sleep(0.13)                  # SEC fair-access limit is 10 requests/second
+            return v if v and v[1] and v[1] >= cutoff else None
+
+        # primary: cover-page count, else balance-sheet count (both point-in-time company totals)
+        prim, psrc = get("dei", "EntityCommonStockSharesOutstanding"), "cover"
+        if not prim:
+            prim, psrc = get("us-gaap", "CommonStockSharesOutstanding"), "balance"
+        # cross-check / fallback: latest quarterly average, diluted first then basic, else any period
+        avg, asrc = None, None
+        for tag, name in (("WeightedAverageNumberOfDilutedSharesOutstanding", "diluted"),
+                          ("WeightedAverageNumberOfSharesOutstandingBasic", "basic")):
+            for q in (True, False):
+                avg = get("us-gaap", tag, q)
+                if avg:
+                    asrc = name
+                    break
+            if avg:
+                break
+        if prim and avg and abs(prim[0] / avg[0] - 1) > SHARES_GAP:
+            pick, src = (prim, psrc) if prim[0] >= avg[0] else (avg, f"{psrc}>{asrc}")
+        elif prim:
+            pick, src = prim, psrc
+        elif avg:
+            pick, src = avg, asrc
         else:
             continue
         out[s] = {"sh": pick[0], "d": pick[1], "src": src, "f": pick[2]}
@@ -447,7 +464,8 @@ def build(args):
     cache = (prev or {}).get("shares") or {}
     cache_day = (prev or {}).get("shares_fetched", "")
     need = [s for s in stocks if s not in cache]
-    stale_cache = not cache_day or (today - dt.date.fromisoformat(cache_day)).days >= SHARES_REFRESH_DAYS
+    stale_cache = (not cache_day or (prev or {}).get("shares_v") != SHARES_VERSION
+                   or (today - dt.date.fromisoformat(cache_day)).days >= SHARES_REFRESH_DAYS)
     if stale_cache or len(need) > 0:
         todo = list(stocks) if stale_cache else need
         got = sec_shares(todo, today)
@@ -547,6 +565,7 @@ def build(args):
         "mcap_missing": sorted(s for s, m in stocks.items() if not m["mcap"]),
         "shares": cache,
         "shares_fetched": cache_day,
+        "shares_v": SHARES_VERSION,
         "universe": univ[["symbol", "name", "sector", "sub"]].values.tolist(),
     }
     write(data)
