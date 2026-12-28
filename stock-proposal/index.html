@@ -567,7 +567,7 @@ header.top h1{margin-left:34px}   /* 왼쪽 위 의견함 버튼(🙋) 자리 */
 <div class="foot"><div class="wrap"><button class="btn" type="button" id="bPrev">← 이전</button><span class="hint" id="hint"></span><button class="btn pri" type="button" id="bNext">다음 →</button></div></div>
 <div id="dlg" hidden role="dialog" aria-modal="true"><div class="bx"><p id="dlgMsg"></p><input type="password" id="dlgIn" autocomplete="off" hidden><div class="bt"><button type="button" class="btn" id="dlgNo">취소</button><button type="button" class="btn pri" id="dlgOk">확인</button></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="../etf-proposal/auto.js?v=2"></script>
+<script src="../etf-proposal/auto.js?v=3"></script>
 <script src="auto.js?v=1"></script>
 <script>
 'use strict';
@@ -584,6 +584,7 @@ const cls=v=>v==null?'':v>0?'up':v<0?'dn':'';
 const r2=v=>Math.round(v*100)/100;
 function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||2600)}
 const today=()=>{const d=new Date();return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`};
+const when=t=>{const d=/T.*Z$/.test(t||'')?new Date(Date.parse(t)+324e5):null;return d&&!isNaN(d)?d.toISOString().slice(0,16).replace('T',' '):t||''};   // 공용 목록의 저장 시각(세계 표준시)을 한국 시각으로 적는다
 const dDot=s=>String(s||'').replace(/-/g,'.');
 const MKN={US:'미국',JP:'일본',CN:'중국',HK:'홍콩',KR:'한국',ETC:'기타'};
 const MKS=['ALL','US','JP','CN','HK','KR'];
@@ -1614,7 +1615,7 @@ async function renderSaved(){
   let rows=[];
   if(SHARE_API){box.innerHTML='<p class="small">불러오는 중…</p>';try{rows=(await api('GET',null,{action:'list',_:Date.now()})).items||[]}catch(e){box.innerHTML='<p class="small">공용 목록을 불러오지 못했습니다. (Apps Script 새 버전 배포 전이면 정상입니다)</p>';return}}
   else rows=localList();
-  box.innerHTML=rows.length?rows.map(r=>`<div class="sv"><div><b>${esc(r.title||'(제목 없음)')}</b><div class="small">종목 ${esc(r.n)}개 · ${esc(r.t||'')}</div></div><div class="row"><button type="button" class="btn sm pri" data-load="${esc(r.id)}">불러오기</button><button type="button" class="btn sm" data-rm="${esc(r.id)}">삭제</button></div></div>`).join(''):'<p class="small">저장된 제안서가 없습니다.</p>';
+  box.innerHTML=rows.length?rows.map(r=>`<div class="sv"><div><b>${esc(r.title||'(제목 없음)')}</b><div class="small">종목 ${esc(r.n)}개 · ${esc(when(r.t))}</div></div><div class="row"><button type="button" class="btn sm pri" data-load="${esc(r.id)}">불러오기</button><button type="button" class="btn sm" data-rm="${esc(r.id)}">삭제</button></div></div>`).join(''):'<p class="small">저장된 제안서가 없습니다.</p>';
   box.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.load){let p;if(SHARE_API){try{p=(await api('GET',null,{action:'get',id:b.dataset.load})).data}catch(x){toast('불러오지 못했습니다');return}}else p=(localList().find(x=>x.id===b.dataset.load)||{}).data;
       if(!p)return;
