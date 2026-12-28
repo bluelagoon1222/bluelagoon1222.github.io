@@ -82,6 +82,7 @@ h2{font-size:1.3125rem;margin:4px 0 6px;color:var(--navy);letter-spacing:-.02em}
 .tbtn{border:2px solid var(--line);background:#fff;border-radius:14px;padding:18px;text-align:left}
 .tbtn b{display:block;font-size:1.25rem;color:var(--navy)}
 .tbtn span{font-size:0.875rem;color:var(--sub)}
+.tbtn .recby{display:inline-block;vertical-align:middle;margin:2px 0;padding:2px 10px;border-radius:14px;background:var(--navy);color:#fff;font-size:.8125rem;font-weight:800;font-style:normal;line-height:1.5}
 .tbtn.on{border-color:var(--or);background:#fff8f2;box-shadow:0 0 0 3px #fde3cc}
 .tbtn{transition:transform .08s,border-color .15s,background .15s,box-shadow .15s;cursor:pointer}
 .tbtn:active{transform:scale(.97);border-color:var(--or);background:#fff1e4}
@@ -349,7 +350,7 @@ body.wpo #wp{visibility:visible;transition:transform .28s ease,visibility 0s}
   <div class="big2 big3" id="howBtns">
     <button type="button" class="tbtn" id="bPhoto1"><b>📷 사진으로 담기</b><span>잔고·관심종목 화면 사진에서 ETF를 읽어 한 번에 담기</span></button>
     <button type="button" class="tbtn" id="bPick1"><b>✋ 직접 골라 담기</b><span>목록에서 수익률·거래량 순으로 보고 고르거나 검색</span></button>
-    <button type="button" class="tbtn" id="bAuto1"><b>⚙️ 자동 구성</b><span>투자 기간과 위험도(투자성향·연령·주식 비중)로 ETF와 비중 채우기</span></button>
+    <button type="button" class="tbtn" id="bAuto1"><b>⚙️ 자동 구성 <em class="recby">Claude Opus 5.6 추천</em></b><span>투자 기간과 위험도(투자성향·연령·주식 비중)로 ETF와 비중 채우기</span></button>
   </div>
   <div id="ocrBox1" hidden></div>
   <span class="lb" id="typeLb" style="margin-top:16px">② 계좌 유형</span>
