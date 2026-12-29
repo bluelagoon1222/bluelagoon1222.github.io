@@ -304,7 +304,7 @@ def jobs(pages):
         for w in flows:
             if not w["path"].startswith(".github/workflows/") or w["state"] == "disabled_manually": continue
             nm = names.get(Path(w["path"]).stem.lower()) or (names.get(repo.lower()) if repo != HUB_REPO else None) or w["name"]
-            row = dict(repo=repo, name=nm, ok=True, last="", msg="", link=f"https://github.com/{OWNER}/{repo}/actions/workflows/{Path(w['path']).name}")
+            row = dict(repo=repo, name=nm, job=w["name"], ok=True, last="", msg="", link=f"https://github.com/{OWNER}/{repo}/actions/workflows/{Path(w['path']).name}")
             try:
                 with urllib.request.urlopen(urllib.request.Request(f"https://raw.githubusercontent.com/{OWNER}/{repo}/HEAD/{w['path']}", headers=UA), timeout=20) as r: yml = r.read().decode("utf-8", "replace")
                 crons = re.findall(r"""^\s*-\s*cron:\s*['"]([^'"]+)['"]""", yml, re.M)
@@ -319,11 +319,15 @@ def jobs(pages):
             due = last_due(crons, now)
             if good: row["last"] = ts(good["updated_at"]).astimezone(KST).strftime("%Y-%m-%d %H:%M")
             if w["state"] != "active": row.update(ok=False, msg="자동 갱신이 꺼져 있습니다(오래 쓰지 않아 GitHub가 끔)")
-            elif due and ts(w["created_at"]) < due and (not good or ts(good["created_at"]) < due - dt.timedelta(minutes=10)):
+            # 몇 시간씩 이어 도는 작업(텔레그램 시황)은 예정보다 먼저 시작해 나중에 끝난다. 끝난 시각과 지금 도는 것까지 본다
+            elif due and ts(w["created_at"]) < due and not (good and ts(good["updated_at"]) >= due) and not any(r["status"] == "in_progress" for r in runs):
                 failed = done and done[0]["conclusion"] != "success" and ts(done[0]["created_at"]) >= due - dt.timedelta(minutes=10)
                 row.update(ok=False, msg=f"{show(due)} 예정이던 갱신이 " + ("실패했습니다" if failed else "돌지 않았습니다") + (f". 마지막 성공 {show(ts(good['updated_at']))}" if good else ""))
                 if failed: row["link"] = done[0]["html_url"]
             out.append(row)
+    names = [j["name"] for j in out]                 # 한 페이지에 작업이 둘 이상이면 작업 이름을 붙여 구분한다
+    for j in out:
+        if names.count(j["name"]) > 1 and j.get("job"): j["name"] += f" ({j['job']})"
     return out
 
 
