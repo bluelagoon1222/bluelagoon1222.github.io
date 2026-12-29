@@ -54,12 +54,34 @@ jobs:
         with:
           python-version: '3.12'
 
-      # The runner has Chrome but no Korean font. Noto Sans CJK is what Android phones use, so text widths match.
+      # Text widths decide whether a page overflows, so use the same fonts as Android phones: Roboto + Noto Sans CJK KR.
+      # (The runner has no Korean font, and its default Latin font is much wider than any phone's.)
       - name: Install
         if: steps.fresh.outputs.skip != 'true'
         run: |
           pip install -q playwright
-          sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+          sudo apt-get install -y -qq fonts-noto-cjk fonts-roboto-unhinted > /dev/null
+          mkdir -p ~/.config/fontconfig
+          cat > ~/.config/fontconfig/fonts.conf <<'XML'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+          <fontconfig>
+            <match target="pattern">
+              <test name="family"><string>sans-serif</string></test>
+              <edit name="family" mode="prepend" binding="strong"><string>Roboto</string><string>Noto Sans CJK KR</string></edit>
+            </match>
+            <match target="pattern">
+              <test name="family"><string>system-ui</string></test>
+              <edit name="family" mode="prepend" binding="strong"><string>Roboto</string><string>Noto Sans CJK KR</string></edit>
+            </match>
+            <match target="pattern">
+              <test name="family"><string>DejaVu Sans</string></test>
+              <edit name="family" mode="prepend" binding="strong"><string>Roboto</string><string>Noto Sans CJK KR</string></edit>
+            </match>
+          </fontconfig>
+          XML
+          fc-match sans-serif
+          fc-match sans-serif:lang=ko
 
       - name: Check
         id: check
