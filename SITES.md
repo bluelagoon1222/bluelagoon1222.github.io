@@ -16,6 +16,7 @@
 | 🗽 미국주식 AFTER, 데이마켓 가격 CHECK | 허브 폴더 `finviz-us/` | 15분 간격 | https://bluelagoon1222.github.io/finviz-us/ |
 | 🌡️ 공포·탐욕 CHECK | 별도 저장소 `FearGreed-Korea` | 매일 | https://bluelagoon1222.github.io/FearGreed-Korea/ |
 | 🧭 US Theme Thermometer | 허브 폴더 `theme-thermometer-us/` | 화~토 07:20 | https://bluelagoon1222.github.io/theme-thermometer-us/ |
+| 🏆 미국·한국 주도섹터 CHECK | 허브 폴더 `leaders-us/` | 미국 화~토 07:30 · 한국 평일 16:45 | https://bluelagoon1222.github.io/leaders-us/ |
 | 📅 MARKET CALENDAR CHECK | 별도 저장소 `Market-Calendar-Korea` | 평일 07:40 · 17:50 | https://bluelagoon1222.github.io/Market-Calendar-Korea/ |
 
 ### 한국 수급·공시
@@ -33,7 +34,6 @@
 
 | 사이트 | 위치 | 자동 갱신 | 주소 |
 |---|---|---|---|
-| 🏆 주도섹터 CHECK (미국·한국) | 허브 폴더 `leaders-us/` | 미국 화~토 07:30 · 한국 평일 16:45 | https://bluelagoon1222.github.io/leaders-us/ |
 | 🔍 GURU 포트폴리오 | 별도 저장소 `Guru-Check-US` | 평일 06:30 | https://bluelagoon1222.github.io/Guru-Check-US/ |
 | 📈 US ACTIVE ETF | 별도 저장소 `US-Active-ETF` | 평일 06:30 · 22:00 | https://bluelagoon1222.github.io/US-Active-ETF/ |
 | 🩳 SHORT SQUEEZE US | 별도 저장소 `Short-Squeeze-US` | 화~토 08:30 | https://bluelagoon1222.github.io/Short-Squeeze-US/ |
@@ -66,7 +66,7 @@
 - 주식 제안서의 자동 구성(2026-12-28): 규칙은 `stock-proposal/auto.js`에 있고, 성향표·ETF 위험등급·계산은 `etf-proposal/auto.js`를 함께 씁니다(두 파일은 같이 올립니다). 회사 위험도 분류표에서 국내 주식은 2등급, 해외 주식은 1등급이라 성장형만 미국 종목을 담고, 성장추구형은 미국을 ETF로, 위험중립형 이하와 투자 기간 1년 이내는 ETF로만 구성합니다. 나라마다 시가총액이 큰 업종부터 한 종목씩(직접 고른 업종은 먼저, 두 종목까지) 담고, 업종 안의 큰 회사 3곳 가운데 지난 1년 주가가 가장 덜 흔들린 곳을 고릅니다. 최근 수익률과 회사 재무는 보지 않습니다. 한 종목은 10%를 넘지 않습니다. 업종 구분·종목 수·비중·변동성 한도는 회사 기준이 아니라 이 도구가 정한 것입니다. 국내 업종표(코스피200·코스닥150)는 파일 안에 적어 두었으므로 지수 정기 변경(6월·12월) 뒤에 고칩니다. 연령을 비롯한 자동 구성 조건은 공용 목록에 보내지 않습니다.
 - 자동 구성 버튼의 'Claude Opus 5.6 추천' 이름표(2026-12-28 운영자 요청): 고르는 규칙을 Claude Opus 5.6이 정했다는 뜻이며, 버튼을 누를 때 AI가 새로 고르지는 않습니다. 규칙을 다른 모델로 고치면 이름도 바꿉니다. 제안서 파일에는 나오지 않습니다.
 - FunETF는 이용약관이 정보 이용을 제한하므로 출처로 쓰지 않습니다(2026-12-27).
-- 주도섹터 CHECK 한국 추가(2026-12-29 운영자 요청): 별도 사이트를 만들지 않고 `leaders-us/` 한 페이지에서 미국·한국을 고릅니다(주소 끝 `?c=kr`이 한국). 한국 수집은 `leaders-us/fetch_leaders_kr.py` + `.github/workflows/leaders-kr.yml`, 자료 브랜치 `leaders-kr-data`(Secret 없음). 종목·섹터 목록은 한국 히트맵(`Finviz-Korea`)의 main `data.json`을 읽으므로 그 목록이 바뀌면 같이 바뀝니다. 시세·주식수는 Yahoo. 계산식은 미국 `fetch_leaders.py`의 함수를 그대로 가져다 씁니다.
+- 미국·한국 주도섹터 CHECK(2026-12-29 운영자 요청): 허브 분류를 미국 수급·포지션에서 매크로·시장 개관으로 옮김(가격 흐름·섹터 도구라 수급이 아님). 글꼴은 허브 공용 `/fonts/noto-sans-kr.css`(Noto Sans KR 자체 보관, 사내망용). 별도 사이트를 만들지 않고 `leaders-us/` 한 페이지에서 미국·한국을 고릅니다(주소 끝 `?c=kr`이 한국). 한국 수집은 `leaders-us/fetch_leaders_kr.py` + `.github/workflows/leaders-kr.yml`, 자료 브랜치 `leaders-kr-data`(Secret 없음). 종목·섹터 목록은 한국 히트맵(`Finviz-Korea`)의 main `data.json`을 읽으므로 그 목록이 바뀌면 같이 바뀝니다. 시세·주식수는 Yahoo. 계산식은 미국 `fetch_leaders.py`의 함수를 그대로 가져다 씁니다.
 
 ## 2. 허브 목록에 없는 폴더 (이 저장소 안)
 

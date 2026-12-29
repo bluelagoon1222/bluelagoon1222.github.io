@@ -12,7 +12,7 @@ if(window.SJFeedback)return;
 /* ▼ Apps Script 웹 앱 주소 (배포 후 여기에 붙여넣기). 비어 있으면 버튼이 안 보임(?fbtest 로 미리보기 가능) */
 var API='https://script.google.com/macros/s/AKfycbzs3MDqPuCXI1m0xb9UvoQcoMiHdlRAsXBau1OhYnzLneofFlsDrM6WhG2kIJLVf_8d/exec';
 
-var NAMES={'':'SJ Market Desk 허브','market-brief-korea':'미래에셋 텔레그램 시황 CHECK','fred-macro-desk':'MACRO CHART CHECK','finviz-korea':'한국 히트맵',
+var NAMES={'':'SJ Market Desk 허브','market-brief-korea':'미래에셋 텔레그램 시황 CHECK','fred-macro-desk':'MACRO CHART CHECK','finviz-korea':'한국 히트맵','leaders-us':'미국·한국 주도섹터 CHECK',
 'finviz-us':'미국주식 AFTER, 데이마켓 가격 CHECK','feargreed-korea':'공포·탐욕 CHECK','theme-thermometer-us':'US Theme Thermometer','market-calendar-korea':'MARKET CALENDAR CHECK',
 'samo-flow-korea':'사모펀드 수급 CHECK','credit-loan-korea':'신용·대차 CHECK','insider-korea':'내부자 매매 CHECK','buyback-korea':'자사주 CHECK','ipo-korea':'공모주 CHECK',
 'index-rebalance-korea':'지수 정기변경 CHECK','guru-check-us':'GURU 포트폴리오','us-active-etf':'US ACTIVE ETF','short-squeeze-us':'SHORT SQUEEZE US',

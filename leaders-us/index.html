@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>주도섹터 CHECK · 미국·한국</title>
+<title>미국·한국 주도섹터 CHECK</title>
+<link rel="stylesheet" href="/fonts/noto-sans-kr.css">
 <style>
 *{box-sizing:border-box}
 :root{--orange:#F37321;--orange-ink:#A3460B;--navy:#0B2D5B;--navy-soft:#DCE5F2;--ink:#1B2230;--sub:#5B6475;
   --line:#E3E6EB;--band:#F4F6F9;--hover:#F3F6FB;--up:#D6202A;--dn:#1D5FD1;
-  --font:"Nanum Gothic","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+  --font:"Noto Sans KR","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",dotum,sans-serif}
 html,body{margin:0;background:#fff;color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;word-break:keep-all;-webkit-text-size-adjust:100%}
 a{color:var(--navy)}
 .cw{max-width:1280px;margin:0 auto;padding:0 16px}
@@ -67,17 +68,20 @@ table.mt td{white-space:normal;font-size:14.5px;line-height:1.55;vertical-align:
 table.mt td:first-child{white-space:nowrap;font-weight:700;color:var(--navy)}
 ol.steps{margin:10px 0 0;padding-left:22px;line-height:1.75;font-size:15px}
 .mcs{color:var(--orange-ink);font-weight:800}
-.ctry{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.ctry button{min-height:44px;padding:6px 16px;border-radius:10px;border:1.5px solid rgba(255,255,255,.45);background:transparent;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
-.ctry button small{font-weight:400;font-size:13.5px;color:#C9D6EA;margin-left:6px}
-.ctry button[aria-selected="true"]{background:#fff;color:var(--navy);border-color:#fff}
-.ctry button[aria-selected="true"] small{color:var(--sub)}
+.viewbox{margin:18px auto 4px;max-width:640px;text-align:center}
+.viewbox .lb{display:block;font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px}
+#ctry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;border:2px solid var(--navy);border-radius:14px;overflow:hidden;box-shadow:0 3px 10px rgba(4,59,114,.12);background:#fff}
+#ctry button{min-height:64px;padding:6px 8px;border:0;background:#fff;color:var(--navy);font:inherit;font-size:20px;font-weight:800;line-height:1.3;cursor:pointer}
+#ctry button+button{border-left:2px solid var(--navy)}
+#ctry button small{display:block;font-size:13.5px;font-weight:700;opacity:.8}
+#ctry button[aria-pressed="true"]{background:var(--navy);color:#fff}
+#ctry button:hover:not([aria-pressed="true"]){background:var(--hover)}
 .cmp td{white-space:normal}
 .pair{display:flex;flex-wrap:wrap;gap:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
 body[data-c="us"] .only-kr,body[data-c="kr"] .only-us{display:none}
 @media (max-width:760px){h1{font-size:25px}.tops,.crit{grid-template-columns:1fr}td{font-size:14px}}
-@media (max-width:480px){.ctry button{flex:1 1 0;min-width:0;padding:6px 10px}.ctry button small{display:none}}
+@media (max-width:480px){#ctry button{min-height:60px;font-size:18px;padding:6px 4px}#ctry button small{font-size:12.5px}}
 /* 휴대폰: [? 사용법] 버튼이 제목을 좁히지 않게 다음 줄로 */
 @media (max-width:640px){.hd{flex-wrap:wrap}.hd>div{flex:1 1 calc(100% - 58px);min-width:0}}
 </style>
@@ -86,17 +90,19 @@ body[data-c="us"] .only-kr,body[data-c="kr"] .only-us{display:none}
 <header class="top"><div class="cw hd">
   <a class="home" href="https://bluelagoon1222.github.io/" target="_top" title="SJ Market Desk 홈" aria-label="SJ Market Desk 홈">🏠</a>
   <div>
-    <h1>주도섹터 CHECK<span class="en">US · KOREA LEADERS</span></h1>
+    <h1>미국·한국 주도섹터 CHECK<span class="en">US · KOREA LEADERS</span></h1>
     <p>섹터를 먼저 고르고, 그 섹터 안의 주도주를 찾습니다 · <span class="only-us">미국 S&amp;P 500 기준</span><span class="only-kr">한국 코스피200·코스닥150 기준</span></p>
-    <div class="ctry" role="tablist" aria-label="국가 선택">
-      <button type="button" role="tab" data-c="us" aria-selected="true">미국<small>S&amp;P 500</small></button>
-      <button type="button" role="tab" data-c="kr" aria-selected="false">한국<small>코스피·코스닥</small></button>
-    </div>
     <div class="meta" id="meta">불러오는 중…</div>
   </div>
 </div></header>
 
 <main class="cw">
+  <div class="viewbox">
+    <span class="lb">나라 고르기</span>
+    <div id="ctry" role="group" aria-label="나라 고르기">
+      <button type="button" data-c="us" aria-pressed="true">미국<small>S&amp;P 500</small></button><button type="button" data-c="kr" aria-pressed="false">한국<small>코스피200·코스닥150</small></button>
+    </div>
+  </div>
   <div id="app"></div>
   <h2>같이 볼 페이지</h2>
   <nav class="pair" aria-label="같이 볼 페이지">
@@ -271,9 +277,9 @@ body[data-c="us"] .only-kr,body[data-c="kr"] .only-us{display:none}
 const RAW = "https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/";
 const CFG = {
   us: {url: RAW+"leaders-us-data/data.json", label:"미국", day:"미국 종가", bench:"S&P 500(SPY)", uni:"S&amp;P 500 전체",
-       idx:"ETF", cur:"$", title:"주도섹터 CHECK · 미국·한국"},
+       idx:"ETF", cur:"$", title:"미국·한국 주도섹터 CHECK"},
   kr: {url: RAW+"leaders-kr-data/data-kr.json", label:"한국", day:"한국 종가", bench:"비교지수(350종목)", uni:"대상 350종목 전체",
-       idx:"섹터지수", cur:"원", title:"주도섹터 CHECK · 한국 · 미국"}
+       idx:"섹터지수", cur:"원", title:"미국·한국 주도섹터 CHECK (한국)"}
 };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -395,7 +401,7 @@ async function load(c){
 async function show(c, push){
   C = c;
   document.body.dataset.c = c;
-  document.querySelectorAll(".ctry button").forEach(b => b.setAttribute("aria-selected", b.dataset.c === c ? "true" : "false"));
+  document.querySelectorAll("#ctry button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === c ? "true" : "false"));
   document.title = CFG[c].title;
   if (push) {
     const u = new URL(location.href);
@@ -412,13 +418,13 @@ async function show(c, push){
   if (c === "kr") $("#uninfo").textContent = ` · 목록 기준일 ${D.universe_asof || "–"}, ${D.counts.sectors}개 섹터 중 ${D.counts.ranked}개 순위 대상, 시총 계산 ${D.counts.mcap ?? "–"}/${D.counts.priced}종목`;
 }
 
-document.querySelectorAll(".ctry button").forEach(b => b.addEventListener("click", () => { if (b.dataset.c !== C) show(b.dataset.c, true); }));
+document.querySelectorAll("#ctry button").forEach(b => b.addEventListener("click", () => { if (b.dataset.c !== C) show(b.dataset.c, true); }));
 show(C, false);
 </script>
 <!-- sj-tour: 사용법 안내 (공용 /tour/tour.js) -->
 <script>
 (function(){
-var cty={sel:'.ctry',k:'국가',h:'⓪ 미국·한국 고르기',p:'머리글의 [미국]·[한국]을 누르면 같은 계산식으로 그 나라의 주도섹터와 주도주를 보여 줍니다. 주소 끝에 ?c=kr이 붙으면 한국 화면입니다. RS 점수는 나라 안에서만 비교합니다.'};
+var cty={sel:'#ctry',k:'나라',h:'⓪ 미국·한국 고르기',p:'맨 위의 [미국]·[한국]을 누르면 같은 계산식으로 그 나라의 주도섹터와 주도주를 보여 줍니다. 주소 끝에 ?c=kr이 붙으면 한국 화면입니다. RS 점수는 나라 안에서만 비교합니다.'};
 function steps(kr){return [cty,
 {sel:'#app > .lead',k:'결론',h:'① 한눈에 보는 결론',p:kr?'주도섹터 3개, 조건을 모두 통과한 주도주 수, 52주 신고가 종목 수입니다. 맨 위에 적힌 기준일(한국 종가) 값이며, 평일 16:45쯤 하루 한 번 갱신합니다.':'주도섹터 3개, 조건을 모두 통과한 주도주 수, 52주 신고가 종목 수입니다. 맨 위에 적힌 기준일(미국 종가) 값이며, 화~토 07:30쯤 하루 한 번 갱신합니다.'},
 {sel:'#app .tops',k:'TOP 3',h:'② 주도섹터 TOP 3',p:'섹터를 아래 세 가지로 순위 매겨 같은 비중으로 합친 점수(0~100점)입니다. 카드를 누르면 그 섹터의 주도주로 이동합니다.',ul:kr?['비교지수(350종목)보다 더 오른 정도(1·3·6개월)','50일선 위에 있는 종목 비율','52주 고가에서 5% 이내인 종목 비율']:['S&amp;P 500보다 더 오른 정도(1·3·6개월)','50일선 위에 있는 종목 비율','52주 고가에서 5% 이내인 종목 비율']},
