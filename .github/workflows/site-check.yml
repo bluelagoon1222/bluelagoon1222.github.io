@@ -54,12 +54,12 @@ jobs:
         with:
           python-version: '3.12'
 
-      # The runner has Chrome but no Korean font; without one, text widths (and overflow) are wrong.
+      # The runner has Chrome but no Korean font. Noto Sans CJK is what Android phones use, so text widths match.
       - name: Install
         if: steps.fresh.outputs.skip != 'true'
         run: |
           pip install -q playwright
-          sudo apt-get install -y -qq fonts-nanum > /dev/null
+          sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
 
       - name: Check
         id: check
