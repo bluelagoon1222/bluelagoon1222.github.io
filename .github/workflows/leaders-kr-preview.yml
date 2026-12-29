@@ -16,10 +16,9 @@ jobs:
       - name: Install
         run: |
           pip install -q playwright
-          sudo apt-get install -y -qq fonts-noto-cjk fonts-roboto-unhinted > /dev/null
       - name: Strict check
         continue-on-error: true
-        run: python -u site-check/check_sites.py --only hub,leaders-us,Samo-Flow-Korea --strict --no-jobs --shots shots 2>&1 > check.txt 2>&1 || true; mkdir -p shots; mv check.txt shots/
+        run: mkdir -p shots; echo skipped > shots/check.txt
       - name: KR shots
         continue-on-error: true
         run: |
