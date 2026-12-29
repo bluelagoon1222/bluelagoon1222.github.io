@@ -67,6 +67,8 @@ table.mt td:first-child{white-space:nowrap;font-weight:700;color:var(--navy)}
 ol.steps{margin:10px 0 0;padding-left:22px;line-height:1.75;font-size:15px}
 .mcs{color:var(--orange-ink);font-weight:800}
 @media (max-width:760px){h1{font-size:25px}.tops,.crit{grid-template-columns:1fr}td{font-size:14px}}
+/* 휴대폰: [? 사용법] 버튼이 제목을 좁히지 않게 다음 줄로 */
+@media (max-width:640px){.hd{flex-wrap:wrap}.hd>div{flex:1 1 calc(100% - 58px);min-width:0}}
 </style>
 </head>
 <body>
@@ -264,6 +266,21 @@ function select(sec, scroll){
   if (D.shares_fetched) $("#shinfo").textContent = ` · 마지막 수신 ${D.shares_fetched}, 시총 계산 ${D.counts.mcap ?? "–"}/${D.counts.priced}종목`;
 })();
 </script>
+<!-- sj-tour: 사용법 안내 (공용 /tour/tour.js) -->
+<script>
+window.SJ_TOUR={key:'leaders-us',btn:'header.top .hd',btnStyle:'margin-left:auto;align-self:flex-end;flex:none',
+pages:{
+main:{label:'주도섹터',steps:[
+{sel:'#app > .lead',k:'결론',h:'① 한눈에 보는 결론',p:'주도섹터 3개, 조건을 모두 통과한 주도주 수, 52주 신고가 종목 수입니다. 맨 위에 적힌 기준일(미국 종가) 값이며, 화~토 07:30쯤 하루 한 번 갱신합니다.'},
+{sel:'#app .tops',k:'TOP 3',h:'② 주도섹터 TOP 3',p:'11개 섹터를 아래 세 가지로 순위 매겨 같은 비중으로 합친 점수(0~100점)입니다. 카드를 누르면 그 섹터의 주도주로 이동합니다.',ul:['S&amp;P 500보다 더 오른 정도(1·3·6개월)','50일선 위에 있는 종목 비율','52주 고가에서 5% 이내인 종목 비율']},
+{sel:'#app > .scroll',k:'섹터 순위',h:'③ 섹터 순위 보는 법',p:'순위 옆 ▲▼는 1주 전과 비교한 변화입니다. 초과수익은 섹터 ETF 수익률에서 S&amp;P 500(SPY) 수익률을 뺀 값이라, 플러스면 시장보다 더 올랐다는 뜻입니다. 섹터끼리 견준 순위라서 시장 전체가 약한 날에도 상위 3개는 늘 나옵니다. 행을 누르면 그 섹터의 주도주로 이동합니다.'},
+{sel:'#detail .scroll',when:function(){return !!document.querySelector('#detail .sym')},k:'주도주',h:'④ 주도주 고르는 기준',p:'고른 섹터에서 아래 조건을 모두 통과한 종목을 RS(상대강도) 점수가 높은 순으로 최대 10개 보여 줍니다. RS는 S&amp;P 500 안에서의 위치(1~99)로, 99가 가장 강합니다.',ul:['12개월 시세가 있어 RS를 계산할 수 있음','종가가 52주 고가에서 15% 이내','종가가 50일선 위, 50일선이 200일선 위(정배열)']},
+{sel:'#detail h2:nth-of-type(2) + .scroll',k:'세부업종',h:'⑤ 섹터 안에서 강한 업종',p:'3종목 이상인 세부업종을 3개월 수익률 중앙값이 높은 순으로 보여 줍니다. 섹터가 고르게 강한지, 일부 업종만 강한지 볼 수 있습니다.'},
+{sel:'#method + .lead',k:'계산식',h:'⑥ 점수 계산 방법',p:'점수와 조건의 계산식을 아래에 모두 적어 두었습니다. 공식 지수가 아니라 이 사이트의 자체 계산식이고, 시가총액은 공시 주식수로 계산한 추정치입니다. 투자 권유가 아닌 참고 자료입니다.'}
+]}}};
+</script>
+<script src="/tour/tour.js?v=2" defer></script>
+<!-- /sj-tour -->
 <!-- 의견함 --><script id="sjfb-js" src="/feedback/feedback.js?v=4" defer></script>
 <!-- 새로고침 --><script id="sjrf-js" src="/refresh/refresh.js?v=5" defer></script>
 <!-- today visits --><script src="/visits.js?v=2" defer></script>
