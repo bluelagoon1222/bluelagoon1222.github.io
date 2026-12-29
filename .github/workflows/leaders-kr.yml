@@ -1,0 +1,84 @@
+name: Update LEADERS CHECK Korea
+
+# Korean side of the leaders-us/ page (country toggle KR). Same screen as leaders-us.yml.
+# Universe and sectors: Korea heat map list (Finviz-Korea data.json, KOSPI 200 + KOSDAQ 150).
+# Prices and share counts: Yahoo Finance (no key needed).
+# Runs after the Korean close (15:30 KST): 07:45 UTC Mon-Fri = 16:45 KST, plus backup slots because
+# GitHub's free scheduler often drops cron runs. Each scheduled run exits early when data-kr.json
+# already holds the latest Korean session.
+# Output is force-pushed as one commit to the orphan branch "leaders-kr-data"; the page reads it from
+# raw.githubusercontent.com, so the main branch gets no extra commits. The US job is not touched.
+
+on:
+  schedule:
+    - cron: '45 7 * * 1-5'
+    - cron: '40 8 * * 1-5'
+    - cron: '15 10 * * 1-5'
+    - cron: '30 12 * * 1-5'
+    - cron: '10 15 * * 1-5'
+  push:
+    branches: [main]
+    paths:
+      - 'leaders-us/fetch_leaders_kr.py'
+      - '.github/workflows/leaders-kr.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: leaders-kr
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore previous data
+        run: |
+          mkdir -p cache
+          git fetch --depth 1 origin leaders-kr-data || true
+          git show FETCH_HEAD:data-kr.json > cache/data-kr.json 2>/dev/null || rm -f cache/data-kr.json
+          ls -la cache
+      - name: Skip if data is already current
+        id: fresh
+        if: github.event_name == 'schedule'
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime as dt
+          from zoneinfo import ZoneInfo
+          now = dt.datetime.now(ZoneInfo("Asia/Seoul"))
+          d = now.date() if now.hour * 60 + now.minute >= 15 * 60 + 40 else now.date() - dt.timedelta(days=1)
+          while d.weekday() >= 5:
+              d -= dt.timedelta(days=1)
+          cur = ""
+          try:
+              j = json.load(open("cache/data-kr.json"))
+              cur = j.get("as_of", "") if j.get("status") == "ok" else ""
+          except Exception:
+              pass
+          skip = cur >= d.isoformat()
+          print("expected", d, "have", cur, "skip", skip)
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"skip={'true' if skip else 'false'}\n")
+          PY
+      - uses: actions/setup-python@v5
+        if: steps.fresh.outputs.skip != 'true'
+        with:
+          python-version: '3.11'
+      - name: Install
+        if: steps.fresh.outputs.skip != 'true'
+        run: pip install -q pandas lxml requests curl_cffi
+      - name: Build
+        if: steps.fresh.outputs.skip != 'true'
+        run: python -u leaders-us/fetch_leaders_kr.py --out out --prev cache/data-kr.json
+      - name: Publish to leaders-kr-data branch
+        if: steps.fresh.outputs.skip != 'true' && hashFiles('out/data-kr.json') != ''
+        uses: ./.github/actions/publish-data-branch
+        with:
+          branch: leaders-kr-data
+          bot-name: leaders-kr-bot
+          message-prefix: leaders-kr
+          directory: out
+          token: ${{ github.token }}
