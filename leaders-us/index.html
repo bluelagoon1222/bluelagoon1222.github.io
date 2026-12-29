@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>미국 주도섹터 CHECK</title>
+<title>주도섹터 CHECK · 미국·한국</title>
 <style>
 *{box-sizing:border-box}
 :root{--orange:#F37321;--orange-ink:#A3460B;--navy:#0B2D5B;--navy-soft:#DCE5F2;--ink:#1B2230;--sub:#5B6475;
@@ -52,7 +52,8 @@ tr.top3 td.rk{color:var(--orange-ink);font-weight:800}
 .tag.no{background:#F1F2F4;color:#6B7280;border:1px solid #DDE0E5}
 .sym{font-weight:800;color:var(--navy)}
 .nmc{color:var(--sub);font-size:13.5px}
-.note{color:var(--sub);font-size:14px;line-height:1.6;margin:8px 0 0}
+.note{color:var(--sub);font-size:14px;line-height:1.6;margin:8px 0 0;overflow-wrap:anywhere}
+.lead,.card,table.mt td{overflow-wrap:anywhere}
 .crit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .card{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
 .card h3{margin:0 0 8px;color:var(--navy);font-size:18px}
@@ -66,25 +67,46 @@ table.mt td{white-space:normal;font-size:14.5px;line-height:1.55;vertical-align:
 table.mt td:first-child{white-space:nowrap;font-weight:700;color:var(--navy)}
 ol.steps{margin:10px 0 0;padding-left:22px;line-height:1.75;font-size:15px}
 .mcs{color:var(--orange-ink);font-weight:800}
+.ctry{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.ctry button{min-height:44px;padding:6px 16px;border-radius:10px;border:1.5px solid rgba(255,255,255,.45);background:transparent;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.ctry button small{font-weight:400;font-size:13.5px;color:#C9D6EA;margin-left:6px}
+.ctry button[aria-selected="true"]{background:#fff;color:var(--navy);border-color:#fff}
+.ctry button[aria-selected="true"] small{color:var(--sub)}
+.cmp td{white-space:normal}
+.pair{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+body[data-c="us"] .only-kr,body[data-c="kr"] .only-us{display:none}
 @media (max-width:760px){h1{font-size:25px}.tops,.crit{grid-template-columns:1fr}td{font-size:14px}}
+@media (max-width:480px){.ctry button{flex:1 1 0;min-width:0;padding:6px 10px}.ctry button small{display:none}}
 /* 휴대폰: [? 사용법] 버튼이 제목을 좁히지 않게 다음 줄로 */
 @media (max-width:640px){.hd{flex-wrap:wrap}.hd>div{flex:1 1 calc(100% - 58px);min-width:0}}
 </style>
 </head>
-<body>
+<body data-c="us">
 <header class="top"><div class="cw hd">
   <a class="home" href="https://bluelagoon1222.github.io/" target="_top" title="SJ Market Desk 홈" aria-label="SJ Market Desk 홈">🏠</a>
   <div>
-    <h1>미국 주도섹터 CHECK<span class="en">US LEADERS</span></h1>
-    <p>섹터를 먼저 고르고, 그 섹터 안의 주도주를 찾습니다 · S&amp;P 500 기준</p>
+    <h1>주도섹터 CHECK<span class="en">US · KOREA LEADERS</span></h1>
+    <p>섹터를 먼저 고르고, 그 섹터 안의 주도주를 찾습니다 · <span class="only-us">미국 S&amp;P 500 기준</span><span class="only-kr">한국 코스피200·코스닥150 기준</span></p>
+    <div class="ctry" role="tablist" aria-label="국가 선택">
+      <button type="button" role="tab" data-c="us" aria-selected="true">미국<small>S&amp;P 500</small></button>
+      <button type="button" role="tab" data-c="kr" aria-selected="false">한국<small>코스피·코스닥</small></button>
+    </div>
     <div class="meta" id="meta">불러오는 중…</div>
   </div>
 </div></header>
 
 <main class="cw">
   <div id="app"></div>
+  <h2>같이 볼 페이지</h2>
+  <nav class="pair" aria-label="같이 볼 페이지">
+    <a class="btn" href="https://bluelagoon1222.github.io/#/theme-thermometer-us" target="_top">US Theme Thermometer</a>
+    <a class="btn" href="https://bluelagoon1222.github.io/#/Finviz-Korea" target="_top">한국 히트맵</a>
+    <a class="btn" href="https://bluelagoon1222.github.io/" target="_top">전체 목록</a>
+  </nav>
 
-  <h2 id="method">주도주 순위 산정 방법 <small>현재 계산 코드를 그대로 옮긴 설명 · 점수는 이 사이트 자체 계산식이며 공식 지수가 아닙니다</small></h2>
+  <h2 id="method">주도주 순위 산정 방법 <small>현재 계산 코드를 그대로 옮긴 설명 · 점수는 이 사이트 자체 계산식이며 공식 지수가 아닙니다 · <span class="only-us">미국</span><span class="only-kr">한국</span> 기준</small></h2>
+  <div id="m-us" class="only-us">
   <div class="lead"><b>요약</b>: 2단계로 고릅니다. <b>① 섹터</b>: 11개 섹터를 상대강도·참여도·신고가 근접 3개 지표의 순위로 0~100점을 매겨 상위 3개를 주도섹터로 봅니다.
   <b>② 종목</b>: 각 섹터 안에서 <b>52주 고가 -15% 이내</b>이면서 <b>종가 &gt; 50일선 &gt; 200일선</b>인 종목을 <b>RS(Relative Strength, 상대강도) 점수</b>가 높은 순으로 최대 10개 보여줍니다. 시가총액·거래량은 순위에 쓰지 않습니다.</div>
 
@@ -153,101 +175,206 @@ ol.steps{margin:10px 0 0;padding-left:22px;line-height:1.75;font-size:15px}
     <tr><td class="l">한계</td><td class="l">주식수 기준일 이후의 자사주 매입·증자는 다음 공시 전까지 반영되지 않아, 거래소·지수회사 공식 시총과 조금 다를 수 있습니다. 주식수 기준일은 숫자에 마우스를 올리면 보입니다</td></tr>
   </tbody></table></div>
 
+  </div>
+  <div id="m-kr" class="only-kr">
+  <div class="lead"><b>요약</b>: 미국과 같은 2단계 계산입니다. <b>① 섹터</b>: 한국 히트맵의 섹터(약 20개)를 상대강도·참여도·신고가 근접 3개 지표의 순위로 0~100점을 매겨 상위 3개를 주도섹터로 봅니다. 구성종목이 5개 미만인 섹터는 표에는 나오지만 순위에서 빠집니다.
+  <b>② 종목</b>: 각 섹터 안에서 <b>52주 고가 -15% 이내</b>이면서 <b>종가 &gt; 50일선 &gt; 200일선</b>인 종목을 <b>RS(Relative Strength, 상대강도) 점수</b>가 높은 순으로 최대 10개 보여줍니다. 시가총액·거래량은 순위에 쓰지 않습니다.</div>
+
+  <h3 class="mh">미국과 다른 점</h3>
+  <div class="scroll"><table class="mt cmp"><thead><tr><th class="l">항목</th><th class="l">미국</th><th class="l">한국</th></tr></thead><tbody>
+    <tr><td class="l">대상</td><td class="l">S&amp;P 500 약 500종목</td><td class="l">코스피200 + 코스닥150 약 350종목 (한국 히트맵 목록)</td></tr>
+    <tr><td class="l">섹터 분류</td><td class="l">GICS(국제산업분류) 11개</td><td class="l">한국 히트맵 섹터 (반도체, 제약·바이오, 2차전지, 조선·기계 등)</td></tr>
+    <tr><td class="l">상대강도(A)에 쓰는 섹터 값</td><td class="l">섹터 ETF(상장지수펀드) 시세</td><td class="l">섹터마다 맞는 ETF가 없어 <b>구성종목으로 직접 계산한 섹터지수</b></td></tr>
+    <tr><td class="l">비교 기준</td><td class="l">SPY (S&amp;P 500 ETF)</td><td class="l">대상 350종목 전체로 같은 방식으로 계산한 비교지수</td></tr>
+    <tr><td class="l">순위 대상 섹터</td><td class="l">11개 모두</td><td class="l">구성종목 5개 이상인 섹터만</td></tr>
+    <tr><td class="l">세부 구분</td><td class="l">GICS 세부업종 표</td><td class="l">세부업종 분류가 없어 시장(KOSPI·KOSDAQ)만 표시</td></tr>
+    <tr><td class="l">시세·주식수</td><td class="l">Alpaca 시세, SEC 공시 주식수</td><td class="l">Yahoo Finance 시세·주식수</td></tr>
+    <tr><td class="l">갱신</td><td class="l">화~토 07:30 (미국 종가)</td><td class="l">평일 16:45 (한국 종가)</td></tr>
+  </tbody></table></div>
+
+  <h3 class="mh">0. 공통 기준</h3>
+  <div class="scroll"><table class="mt"><thead><tr><th class="l">항목</th><th class="l">내용</th></tr></thead><tbody>
+    <tr><td class="l">대상</td><td class="l">한국 히트맵의 코스피200·코스닥150 목록 (ETF 제외, 갱신할 때마다 새로 읽음). 지수 정기변경은 히트맵 목록이 바뀔 때 함께 반영됩니다</td></tr>
+    <tr><td class="l">가격</td><td class="l">일봉 종가, 액면분할 반영, 배당 미반영 (가격 수익률)</td></tr>
+    <tr><td class="l">기간</td><td class="l">1개월 = 21거래일, 3개월 = 63, 6개월 = 126, 9개월 = 189, 12개월 = 252</td></tr>
+    <tr><td class="l">수익률</td><td class="l">기준일 종가 ÷ N거래일 전 종가 − 1</td></tr>
+    <tr><td class="l">기준일</td><td class="l">대상 종목의 60% 이상에 시세가 있는 마지막 거래일. 그날 시세가 없거나 거래량이 0인 종목(거래정지 등)은 모든 계산에서 빠짐</td></tr>
+    <tr><td class="l">이동평균</td><td class="l">최근 50·200거래일 종가의 단순평균 (50일선·200일선)</td></tr>
+    <tr><td class="l">52주 고가</td><td class="l">최근 252거래일(기준일 포함) 장중 고가의 최댓값</td></tr>
+  </tbody></table></div>
+
+  <h3 class="mh">1단계. 주도섹터 점수 (순위 대상 섹터 → 상위 3개)</h3>
+  <div class="scroll"><table class="mt"><thead><tr><th class="l">지표</th><th class="l">계산</th><th class="l">대상 종목</th></tr></thead><tbody>
+    <tr><td class="l"><b>A. 상대강도</b></td><td class="l">0.2 × 1개월 초과수익 + 0.4 × 3개월 초과수익 + 0.4 × 6개월 초과수익<br><span class="nmc">초과수익 = 섹터지수 수익률 − 비교지수 수익률 (%p)</span></td><td class="l">섹터지수 (아래 계산)</td></tr>
+    <tr><td class="l"><b>B. 참여도</b></td><td class="l">종가가 50일선 위에 있는 종목 비율</td><td class="l">시세 50거래일 이상인 구성종목</td></tr>
+    <tr><td class="l"><b>C. 신고가 근접</b></td><td class="l">종가 ≥ 52주 고가 × 0.95 (고가 대비 -5% 이내) 종목 비율</td><td class="l">시세 252거래일 이상인 구성종목</td></tr>
+  </tbody></table></div>
+  <div class="scroll" style="margin-top:10px"><table class="mt"><thead><tr><th class="l">섹터지수·비교지수</th><th class="l">계산</th></tr></thead><tbody>
+    <tr><td class="l">방식</td><td class="l">시가총액 가중 지수. 첫날 100에서 시작해 매일 (구성종목 주식수 × 오늘 종가의 합) ÷ (주식수 × 어제 종가의 합)을 곱해 이어 붙임</td></tr>
+    <tr><td class="l">주식수</td><td class="l">현재 발행주식수로 고정 <span class="tag no">추정</span> (과거 증자·소각은 반영하지 않음)</td></tr>
+    <tr><td class="l">비교지수</td><td class="l">대상 350종목 전체로 같은 계산. 코스피·코스닥 공식 지수가 아닙니다</td></tr>
+  </tbody></table></div>
+  <ol class="steps">
+    <li>구성종목 5개 이상인 섹터를 A·B·C 지표별로 값이 큰 순서대로 1~N위를 매깁니다 (N = 순위 대상 섹터 수).</li>
+    <li>지표별 환산점수 = (N − 순위) ÷ (N − 1) → 1위 1.0, 꼴찌 0.</li>
+    <li><b>섹터 점수 = 세 환산점수의 평균 × 100</b> (소수 첫째 자리 반올림). 세 지표의 비중은 각각 1/3로 같습니다.</li>
+    <li>점수가 높은 순으로 섹터 순위를 정합니다. 점수가 같으면 A(상대강도) 값이 큰 섹터가 위입니다.</li>
+    <li>상위 3개가 <b>주도섹터</b>입니다. "1주 전·1개월 전 순위"는 마지막 5거래일·21거래일을 빼고 같은 계산을 다시 한 결과입니다.</li>
+  </ol>
+  <p class="note">점수는 섹터끼리 비교한 상대 순위라서, 시장 전체가 약할 때도 상위 3개는 항상 나옵니다. 삼성전자·SK하이닉스의 비중이 커서 비교지수가 반도체와 비슷하게 움직이므로, 반도체 섹터의 초과수익(A)은 작게 나오기 쉽습니다. 구성종목이 적은 섹터는 B·C 비율이 한두 종목에 크게 흔들립니다.</p>
+
+  <h3 class="mh">2단계. 종목 RS 점수 (1~99)</h3>
+  <div class="scroll"><table class="mt"><thead><tr><th class="l">단계</th><th class="l">계산</th></tr></thead><tbody>
+    <tr><td class="l">RS 원점수</td><td class="l">0.4 × 3개월 수익률 + 0.2 × 6개월 + 0.2 × 9개월 + 0.2 × 12개월</td></tr>
+    <tr><td class="l">RS 점수</td><td class="l">대상 350종목 전체(12개월 시세가 있는 종목) 안에서의 백분위<br><span class="nmc">= ⌊ (원점수가 나보다 낮은 종목 수 ÷ (비교 종목 수 − 1)) × 98 ⌋ + 1, 1~99로 제한. 99 = 최상위. 미국 종목과는 비교하지 않습니다</span></td></tr>
+    <tr><td class="l">제외</td><td class="l">시세가 252거래일 미만인 신규 상장·분할 신설 종목은 RS가 없어 주도주 후보에서 빠집니다</td></tr>
+  </tbody></table></div>
+
+  <h3 class="mh">3단계. 주도주 조건과 순위</h3>
+  <div class="scroll"><table class="mt"><thead><tr><th class="l">조건 (모두 충족)</th><th class="l">기준</th></tr></thead><tbody>
+    <tr><td class="l">① RS 점수 있음</td><td class="l">12개월 시세 필요. <b>RS 최저 점수 기준은 없습니다</b> (RS는 순위를 매기는 데 씀)</td></tr>
+    <tr><td class="l">② 52주 고가 근접</td><td class="l">종가 ≥ 52주 고가 × 0.85 (고가 대비 -15% 이내)</td></tr>
+    <tr><td class="l">③ 이동평균 정배열</td><td class="l">종가 &gt; 50일선 &gt; 200일선 (시세 200거래일 이상 필요)</td></tr>
+  </tbody></table></div>
+  <ol class="steps">
+    <li>세 조건을 통과한 종목을 섹터별로 모읍니다. "조건 통과 N개"가 이 수입니다.</li>
+    <li>섹터 안에서 <b>RS 점수 내림차순</b>으로 줄 세웁니다. RS가 같으면 종목코드 순입니다.</li>
+    <li>상위 10개를 표에 보여줍니다. 순위에서 빠진 작은 섹터도 같은 방식이며, 섹터 표의 행을 누르면 볼 수 있습니다.</li>
+  </ol>
+
+  <h3 class="mh">시가총액 계산 <span class="tag no">추정</span></h3>
+  <div class="scroll"><table class="mt"><thead><tr><th class="l">항목</th><th class="l">내용</th></tr></thead><tbody>
+    <tr><td class="l">공식</td><td class="l">발행주식수 × 기준일 종가 (원). 표 단위: 억원, 1조원 이상은 조원</td></tr>
+    <tr><td class="l">주식수</td><td class="l">Yahoo Finance의 발행주식수 (보통주 기준)</td></tr>
+    <tr><td class="l">대체값 <b>*</b></td><td class="l">Yahoo에 주식수가 없으면 한국 히트맵의 시가총액 ÷ 주가로 계산한 주식수를 쓰고 숫자 옆에 <b>*</b> 표시. 둘 다 없으면 "–"(미확인)</td></tr>
+    <tr><td class="l">한계</td><td class="l">우선주는 포함하지 않으며, 거래소 공식 시가총액과 조금 다를 수 있습니다</td></tr>
+  </tbody></table></div>
+  </div>
   <h2>데이터 출처</h2>
-  <ul class="note" style="padding-left:20px">
+  <ul class="note only-us" style="padding-left:20px">
     <li><b>시세</b>: Alpaca Market Data, SIP(미국 전 거래소 통합시세) 일봉, 액면분할 반영·배당 미반영 가격수익률</li>
     <li><b>종목·섹터 분류</b>: 위키백과 "List of S&amp;P 500 companies"의 GICS(국제산업분류) 섹터·세부업종 (CC BY-SA)</li>
     <li><b>섹터 ETF</b>: XLK·XLF·XLV·XLY·XLC·XLI·XLP·XLE·XLU·XLRE·XLB 시세로 상대강도 계산</li>
     <li><b>발행주식수</b>: SEC EDGAR XBRL 공시 데이터 (주 1회 새로 받음)<span id="shinfo"></span></li>
     <li>미국장 마감 후 화~토 07:30(한국시간)경 하루 1회 갱신. 공개 데이터를 정리한 참고 자료이며 투자 권유가 아닙니다.</li>
   </ul>
+  <ul class="note only-kr" style="padding-left:20px">
+    <li><b>종목·섹터 분류</b>: <a href="https://bluelagoon1222.github.io/#/Finviz-Korea" target="_top">한국 히트맵</a>과 같은 코스피200·코스닥150 목록과 섹터 이름 (ETF 제외)<span id="uninfo"></span></li>
+    <li><b>시세</b>: Yahoo Finance 일봉, 액면분할 반영·배당 미반영 가격수익률</li>
+    <li><b>발행주식수</b>: Yahoo Finance 발행주식수, 없으면 한국 히트맵의 시가총액 ÷ 주가</li>
+    <li><b>코스피·코스닥 지수</b>: Yahoo Finance(^KS11·^KQ11), 머리글에 참고로만 표시하고 점수에는 쓰지 않음</li>
+    <li>한국장 마감 후 평일 16:45경 하루 1회 갱신 (늦으면 19~21시). 공개 데이터를 정리한 참고 자료이며 투자 권유가 아닙니다.</li>
+  </ul>
 </main>
 
 <script>
-const DATA_URL = "https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/leaders-us-data/data.json";
+const RAW = "https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/";
+const CFG = {
+  us: {url: RAW+"leaders-us-data/data.json", label:"미국", day:"미국 종가", bench:"S&P 500(SPY)", uni:"S&amp;P 500 전체",
+       idx:"ETF", cur:"$", title:"주도섹터 CHECK · 미국·한국"},
+  kr: {url: RAW+"leaders-kr-data/data-kr.json", label:"한국", day:"한국 종가", bench:"비교지수(350종목)", uni:"대상 350종목 전체",
+       idx:"섹터지수", cur:"원", title:"주도섹터 CHECK · 한국 · 미국"}
+};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function pct(x, d=1){ if(x==null) return '<span class="na">–</span>'; const v=x*100; const c=v>0?"up":v<0?"dn":""; return `<span class="${c}">${v>0?"+":""}${v.toFixed(d)}%</span>`; }
 function pp(x, d=1){ if(x==null) return '<span class="na">–</span>'; const v=x*100; const c=v>0?"up":v<0?"dn":""; return `<span class="${c}">${v>0?"+":""}${v.toFixed(d)}%p</span>`; }
 function ratio(x){ return x==null ? '<span class="na">–</span>' : (x*100).toFixed(0)+"%"; }
 function num(x, d=2){ return x==null ? '<span class="na">–</span>' : Number(x).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function px(x){ return C==="kr" ? num(x,0) : num(x,2); }
 function mcap(m){
-  if(m.mc==null) return '<span class="na" title="SEC 주식수 미확인">–</span>';
+  if(m.mc==null) return `<span class="na" title="${C==="kr"?"주식수 미확인":"SEC 주식수 미확인"}">–</span>`;
   const v = m.mc >= 10000 ? (m.mc/10000).toFixed(2)+"조" : Math.round(m.mc).toLocaleString("en-US")+"억";
+  if (C==="kr") return `<span title="${m.mcs==="heatmap"?"한국 히트맵 시총÷주가로 계산한 주식수 사용":"Yahoo 발행주식수 × 기준일 종가"}">${v}</span>${m.mcs==="heatmap"?'<span class="mcs">*</span>':''}`;
   const star = m.mcs && !/^(cover|balance)(\s|$)/.test(m.mcs) ? '<span class="mcs">*</span>' : '';
   return `<span title="주식수 기준일 ${esc(m.mcd)}">${v}</span>${star}`;
 }
 function chg(now, before){
-  if(before==null) return "";
+  if(before==null || now==null) return "";
   const d = before - now;
   if(d>0) return `<span class="rkchg up">▲${d}</span>`;
   if(d<0) return `<span class="rkchg dn">▼${-d}</span>`;
   return `<span class="rkchg na">-</span>`;
 }
-let D, SEL;
+let C = new URLSearchParams(location.search).get("c") === "kr" ? "kr" : "us";
+const CACHE = {}, SELS = {};
+let D;
 
-function renderWait(){
+function renderWait(msg){
   $("#meta").innerHTML = "데이터 연결 대기 중";
-  $("#app").innerHTML = `<div class="wait"><h3>시세 데이터 키 등록을 기다리고 있어요</h3>
+  $("#app").innerHTML = C==="kr"
+    ? `<div class="wait"><h3>한국 데이터를 준비하고 있어요</h3><p class="note" style="margin:0">${esc(msg||"첫 자동 갱신이 끝나면 섹터 순위와 주도주가 표시됩니다. 한국장 마감 후 평일 16:45경 갱신합니다.")}</p></div>`
+    : `<div class="wait"><h3>시세 데이터 키 등록을 기다리고 있어요</h3>
   <p class="note" style="margin:0">Alpaca 무료 계정의 API 키를 저장소 Secret(ALPACA_DATA_KEY, ALPACA_DATA_SECRET)으로 등록하면 다음 갱신부터 섹터 순위와 주도주가 표시됩니다.</p></div>`;
 }
 
 function render(){
-  const s = D.spy || {};
-  $("#meta").innerHTML = `<span>기준일(미국 종가) <b>${esc(D.as_of)}</b></span><span>갱신 <b>${esc(D.generated_kst)} KST</b></span>
-    <span>S&amp;P 500(SPY) 1개월 ${pct(s.r1m)} · 3개월 ${pct(s.r3m)} · 6개월 ${pct(s.r6m)}</span>
-    <span>계산 종목 <b>${D.counts.priced}</b>/${D.counts.universe}</span>`;
-  const top = D.sectors.slice(0,3);
+  const K = CFG[C], s = D.spy || {};
+  let meta = `<span>기준일(${K.day}) <b>${esc(D.as_of)}</b></span><span>갱신 <b>${esc(D.generated_kst)} KST</b></span>
+    <span>${K.bench} 1개월 ${pct(s.r1m)} · 3개월 ${pct(s.r3m)} · 6개월 ${pct(s.r6m)}</span>`;
+  if (C==="kr" && D.indexes) for (const [nm, v] of Object.entries(D.indexes)) meta += `<span>${nm} ${num(v.close,2)} · 3개월 ${pct(v.r3m)}</span>`;
+  meta += `<span>계산 종목 <b>${D.counts.priced}</b>/${D.counts.universe}</span>`;
+  $("#meta").innerHTML = meta;
+  const top = D.sectors.filter(x => x.rank).slice(0,3);
+  const tag = x => C==="kr" ? `${x.n}종목` : esc(x.etf);
   let h = "";
   if (D.warning) h += `<div class="warn">${esc(D.warning)}</div>`;
-  h += `<h2>주도섹터 TOP 3 <small>카드를 누르면 아래에 주도주가 나옵니다</small></h2>
-  <div class="lead"><b>결론</b>: 상위 3개 섹터는 ${top.map(x=>`<b>${esc(x.ko)}</b>(${esc(x.etf)})`).join(", ")}입니다.
-  S&amp;P 500 전체에서 조건을 모두 통과한 주도주는 <b>${D.counts.leaders}</b>개, 기준일 52주 신고가 종목은 <b>${D.counts.new_highs}</b>개입니다.</div>
+  h += `<h2>${K.label} 주도섹터 TOP 3 <small>카드를 누르면 아래에 주도주가 나옵니다</small></h2>
+  <div class="lead"><b>결론</b>: 상위 3개 섹터는 ${top.map(x=>`<b>${esc(x.ko)}</b>(${tag(x)})`).join(", ")}입니다.
+  ${K.uni}에서 조건을 모두 통과한 주도주는 <b>${D.counts.leaders}</b>개, 기준일 52주 신고가 종목은 <b>${D.counts.new_highs}</b>개입니다.</div>
   <div class="tops">${top.map(x=>`<div class="tcard" data-sec="${esc(x.sector)}">
      <span class="no">${x.rank}위</span> <span class="sm">1주 전 ${x.rank_1w ?? "–"}위 · 1개월 전 ${x.rank_1m ?? "–"}위</span>
-     <div class="nm">${esc(x.ko)} <span class="sm">${esc(x.etf)}</span></div>
+     <div class="nm">${esc(x.ko)} <span class="sm">${tag(x)}</span></div>
      <div><span class="sc">${x.score ?? "–"}</span><span class="sm"> 점</span></div>
      <div class="sm">3개월 초과수익 ${pp(x.ex3m)} · 50일선 위 ${ratio(x.above50)} · 고가 -5% 이내 ${ratio(x.near)}</div>
    </div>`).join("")}</div>`;
 
+  const nm = x => C==="kr" ? `<b>${esc(x.ko)}</b> <span class="nmc">${x.n}종목</span>` : `<b>${esc(x.ko)}</b> <span class="nmc">${esc(x.etf)} · ${x.n}종목</span>`;
   h += `<h2>섹터 순위 <small>행을 누르면 해당 섹터의 주도주로 이동</small></h2>
   <div class="scroll"><table id="secT"><thead><tr>
     <th>순위</th><th class="l">섹터</th><th>점수</th><th>1개월<br>초과수익</th><th>3개월<br>초과수익</th><th>6개월<br>초과수익</th>
-    <th>50일선 위<br>종목 비율</th><th>고가 -5%<br>이내 비율</th><th>기준일<br>신고가</th><th>ETF 종가</th><th>ETF 3개월</th><th class="l">ETF 추세</th><th>주도주</th>
-  </tr></thead><tbody>${D.sectors.map(x=>`<tr data-sec="${esc(x.sector)}" class="${x.rank<=3?"top3":""}">
-    <td class="rk">${x.rank}${chg(x.rank,x.rank_1w)}</td>
-    <td class="l"><b>${esc(x.ko)}</b> <span class="nmc">${esc(x.etf)} · ${x.n}종목</span></td>
+    <th>50일선 위<br>종목 비율</th><th>고가 -5%<br>이내 비율</th><th>기준일<br>신고가</th><th>${K.idx}<br>${C==="kr"?"(자체 계산)":"종가"}</th><th>${K.idx}<br>3개월</th><th class="l">${K.idx} 추세</th><th>주도주</th>
+  </tr></thead><tbody>${D.sectors.map(x=>`<tr data-sec="${esc(x.sector)}" class="${x.rank && x.rank<=3?"top3":""}">
+    <td class="rk">${x.rank ?? `<span class="na" title="구성종목 ${D.min_sector||5}개 미만이라 순위 제외">제외</span>`}${chg(x.rank,x.rank_1w)}</td>
+    <td class="l">${nm(x)}</td>
     <td><b>${x.score ?? "–"}</b></td><td>${pp(x.ex1m)}</td><td>${pp(x.ex3m)}</td><td>${pp(x.ex6m)}</td>
     <td>${ratio(x.above50)}</td><td>${ratio(x.near)}</td><td>${x.new_highs}</td>
     <td>${num(x.etf_close)}</td><td>${pct(x.r3m)}</td>
     <td class="l">${x.etf_above50?'<span class="tag ok">50일선 위</span>':'<span class="tag no">50일선 아래</span>'}${x.etf_50over200?'<span class="tag ok">정배열</span>':''}</td>
     <td>${x.n_leaders}</td></tr>`).join("")}</tbody></table></div>
-  <p class="note">순위 옆 ▲▼는 1주(5거래일) 전 순위 대비 변화. 초과수익 = 섹터 ETF 수익률 − SPY 수익률(%p).</p>
+  <p class="note">순위 옆 ▲▼는 1주(5거래일) 전 순위 대비 변화. ${C==="kr"
+    ? `초과수익 = 섹터지수 수익률 − 비교지수 수익률(%p). 섹터지수·비교지수는 구성종목 시가총액으로 직접 계산한 값(첫날 100)이며 공식 지수가 아닙니다. 구성종목 ${D.min_sector||5}개 미만 섹터는 "제외"로 표시하고 순위에서 뺍니다.`
+    : "초과수익 = 섹터 ETF 수익률 − SPY 수익률(%p)."}</p>
   <div id="detail"></div>`;
   $("#app").innerHTML = h;
-  document.querySelectorAll("[data-sec]").forEach(el => el.addEventListener("click", () => select(el.dataset.sec, true)));
-  select(SEL || top[0].sector, false);
+  document.querySelectorAll("#app [data-sec]").forEach(el => el.addEventListener("click", () => select(el.dataset.sec, true)));
+  const keep = SELS[C] && D.sectors.some(z => z.sector === SELS[C]);
+  select(keep ? SELS[C] : (top[0] || D.sectors[0]).sector, false);
 }
 
 function select(sec, scroll){
-  SEL = sec;
+  SELS[C] = sec;
   const x = D.sectors.find(z => z.sector === sec); if(!x) return;
   document.querySelectorAll("#secT tbody tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.sec === sec));
-  let h = `<h2>${esc(x.ko)} 주도주 <small>${x.rank}위 섹터 · 조건 통과 ${x.n_leaders}개 중 RS 상위 ${x.leaders.length}개</small></h2>`;
+  const kr = C==="kr", cur = CFG[C].cur;
+  let h = `<h2>${esc(x.ko)} 주도주 <small>${x.rank ? x.rank+"위 섹터" : "순위 제외 섹터"} · 조건 통과 ${x.n_leaders}개 중 RS 상위 ${x.leaders.length}개</small></h2>`;
   if (!x.leaders.length) {
     h += `<div class="lead">이 섹터에는 세 조건(RS·고가 -15% 이내·정배열)을 모두 통과한 종목이 없습니다.</div>`;
   } else {
-    h += `<div class="scroll"><table><thead><tr><th>#</th><th class="l">종목</th><th class="l">세부업종</th><th>종가($)</th><th>시가총액<br>(달러·추정)</th><th>RS</th>
-      <th>1개월</th><th>3개월</th><th>6개월</th><th>52주 고가 대비</th><th>52주 고가($)</th><th>50일선($)</th><th>200일선($)</th></tr></thead><tbody>
+    h += `<div class="scroll"><table><thead><tr><th>#</th><th class="l">종목</th><th class="l">${kr?"시장":"세부업종"}</th><th>종가(${cur})</th><th>시가총액<br>(${kr?"원":"달러"}·추정)</th><th>RS</th>
+      <th>1개월</th><th>3개월</th><th>6개월</th><th>52주 고가 대비</th><th>52주 고가(${cur})</th><th>50일선(${cur})</th><th>200일선(${cur})</th></tr></thead><tbody>
       ${x.leaders.map((m,i)=>`<tr><td>${i+1}</td>
-        <td class="l"><span class="sym">${esc(m.s)}</span>${m.nh?'<span class="tag nh">신고가</span>':''}<br><span class="nmc">${esc(m.n)}</span></td>
-        <td class="l nmc">${esc(m.sub)}</td><td>${num(m.c)}</td><td>${mcap(m)}</td><td><b>${m.rs}</b></td>
+        <td class="l">${kr ? `<span class="sym">${esc(m.n)}</span>${m.nh?'<span class="tag nh">신고가</span>':''}<br><span class="nmc">${esc(m.s)}</span>`
+                          : `<span class="sym">${esc(m.s)}</span>${m.nh?'<span class="tag nh">신고가</span>':''}<br><span class="nmc">${esc(m.n)}</span>`}</td>
+        <td class="l nmc">${esc(m.sub)}</td><td>${px(m.c)}</td><td>${mcap(m)}</td><td><b>${m.rs}</b></td>
         <td>${pct(m.r1m)}</td><td>${pct(m.r3m)}</td><td>${pct(m.r6m)}</td><td>${pct(m.fh)}</td>
-        <td>${num(m.hi)}</td><td>${num(m.ma50)}</td><td>${num(m.ma200)}</td></tr>`).join("")}
+        <td>${px(m.hi)}</td><td>${px(m.ma50)}</td><td>${px(m.ma200)}</td></tr>`).join("")}
       </tbody></table></div>
-      <p class="note">시가총액(추정) = SEC 공시 최근 발행주식수 × 기준일 종가. 숫자에 마우스를 올리면 주식수 기준일이 보입니다. * = 표지 주식수 대신 가중평균 주식수 사용, – = 주식수 미확인. 순위 산정 방법은 <a href="#method">아래 설명</a> 참고.</p>`;
+      <p class="note">${kr
+        ? "시가총액(추정) = Yahoo 발행주식수 × 기준일 종가. * = 한국 히트맵의 시가총액÷주가로 계산한 주식수 사용, – = 주식수 미확인."
+        : "시가총액(추정) = SEC 공시 최근 발행주식수 × 기준일 종가. 숫자에 마우스를 올리면 주식수 기준일이 보입니다. * = 표지 주식수 대신 가중평균 주식수 사용, – = 주식수 미확인."} 순위 산정 방법은 <a href="#method">아래 설명</a> 참고.</p>`;
   }
-  if (x.subs.length) {
+  if (x.subs && x.subs.length) {
     h += `<h2 style="font-size:19px">${esc(x.ko)} 세부업종 <small>3종목 이상 업종, 3개월 수익률 중앙값 순</small></h2>
     <div class="scroll"><table><thead><tr><th class="l">세부업종(GICS)</th><th>종목 수</th><th>3개월 수익률<br>중앙값</th><th>고가 -5%<br>이내 비율</th><th>주도주 수</th></tr></thead><tbody>
     ${x.subs.map(u=>`<tr><td class="l">${esc(u.sub)}</td><td>${u.n}</td><td>${pct(u.med_r3m)}</td><td>${ratio(u.near)}</td><td>${u.lead}</td></tr>`).join("")}
@@ -257,27 +384,52 @@ function select(sec, scroll){
   if (scroll) $("#detail").scrollIntoView({behavior:"smooth", block:"start"});
 }
 
-(async () => {
+async function load(c){
+  if (CACHE[c]) return CACHE[c];
   try {
-    D = await fetch(DATA_URL + "?t=" + Date.now()).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
-  } catch(e) { renderWait(); return; }
-  if (D.status !== "ok") { renderWait(); return; }
+    const d = await fetch(CFG[c].url + "?t=" + Date.now()).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
+    CACHE[c] = d; return d;
+  } catch(e) { return null; }
+}
+
+async function show(c, push){
+  C = c;
+  document.body.dataset.c = c;
+  document.querySelectorAll(".ctry button").forEach(b => b.setAttribute("aria-selected", b.dataset.c === c ? "true" : "false"));
+  document.title = CFG[c].title;
+  if (push) {
+    const u = new URL(location.href);
+    if (c === "kr") u.searchParams.set("c", "kr"); else u.searchParams.delete("c");
+    history.replaceState(null, "", u.pathname + u.search + u.hash);
+  }
+  $("#meta").textContent = "불러오는 중…";
+  const d = await load(c);
+  if (C !== c) return;
+  if (!d || d.status !== "ok") { D = null; renderWait(); return; }
+  D = d;
   render();
-  if (D.shares_fetched) $("#shinfo").textContent = ` · 마지막 수신 ${D.shares_fetched}, 시총 계산 ${D.counts.mcap ?? "–"}/${D.counts.priced}종목`;
-})();
+  if (c === "us" && D.shares_fetched) $("#shinfo").textContent = ` · 마지막 수신 ${D.shares_fetched}, 시총 계산 ${D.counts.mcap ?? "–"}/${D.counts.priced}종목`;
+  if (c === "kr") $("#uninfo").textContent = ` · 목록 기준일 ${D.universe_asof || "–"}, ${D.counts.sectors}개 섹터 중 ${D.counts.ranked}개 순위 대상, 시총 계산 ${D.counts.mcap ?? "–"}/${D.counts.priced}종목`;
+}
+
+document.querySelectorAll(".ctry button").forEach(b => b.addEventListener("click", () => { if (b.dataset.c !== C) show(b.dataset.c, true); }));
+show(C, false);
 </script>
 <!-- sj-tour: 사용법 안내 (공용 /tour/tour.js) -->
 <script>
+(function(){
+var cty={sel:'.ctry',k:'국가',h:'⓪ 미국·한국 고르기',p:'머리글의 [미국]·[한국]을 누르면 같은 계산식으로 그 나라의 주도섹터와 주도주를 보여 줍니다. 주소 끝에 ?c=kr이 붙으면 한국 화면입니다. RS 점수는 나라 안에서만 비교합니다.'};
+function steps(kr){return [cty,
+{sel:'#app > .lead',k:'결론',h:'① 한눈에 보는 결론',p:kr?'주도섹터 3개, 조건을 모두 통과한 주도주 수, 52주 신고가 종목 수입니다. 맨 위에 적힌 기준일(한국 종가) 값이며, 평일 16:45쯤 하루 한 번 갱신합니다.':'주도섹터 3개, 조건을 모두 통과한 주도주 수, 52주 신고가 종목 수입니다. 맨 위에 적힌 기준일(미국 종가) 값이며, 화~토 07:30쯤 하루 한 번 갱신합니다.'},
+{sel:'#app .tops',k:'TOP 3',h:'② 주도섹터 TOP 3',p:'섹터를 아래 세 가지로 순위 매겨 같은 비중으로 합친 점수(0~100점)입니다. 카드를 누르면 그 섹터의 주도주로 이동합니다.',ul:kr?['비교지수(350종목)보다 더 오른 정도(1·3·6개월)','50일선 위에 있는 종목 비율','52주 고가에서 5% 이내인 종목 비율']:['S&amp;P 500보다 더 오른 정도(1·3·6개월)','50일선 위에 있는 종목 비율','52주 고가에서 5% 이내인 종목 비율']},
+{sel:'#app > .scroll',k:'섹터 순위',h:'③ 섹터 순위 보는 법',p:kr?'순위 옆 ▲▼는 1주 전과 비교한 변화입니다. 초과수익은 섹터지수 수익률에서 비교지수 수익률을 뺀 값이라, 플러스면 대상 350종목 전체보다 더 올랐다는 뜻입니다. 섹터지수는 구성종목 시가총액으로 직접 계산한 값이고, 구성종목 5개 미만 섹터는 "제외"로 표시합니다. 행을 누르면 그 섹터의 주도주로 이동합니다.':'순위 옆 ▲▼는 1주 전과 비교한 변화입니다. 초과수익은 섹터 ETF 수익률에서 S&amp;P 500(SPY) 수익률을 뺀 값이라, 플러스면 시장보다 더 올랐다는 뜻입니다. 섹터끼리 견준 순위라서 시장 전체가 약한 날에도 상위 3개는 늘 나옵니다. 행을 누르면 그 섹터의 주도주로 이동합니다.'},
+{sel:'#detail .scroll',when:function(){return !!document.querySelector('#detail .sym')},k:'주도주',h:'④ 주도주 고르는 기준',p:kr?'고른 섹터에서 아래 조건을 모두 통과한 종목을 RS(상대강도) 점수가 높은 순으로 최대 10개 보여 줍니다. RS는 대상 350종목 안에서의 위치(1~99)로, 99가 가장 강합니다.':'고른 섹터에서 아래 조건을 모두 통과한 종목을 RS(상대강도) 점수가 높은 순으로 최대 10개 보여 줍니다. RS는 S&amp;P 500 안에서의 위치(1~99)로, 99가 가장 강합니다.',ul:['12개월 시세가 있어 RS를 계산할 수 있음','종가가 52주 고가에서 15% 이내','종가가 50일선 위, 50일선이 200일선 위(정배열)']}
+].concat(kr?[]:[{sel:'#detail h2:nth-of-type(2) + .scroll',k:'세부업종',h:'⑤ 섹터 안에서 강한 업종',p:'3종목 이상인 세부업종을 3개월 수익률 중앙값이 높은 순으로 보여 줍니다. 섹터가 고르게 강한지, 일부 업종만 강한지 볼 수 있습니다.'}]).concat([
+{sel:kr?'#m-kr > .lead':'#m-us > .lead',k:'계산식',h:'⑥ 점수 계산 방법',p:kr?'점수와 조건의 계산식, 미국과 다른 점을 아래에 모두 적어 두었습니다. 공식 지수가 아니라 이 사이트의 자체 계산식이고, 시가총액은 Yahoo 주식수로 계산한 추정치입니다. 투자 권유가 아닌 참고 자료입니다.':'점수와 조건의 계산식을 아래에 모두 적어 두었습니다. 공식 지수가 아니라 이 사이트의 자체 계산식이고, 시가총액은 공시 주식수로 계산한 추정치입니다. 투자 권유가 아닌 참고 자료입니다.'}]);}
 window.SJ_TOUR={key:'leaders-us',btn:'header.top .hd',btnStyle:'margin-left:auto;align-self:flex-end;flex:none',
-pages:{
-main:{label:'주도섹터',steps:[
-{sel:'#app > .lead',k:'결론',h:'① 한눈에 보는 결론',p:'주도섹터 3개, 조건을 모두 통과한 주도주 수, 52주 신고가 종목 수입니다. 맨 위에 적힌 기준일(미국 종가) 값이며, 화~토 07:30쯤 하루 한 번 갱신합니다.'},
-{sel:'#app .tops',k:'TOP 3',h:'② 주도섹터 TOP 3',p:'11개 섹터를 아래 세 가지로 순위 매겨 같은 비중으로 합친 점수(0~100점)입니다. 카드를 누르면 그 섹터의 주도주로 이동합니다.',ul:['S&amp;P 500보다 더 오른 정도(1·3·6개월)','50일선 위에 있는 종목 비율','52주 고가에서 5% 이내인 종목 비율']},
-{sel:'#app > .scroll',k:'섹터 순위',h:'③ 섹터 순위 보는 법',p:'순위 옆 ▲▼는 1주 전과 비교한 변화입니다. 초과수익은 섹터 ETF 수익률에서 S&amp;P 500(SPY) 수익률을 뺀 값이라, 플러스면 시장보다 더 올랐다는 뜻입니다. 섹터끼리 견준 순위라서 시장 전체가 약한 날에도 상위 3개는 늘 나옵니다. 행을 누르면 그 섹터의 주도주로 이동합니다.'},
-{sel:'#detail .scroll',when:function(){return !!document.querySelector('#detail .sym')},k:'주도주',h:'④ 주도주 고르는 기준',p:'고른 섹터에서 아래 조건을 모두 통과한 종목을 RS(상대강도) 점수가 높은 순으로 최대 10개 보여 줍니다. RS는 S&amp;P 500 안에서의 위치(1~99)로, 99가 가장 강합니다.',ul:['12개월 시세가 있어 RS를 계산할 수 있음','종가가 52주 고가에서 15% 이내','종가가 50일선 위, 50일선이 200일선 위(정배열)']},
-{sel:'#detail h2:nth-of-type(2) + .scroll',k:'세부업종',h:'⑤ 섹터 안에서 강한 업종',p:'3종목 이상인 세부업종을 3개월 수익률 중앙값이 높은 순으로 보여 줍니다. 섹터가 고르게 강한지, 일부 업종만 강한지 볼 수 있습니다.'},
-{sel:'#method + .lead',k:'계산식',h:'⑥ 점수 계산 방법',p:'점수와 조건의 계산식을 아래에 모두 적어 두었습니다. 공식 지수가 아니라 이 사이트의 자체 계산식이고, 시가총액은 공시 주식수로 계산한 추정치입니다. 투자 권유가 아닌 참고 자료입니다.'}
-]}}};
+page:function(){return document.body.dataset.c==='kr'?'kr':'us'},
+pages:{us:{label:'미국',steps:steps(false)},kr:{label:'한국',steps:steps(true)}}};
+})();
 </script>
 <script src="/tour/tour.js?v=2" defer></script>
 <!-- /sj-tour -->
