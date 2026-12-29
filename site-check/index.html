@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 매일 점검 결과. 자료는 site-check-data 브랜치의 result.json(만드는 곳: check_sites.py). 운영자용이라 허브 목록에는 넣지 않는다 -->
+<title>매일 점검 · SJ Market Desk</title>
+<script>if(window.top!==window)document.documentElement.classList.add('in-hub')</script>
+<style>
+/* 미래에셋 CI: 네이비 #043B72, 오렌지 #F58220. 글꼴은 시스템 기본(외부 글꼴·CDN은 사내망에서 막힌다) */
+:root{--navy:#043B72;--navy2:#0B4F92;--or:#F58220;--orInk:#A3460B;--or2:#FDE7D3;--ink:#1B2430;--sub:#5B6670;--line:#DDE2E8;--soft:#EEF2F7;--bg:#F4F6F9;--up:#D6202A;--dn:#1D5FD1;--ok:#1E7B4B;--bad:#C62828;
+  --font:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",dotum,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+/* overflow-wrap:anywhere → 긴 인터넷 주소가 휴대폰 화면을 옆으로 밀지 않게 */
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+a{color:var(--navy2)}
+.cw{max-width:1280px;margin:0 auto;padding:0 16px}
+header.top{background:var(--navy);color:#fff;padding:22px 0 18px;border-bottom:4px solid var(--or)}
+.hd{display:flex;gap:14px;align-items:flex-start}
+.hd .tx{min-width:0}
+.home{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.14);text-decoration:none;font-size:21px}
+.home:hover{background:rgba(255,255,255,.26)}
+.in-hub .home{display:none}
+h1{margin:0;font-size:30px;font-weight:800;line-height:1.3}
+h1 .en{font-size:16px;font-weight:700;color:var(--or);margin-left:8px;display:inline-block}
+header p{margin:5px 0 0;color:#C9D6EA}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:9px;font-size:14px;color:#C9D6EA}
+.meta b{color:#fff}
+main{padding:14px 0 30px}
+h2{font-size:21px;color:var(--navy);margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--navy)}
+h2 small{display:inline-block;font-size:14px;color:var(--sub);font-weight:400;margin-left:8px}
+.lead{margin:12px 0;padding:12px 16px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--or);border-radius:8px;line-height:1.7}
+.lead b{color:var(--navy)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{min-width:0;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.card .n{font-size:28px;font-weight:800;color:var(--navy);line-height:1.3}
+.card .t{font-size:14px;color:var(--sub)}
+/* 넓은 표는 이 칸 안에서만 옆으로 민다. 페이지가 옆으로 밀리면 안 된다 */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-size:15px}
+th{background:var(--soft);color:var(--navy);font-size:13.5px;font-weight:800}
+th.l,td.l{text-align:left}
+td.w{white-space:normal;min-width:200px;text-align:left}
+.bad{color:var(--bad);font-weight:700}.good{color:var(--ok);font-weight:700}.na{color:#6B7280}.note2{color:var(--sub);font-size:14px}
+td.l{vertical-align:top}td.l .bad{white-space:normal;min-width:170px}
+.note{color:var(--sub);font-size:14px;margin:8px 0 0}
+.warn{margin:12px 0;padding:10px 14px;border-radius:8px;background:#FFF6EF;border:1px solid #F7C9A8;color:var(--orInk)}
+button,.btn{font:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--or);border-color:var(--or);color:#fff}
+.pair{display:flex;flex-wrap:wrap;gap:8px}
+footer{border-top:1px solid var(--line);padding:16px 0 28px;color:var(--sub);font-size:14px}
+@media (max-width:640px){
+  .hd{flex-wrap:wrap}
+  .hd .tx{flex:1 1 calc(100% - 58px)}      /* 🏠 옆에 제목, [? 사용법]은 다음 줄로 */
+  .in-hub .hd .tx{flex-basis:100%}
+  h1{font-size:24px}
+  h2{font-size:19px}
+  h2 small{display:block;margin-left:0}
+  th,td{padding:8px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="cw hd">
+  <a class="home" href="https://bluelagoon1222.github.io/" target="_top" title="SJ Market Desk 홈" aria-label="SJ Market Desk 홈">🏠</a>
+  <div class="tx">
+    <h1>매일 점검<span class="en">SITE CHECK</span></h1>
+    <p>하루 한 번 모든 페이지를 실제로 열어 보고, 자동 갱신이 제때 돌았는지 확인합니다</p>
+    <div class="meta" id="meta">불러오는 중…</div>
+  </div>
+</div></header>
+
+<main class="cw">
+  <div id="app"></div>
+  <h2>같이 볼 페이지</h2>
+  <!-- 허브 목록의 pair와 같은 페이지로. target="_top"이라야 허브 안에서도 화면 전체가 바뀐다 -->
+  <nav class="pair" aria-label="같이 볼 페이지">
+    <a class="btn" href="https://bluelagoon1222.github.io/#/guide" target="_top">사용 가이드</a>
+    <a class="btn" href="https://bluelagoon1222.github.io/" target="_top">전체 목록</a>
+  </nav>
+</main>
+
+<footer><div class="cw">자료: 각 페이지와 GitHub 자동 실행 기록 · 매일 17:20쯤 점검(GitHub 사정으로 몇 시간 늦을 수 있음)<br>공시·공개 데이터를 정리한 참고자료이며 투자 권유가 아닙니다.</div></footer>
+
+<script>
+const DATA_URL="https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/site-check-data/result.json";
+const STALE_DAYS=2;                       // 마지막 갱신이 이보다 오래되면 알린다(주말·휴일 감안)
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function getData(){                 // 15초 안에 못 받으면 한 번 더
+  for(let i=0;;i++){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+    try{const r=await fetch(DATA_URL+"?t="+Date.now(),{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}
+    catch(e){if(i)throw e}finally{clearTimeout(t)}
+  }
+}
+const chip=(l,ok="이상 없음")=>l.length?l.map(x=>`<div class="bad">✕ ${esc(x)}</div>`).join(""):`<span class="good">✓ ${ok}</span>`;
+/* 결론 → 숫자 카드 → 문제 → 전체 표 순서 */
+function render(d){
+  const old=Math.floor((Date.now()-Date.parse(d.checked.replace(" ","T")+":00+09:00"))/864e5),n=d.problems,un=d.jobs.filter(j=>j.ok===null).length;
+  const list=d.pages.flatMap(p=>[["PC",p.pc],["휴대폰",p.mobile],["허브 안",p.hub]].flatMap(([w,l])=>l.map(m=>({n:p.name,u:p.url,w,m})))).concat(d.jobs.filter(j=>j.ok===false).map(j=>({n:j.name,u:j.link,w:"자동 갱신",m:j.msg})),(d.extra||[]).map(m=>({n:"허브",u:"https://bluelagoon1222.github.io/",w:"목록",m})));
+  const link=(u,s)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(s)}</a>`;
+  $("#meta").innerHTML=`<span>점검 시각 <b>${esc(d.checked)}</b></span><span>페이지 <b>${d.pages.length}</b>곳</span><span>자동 갱신 <b>${d.jobs.length}</b>건</span>`;
+  $("#app").innerHTML=(old>=STALE_DAYS?`<div class="warn">마지막 점검이 ${old}일 전입니다. 점검 자체가 멈췄을 수 있습니다.</div>`:"")+
+    `<div class="lead" id="lead"><b>결론</b>: ${n?`<b class="bad">문제 ${n}건</b>이 있습니다. 아래 '고쳐야 할 것'을 봐 주세요.`:"모든 페이지가 잘 열리고, 자동 갱신도 제때 돌고 있습니다."}${un?` 확인하지 못한 갱신이 ${un}건 있습니다.`:""}</div>
+    <div class="cards" id="cards">${[["고쳐야 할 것",n+"건",n?"아래 표 참고":"없음"],["페이지",d.pages.filter(p=>!p.pc.length&&!p.mobile.length&&!p.hub.length).length+" / "+d.pages.length,"PC·휴대폰·허브에서 이상 없음"],["자동 갱신",d.jobs.filter(j=>j.ok).length+" / "+d.jobs.length,"예정대로 돈 것"]].map(x=>`<div class="card"><div class="t">${x[0]}</div><div class="n">${x[1]}</div><div class="t">${x[2]}</div></div>`).join("")}</div>`+
+    (list.length?`<h2>고쳐야 할 것 <small>이름을 누르면 그 페이지나 실행 기록이 열립니다</small></h2><div class="scroll" id="bad"><table><thead><tr><th class="l">페이지</th><th class="l">어디서</th><th class="l">문제</th></tr></thead><tbody>${list.map(x=>`<tr><td class="l">${x.u?link(x.u,x.n):esc(x.n)}</td><td class="l">${x.w}</td><td class="w bad">${esc(x.m)}</td></tr>`).join("")}</tbody></table></div>`:"")+
+    `<h2>페이지별 결과 <small>실제로 열어 본 결과입니다</small></h2><div class="scroll" id="pages"><table><thead><tr><th class="l">페이지</th><th class="l">PC</th><th class="l">휴대폰</th><th class="l">허브 안</th><th class="l">고치면 좋은 점</th></tr></thead><tbody>
+    ${d.pages.map(p=>`<tr><td class="l">${link(p.url,p.name)}</td><td class="l">${chip(p.pc)}</td><td class="l">${chip(p.mobile)}</td><td class="l">${p.level==="hub"?chip(p.hub):'<span class="na">목록에 없음</span>'}</td><td class="w note2">${esc(p.notes.join(" · "))||"–"}</td></tr>`).join("")}</tbody></table></div>
+    <h2>자동 갱신 <small>예정 시각에서 8시간이 지나도 돌지 않으면 문제로 봅니다</small></h2><div class="scroll" id="jobs"><table><thead><tr><th class="l">페이지</th><th class="l">마지막 성공</th><th class="l">상태</th></tr></thead><tbody>
+    ${d.jobs.map(j=>`<tr><td class="l">${link(j.link,j.name)}</td><td class="l">${esc(j.last)||"–"}</td><td class="w">${j.ok===null?`<span class="na">? ${esc(j.msg)}</span>`:chip(j.ok?[]:[j.msg])}</td></tr>`).join("")}</tbody></table></div>`;
+}
+async function start(){
+  try{render(await getData())}
+  catch(e){                               // 빈 화면을 만들지 않는다
+    $("#meta").textContent="자료를 받지 못했습니다";
+    $("#app").innerHTML='<div class="warn">자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.<br><button type="button" class="btn" id="again" style="margin-top:10px">다시 불러오기</button></div>';
+    $("#again").onclick=()=>{$("#meta").textContent="불러오는 중…";$("#app").innerHTML="";start()};
+  }
+}
+start();
+</script>
+
+<!-- sj-tour: 사용법 안내 (공용 /tour/tour.js) -->
+<script>
+window.SJ_TOUR={key:'site-check',btn:'header.top .hd',btnStyle:'margin-left:auto;align-self:flex-end;flex:none',
+pages:{
+main:{label:'매일 점검',steps:[
+{sel:'#lead',k:'결론',h:'① 오늘 결과',p:'문제가 있는지 한 줄로 알려 줍니다. 문제가 있으면 바로 아래에 고쳐야 할 것 표가 나오고, GitHub에서 메일도 옵니다.'},
+{sel:'#pages',k:'페이지',h:'② 페이지별 결과',p:'모든 페이지를 PC와 휴대폰 너비로 실제로 열어 본 결과입니다. 화면 오류, 멈춘 화면, 옆으로 넘침, 오늘 방문자 수와 사용법 버튼을 봅니다. 허브 안은 허브 메뉴에서 열어 본 결과입니다.'},
+{sel:'#jobs',k:'자동 갱신',h:'③ 자동 갱신',p:'자료를 새로 받아 오는 작업이 마지막으로 성공한 시각입니다. GitHub 무료 예약은 몇 시간씩 늦을 수 있어, 예정에서 8시간이 지나야 문제로 봅니다. 이름을 누르면 실행 기록이 열립니다.'}
+]}}};
+</script>
+<script src="/tour/tour.js?v=7" defer></script>
+<!-- /sj-tour -->
+<!-- 의견함 --><script id="sjfb-js" src="/feedback/feedback.js?v=4" defer></script>
+<!-- 새로고침 --><script id="sjrf-js" src="/refresh/refresh.js?v=5" defer></script>
+<!-- today visits --><script src="/visits.js?v=2" defer></script>
+</body>
+</html>
