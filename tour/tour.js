@@ -76,6 +76,8 @@ function topCover(){/* 화면 위쪽을 덮는 고정/스티키 머리글 높이
   var h=0;try{var L=document.elementsFromPoint(innerWidth/2,2);for(var i=0;i<L.length;i++){for(var p=L[i];p&&p!==document.body&&p!==document.documentElement;p=p.parentElement){var ps=getComputedStyle(p).position;if(ps==='fixed'||ps==='sticky'){var r=p.getBoundingClientRect();if(r.top<=4&&r.height<innerHeight*.4)h=Math.max(h,r.bottom);break}}}}catch(e){}
   return h}
 function isFixed(el){for(var p=el;p&&p!==document.body;p=p.parentElement){var ps=getComputedStyle(p).position;if(ps==='fixed')return true;if(ps==='sticky'&&getComputedStyle(p).top!=='auto')return 'sticky'}return false}/* 가로 고정(left만)인 sticky 칸은 일반 요소로 취급 */
+/* 스크롤한 뒤에야 위에 붙는 막대(sticky)에 가려졌는지: 스크롤 전에는 topCover가 0이라 미리 알 수 없음 (2026-12-29) */
+function under(el){return !isFixed(el)&&el.getBoundingClientRect().top<topCover()-2}
 function scrollTo(el,tip){
   var fx=isFixed(el);
   /* 안쪽 스크롤 영역(표 등) 먼저 맞춤 */
@@ -110,7 +112,7 @@ function go(i,dir){
     if(z==='next')go(TI+1,1);else if(z==='prev')go(TI-1,-1);else if(z==='skip'){mark();close('skip');toast('이 화면 안내는 다시 뜨지 않습니다. [? 사용법] 버튼으로 언제든 다시 볼 수 있습니다',3000)}else close('never')};
   scrollTo(el,tip);
   var me=TI;place();setTimeout(place,380);
-  [800,1500].forEach(function(ms){setTimeout(function(){if(TI!==me)return;if(place()==='bad'){scrollTo(el,tip);setTimeout(place,450)}},ms)});
+  [800,1500].forEach(function(ms){setTimeout(function(){if(TI!==me)return;if(place()==='bad'||under(el)){scrollTo(el,tip);setTimeout(place,450)}},ms)});
   setTimeout(function(){var nb=tip.querySelector('[data-tz=next]');if(nb)try{nb.focus({preventScroll:true})}catch(e){}},400);
 }
 /* 실제로 보이는 영역(모바일에서 페이지가 화면보다 넓으면 layout viewport ≠ 보이는 영역) */
