@@ -1,0 +1,94 @@
+name: Daily site check
+
+# Opens every page in a real browser (PC, phone, inside the hub) and checks that every scheduled data job has run.
+# Page list: SITES.md. Checker: site-check/check_sites.py (also used before publishing a new page).
+# Result: result.json on the orphan branch "site-check-data", shown at https://bluelagoon1222.github.io/site-check/
+# The run fails when something is wrong, so GitHub e-mails the owner.
+# GitHub's free scheduler can be hours late, so there is a backup slot; it exits early when today's result exists.
+
+on:
+  schedule:
+    - cron: '20 8 * * *'    # 17:20 KST
+    - cron: '20 10 * * *'   # 19:20 KST, backup
+  push:
+    branches: [main]
+    paths:
+      - 'site-check/check_sites.py'
+      - '.github/workflows/site-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: site-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Skip if this evening's result is already there
+        id: fresh
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, os, urllib.request
+          kst = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)
+          try:
+              url = "https://raw.githubusercontent.com/${{ github.repository }}/site-check-data/result.json"
+              have = json.load(urllib.request.urlopen(url, timeout=30))["checked"]
+          except Exception:
+              have = ""
+          skip = "${{ github.event_name }}" == "schedule" and have >= kst.strftime("%Y-%m-%d 17:00")
+          print(f"now {kst:%Y-%m-%d %H:%M} KST, have {have or 'nothing'}, skip={skip}")
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"skip={'true' if skip else 'false'}\n")
+          PY
+
+      - uses: actions/checkout@v4
+        if: steps.fresh.outputs.skip != 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.fresh.outputs.skip != 'true'
+        with:
+          python-version: '3.12'
+
+      # The runner has Chrome but no Korean font; without one, text widths (and overflow) are wrong.
+      - name: Install
+        if: steps.fresh.outputs.skip != 'true'
+        run: |
+          pip install -q playwright
+          sudo apt-get install -y -qq fonts-nanum > /dev/null
+
+      - name: Check
+        id: check
+        if: steps.fresh.outputs.skip != 'true'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -u site-check/check_sites.py --out out --shots shots
+
+      - name: Publish result
+        if: steps.fresh.outputs.skip != 'true' && hashFiles('out/result.json') != ''
+        uses: ./.github/actions/publish-data-branch
+        with:
+          branch: site-check-data
+          bot-name: site-check-bot
+          message-prefix: site check
+          directory: out
+          token: ${{ github.token }}
+
+      - name: Keep the pictures when something is wrong
+        if: steps.check.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures
+          path: shots
+          retention-days: 7
+
+      - name: Fail when something is wrong
+        if: steps.check.outcome == 'failure'
+        run: |
+          echo "Problems found. Open the summary of this run, or https://bluelagoon1222.github.io/site-check/"
+          exit 1
