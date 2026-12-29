@@ -24,7 +24,8 @@ header h1{margin:0;font-size:27px;font-weight:800;letter-spacing:.2px}
 header p{margin:4px 0 0;color:#C9D6EA;font-size:15px}
 .meta{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;font-size:13.5px;color:#C9D6EA}
 .meta b{color:#fff}
-.bar{position:sticky;top:0;z-index:5;background:var(--band);padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.bar{position:sticky;top:0;z-index:5;background:var(--band);padding:14px 0 8px;border-bottom:1px solid var(--line)}   /* 탭·인물만 위에 붙인다. 검색·듣기까지 붙이면 휴대폰 화면의 절반을 가린다 */
+.tools{padding:2px 0 10px;border-bottom:1px solid var(--line)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
 .tab{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;font-weight:800;color:var(--sub);cursor:pointer;font-size:15px}
 .tab[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -70,6 +71,7 @@ header p{margin:4px 0 0;color:#C9D6EA;font-size:15px}
 .status td:first-child{font-weight:800;white-space:nowrap}
 .st-ok{color:var(--ok);font-weight:800}.st-bad{color:var(--bad);font-weight:800}.st-wait{color:var(--sub);font-weight:800}
 .note{color:var(--sub);font-size:13px;margin-top:10px}
+@media (max-width:700px){.bar{padding-top:36px}}   /* 스크롤하면 이 빈 줄에 🏠🙋↻ 단추가 놓여 탭을 가리지 않는다 */
 @media (max-width:560px){.wrap{padding:0 12px}header h1{font-size:24px}.post{padding:14px 14px}.ttl{font-size:18px}.ko{font-size:17.5px}.time{font-size:12.5px}.who small{display:none}}
 .spk{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-weight:800;color:var(--navy);cursor:pointer;font-size:14.5px}
 .spk:hover{border-color:var(--navy)}
@@ -108,6 +110,8 @@ body.has-player main{padding-bottom:90px}
     <button class="tab" role="tab" data-g="social" aria-selected="false">글로벌 리더·소셜</button>
   </div>
   <div class="people" id="people"></div>
+</div></div>
+<div class="tools"><div class="wrap">
   <input class="search" id="q" type="search" placeholder="제목·내용 검색 (예: 반도체, 관세, 금리)">
   <div class="listen"><button class="big" id="playAll" type="button">🔊 순서대로 듣기</button>
     <span class="lang" role="group" aria-label="영어 글 듣기 언어"><button type="button" data-l="ko" aria-pressed="true">한국어 요약</button><button type="button" data-l="en" aria-pressed="false">English 원문</button></span><small>지금 보이는 글을 위에서부터 읽어 줍니다. 영어 글은 한국어 요약 또는 영어 원문 중 고를 수 있고, 한국 블로그는 늘 한국어입니다. 운전 중에는 화면을 켜 두세요.</small></div>
@@ -395,6 +399,21 @@ fetch(RAW + "?t=" + Date.now()).then(r => r.json()).then(d => {
   render(); renderStatus();
 }).catch(() => { $("list").innerHTML = `<div class="empty">자료를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</div>`; });
 </script>
+<!-- sj-tour: 사용법 안내 (공용 /tour/tour.js) -->
+<script>
+window.SJ_TOUR={key:'big-voices',btn:'header .meta',
+pages:{
+main:{label:'BIG VOICES',steps:[
+{sel:'header .meta',k:'갱신 시각',h:'① 언제까지 모은 글인지',p:"'마지막 갱신'이 글을 모은 시각(한국시간)입니다. 매시간 모으도록 예약해 두었지만 서버 사정으로 몇 시간씩 늦을 때가 있으니, 방금 나온 발언을 찾는다면 이 시각부터 봐 주세요."},
+{sel:'#people',k:'인물',h:'② 누구의 글을 볼지',p:'위의 탭으로 분야를 고르고, 이름을 누르면 그 사람 글만 나옵니다. 이름 옆 숫자는 모아 둔 글 수이고, 점은 수집 상태입니다.',ul:['초록: 정상','회색: 연결 대기. X(옛 트위터)는 무료로 모을 수 없어 아직 글이 없습니다','빨강: 이번에는 실패해 직전 자료를 보여 줍니다']},
+{sel:'#q',k:'검색',h:'③ 주제로 찾기',p:'제목, 요약, 원문에서 찾습니다. 위에서 고른 탭과 인물 안에서만 찾으므로, 모두 찾으려면 [전체]를 누른 뒤 검색해 주세요.'},
+{sel:'#list .post',when:function(){return !!document.querySelector('#list .post')},k:'글',h:'④ 글 읽는 법',p:'최근 글이 맨 위에 있고, NEW는 24시간 안에 올라온 글입니다. 카드를 누르면 요약 전체와 원문 앞부분이 펼쳐집니다.',ul:['AI 요약·AI 번역 요약: AI가 쓴 글이라 틀릴 수 있습니다. 숫자와 인용은 [원문 보기]로 확인해 주세요','블로그는 저작권 때문에 앞부분만 보여 줍니다. 전체는 [원문 보기]에서 읽을 수 있습니다']},
+{sel:'.listen',k:'듣기',h:'⑤ 이동하면서 듣기',p:'지금 보이는 글을 위에서부터 이어서 읽어 줍니다. 글마다 있는 [🔊 듣기]를 누르면 그 글부터 읽습니다. 영어 글은 한국어 요약과 영어 원문 가운데 고를 수 있습니다. 화면이 꺼지면 멈출 수 있으니 켜 두세요.'},
+{sel:'#status',k:'수집 상태',h:'⑥ 출처와 한계',p:'인물마다 최근 글이 언제인지, 이번 수집이 성공했는지 볼 수 있습니다. 개인의 의견과 발언을 모은 참고 자료이며 투자 권유가 아닙니다. 고객에게 전할 때는 원문과 날짜를 먼저 확인해 주세요.'}
+]}}};
+</script>
+<script src="/tour/tour.js?v=2" defer></script>
+<!-- /sj-tour -->
 <!-- 의견함 --><script id="sjfb-js" src="/feedback/feedback.js?v=4" defer></script>
 <!-- 새로고침 --><script id="sjrf-js" src="/refresh/refresh.js?v=5" defer></script>
 <!-- today visits --><script src="/visits.js?v=2" defer></script>
