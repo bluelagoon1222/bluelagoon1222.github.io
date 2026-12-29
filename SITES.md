@@ -22,7 +22,7 @@
 
 | 사이트 | 위치 | 자동 갱신 | 주소 |
 |---|---|---|---|
-| 💼 사모펀드 수급 CHECK | 별도 저장소 `Samo-Flow-Korea` | 매일 (전일 기준) | https://bluelagoon1222.github.io/Samo-Flow-Korea/ |
+| 💼 사모·외국인·연기금 수급 CHECK | 별도 저장소 `Samo-Flow-Korea` | 매일 (전일 기준) | https://bluelagoon1222.github.io/Samo-Flow-Korea/ |
 | 📉 신용·대차 CHECK | 별도 저장소 `Credit-Loan-Korea` | 평일 19:00 · 07:20 | https://bluelagoon1222.github.io/Credit-Loan-Korea/ |
 | 🕵️ 내부자 매매 CHECK | 별도 저장소 `Insider-Korea` | 매일 | https://bluelagoon1222.github.io/Insider-Korea/ |
 | ♻️ 자사주 CHECK | 별도 저장소 `Buyback-Korea` | 평일 08:30 · 19:30 | https://bluelagoon1222.github.io/Buyback-Korea/ |
