@@ -52,7 +52,8 @@ tr.top3 td.rk{color:var(--orange-ink);font-weight:800}
 .tag.no{background:#F1F2F4;color:#6B7280;border:1px solid #DDE0E5}
 .sym{font-weight:800;color:var(--navy)}
 .nmc{color:var(--sub);font-size:13.5px}
-.note{color:var(--sub);font-size:14px;line-height:1.6;margin:8px 0 0}
+.note{color:var(--sub);font-size:14px;line-height:1.6;margin:8px 0 0;overflow-wrap:anywhere}
+.lead,.card,table.mt td{overflow-wrap:anywhere}
 .crit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .card{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
 .card h3{margin:0 0 8px;color:var(--navy);font-size:18px}
@@ -76,6 +77,7 @@ ol.steps{margin:10px 0 0;padding-left:22px;line-height:1.75;font-size:15px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
 body[data-c="us"] .only-kr,body[data-c="kr"] .only-us{display:none}
 @media (max-width:760px){h1{font-size:25px}.tops,.crit{grid-template-columns:1fr}td{font-size:14px}}
+@media (max-width:480px){.ctry button{flex:1 1 0;min-width:0;padding:6px 10px}.ctry button small{display:none}}
 /* 휴대폰: [? 사용법] 버튼이 제목을 좁히지 않게 다음 줄로 */
 @media (max-width:640px){.hd{flex-wrap:wrap}.hd>div{flex:1 1 calc(100% - 58px);min-width:0}}
 </style>
