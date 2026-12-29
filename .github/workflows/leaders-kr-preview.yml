@@ -7,7 +7,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -16,7 +16,6 @@ jobs:
       - name: Install
         run: |
           pip install -q playwright
-          python -m playwright install --with-deps chromium > /dev/null
           sudo apt-get install -y -qq fonts-noto-cjk fonts-roboto-unhinted > /dev/null
       - name: Strict check
         continue-on-error: true

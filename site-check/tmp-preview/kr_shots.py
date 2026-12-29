@@ -4,7 +4,8 @@ BASE = sys.argv[1]; OUT = sys.argv[2]
 async def main():
     res = {}
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        try: b = await p.chromium.launch(channel="chrome")
+        except Exception: b = await p.chromium.launch()
         for name, vp, mob in (("pc", {"width": 1280, "height": 900}, False), ("m360", {"width": 360, "height": 780}, True)):
             for c in ("kr", "us"):
                 ctx = await b.new_context(viewport=vp, is_mobile=mob, device_scale_factor=1)
