@@ -1,7 +1,7 @@
 # SJ Market Desk 사이트 대장
 
 허브: https://bluelagoon1222.github.io/ · 작업 규칙은 [CLAUDE.md](CLAUDE.md)
-기준일 2026-12-27. 사이트를 추가·이동·연결할 때 이 표를 같이 고칩니다.
+기준일 2026-12-29. 사이트를 추가·이동·연결할 때 이 표를 같이 고칩니다.
 
 ## 1. 허브에 연결된 사이트 (31개: 별도 저장소 22 · 허브 폴더 9)
 
@@ -74,6 +74,7 @@
 | `earnings-us/` | US EARNINGS CHECK (미국 실적발표·컨콜 한국어 요약) | 검수 대기, 운영자 요청 시 허브 연결 |
 | `proposal-maker/` | 고객 제안서 생성 페이지 | 완성 전까지 숨김 |
 | `seminar-desk/` | VIP 세미나 준비 도구 | 숨김(직원용) |
+| `site-check/` | 매일 점검 도구(`check_sites.py`)와 결과 화면. SITES.md 1절 표를 읽어 점검 대상을 정함 | 숨김(운영자용) |
 | `feedback/` | 전 사이트 의견함 (Apps Script 연동, `admin.html`) | 공통 |
 | `refresh/` · `tour/` · `icons/` · `visits.js` · `sw.js` · `manifest.json` · `install.html` | 새로고침·사용법 투어·아이콘·방문 집계·PWA(설치형 웹앱) | 공통 |
 | `common.py` · `.github/actions/` | 수집 공통 함수 · 공통 Actions(setup-py, publish-data-branch, check-fresh) | 공통 |
@@ -108,5 +109,6 @@
 ## 5. 문서 현황
 
 - 작업 규칙: 이 저장소 `CLAUDE.md` 하나 (다른 저장소에는 없음)
+- 새 페이지 기준: `.claude/skills/market-desk-page/` (사용법·today·휴대폰·이동·CI·매일 점검·제안서형 페이지)
 - 구조 메모 `PROJECT_NOTES.md`: Finviz-Korea · ActiveETF-Check
 - `README.md`: 별도 저장소 대부분 (AI-Token-Check · Market-Calendar-Korea 없음)
