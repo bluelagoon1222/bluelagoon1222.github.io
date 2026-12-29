@@ -9,7 +9,8 @@
     --shots 폴더   화면 사진을 남긴다. 점검을 통과해도 사진은 직접 본다
 
 무엇을 보나
-  화면   PC(1280)·휴대폰(390) 너비로 실제로 열어 오류, 멈춘 화면, 가로 넘침, '오늘 N명', '? 사용법'을 본다
+  화면   PC(1280)·휴대폰(360, 갤럭시 기본형) 너비로 실제로 열어 오류, 멈춘 화면, 가로 넘침, '오늘 N명', '? 사용법',
+         허브로 가는 단추, 스크롤할 때 위에 붙는 막대가 화면을 너무 가리는지를 본다
   이동   허브 목록에서 열리는지, 허브의 '? 사용법'이 그 페이지 안내를 여는지, 허브 목록과 SITES.md가 같은지
   갱신   예약된 자동 갱신이 실패했거나 멈췄는지(GitHub Actions)
 방문자 집계 주소는 가짜 값으로 막으므로 점검해도 방문자 수가 늘지 않는다.
@@ -28,8 +29,10 @@ KST = dt.timezone(dt.timedelta(hours=9))
 UA = {"User-Agent": "sj-market-desk-check"}
 # 기준을 만들기 전부터 있던 페이지의 예외. 고치면 여기서 뺀다. 새 페이지는 여기에 넣지 않는다
 KNOWN = {
-    "big-voices": {"guide"},          # 사용법 안내 없음(글 목록 한 화면)
+    "etf-proposal": {"notice"}, "stock-proposal": {"notice"}, "proposal-maker": {"notice"},   # 안내 문구가 첫 화면이 아니라 완성된 제안서 안에 있다
+    "AI-Model-Map": {"notice"}, "seminar-desk": {"notice"},                                   # 투자 정보가 아닌 페이지
 }
+STICKY = 0.35   # 휴대폰에서 스크롤할 때 위에 붙는 막대가 화면 높이의 이만큼을 넘으면 글을 읽기 어렵다(2026-12-29 BIG VOICES가 50%였다)
 
 
 # ---------------------------------------------------------------- 점검할 페이지: SITES.md가 기준
@@ -82,7 +85,8 @@ def serve(root):
                 self.wfile.write(body)
             except (ConnectionError, OSError): pass
 
-    s = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    class S(ThreadingHTTPServer): request_queue_size = 128    # 기본값 5로는 파일을 한꺼번에 받을 때 연결이 거절돼 헛경보가 난다
+    s = S(("127.0.0.1", 0), H)
     s.base = f"http://127.0.0.1:{s.server_port}"
     threading.Thread(target=s.serve_forever, daemon=True).start()
     return s.base
@@ -106,17 +110,30 @@ LOOK = r"""() => {
       let q = e.parentElement, box = false; while (q && q !== document.body) { if (getComputedStyle(q).overflowX !== 'visible') { box = true; break } q = q.parentElement }
       if (!box && getComputedStyle(e).position !== 'fixed') { out.wide.push(e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : '') + ' ' + Math.round(r.right) + 'px'); if (out.wide.length > 2) break }
     }
+    if (!out.wide.length) {                         // 칸은 제자리인데 긴 주소·영문이 삐져나온 경우
+      const tx = document.createTreeWalker(document.body, 4);
+      while (n = tx.nextNode()) {
+        if (!n.textContent.trim() || !vis(n.parentElement)) continue; const g = document.createRange(); g.selectNodeContents(n);
+        if ([...g.getClientRects()].some(r => r.right > W + 1)) { out.wide.push('글자 "' + n.textContent.trim().slice(0, 30) + '"'); break }
+      }
+    }
   }
   const v = document.querySelector('.today-visits'); out.today = !!(v && !v.hidden && vis(v) && /오늘/.test(v.textContent));
   out.guide = [...document.querySelectorAll('#sjt-btn,#bTour')].some(vis);
   out.home = [...document.querySelectorAll('a[href]')].some(a => vis(a) && new URL(a.href, location.href).origin === location.origin && /^\/(index\.html)?$/.test(new URL(a.href).pathname));
   out.pair = [...document.querySelectorAll('a[href*="#/"]')].filter(a => vis(a) && /^#\/[\w-]/.test(new URL(a.href).hash)).length;
-  out.notice = /투자\s*권유/.test(document.body.innerText);
+  const ta = document.createTreeWalker(document.body, 4); let all = '';      // 접힌 칸·다른 탭에 있는 문구도 센다
+  while (n = ta.nextNode()) if (!n.parentElement.closest('script,style,#sjt,#tour')) all += n.textContent;
+  out.notice = /권유|투자\s*자문이\s*아니|보장하지\s*않|투자\s*(판단의?|책임)[^.]{0,20}참고|임직원\s*참고용/.test(all);
   out.view = !!document.querySelector('meta[name=viewport][content*="width=device-width"]');
   return out }"""
+# 스크롤한 뒤 위에 붙어 있는 막대의 아래끝(px). 작은 단추 묶음은 세지 않는다
+BAR = r"""() => { let h = 0; for (const x of [innerWidth * .2, innerWidth / 2]) for (const e of document.elementsFromPoint(x, 2)) for (let p = e; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+  if (!/fixed|sticky/.test(getComputedStyle(p).position)) continue; const r = p.getBoundingClientRect(); if (r.top <= 4 && r.width > innerWidth * .5) h = Math.max(h, r.bottom); break }
+  return scrollY > 40 ? h / innerHeight : 0 }"""
 
 
-async def look(ctx, base, pg, mobile, shots):
+async def look(ctx, base, pg, mobile, shots, strict=False):
     """한 너비로 열어 보고 (문제, 주의)를 돌려준다"""
     bad, note, errs, dead = [], [], [], []
     page = await ctx.new_page()
@@ -127,11 +144,12 @@ async def look(ctx, base, pg, mobile, shots):
         r = await page.goto(base + pg["path"] + "?notour", wait_until="domcontentloaded", timeout=30000)
         if not r or r.status >= 400: return [("open", f"페이지가 열리지 않습니다({r.status if r else '응답 없음'})")], []
         t0 = time.time()
-        while time.time() - t0 < 20:                 # 자료가 그려지고 '오늘 N명'이 뜰 때까지 최대 20초
+        while time.time() - t0 < 20:                 # 자료가 그려지고 '오늘 N명'과 허브 단추가 뜰 때까지 최대 20초
             await page.wait_for_timeout(500)
             try: m = await page.evaluate(LOOK)
             except Exception: continue               # 화면이 다시 열리는 중
-            if not m["load"] and (m["today"] or time.time() - t0 > 8) and time.time() - t0 > 2.5: break
+            ready = m["today"] and (m["home"] or pg["level"] == "home")   # 둘 다 공용 스크립트가 늦게 그린다. 느린 날 헛경보를 내지 않게 기다린다
+            if not m["load"] and (ready or time.time() - t0 > 12) and time.time() - t0 > 2.5: break
     except Exception as e:
         return [("open", "페이지를 여는 중 멈췄습니다: " + str(e).split("\n")[0][:90])], []
     finally:
@@ -139,6 +157,12 @@ async def look(ctx, base, pg, mobile, shots):
             try: await page.screenshot(path=str(Path(shots) / f"{pg['id']}-{'mobile' if mobile else 'pc'}.png"))
             except Exception: pass
         if not m: await page.close()
+    if mobile:
+        try:
+            await page.evaluate("scrollTo(0, 1200)"); await page.wait_for_timeout(400)
+            b = await page.evaluate(BAR)
+            if b > STICKY: bad.append(("sticky", f"스크롤하면 위에 붙는 막대가 화면의 {b * 100:.0f}%를 가립니다"))
+        except Exception: pass
     if errs: bad.append(("js", "화면 오류: " + errs[0] + (f" 외 {len(errs) - 1}건" if len(errs) > 1 else "")))
     if m.get("text", 0) < 60: bad.append(("blank", "빈 화면입니다"))
     if m.get("load"): bad.append(("load", f"20초가 지나도 '{m['load'][:30]}'에 멈춰 있습니다"))
@@ -148,8 +172,8 @@ async def look(ctx, base, pg, mobile, shots):
     if not m.get("today"): bad.append(("today", "'오늘 N명'이 보이지 않습니다"))
     if pg["level"] != "hidden" and not m.get("guide"): bad.append(("guide", "'? 사용법' 버튼이 없습니다"))
     if pg["level"] != "home":
-        if not m.get("home"): note.append(("home", "단독으로 열면 허브로 가는 단추가 없습니다"))
-        if not m.get("pair"): note.append(("pair", "'같이 볼 페이지' 링크가 없습니다"))
+        if not m.get("home"): bad.append(("home", "단독으로 열면 허브로 가는 단추가 없습니다"))
+        if strict and not m.get("pair"): note.append(("pair", "'같이 볼 페이지' 링크가 없습니다"))
         if not m.get("notice"): note.append(("notice", "투자 권유가 아니라는 안내가 보이지 않습니다"))
     if dead: note.append(("dead", "받지 못한 파일: " + dead[0] + (f" 외 {len(dead) - 1}개" if len(dead) > 1 else "")))
     await page.close()
@@ -184,7 +208,7 @@ async def in_hub(ctx, base, pg):
         await page.close()
 
 
-async def screens(pages, base, shots, workers, data=None):
+async def screens(pages, base, shots, workers, data=None, strict=False):
     from playwright.async_api import async_playwright
     res = {p["id"]: dict(id=p["id"], name=p["name"], url=LIVE + (("/#/" + p["id"]) if p["level"] == "hub" else p["path"]), level=p["level"], when=p["when"], pc=[], mobile=[], hub=[], notes=[]) for p in pages}
     listed = []
@@ -193,7 +217,7 @@ async def screens(pages, base, shots, workers, data=None):
         except Exception: br = await pw.chromium.launch()
 
         async def ctx_of(mobile):
-            c = await br.new_context(locale="ko-KR", timezone_id="Asia/Seoul", **(dict(viewport=dict(width=390, height=844), device_scale_factor=2, is_mobile=True, has_touch=True, user_agent="Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36") if mobile else dict(viewport=dict(width=1280, height=800))))
+            c = await br.new_context(locale="ko-KR", timezone_id="Asia/Seoul", **(dict(viewport=dict(width=360, height=780), device_scale_factor=2, is_mobile=True, has_touch=True, user_agent="Mozilla/5.0 (Linux; Android 14; SM-S921N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36") if mobile else dict(viewport=dict(width=1280, height=800))))
             async def fake(route): await route.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body='{"value":1}')
             await c.route("**/countapi.mileshilliard.com/**", fake)
             async def own(route):
@@ -212,10 +236,10 @@ async def screens(pages, base, shots, workers, data=None):
             o = res[p["id"]]
             for mobile in (False, True):
                 c = await ctx_of(mobile)
-                b, n = await twice(lambda: look(c, base, p, mobile, shots))
+                b, n = await twice(lambda: look(c, base, p, mobile, shots, strict))
                 await c.close()
                 o["mobile" if mobile else "pc"] = [x for x in b if x[0] not in KNOWN.get(p["id"], ())]
-                o["notes"] += [x for x in n if x not in o["notes"]]
+                o["notes"] += [x for x in n if x not in o["notes"] and x[0] not in KNOWN.get(p["id"], ())]
             if p["level"] == "hub":
                 c = await ctx_of(False)
                 o["hub"] = [x for x in await twice(lambda: in_hub(c, base, p)) if x[0] not in KNOWN.get(p["id"], ())]
@@ -366,7 +390,7 @@ def main():
         pages = [known.get(w.lower()) or dict(id=w, name=w, path=f"/{w}/", level="new", when="", repo=HUB_REPO) for w in want]
     if a.shots: Path(a.shots).mkdir(parents=True, exist_ok=True)
     base = serve(root) if a.local else LIVE
-    res, listed = ({}, []) if a.no_screens else asyncio.run(screens(pages, base, a.shots, a.workers, a.data))
+    res, listed = ({}, []) if a.no_screens else asyncio.run(screens(pages, base, a.shots, a.workers, a.data, a.strict))
     extra = []
     if listed and not a.only:
         doc, hub = {p["id"] for p in pages if p["level"] == "hub"}, set(listed)
