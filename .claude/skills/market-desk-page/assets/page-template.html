@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 새 페이지 틀. {{ }} 를 모두 채우고, 필요 없는 구역은 지운다. 제목은 '이름 · SJ Market Desk' 꼴을 지킨다(의견함이 앞부분을 페이지 이름으로 쓴다) -->
+<title>{{페이지 이름}} · SJ Market Desk</title>
+<script>if(window.top!==window)document.documentElement.classList.add('in-hub')</script>
+<style>
+/* 미래에셋 CI: 네이비 #043B72, 오렌지 #F58220. 글꼴은 시스템 기본(외부 글꼴·CDN은 사내망에서 막힌다) */
+:root{--navy:#043B72;--navy2:#0B4F92;--or:#F58220;--orInk:#A3460B;--or2:#FDE7D3;--ink:#1B2430;--sub:#5B6670;--line:#DDE2E8;--soft:#EEF2F7;--bg:#F4F6F9;--up:#D6202A;--dn:#1D5FD1;--ok:#1E7B4B;--bad:#C62828;
+  --font:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",dotum,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+/* overflow-wrap:anywhere → 긴 인터넷 주소가 휴대폰 화면을 옆으로 밀지 않게 */
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+a{color:var(--navy2)}
+.cw{max-width:1280px;margin:0 auto;padding:0 16px}
+header.top{background:var(--navy);color:#fff;padding:22px 0 18px;border-bottom:4px solid var(--or)}
+.hd{display:flex;gap:14px;align-items:flex-start}
+.hd .tx{min-width:0}
+.home{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.14);text-decoration:none;font-size:21px}
+.home:hover{background:rgba(255,255,255,.26)}
+.in-hub .home{display:none}
+h1{margin:0;font-size:30px;font-weight:800;line-height:1.3}
+h1 .en{font-size:16px;font-weight:700;color:var(--or);margin-left:8px;display:inline-block}
+header p{margin:5px 0 0;color:#C9D6EA}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:9px;font-size:14px;color:#C9D6EA}
+.meta b{color:#fff}
+main{padding:14px 0 30px}
+h2{font-size:21px;color:var(--navy);margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--navy)}
+h2 small{display:inline-block;font-size:14px;color:var(--sub);font-weight:400;margin-left:8px}
+.lead{margin:12px 0;padding:12px 16px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--or);border-radius:8px;line-height:1.7}
+.lead b{color:var(--navy)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{min-width:0;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.card .n{font-size:28px;font-weight:800;color:var(--navy);line-height:1.3}
+.card .t{font-size:14px;color:var(--sub)}
+/* 넓은 표는 이 칸 안에서만 옆으로 민다. 페이지가 옆으로 밀리면 안 된다 */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-size:15px}
+th{background:var(--soft);color:var(--navy);font-size:13.5px;font-weight:800}
+th.l,td.l{text-align:left}
+td.w{white-space:normal;min-width:200px;text-align:left}
+.up{color:var(--up)}.dn{color:var(--dn)}.na{color:#6B7280}
+.note{color:var(--sub);font-size:14px;margin:8px 0 0}
+.warn{margin:12px 0;padding:10px 14px;border-radius:8px;background:#FFF6EF;border:1px solid #F7C9A8;color:var(--orInk)}
+button,.btn{font:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--or);border-color:var(--or);color:#fff}
+.pair{display:flex;flex-wrap:wrap;gap:8px}
+footer{border-top:1px solid var(--line);padding:16px 0 28px;color:var(--sub);font-size:14px}
+@media (max-width:640px){
+  .hd{flex-wrap:wrap}
+  .hd .tx{flex:1 1 calc(100% - 58px)}      /* 🏠 옆에 제목, [? 사용법]은 다음 줄로 */
+  .in-hub .hd .tx{flex-basis:100%}
+  h1{font-size:24px}
+  h2{font-size:19px}
+  h2 small{display:block;margin-left:0}
+  th,td{padding:8px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="cw hd">
+  <a class="home" href="https://bluelagoon1222.github.io/" target="_top" title="SJ Market Desk 홈" aria-label="SJ Market Desk 홈">🏠</a>
+  <div class="tx">
+    <h1>{{페이지 이름}}<span class="en">{{영문 이름, 없으면 지움}}</span></h1>
+    <p>{{무엇을 언제 보는 페이지인지 한 줄}}</p>
+    <div class="meta" id="meta">불러오는 중…</div>
+  </div>
+</div></header>
+
+<main class="cw">
+  <div id="app"></div>
+  <h2>같이 볼 페이지</h2>
+  <!-- 허브 목록의 pair와 같은 페이지로. target="_top"이라야 허브 안에서도 화면 전체가 바뀐다 -->
+  <nav class="pair" aria-label="같이 볼 페이지">
+    <a class="btn" href="https://bluelagoon1222.github.io/#/{{폴더 이름 1}}" target="_top">{{페이지 이름 1}}</a>
+    <a class="btn" href="https://bluelagoon1222.github.io/#/{{폴더 이름 2}}" target="_top">{{페이지 이름 2}}</a>
+    <a class="btn" href="https://bluelagoon1222.github.io/" target="_top">전체 목록</a>
+  </nav>
+</main>
+
+<footer><div class="cw">자료: {{출처}} · {{갱신 주기}} 자동 갱신<br>공시·공개 데이터를 정리한 참고자료이며 투자 권유가 아닙니다.</div></footer>
+
+<script>
+const DATA_URL="https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/{{폴더 이름}}-data/data.json";
+const STALE_DAYS=4;                       // 마지막 갱신이 이보다 오래되면 알린다(주말·휴일 감안)
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct=(x,d=1)=>x==null?'<span class="na">–</span>':`<span class="${x>0?"up":x<0?"dn":""}">${x>0?"+":""}${(x*100).toFixed(d)}%</span>`;
+
+async function getData(){                 // 15초 안에 못 받으면 한 번 더
+  for(let i=0;;i++){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+    try{const r=await fetch(DATA_URL+"?t="+Date.now(),{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}
+    catch(e){if(i)throw e}finally{clearTimeout(t)}
+  }
+}
+/* 결론을 맨 위에 둔다(두괄식). 그다음이 숫자 카드, 표 순서 */
+function render(d){
+  const old=Math.floor((Date.now()-Date.parse(d.updated.replace(" ","T")+":00+09:00"))/864e5);
+  $("#meta").innerHTML=`<span>기준일 <b>${esc(d.as_of)}</b></span><span>갱신 <b>${esc(d.updated)}</b></span>`;
+  $("#app").innerHTML=(old>=STALE_DAYS?`<div class="warn">마지막 갱신이 ${old}일 전입니다. 아래 값은 그때 기준입니다.</div>`:"")+
+    `<div class="lead" id="lead"><b>결론</b>: ${esc(d.summary)}</div>
+    <div class="cards" id="cards">${d.cards.map(x=>`<div class="card"><div class="t">${esc(x.t)}</div><div class="n">${esc(x.v)}</div><div class="t">${esc(x.s)}</div></div>`).join("")}</div>
+    <h2>{{표 제목}} <small>{{표를 읽는 법 한 줄}}</small></h2>
+    <div class="scroll" id="tbl"><table><thead><tr><th class="l">이름</th><th>값</th><th>변화</th></tr></thead><tbody>
+    ${d.rows.map(r=>`<tr><td class="l">${esc(r.name)}</td><td>${esc(r.value)}</td><td>${pct(r.chg)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+async function start(){
+  try{render(await getData())}
+  catch(e){                               // 빈 화면을 만들지 않는다
+    $("#meta").textContent="자료를 받지 못했습니다";
+    $("#app").innerHTML='<div class="warn">자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.<br><button type="button" class="btn" id="again" style="margin-top:10px">다시 불러오기</button></div>';
+    $("#again").onclick=()=>{$("#meta").textContent="불러오는 중…";$("#app").innerHTML="";start()};
+  }
+}
+start();
+</script>
+
+<!-- sj-tour: 사용법 안내 (공용 /tour/tour.js) -->
+<script>
+window.SJ_TOUR={key:'{{폴더 이름}}',btn:'header.top .hd',btnStyle:'margin-left:auto;align-self:flex-end;flex:none',
+pages:{
+main:{label:'{{짧은 이름}}',steps:[
+{sel:'#lead',k:'결론',h:'① 한눈에 보는 결론',p:'{{무엇을 말하는지, 언제 기준인지}}'},
+{sel:'#cards',k:'{{구역}}',h:'② {{구역 이름}}',p:'{{숫자를 읽는 법. 높으면/낮으면 무슨 뜻인지}}'},
+{sel:'#tbl',k:'{{구역}}',h:'③ {{표 이름}} 보는 법',p:'{{열의 뜻과 누르면 무엇이 되는지}}'}
+]}}};
+</script>
+<script src="/tour/tour.js?v=7" defer></script>
+<!-- /sj-tour -->
+<!-- 의견함 --><script id="sjfb-js" src="/feedback/feedback.js?v=4" defer></script>
+<!-- 새로고침 --><script id="sjrf-js" src="/refresh/refresh.js?v=5" defer></script>
+<!-- today visits --><script src="/visits.js?v=2" defer></script>
+</body>
+</html>
