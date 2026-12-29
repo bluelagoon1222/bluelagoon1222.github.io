@@ -12,18 +12,22 @@ async def main():
                 pg.on("pageerror", lambda e: errs.append(str(e)))
                 await pg.goto(f"{BASE}/leaders-us/" + ("?c=kr" if c == "kr" else ""), wait_until="networkidle")
                 await pg.wait_for_timeout(2500)
+                info0 = await pg.evaluate("() => !!document.querySelector('#sjt .sjt-blk')")
+                await pg.keyboard.press("Escape"); await pg.wait_for_timeout(400)
+                await pg.evaluate("() => { const t=document.querySelector('#sjt'); if (t && t.querySelector('.sjt-blk')) t.style.display='none'; }")
                 info = await pg.evaluate("""() => ({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
                   title: document.title, meta: document.querySelector('#meta').innerText, lead: (document.querySelector('#app > .lead')||{}).innerText,
                   rows: document.querySelectorAll('#secT tbody tr').length, leaders: document.querySelectorAll('#detail tbody tr').length,
                   sel: [...document.querySelectorAll('.ctry button')].map(b=>b.getAttribute('aria-selected')), body: document.body.dataset.c,
                   tourBtn: !!document.querySelector('#sjt-btn'), today: (document.querySelector('#sjv')||{}).innerText||''})""")
-                info["errors"] = errs
+                info["errors"] = errs; info["tour_auto"] = info0
                 await pg.screenshot(path=f"{OUT}/{name}-{c}.png", full_page=True)
                 if c == "us":   # toggle to kr by click
                     await pg.click(".ctry button[data-c=kr]"); await pg.wait_for_timeout(2500)
                     info["after_click"] = await pg.evaluate("() => ({url: location.search, body: document.body.dataset.c, lead: (document.querySelector('#app > .lead')||{}).innerText, title: document.title})")
                 # tour
                 try:
+                    await pg.evaluate("() => { const t=document.querySelector('#sjt'); if (t) t.style.display=''; }")
                     await pg.click("#sjt-btn", timeout=3000); await pg.wait_for_timeout(800)
                     await pg.screenshot(path=f"{OUT}/{name}-{c}-tour.png")
                     info["tour_text"] = await pg.evaluate("() => (document.querySelector('.sjt-pop, [class*=sjt]')||{}).innerText || ''")

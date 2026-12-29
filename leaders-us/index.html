@@ -72,6 +72,8 @@ ol.steps{margin:10px 0 0;padding-left:22px;line-height:1.75;font-size:15px}
 .ctry button[aria-selected="true"]{background:#fff;color:var(--navy);border-color:#fff}
 .ctry button[aria-selected="true"] small{color:var(--sub)}
 .cmp td{white-space:normal}
+.pair{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
 body[data-c="us"] .only-kr,body[data-c="kr"] .only-us{display:none}
 @media (max-width:760px){h1{font-size:25px}.tops,.crit{grid-template-columns:1fr}td{font-size:14px}}
 /* 휴대폰: [? 사용법] 버튼이 제목을 좁히지 않게 다음 줄로 */
@@ -94,6 +96,12 @@ body[data-c="us"] .only-kr,body[data-c="kr"] .only-us{display:none}
 
 <main class="cw">
   <div id="app"></div>
+  <h2>같이 볼 페이지</h2>
+  <nav class="pair" aria-label="같이 볼 페이지">
+    <a class="btn" href="https://bluelagoon1222.github.io/#/theme-thermometer-us" target="_top">US Theme Thermometer</a>
+    <a class="btn" href="https://bluelagoon1222.github.io/#/Finviz-Korea" target="_top">한국 히트맵</a>
+    <a class="btn" href="https://bluelagoon1222.github.io/" target="_top">전체 목록</a>
+  </nav>
 
   <h2 id="method">주도주 순위 산정 방법 <small>현재 계산 코드를 그대로 옮긴 설명 · 점수는 이 사이트 자체 계산식이며 공식 지수가 아닙니다 · <span class="only-us">미국</span><span class="only-kr">한국</span> 기준</small></h2>
   <div id="m-us" class="only-us">

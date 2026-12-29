@@ -20,7 +20,7 @@ jobs:
           sudo apt-get install -y -qq fonts-noto-cjk fonts-roboto-unhinted > /dev/null
       - name: Strict check
         continue-on-error: true
-        run: python -u site-check/check_sites.py --local . --only leaders-us --strict --shots shots 2>&1 | tee shots/check.txt || true
+        run: python -u site-check/check_sites.py --local . --only leaders-us --strict --shots shots 2>&1 > check.txt 2>&1 || true; mkdir -p shots; mv check.txt shots/
       - name: KR shots
         continue-on-error: true
         run: |
