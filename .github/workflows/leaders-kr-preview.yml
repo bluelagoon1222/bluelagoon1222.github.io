@@ -19,13 +19,12 @@ jobs:
           sudo apt-get install -y -qq fonts-noto-cjk fonts-roboto-unhinted > /dev/null
       - name: Strict check
         continue-on-error: true
-        run: python -u site-check/check_sites.py --local . --only leaders-us --strict --shots shots 2>&1 > check.txt 2>&1 || true; mkdir -p shots; mv check.txt shots/
+        run: python -u site-check/check_sites.py --only hub,leaders-us --strict --no-jobs --shots shots 2>&1 > check.txt 2>&1 || true; mkdir -p shots; mv check.txt shots/
       - name: KR shots
         continue-on-error: true
         run: |
           mkdir -p shots
-          (python3 -m http.server 8765 > /dev/null 2>&1 &) ; sleep 2
-          python -u site-check/tmp-preview/kr_shots.py http://localhost:8765 shots
+          python -u site-check/tmp-preview/kr_shots.py https://bluelagoon1222.github.io shots
       - name: Save shots
         run: |
           mkdir -p shots && cd shots
