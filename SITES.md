@@ -76,7 +76,7 @@
 | `seminar-desk/` | VIP 세미나 준비 도구 | 숨김(직원용) |
 | `site-check/` | 매일 점검 도구(`check_sites.py`)와 결과 화면. SITES.md 1절 표를 읽어 점검 대상을 정함 | 숨김(운영자용) |
 | `feedback/` | 전 사이트 의견함 (Apps Script 연동, `admin.html`) | 공통 |
-| `refresh/` · `tour/` · `icons/` · `visits.js` · `sw.js` · `manifest.json` · `install.html` | 새로고침·사용법 투어·아이콘·방문 집계·PWA(설치형 웹앱) | 공통 |
+| `refresh/` · `tour/` · `icons/` · `visits.js` · `sw.js` · `manifest.json` · `install.html` | 새로고침·허브로 가는 🏠 단추·사용법 투어·아이콘·방문 집계·PWA(설치형 웹앱) | 공통 |
 | `common.py` · `.github/actions/` | 수집 공통 함수 · 공통 Actions(setup-py, publish-data-branch, check-fresh) | 공통 |
 
 ## 3. 허브에 넣지 않는 저장소
