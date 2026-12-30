@@ -76,6 +76,10 @@ ol.steps{margin:10px 0 0;padding-left:22px;line-height:1.75;font-size:15px}
 #ctry button small{display:block;font-size:13.5px;font-weight:700;opacity:.8}
 #ctry button[aria-pressed="true"]{background:var(--navy);color:#fff}
 #ctry button:hover:not([aria-pressed="true"]){background:var(--hover)}
+#ctry .cn{display:inline-flex;align-items:center;gap:8px}
+.flag{height:.95em;width:auto;vertical-align:-.1em;border:1px solid #D0D5DD;border-radius:3px;box-sizing:content-box;flex:none}
+#ctry .flag{height:24px}
+h2 .flag{margin-right:8px;height:.9em}
 .cmp td{white-space:normal}
 .pair{display:flex;flex-wrap:wrap;gap:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
@@ -100,7 +104,7 @@ body[data-c="us"] .only-kr,body[data-c="kr"] .only-us{display:none}
   <div class="viewbox">
     <span class="lb">나라 고르기</span>
     <div id="ctry" role="group" aria-label="나라 고르기">
-      <button type="button" data-c="us" aria-pressed="true">미국<small>S&amp;P 500</small></button><button type="button" data-c="kr" aria-pressed="false">한국<small>코스피200·코스닥150</small></button>
+      <button type="button" data-c="us" aria-pressed="true"><span class="cn"><img class="flag" src="/icons/flags/us.svg" alt="">미국</span><small>S&amp;P 500</small></button><button type="button" data-c="kr" aria-pressed="false"><span class="cn"><img class="flag" src="/icons/flags/kr.svg" alt="">한국</span><small>코스피200·코스닥150</small></button>
     </div>
   </div>
   <div id="app"></div>
@@ -187,7 +191,7 @@ body[data-c="us"] .only-kr,body[data-c="kr"] .only-us{display:none}
   <b>② 종목</b>: 각 섹터 안에서 <b>52주 고가 -15% 이내</b>이면서 <b>종가 &gt; 50일선 &gt; 200일선</b>인 종목을 <b>RS(Relative Strength, 상대강도) 점수</b>가 높은 순으로 최대 10개 보여줍니다. 시가총액·거래량은 순위에 쓰지 않습니다.</div>
 
   <h3 class="mh">미국과 다른 점</h3>
-  <div class="scroll"><table class="mt cmp"><thead><tr><th class="l">항목</th><th class="l">미국</th><th class="l">한국</th></tr></thead><tbody>
+  <div class="scroll"><table class="mt cmp"><thead><tr><th class="l">항목</th><th class="l"><img class="flag" src="/icons/flags/us.svg" alt=""> 미국</th><th class="l"><img class="flag" src="/icons/flags/kr.svg" alt=""> 한국</th></tr></thead><tbody>
     <tr><td class="l">대상</td><td class="l">S&amp;P 500 약 500종목</td><td class="l">코스피200 + 코스닥150 약 350종목 (한국 히트맵 목록)</td></tr>
     <tr><td class="l">섹터 분류</td><td class="l">GICS(국제산업분류) 11개</td><td class="l">한국 히트맵 섹터 (반도체, 제약·바이오, 2차전지, 조선·기계 등)</td></tr>
     <tr><td class="l">상대강도(A)에 쓰는 섹터 값</td><td class="l">섹터 ETF(상장지수펀드) 시세</td><td class="l">섹터마다 맞는 ETF가 없어 <b>구성종목으로 직접 계산한 섹터지수</b></td></tr>
@@ -275,6 +279,7 @@ body[data-c="us"] .only-kr,body[data-c="kr"] .only-us{display:none}
 
 <script>
 const RAW = "https://raw.githubusercontent.com/bluelagoon1222/bluelagoon1222.github.io/";
+const FLAG = c => `<img class="flag" src="/icons/flags/${c}.svg" alt="">`;
 const CFG = {
   us: {url: RAW+"leaders-us-data/data.json", label:"미국", day:"미국 종가", bench:"S&P 500(SPY)", uni:"S&amp;P 500 전체",
        idx:"ETF", cur:"$", title:"미국·한국 주도섹터 CHECK"},
@@ -325,7 +330,7 @@ function render(){
   const tag = x => C==="kr" ? `${x.n}종목` : esc(x.etf);
   let h = "";
   if (D.warning) h += `<div class="warn">${esc(D.warning)}</div>`;
-  h += `<h2>${K.label} 주도섹터 TOP 3 <small>카드를 누르면 아래에 주도주가 나옵니다</small></h2>
+  h += `<h2>${FLAG(C)}${K.label} 주도섹터 TOP 3 <small>카드를 누르면 아래에 주도주가 나옵니다</small></h2>
   <div class="lead"><b>결론</b>: 상위 3개 섹터는 ${top.map(x=>`<b>${esc(x.ko)}</b>(${tag(x)})`).join(", ")}입니다.
   ${K.uni}에서 조건을 모두 통과한 주도주는 <b>${D.counts.leaders}</b>개, 기준일 52주 신고가 종목은 <b>${D.counts.new_highs}</b>개입니다.</div>
   <div class="tops">${top.map(x=>`<div class="tcard" data-sec="${esc(x.sector)}">
