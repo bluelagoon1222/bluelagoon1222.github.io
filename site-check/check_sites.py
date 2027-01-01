@@ -306,12 +306,14 @@ def cron_times(cron, start, end):
 
 
 def last_due(crons, now):
-    """지금까지 끝났어야 할 가장 최근 갱신의 첫 예정 시각. 6시간 안에 이어지는 예정은 예비 실행으로 보고 한 묶음으로 센다"""
+    """지금까지 끝났어야 할 가장 최근 갱신의 첫 예정 시각. 6시간 안에 이어지는 예정은 예비 실행으로 보고 한 묶음으로 센다.
+    묶음의 마지막 예비 실행에서 GRACE가 지나야 '안 돌았다'고 본다. 첫 예정부터 세면 예비 실행이 아직 남았는데도 경보가 난다
+    (2026-12-31·2027-01-01: 제안서 17:30 예정분이 8시간 20분쯤 늦게 돌아, 점검이 2~4분 먼저 돌며 헛경보)"""
     groups = []
     for t in sorted({t for c in crons for t in cron_times(c, now - dt.timedelta(days=9), now)}):
         if groups and t - groups[-1][-1] <= dt.timedelta(hours=6) and t - groups[-1][0] <= dt.timedelta(hours=12): groups[-1].append(t)
         else: groups.append([t])
-    g = [x[0] for x in groups if x[0] <= now - GRACE]
+    g = [x[0] for x in groups if x[-1] <= now - GRACE]
     return g[-1] if g else None
 
 
