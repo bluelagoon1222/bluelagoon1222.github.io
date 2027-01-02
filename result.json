@@ -1,0 +1,759 @@
+{
+ "checked": "2027-01-03 01:57",
+ "problems": 0,
+ "extra": [],
+ "jobs": [
+  {
+   "repo": "bluelagoon1222.github.io",
+   "name": "BIG VOICES CHECK",
+   "job": "Update BIG VOICES CHECK",
+   "ok": true,
+   "last": "2027-01-02 23:06",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/bluelagoon1222.github.io/actions/workflows/big-voices.yml"
+  },
+  {
+   "repo": "bluelagoon1222.github.io",
+   "name": "적립식 투자 플래너",
+   "job": "Update DCA planner data",
+   "ok": true,
+   "last": "2027-01-02 11:57",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/bluelagoon1222.github.io/actions/workflows/dca-planner.yml"
+  },
+  {
+   "repo": "bluelagoon1222.github.io",
+   "name": "US EARNINGS CHECK",
+   "job": "Update US EARNINGS CHECK",
+   "ok": true,
+   "last": "2027-01-03 00:35",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/bluelagoon1222.github.io/actions/workflows/earnings-us.yml"
+  },
+  {
+   "repo": "bluelagoon1222.github.io",
+   "name": "연금 ETF 포트폴리오 제안서",
+   "job": "Update ETF proposal data",
+   "ok": true,
+   "last": "2027-01-02 06:18",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/bluelagoon1222.github.io/actions/workflows/etf-proposal.yml"
+  },
+  {
+   "repo": "bluelagoon1222.github.io",
+   "name": "미국주식 AFTER, 데이마켓 가격 CHECK",
+   "job": "Update US MAP",
+   "ok": true,
+   "last": "2027-01-02 21:13",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/bluelagoon1222.github.io/actions/workflows/finviz-us.yml"
+  },
+  {
+   "repo": "bluelagoon1222.github.io",
+   "name": "공모주 CHECK",
+   "job": "Update IPO CHECK",
+   "ok": true,
+   "last": "2027-01-02 04:23",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/bluelagoon1222.github.io/actions/workflows/ipo-korea.yml"
+  },
+  {
+   "repo": "bluelagoon1222.github.io",
+   "name": "Update LEADERS CHECK Korea",
+   "job": "Update LEADERS CHECK Korea",
+   "ok": true,
+   "last": "2027-01-02 06:43",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/bluelagoon1222.github.io/actions/workflows/leaders-kr.yml"
+  },
+  {
+   "repo": "bluelagoon1222.github.io",
+   "name": "미국·한국 주도섹터 CHECK",
+   "job": "Update US LEADERS CHECK",
+   "ok": true,
+   "last": "2027-01-02 20:33",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/bluelagoon1222.github.io/actions/workflows/leaders-us.yml"
+  },
+  {
+   "repo": "bluelagoon1222.github.io",
+   "name": "미국 meme 주식정보 check",
+   "job": "Update MEME US",
+   "ok": true,
+   "last": "2027-01-02 21:41",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/bluelagoon1222.github.io/actions/workflows/meme-us.yml"
+  },
+  {
+   "repo": "bluelagoon1222.github.io",
+   "name": "Daily site check",
+   "job": "Daily site check",
+   "ok": true,
+   "last": "2027-01-03 00:31",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/bluelagoon1222.github.io/actions/workflows/site-check.yml"
+  },
+  {
+   "repo": "bluelagoon1222.github.io",
+   "name": "세금까지 보는 주식·ETF 제안서",
+   "job": "Update stock proposal data",
+   "ok": true,
+   "last": "2027-01-02 12:42",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/bluelagoon1222.github.io/actions/workflows/stock-proposal.yml"
+  },
+  {
+   "repo": "bluelagoon1222.github.io",
+   "name": "US Theme Thermometer",
+   "job": "Update US Theme Thermometer",
+   "ok": true,
+   "last": "2027-01-02 21:40",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/bluelagoon1222.github.io/actions/workflows/theme-thermometer-us.yml"
+  },
+  {
+   "repo": "bluelagoon1222.github.io",
+   "name": "US Theme Thermometer weekly check",
+   "job": "US Theme Thermometer weekly check",
+   "ok": true,
+   "last": "2026-12-27 15:29",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/bluelagoon1222.github.io/actions/workflows/theme-thermometer-weekly-check.yml"
+  },
+  {
+   "repo": "Market-Brief-Korea",
+   "name": "미래에셋 텔레그램 시황 CHECK",
+   "job": "Telegram Feed",
+   "ok": true,
+   "last": "2027-01-02 22:24",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/Market-Brief-Korea/actions/workflows/brief.yml"
+  },
+  {
+   "repo": "Fred-Macro-Desk",
+   "name": "MACRO CHART CHECK",
+   "job": "update-macro-data",
+   "ok": true,
+   "last": "2027-01-02 11:33",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/Fred-Macro-Desk/actions/workflows/update.yml"
+  },
+  {
+   "repo": "Finviz-Korea",
+   "name": "한국 히트맵",
+   "job": "Update KOREA MAP",
+   "ok": true,
+   "last": "2027-01-02 00:26",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/Finviz-Korea/actions/workflows/update-map.yml"
+  },
+  {
+   "repo": "FearGreed-Korea",
+   "name": "공포·탐욕 CHECK",
+   "job": "Update Fear & Greed data",
+   "ok": true,
+   "last": "2027-01-02 11:46",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/FearGreed-Korea/actions/workflows/update.yml"
+  },
+  {
+   "repo": "Market-Calendar-Korea",
+   "name": "MARKET CALENDAR CHECK",
+   "job": "update-calendar",
+   "ok": true,
+   "last": "2027-01-02 02:27",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/Market-Calendar-Korea/actions/workflows/update.yml"
+  },
+  {
+   "repo": "Samo-Flow-Korea",
+   "name": "사모·외국인·연기금 수급 CHECK",
+   "job": "update-samo-flow",
+   "ok": true,
+   "last": "2027-01-02 02:37",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/Samo-Flow-Korea/actions/workflows/update.yml"
+  },
+  {
+   "repo": "Credit-Loan-Korea",
+   "name": "신용·대차 CHECK",
+   "job": "update-credit-loan",
+   "ok": true,
+   "last": "2027-01-02 02:59",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/Credit-Loan-Korea/actions/workflows/update.yml"
+  },
+  {
+   "repo": "Insider-Korea",
+   "name": "내부자 매매 CHECK",
+   "job": "collect insider trades",
+   "ok": true,
+   "last": "2027-01-02 21:11",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/Insider-Korea/actions/workflows/update.yml"
+  },
+  {
+   "repo": "Buyback-Korea",
+   "name": "자사주 CHECK",
+   "job": "Update Buyback Data",
+   "ok": true,
+   "last": "2027-01-02 06:49",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/Buyback-Korea/actions/workflows/update.yml"
+  },
+  {
+   "repo": "Index-Rebalance-Korea",
+   "name": "지수 정기변경 CHECK",
+   "job": "Update Rebalance Data",
+   "ok": true,
+   "last": "2027-01-02 02:45",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/Index-Rebalance-Korea/actions/workflows/update.yml"
+  },
+  {
+   "repo": "Guru-Check-US",
+   "name": "GURU 포트폴리오",
+   "job": "Update guru data",
+   "ok": true,
+   "last": "2027-01-02 11:07",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/Guru-Check-US/actions/workflows/update.yml"
+  },
+  {
+   "repo": "US-Active-ETF",
+   "name": "US ACTIVE ETF",
+   "job": "Update ETF data",
+   "ok": true,
+   "last": "2027-01-02 11:05",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/US-Active-ETF/actions/workflows/update.yml"
+  },
+  {
+   "repo": "Short-Squeeze-US",
+   "name": "SHORT SQUEEZE US",
+   "job": "Update squeeze data",
+   "ok": true,
+   "last": "2027-01-02 12:37",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/Short-Squeeze-US/actions/workflows/update.yml"
+  },
+  {
+   "repo": "Reddit-Issue-Korea",
+   "name": "REDDIT ISSUE KOREA",
+   "job": "Update Reddit issues",
+   "ok": true,
+   "last": "2027-01-02 19:11",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/Reddit-Issue-Korea/actions/workflows/update.yml"
+  },
+  {
+   "repo": "AI-Backlog-Radar",
+   "name": "AI 백로그 레이더",
+   "job": "Update backlog data",
+   "ok": true,
+   "last": "2027-01-02 11:06",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/AI-Backlog-Radar/actions/workflows/update.yml"
+  },
+  {
+   "repo": "AI-Token-Check",
+   "name": "AI TOKEN CHECK",
+   "job": "daily-update",
+   "ok": true,
+   "last": "2027-01-02 11:31",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/AI-Token-Check/actions/workflows/daily.yml"
+  },
+  {
+   "repo": "AI-Model-Map",
+   "name": "AI MODEL MAP",
+   "job": "Update model data",
+   "ok": true,
+   "last": "2027-01-02 10:48",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/AI-Model-Map/actions/workflows/update.yml"
+  },
+  {
+   "repo": "Memory-Price-Desk",
+   "name": "MEMORY PRICE CHECK (update-memory-prices)",
+   "job": "update-memory-prices",
+   "ok": true,
+   "last": "2027-01-02 11:33",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/Memory-Price-Desk/actions/workflows/update.yml"
+  },
+  {
+   "repo": "Memory-Price-Desk",
+   "name": "MEMORY PRICE CHECK (wayback-backfill)",
+   "job": "wayback-backfill",
+   "ok": true,
+   "last": "2026-12-28 06:56",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/Memory-Price-Desk/actions/workflows/wayback.yml"
+  },
+  {
+   "repo": "AI-Bubble-Check",
+   "name": "AI 거품 경고등",
+   "job": "update-cockpit",
+   "ok": true,
+   "last": "2027-01-02 18:26",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/AI-Bubble-Check/actions/workflows/update.yml"
+  },
+  {
+   "repo": "ActiveETF-Check",
+   "name": "액티브 ETF CHECK (Live prices (intraday))",
+   "job": "Live prices (intraday)",
+   "ok": true,
+   "last": "2027-01-01 22:28",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/ActiveETF-Check/actions/workflows/live.yml"
+  },
+  {
+   "repo": "ActiveETF-Check",
+   "name": "액티브 ETF CHECK (Update Active ETF data)",
+   "job": "Update Active ETF data",
+   "ok": true,
+   "last": "2027-01-02 05:01",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/ActiveETF-Check/actions/workflows/update.yml"
+  },
+  {
+   "repo": "MIRAE-ELS-CHECK",
+   "name": "MIRAE ELS/ELT CHECK",
+   "job": "update-els-data",
+   "ok": true,
+   "last": "2027-01-01 12:03",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/MIRAE-ELS-CHECK/actions/workflows/update.yml"
+  },
+  {
+   "repo": "ETF-Dividend-Korea",
+   "name": "ETF 분배금 플래너",
+   "job": "Update ETF data",
+   "ok": true,
+   "last": "2027-01-01 12:41",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/ETF-Dividend-Korea/actions/workflows/update.yml"
+  },
+  {
+   "repo": "Nasdaq-DCA-Sim",
+   "name": "나스닥 적립매수 시뮬레이터",
+   "job": "update-data",
+   "ok": true,
+   "last": "2027-01-02 16:41",
+   "msg": "",
+   "link": "https://github.com/bluelagoon1222/Nasdaq-DCA-Sim/actions/workflows/update.yml"
+  }
+ ],
+ "pages": [
+  {
+   "id": "hub",
+   "name": "SJ Market Desk 허브",
+   "url": "https://bluelagoon1222.github.io/",
+   "level": "home",
+   "when": "",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "Market-Brief-Korea",
+   "name": "미래에셋 텔레그램 시황 CHECK",
+   "url": "https://bluelagoon1222.github.io/#/Market-Brief-Korea",
+   "level": "hub",
+   "when": "06~24시 10분 간격",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "big-voices",
+   "name": "BIG VOICES CHECK",
+   "url": "https://bluelagoon1222.github.io/#/big-voices",
+   "level": "hub",
+   "when": "매시간",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": [
+    "투자 권유가 아니라는 안내가 보이지 않습니다"
+   ]
+  },
+  {
+   "id": "Fred-Macro-Desk",
+   "name": "MACRO CHART CHECK",
+   "url": "https://bluelagoon1222.github.io/#/Fred-Macro-Desk",
+   "level": "hub",
+   "when": "매일 07:00 · 평일 18:30",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": [
+    "투자 권유가 아니라는 안내가 보이지 않습니다"
+   ]
+  },
+  {
+   "id": "Finviz-Korea",
+   "name": "한국 히트맵",
+   "url": "https://bluelagoon1222.github.io/#/Finviz-Korea",
+   "level": "hub",
+   "when": "장중 30분 간격",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": [
+    "투자 권유가 아니라는 안내가 보이지 않습니다"
+   ]
+  },
+  {
+   "id": "finviz-us",
+   "name": "미국주식 AFTER, 데이마켓 가격 CHECK",
+   "url": "https://bluelagoon1222.github.io/#/finviz-us",
+   "level": "hub",
+   "when": "15분 간격",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": [
+    "투자 권유가 아니라는 안내가 보이지 않습니다"
+   ]
+  },
+  {
+   "id": "FearGreed-Korea",
+   "name": "공포·탐욕 CHECK",
+   "url": "https://bluelagoon1222.github.io/#/FearGreed-Korea",
+   "level": "hub",
+   "when": "매일",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "theme-thermometer-us",
+   "name": "US Theme Thermometer",
+   "url": "https://bluelagoon1222.github.io/#/theme-thermometer-us",
+   "level": "hub",
+   "when": "화~토 07:20",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "leaders-us",
+   "name": "미국·한국 주도섹터 CHECK",
+   "url": "https://bluelagoon1222.github.io/#/leaders-us",
+   "level": "hub",
+   "when": "미국 화~토 07:30 · 한국 평일 16:45",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "Market-Calendar-Korea",
+   "name": "MARKET CALENDAR CHECK",
+   "url": "https://bluelagoon1222.github.io/#/Market-Calendar-Korea",
+   "level": "hub",
+   "when": "평일 07:40 · 17:50",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "Samo-Flow-Korea",
+   "name": "사모·외국인·연기금 수급 CHECK",
+   "url": "https://bluelagoon1222.github.io/#/Samo-Flow-Korea",
+   "level": "hub",
+   "when": "매일 (전일 기준)",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "Credit-Loan-Korea",
+   "name": "신용·대차 CHECK",
+   "url": "https://bluelagoon1222.github.io/#/Credit-Loan-Korea",
+   "level": "hub",
+   "when": "평일 19:00 · 07:20",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "Insider-Korea",
+   "name": "내부자 매매 CHECK",
+   "url": "https://bluelagoon1222.github.io/#/Insider-Korea",
+   "level": "hub",
+   "when": "매일",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "Buyback-Korea",
+   "name": "자사주 CHECK",
+   "url": "https://bluelagoon1222.github.io/#/Buyback-Korea",
+   "level": "hub",
+   "when": "평일 08:30 · 19:30",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "ipo-korea",
+   "name": "공모주 CHECK",
+   "url": "https://bluelagoon1222.github.io/#/ipo-korea",
+   "level": "hub",
+   "when": "평일 08:30 · 18:30",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": [
+    "투자 권유가 아니라는 안내가 보이지 않습니다"
+   ]
+  },
+  {
+   "id": "Index-Rebalance-Korea",
+   "name": "지수 정기변경 CHECK",
+   "url": "https://bluelagoon1222.github.io/#/Index-Rebalance-Korea",
+   "level": "hub",
+   "when": "평일 08:20 · 18:40",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "Guru-Check-US",
+   "name": "GURU 포트폴리오",
+   "url": "https://bluelagoon1222.github.io/#/Guru-Check-US",
+   "level": "hub",
+   "when": "평일 06:30",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "US-Active-ETF",
+   "name": "US ACTIVE ETF",
+   "url": "https://bluelagoon1222.github.io/#/US-Active-ETF",
+   "level": "hub",
+   "when": "평일 06:30 · 22:00",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "Short-Squeeze-US",
+   "name": "SHORT SQUEEZE US",
+   "url": "https://bluelagoon1222.github.io/#/Short-Squeeze-US",
+   "level": "hub",
+   "when": "화~토 08:30",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "Reddit-Issue-Korea",
+   "name": "REDDIT ISSUE KOREA",
+   "url": "https://bluelagoon1222.github.io/#/Reddit-Issue-Korea",
+   "level": "hub",
+   "when": "매일 07:10 외 하루 3회",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "meme-us",
+   "name": "미국 meme 주식정보 check",
+   "url": "https://bluelagoon1222.github.io/#/meme-us",
+   "level": "hub",
+   "when": "화~토 07:10",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": [
+    "투자 권유가 아니라는 안내가 보이지 않습니다"
+   ]
+  },
+  {
+   "id": "AI-Backlog-Radar",
+   "name": "AI 백로그 레이더",
+   "url": "https://bluelagoon1222.github.io/#/AI-Backlog-Radar",
+   "level": "hub",
+   "when": "평일 06:30",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "AI-Token-Check",
+   "name": "AI TOKEN CHECK",
+   "url": "https://bluelagoon1222.github.io/#/AI-Token-Check",
+   "level": "hub",
+   "when": "매일 07:00",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "AI-Model-Map",
+   "name": "AI MODEL MAP",
+   "url": "https://bluelagoon1222.github.io/#/AI-Model-Map",
+   "level": "hub",
+   "when": "매일 06:00",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "Memory-Price-Desk",
+   "name": "MEMORY PRICE CHECK",
+   "url": "https://bluelagoon1222.github.io/#/Memory-Price-Desk",
+   "level": "hub",
+   "when": "평일 19:40 · 매일 07:00",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "AI-Bubble-Check",
+   "name": "AI 거품 경고등",
+   "url": "https://bluelagoon1222.github.io/#/AI-Bubble-Check",
+   "level": "hub",
+   "when": "화~토 08:00",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "ActiveETF-Check",
+   "name": "액티브 ETF CHECK",
+   "url": "https://bluelagoon1222.github.io/#/ActiveETF-Check",
+   "level": "hub",
+   "when": "평일 08:50 외",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "MIRAE-ELS-CHECK",
+   "name": "MIRAE ELS/ELT CHECK",
+   "url": "https://bluelagoon1222.github.io/#/MIRAE-ELS-CHECK",
+   "level": "hub",
+   "when": "매일 배치",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "ETF-Dividend-Korea",
+   "name": "ETF 분배금 플래너",
+   "url": "https://bluelagoon1222.github.io/#/ETF-Dividend-Korea",
+   "level": "hub",
+   "when": "평일 08:00",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "etf-proposal",
+   "name": "연금 ETF 포트폴리오 제안서",
+   "url": "https://bluelagoon1222.github.io/#/etf-proposal",
+   "level": "hub",
+   "when": "평일 16:40",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "stock-proposal",
+   "name": "세금까지 보는 주식·ETF 제안서",
+   "url": "https://bluelagoon1222.github.io/#/stock-proposal",
+   "level": "hub",
+   "when": "평일 07:00 · 17:30",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "dca-planner",
+   "name": "적립식 투자 플래너",
+   "url": "https://bluelagoon1222.github.io/#/dca-planner",
+   "level": "hub",
+   "when": "평일 07:40 · 16:50",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "earnings-us",
+   "name": "US EARNINGS CHECK",
+   "url": "https://bluelagoon1222.github.io/earnings-us/",
+   "level": "hidden",
+   "when": "",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "proposal-maker",
+   "name": "고객 제안서 생성 페이지",
+   "url": "https://bluelagoon1222.github.io/proposal-maker/",
+   "level": "hidden",
+   "when": "",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "seminar-desk",
+   "name": "VIP 세미나 준비 도구",
+   "url": "https://bluelagoon1222.github.io/seminar-desk/",
+   "level": "hidden",
+   "when": "",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  },
+  {
+   "id": "Nasdaq-DCA-Sim",
+   "name": "나스닥 적립매수 시뮬레이터",
+   "url": "https://bluelagoon1222.github.io/Nasdaq-DCA-Sim/",
+   "level": "hidden",
+   "when": "",
+   "pc": [],
+   "mobile": [],
+   "hub": [],
+   "notes": []
+  }
+ ]
+}
